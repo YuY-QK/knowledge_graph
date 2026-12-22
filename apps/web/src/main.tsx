@@ -1,4 +1,5 @@
 import { render } from 'preact';
+import { CheckPage } from './features/check/CheckPage.tsx';
 import { Home } from './features/home/Home.tsx';
 import { registerShell } from './usecases/shell/updates.ts';
 import './ui/tokens.css';
@@ -10,7 +11,8 @@ const root = document.getElementById('app')!;
 if (import.meta.env.DEV && location.pathname === '/styleguide') {
   void import('./features/styleguide/Styleguide.tsx').then(({ Styleguide }) => render(<Styleguide />, root));
 } else {
-  render(<Home />, root);
+  // 设备测试页是临时的，正式版里删掉
+  render(location.pathname === '/check' ? <CheckPage /> : <Home />, root);
 }
 
 registerShell();
