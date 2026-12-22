@@ -9,3 +9,5 @@
 .quiz-end h4 { margin: var(--s4) 0 var(--s2); font-size: var(--f2); text-align: left; }
 .quiz-end .roots { margin: 0; padding: 0; list-style: none; text-align: left; }
 .quiz-end .roots li { margin-bottom: var(--s2); padding: var(--s3); border-radius: var(--r2); background: var(--soft); }
+/* 根源多的时候内容要滚动，按钮一直看得到 */
+.quiz-end .quiz-buttons { position: sticky; bottom: 0; margin: 0; padding: var(--s3) 0; background: var(--paper); }

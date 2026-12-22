@@ -184,6 +184,21 @@ async function secondKid(page, expect) {
   await dialog(page).getByRole('heading', { name: '小宝学到哪了' }).waitFor();
   await button(dialog(page), '关闭').click();
 
+  // 五年级的星图放不下全图：布置了任务再切过去，要对准那颗星
+  await button(panel(page), '学到哪了：大宝').click();
+  await saveLearned(page, ['异分母分数加减法']);
+  await viewKid(page, '大宝');
+  await tab(page, '待办').click();
+  await button(panel(page), '布置做题：异分母分数加减法').click();
+  await button(panel(page), '撤回：异分母分数加减法').waitFor();
+  await user(page, '大宝').click();
+  const at = await star(page, 'fdiff').locator('.core').boundingBox();
+  const map = await page.locator('.star-map').boundingBox();
+  expect(at.y > map.y && at.y + at.height < map.y + map.height, '切到孩子时，星图应该对准有任务的星星');
+  await enterParent(page);
+  await button(panel(page), '撤回：异分母分数加减法').click();
+  await tab(page, '孩子').click();
+
   // 设置：关掉自动读题
   await button(panel(page).getByRole('group', { name: '一、二年级自动读题' }), '关').click();
   await panel(page).getByText('数据只存在这台设备上').waitFor();

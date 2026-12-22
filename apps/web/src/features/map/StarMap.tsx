@@ -14,6 +14,8 @@ const LIT_MS = 1500;
 
 interface Props {
   kid: string;
+  /** 变了就回到打开时的视角 */
+  visit: number;
   layout: StarMapLayout;
   graph: Graph;
   view: KidView;
@@ -36,12 +38,12 @@ function recentlyLearned(family: Family, kid: string, shown: StarMapLayout['star
   return best?.node;
 }
 
-export function StarMap({ kid, layout, graph, view, family, selected, paths, justLit, mapOnly, dispatch }: Props) {
+export function StarMap({ kid, visit, layout, graph, view, family, selected, paths, justLit, mapOnly, dispatch }: Props) {
   const tasks = new Set(currentTasks(family, kid, isToday).filter((task) => task.doneAt === null).map((task) => task.node));
   const target = [...tasks].find((id) => layout.stars.has(id)) ?? recentlyLearned(family, kid, layout.stars) ?? view.visible[0];
   const viewport = useViewport({
     content: layout,
-    resetKey: kid,
+    resetKey: `${visit}/${kid}`,
     target: layout.stars.get(target ?? ''),
     selected: layout.stars.get(selected ?? ''),
   });
@@ -60,6 +62,12 @@ export function StarMap({ kid, layout, graph, view, family, selected, paths, jus
   return (
     <div class="star-map">
       <svg ref={viewport.svg} {...viewport.handlers} role="group" aria-label="星图">
+        <defs>
+          <radialGradient id="star-halo">
+            <stop offset="45%" stop-color="var(--star)" stop-opacity={0.75} />
+            <stop offset="100%" stop-color="var(--star)" stop-opacity={0} />
+          </radialGradient>
+        </defs>
         <g ref={viewport.group} data-map-view>
           {layout.bands.map((band, i) => (
             <g class="band" key={`${band.grade}-${band.term}`}>

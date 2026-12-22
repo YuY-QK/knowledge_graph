@@ -121,6 +121,7 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
       <div class="map-area">
         <StarMap
           kid={kid.id}
+          visit={state.visit}
           layout={layout}
           graph={graph}
           view={view}

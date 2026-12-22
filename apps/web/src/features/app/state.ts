@@ -29,6 +29,8 @@ export interface AppState {
   justLit: string | null;
   /** 窄屏只看星图 */
   mapOnly: boolean;
+  /** 每次换使用者加 1，星图据此重新对准任务 */
+  visit: number;
 }
 
 export type Action =
@@ -53,12 +55,13 @@ export const initialState: AppState = {
   rootsOf: null,
   justLit: null,
   mapOnly: false,
+  visit: 0,
 };
 
 export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'switchUser':
-      return { ...initialState, user: action.user, mapOnly: state.mapOnly };
+      return { ...initialState, user: action.user, mapOnly: state.mapOnly, visit: state.visit + 1 };
     case 'viewKid':
       if (state.user?.role !== 'parent') return state;
       return { ...state, user: { ...state.user, kid: action.kid }, panel: { view: 'home' }, rootsOf: null, justLit: null };

@@ -43,7 +43,7 @@ export function Star({ id, title, at, star, task, mistakes, selected, onPath, ju
       onFocus={(event) => onFocus(event.currentTarget)}
     >
       <rect class="hit" x={-26} y={-26} width={66 + labelWidth(title)} height={52} rx={26} />
-      {star.state === 'lit' && <circle class="halo" r={28 + 14 * star.glow} style={{ opacity: 0.1 + 0.2 * star.glow }} />}
+      {star.state === 'lit' && <circle class="halo" r={28 + 14 * star.glow} style={{ opacity: 0.35 + 0.65 * star.glow }} />}
       {task && <circle class="task-ring" r={30} />}
       <circle class="core" r={21} />
       {(star.state === 'lit' || star.state === 'dim') && <path class="shape" d={STAR} />}

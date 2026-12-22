@@ -3,6 +3,7 @@ import { chromium, report } from './lib.mjs';
 import {
   answer, appServer, button, dialog, enterParent, failWrites, fillKid, finishQuiz, firstRun, nextButton, panel, PIN,
   prepare, tab, typePin, user,
+  recordCount,
 } from './app-lib.mjs';
 
 const NODE = '10以内的加减法';
@@ -106,6 +107,22 @@ async function writeChecks(page, expect) {
   await button(dialog(page), '再试一次').click();
   await dialog(page).waitFor({ state: 'detached' });
   expect((await badge.textContent()) === '2', '再试一次后错题应该记上');
+
+  // 写到一半出错：先写进去的那条也要撤回
+  await button(panel(page), '做题').click();
+  for (let i = 0; i < 2; i++) {
+    await answer(page, false);
+    await nextButton(page).click();
+  }
+  const before = await recordCount(page);
+  await failWrites(page, 'half');
+  await button(dialog(page), '关闭').click();
+  await dialog(page).getByText(SAVE_FAILED).waitFor();
+  await failWrites(page, false);
+  const left = (await recordCount(page)) - before;
+  expect(left === 0, `写到一半出错时，应该一条都不留，实际留下 ${left} 条`);
+  await button(dialog(page), '不存了，关掉').click();
+  await dialog(page).waitFor({ state: 'detached' });
 
   // 答完最后一题直接关掉，也算做完
   await button(panel(page), '做题').click();

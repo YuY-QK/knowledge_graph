@@ -33,8 +33,10 @@ export async function prepare(page, add) {
   await page.addInitScript(() => {
     const put = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (...args) {
+      // half：这一组里先写进一条，第二条出错
+      if (window.failWrites === 'half' && this.name === 'records' && window.written++ > 0) throw new Error('测试：写到一半出错');
       const request = put.apply(this, args);
-      if (window.failWrites && this.name === 'records') this.transaction.abort();
+      if (window.failWrites === true && this.name === 'records') this.transaction.abort();
       return request;
     };
     window.spoken = [];
@@ -42,7 +44,23 @@ export async function prepare(page, add) {
   });
 }
 
-export const failWrites = (page, on) => page.evaluate((value) => (window.failWrites = value), on);
+export const failWrites = (page, on) => page.evaluate((value) => {
+  window.failWrites = value;
+  window.written = 0;
+}, on);
+
+/** 本机库里现在有几条记录 */
+export const recordCount = (page) =>
+  page.evaluate(async () => {
+    const wait = (request) => new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const db = await wait(indexedDB.open('kg'));
+    const count = await wait(db.transaction('records').objectStore('records').count());
+    db.close();
+    return count;
+  });
 
 export const dialog = (page) => page.locator('dialog[open]');
 export const panel = (page) => page.getByRole('region', { name: '内容' });

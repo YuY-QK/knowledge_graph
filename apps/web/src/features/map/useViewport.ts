@@ -16,7 +16,7 @@ interface Pointer {
 
 interface Options {
   content: Size;
-  /** 变了就回到打开时的视角（换孩子） */
+  /** 变了就回到打开时的视角（换使用者、换孩子） */
   resetKey: string;
   /** 全图放不下时对准哪里 */
   target: Point | undefined;

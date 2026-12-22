@@ -48,7 +48,16 @@ async function transact<T>(stores: string[], mode: IDBTransactionMode, work: (tx
     tx.oncomplete = () => resolve();
     tx.onabort = () => reject(tx.error ?? new Error('没有存成功'));
   });
-  const [result] = await Promise.all([work(tx), done]);
+  // 中途出错时整组撤回：不撤的话，出错之前写的那几条仍会存进去
+  const working = work(tx).catch((error: unknown) => {
+    try {
+      tx.abort();
+    } catch {
+      // 事务已经自己中止了
+    }
+    throw error;
+  });
+  const [result] = await Promise.all([working, done]);
   return result;
 }
 

@@ -27,7 +27,7 @@
 .nd.dim .core { fill: var(--node-dim); stroke: var(--node-dim-line); }
 .nd.dim .shape { fill: var(--node-dim-star); }
 .nd.unlearned .core { fill: transparent; stroke: var(--edge); stroke-width: 2; stroke-dasharray: 4 4; }
-.nd .halo { fill: var(--star); }
+.nd .halo { fill: url(#star-halo); }
 .nd .name { fill: var(--sky-text); font-size: 15px; font-weight: 700; }
 .nd.unlearned .name { fill: var(--sky-hint); }
 .nd.selected .hit { fill: var(--sky-text); fill-opacity: .16; }
