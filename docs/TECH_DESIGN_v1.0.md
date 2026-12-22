@@ -118,6 +118,15 @@ deploy/            Cloudflare 开通和部署说明
 docs/              文档
 ```
 
+分支：
+
+| 分支 | 用途 |
+|---|---|
+| `main` | 正式版，从这里发布 |
+| `develop` | 日常开发的汇总，功能做完先合到这里 |
+| `feature/<功能>` | 一个功能一条，从 `develop` 分出，比如 `feature/quiz` |
+| `fix/<问题>` | 修问题 |
+
 原型继续留在 GitHub Pages 作演示。正式版只在你的 Cloudflare 账号里运行。
 
 ### 3.4 服务端怎么做到可替换
