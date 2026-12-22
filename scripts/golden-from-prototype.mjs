@@ -12,9 +12,15 @@ const NOW = new Date(2026, 11, 22, 12).getTime();
 
 const html = readFileSync(join(repo, 'docs/MVP_PROTOTYPE_v0.3.html'), 'utf8');
 const hook = '\nconst hot = window.claude';
-if (html.split(hook).length !== 2) throw new Error('原型里找不到插入位置');
+const ownRule = '  for (const n of NODES) if (!n.core && n.gr <= k.grade) add(n.id);\n';
+const visitAll = '  for (const n of list) if (!done[n.id]) visit(n);\n';
+if ([hook, ownRule, visitAll].some((text) => html.split(text).length !== 2)) throw new Error('原型里找不到插入位置');
 const exposed = html
   .replace(hook, `\nwindow.__p = { get: () => S, set: (v) => { S = v; }, CORE, nodes: () => NODES, byId: () => byId, stat, roots, reviewList, visible, rebuild, levelUp, blank };${hook}`)
+  // 正式版改了规则：家长新建的和预置的一样，不再把低年级的全摊在星图上（家长会成批导入）
+  .replace(ownRule, '')
+  // 正式版先按册排，再看前置：同一册里的先后只由这一册没藏起来的知识点决定
+  .replace(visitAll, visitAll.replace('of list', 'of [...list].sort((a, b) => !!a.off - !!b.off || a.gi - b.gi)'))
   .replace(/https:\/\/fonts\.googleapis\.com[^']*/, '');
 
 const dir = mkdtempSync(join(tmpdir(), 'kg-golden-'));

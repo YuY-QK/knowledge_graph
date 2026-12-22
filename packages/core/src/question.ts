@@ -16,8 +16,8 @@ export interface Question {
   prompt: string;
   visual?: VisualSpec;
   options: Option[];
-  /** 用的是知识点的第几个自动题型；自己出的题没有 */
-  source?: number;
+  /** 来自知识点的第几个自动题型，或第几道自己出的题 */
+  source?: { quiz: number } | { own: number };
 }
 
 /** 返回 [0, 1) 的随机数；由外部传入，测试时可以固定 */

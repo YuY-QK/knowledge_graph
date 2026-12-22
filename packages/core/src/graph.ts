@@ -1,4 +1,4 @@
-import type { Book, NodeDoc, NodePatch } from './content.ts';
+import type { Book, NodeDoc, NodePatch, QuestionDoc } from './content.ts';
 
 export interface GraphNode extends NodeDoc {
   /** 资料里写的前置；requires 是整理后真正生效的 */
@@ -6,8 +6,12 @@ export interface GraphNode extends NodeDoc {
   hidden: boolean;
   /** 家长新建的 */
   custom: boolean;
-  /** 家长改过或新建的 */
+  /** 家长改过或新建的；只换过先后的不算 */
   changed: boolean;
+  /** 预置的原文；自己新建的没有 */
+  original: NodeDoc | null;
+  /** 自己出的题，按先后排好 */
+  questions: QuestionDoc[];
 }
 
 /** 整理图谱时没有采用的前置，用来提示家长 */
@@ -42,7 +46,7 @@ const NEW_NODE: Omit<NodeDoc, 'id'> = {
  * 预置内容加上家长的改动，得到真正使用的图谱。
  * 结果只取决于内容，和改动的先后无关，每台设备算出来一样。
  */
-export function buildGraph(preset: readonly NodeDoc[], patches: readonly NodePatch[]): Graph {
+export function buildGraph(preset: readonly NodeDoc[], patches: readonly NodePatch[], questions: readonly QuestionDoc[] = []): Graph {
   const byId = new Map<string, GraphNode>();
   const patchOf = new Map(patches.map((patch) => [patch.id, patch]));
   const add = (doc: NodeDoc, patch: NodePatch | undefined, custom: boolean) => {
@@ -52,15 +56,22 @@ export function buildGraph(preset: readonly NodeDoc[], patches: readonly NodePat
       declaredRequires: merged.requires,
       hidden: patch?.hidden ?? false,
       custom,
-      changed: patch !== undefined,
+      changed: custom || patch?.hidden === true || Object.keys(patch?.fields ?? {}).some((key) => key !== 'order'),
+      original: custom ? null : doc,
+      questions: [],
     });
   };
-  for (const doc of preset) add(doc, patchOf.get(doc.id), false);
+  preset.forEach((doc, index) => add({ order: index, ...doc }, patchOf.get(doc.id), false));
   const added = patches.filter((patch) => !byId.has(patch.id)).sort((a, b) => (a.id < b.id ? -1 : 1));
   for (const patch of added) add({ ...NEW_NODE, id: patch.id }, patch, true);
+  for (const question of [...questions].sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1))) {
+    byId.get(question.node)?.questions.push(question);
+  }
 
   const issues: GraphIssue[] = [];
-  const all = [...byId.values()];
+  // 先按册、再按先后，藏起来的不影响别人的先后。排序是稳定的：没写先后的按编号排在最后
+  const orderOf = (node: GraphNode) => node.order ?? Number.MAX_SAFE_INTEGER;
+  const all = [...byId.values()].sort((a, b) => Number(a.hidden) - Number(b.hidden) || bookOrder(a.book) - bookOrder(b.book) || orderOf(a) - orderOf(b));
 
   // 前置被藏起来时，接到它自己的前置上
   const through = (id: string, seen: Set<string>): string[] => {

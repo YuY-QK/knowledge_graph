@@ -95,7 +95,6 @@ export function createKidView({ graph, grade, progress, mistakes, pace, now }: K
     current.forEach(add);
     for (const [id, { learned }] of progress) if (learned) add(id);
     for (const { node } of open) add(node);
-    for (const node of graph.nodes) if (node.custom && node.book.grade <= grade) add(node.id);
     // 本年级学完紧接着的下一步
     for (const node of graph.nodes) if (node.requires.some((id) => current.has(id))) found.add(node.id);
     return graph.nodes.filter((node) => found.has(node.id)).map((node) => node.id);

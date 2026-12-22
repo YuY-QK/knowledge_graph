@@ -1,36 +1,53 @@
 export {
   abandonQuiz,
+  addMistake,
   assignTask,
   cancelTask,
+  eraseAll,
+  eraseKid,
   finishQuiz,
+  fixMistake,
   kidNameProblem,
   markLearned,
   MAX_KID_NAME,
   MAX_KIDS,
+  removeMistake,
+  reviewExplanation,
   saveKid,
   saveLock,
+  saveRule,
+  submitExplanation,
   type ActionContext,
   type QuizOutcome,
   type WrongAnswer,
 } from './actions.ts';
-export { bookList, currentBook, nextBook, nextStar, type BookProgress } from './books.ts';
-export { applyChange, type Change, type LocalRecord } from './changes.ts';
+export { ALL_BOOKS, bookList, bookName, currentBook, gradeName, MAX_GRADE, nextBook, nextStar, readBook, type BookProgress } from './books.ts';
+export { applyChange, mergeRecords, type Change, type LocalRecord } from './changes.ts';
+export {
+  deleteNode, hideNode, lastOrder, linkProblem, MAX_TITLE, placeProblem, removeLink, removeNote, removeQuestion, restoreNode, same,
+  saveLink, saveNode, saveNote, saveQuestion, titleProblem, type LinkInput, type NodeInput,
+} from './edit.ts';
 export {
   currentTasks,
   DEFAULT_RULES,
   hasOpenTask,
   readFamily,
+  type ExplainMode,
+  type Explanation,
   type Family,
   type Kid,
+  type Link,
+  type LinkKind,
   type Lock,
   type Mistake,
   type MistakeSource,
+  type Note,
   type Rules,
   type Task,
   type TaskKind,
 } from './family.ts';
 export { labelWidth, layoutStarMap, type Point, type StarMapLayout } from './layout.ts';
-export type { Book, MistakeMeaning, NodeDoc, NodePatch, QuizSpec, VisualSpec } from './content.ts';
+export type { Book, MistakeMeaning, NodeDoc, NodePatch, OwnQuestion, QuestionDoc, QuizSpec, VisualSpec } from './content.ts';
 export { ancestors, bookOrder, buildGraph, requireProblem, type Graph, type GraphIssue, type GraphNode } from './graph.ts';
 export {
   createKidView,

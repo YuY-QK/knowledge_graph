@@ -1,11 +1,7 @@
 // 把核心规则的结果说成中文；孩子和家长页面共用
-import type { Book, MistakeSource, PassRule, Reason, StarState } from '@kg/core';
+import type { MistakeSource, PassRule, Reason, StarState } from '@kg/core';
 
-const GRADES = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '初一', '初二', '初三'];
-
-export const gradeName = (grade: number): string => GRADES[grade - 1] ?? `${grade}年级`;
-
-export const bookName = ({ grade, term }: Pick<Book, 'grade' | 'term'>): string => `${gradeName(grade)}${term === 1 ? '上册' : '下册'}`;
+export { bookName, gradeName } from '@kg/core';
 
 export const SOURCE_NAME: Record<MistakeSource, string> = { quiz: '做题', homework: '作业', exam: '试卷', note: '手记' };
 

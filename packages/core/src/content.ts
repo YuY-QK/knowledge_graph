@@ -40,6 +40,27 @@ export interface NodeDoc {
   keyPoints: string[];
   visual?: VisualSpec;
   quizzes: QuizSpec[];
+  /** 同一册里的先后，小的在前。预置的不写，按资料里的顺序 */
+  order?: number;
+}
+
+/** 一道自己出的题。固定的选择题，或者数字会变的“变数题” */
+export interface OwnQuestion {
+  prompt: string;
+  answer: string;
+  /** 空的表示自动配错误答案，只有答案是数字、对错这几种时才行 */
+  wrong: string[];
+  /** 选错时给孩子看的一句提示 */
+  hint?: string;
+  /** 数字范围，如“a=2~9；b=2~9；a>b”。有它就是变数题：文字里 [a+b] 这样的方括号每次换成新的数 */
+  vars?: string;
+}
+
+/** 存着的一道自己出的题 */
+export interface QuestionDoc extends OwnQuestion {
+  id: string;
+  node: string;
+  order: number;
 }
 
 /** 家长对知识点的改动，只含改过的字段；预置里没有这个编号时就是新建的知识点 */

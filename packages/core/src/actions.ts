@@ -1,5 +1,9 @@
-import type { Change } from './changes.ts';
-import { hasOpenTask, type Family, type Kid, type Lock, type TaskKind } from './family.ts';
+import type { Change, LocalRecord } from './changes.ts';
+import { restoreNode } from './edit.ts';
+import {
+  DEFAULT_RULES, hasOpenTask,
+  type ExplainMode, type Explanation, type Family, type Kid, type Lock, type Mistake, type MistakeSource, type Rules, type TaskKind,
+} from './family.ts';
 import { foldProgress, quizPassed, startLevel } from './progress.ts';
 
 /** 一次操作发生的时间和取新编号的办法，由外部传入 */
@@ -110,3 +114,61 @@ export function abandonQuiz(ctx: ActionContext, { kid, node, wrong }: { kid: str
 }
 
 export const saveLock = ({ salt, hash }: Lock): Change[] => [{ type: 'lock', id: 'parent', kid: null, fields: { salt, hash } }];
+
+/** 孩子交了一次讲解。当面讲的不用写字；交了任务就算完成，等家长评价 */
+export function submitExplanation(
+  ctx: ActionContext, family: Family, { kid, node, mode, text }: { kid: string; node: string; mode: ExplainMode; text: string },
+): Change[] {
+  if (mode === 'text' && !text.trim()) throw new Error('先写点什么吧');
+  return [
+    {
+      type: 'explanation', id: ctx.newId(), kid,
+      fields: { node, mode, text: mode === 'text' ? text.trim() : '', at: ctx.now, status: 'waiting', checks: [], reviewedAt: null },
+    },
+    ...openTasks(family, { kid, node, kind: 'explain' }).map(({ id }): Change => ({ type: 'task', id, kid, fields: { doneAt: ctx.now } })),
+  ];
+}
+
+/** 家长评价：讲明白了就点亮；再练练就重新布置 */
+export function reviewExplanation(
+  ctx: ActionContext, family: Family, { id, kid, node }: Explanation, review: { clear: boolean; checks: Explanation['checks'] },
+): Change[] {
+  const { clear, checks } = review;
+  return [
+    { type: 'explanation', id, kid, fields: { status: clear ? 'clear' : 'again', checks: checks.map((check) => ({ ...check })), reviewedAt: ctx.now } },
+    // 学习记录用讲解的编号：两位家长都点了通过，也只算一次
+    ...(clear
+      ? [{ type: 'event', id: `explain-${id}`, kid, fields: { node, at: ctx.now, day: ctx.day, effect: 'pass' } } satisfies Change]
+      : assignTask(ctx, family, { kid, node, kind: 'explain' })),
+  ];
+}
+
+/** 家长记一道错题。text 可以不写，建议写下错成了什么 */
+export const addMistake = (ctx: ActionContext, mistake: { kid: string; node: string; source: MistakeSource; text: string }): Change[] => [
+  {
+    type: 'mistake', id: ctx.newId(), kid: mistake.kid,
+    fields: { node: mistake.node, source: mistake.source, text: mistake.text.trim(), root: null, at: ctx.now, fixedAt: null },
+  },
+];
+
+export const fixMistake = (ctx: ActionContext, { id, kid }: Mistake): Change[] => [{ type: 'mistake', id, kid, fields: { fixedAt: ctx.now } }];
+export const removeMistake = ({ id, kid }: Mistake): Change[] => [{ type: 'mistake', id, kid, deleted: true }];
+
+export const saveRule = <K extends keyof Rules>(id: K, value: Rules[K]): Change[] => [{ type: 'rule', id, kid: null, fields: { value } }];
+
+/** 删掉一个孩子和他的全部记录 */
+export const eraseKid = (records: Iterable<LocalRecord>, kid: string): Change[] =>
+  [...records]
+    .filter((record) => !record.deleted && (record.kid === kid || (record.type === 'kid' && record.id === kid)))
+    .map(({ type, id, kid: owner }) => ({ type, id, kid: owner, deleted: true }));
+
+/** 清空全部数据，只留 4 位密码。预置知识点的改动和学习规则改回默认：删掉的记录以后就再也改不了了 */
+export function eraseAll(records: Iterable<LocalRecord>, preset: ReadonlySet<string>): Change[] {
+  return [...records].flatMap((record): Change[] => {
+    const { type, id, kid } = record;
+    if (record.deleted || type === 'lock') return [];
+    if (type === 'node' && preset.has(id)) return restoreNode(id);
+    if (type === 'rule') return id in DEFAULT_RULES ? saveRule(id as keyof Rules, DEFAULT_RULES[id as keyof Rules]) : [];
+    return [{ type, id, kid, deleted: true }];
+  });
+}

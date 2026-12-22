@@ -1,0 +1,184 @@
+import {
+  applyChange, buildGraph, readBook, readFamily, type Change, type LocalRecord, type NodeDoc,
+} from '@kg/core';
+import { describe, expect, it } from 'vitest';
+import { hideExtra, planImport } from '../src/usecases/content/plan.ts';
+import { blankTemplate, exportContent, NODE_COLUMNS, QUESTION_COLUMNS } from '../src/usecases/content/template.ts';
+import { BadWorkbook, readWorkbook, writeWorkbook, type Sheet } from '../src/usecases/content/xlsx.ts';
+
+const doc = (id: string, title: string, requires: string[] = [], book: NodeDoc['book'] = { grade: 1, term: 1 }): NodeDoc => ({
+  id, title, book, requires, summary: '原文', example: '例', keyPoints: ['一'], quizzes: [],
+});
+const preset = [doc('add9', '9加几'), doc('add5', '5、4、3、2加几', ['add9']), doc('tens', '两位数加一位数', ['add9'], { grade: 1, term: 2 })];
+
+/** 一台设备：导入以后写进记录，再读出来 */
+function device() {
+  const records = new Map<string, LocalRecord>();
+  let n = 0;
+  let at = 0;
+  const write = (changes: Change[]) => {
+    at += 1;
+    for (const change of changes) {
+      const key = `${change.type}/${change.id}`;
+      records.set(key, applyChange(records.get(key), change, { at, device: 'd' }));
+    }
+  };
+  const read = () => {
+    const family = readFamily(records.values());
+    return { family, graph: buildGraph(preset, family.patches, family.questions) };
+  };
+  const plan = (sheets: Sheet[]) => planImport(sheets, { preset, ...read(), newId: () => `new${n++}` });
+  const run = (sheets: Sheet[]) => {
+    const found = plan(sheets);
+    write(found.changes);
+    return found;
+  };
+  return { write, read, plan, run, titles: () => read().graph.nodes.map((node) => node.title) };
+}
+
+const sheet = (name: string, columns: Record<string, string>, rows: string[][]): Sheet => ({ name, rows: [Object.values(columns), ...rows], dates: new Set() });
+const nodes = (...rows: string[][]) => sheet('知识点', NODE_COLUMNS, rows);
+const questions = (...rows: string[][]) => sheet('题目', QUESTION_COLUMNS, rows);
+
+describe('Excel 表格', () => {
+  it('写出去再读回来一样，特殊字符、换行、空格子都在', async () => {
+    const rows = [['a<b>&"c"', '', '第一行\n第二行'], ['', '1/2', ' 前后空格 ']];
+    const [back] = await readWorkbook(writeWorkbook([{ name: '甲&乙', columns: [{ title: '一', width: 5 }, { title: '二', width: 5 }, { title: '三', width: 5 }], rows }]));
+    expect(back!.name).toBe('甲&乙');
+    expect(back!.rows).toEqual([['一', '二', '三'], rows[0], rows[1]]);
+  });
+  it('不是表格时说清楚', async () => {
+    await expect(readWorkbook(new TextEncoder().encode('随便写的'))).rejects.toThrow(BadWorkbook);
+    await expect(readWorkbook(new TextEncoder().encode('x'.repeat(500)))).rejects.toThrow('.xlsx');
+  });
+});
+
+it('认得出各种写法的册别', () => {
+  expect(['一年级上册', '一上', '5年级下', '五下', '初一上册', '七年级上', ' 六年级 下册 '].map((text) => readBook(text))).toEqual([
+    { grade: 1, term: 1 }, { grade: 1, term: 1 }, { grade: 5, term: 2 }, { grade: 5, term: 2 }, { grade: 7, term: 1 }, { grade: 7, term: 1 }, { grade: 6, term: 2 },
+  ]);
+  expect(['一年级', '上册', '初四上', ''].map((text) => readBook(text))).toEqual([null, null, null, null]);
+});
+
+describe('导入', () => {
+  const book = '二年级上册';
+  const file = [
+    nodes(['乘法的意义', book, '9加几、5、4、3、2加几', '几个几相加', '3 + 3 = 2 × 3', '一\n二'], ['乘法口诀', '', '乘法的意义', '', '', '']),
+    questions(
+      ['乘法的意义', '3 个 5 相加写成', '5 × 3', '5 + 3', '', '', '几个几用乘法', ''],
+      ['', '[a] × [b] = ？', '[a*b]', '', '', '', '', 'a=2~9；b=2~9'],
+      ['乘法口诀', '1/2 是几', '1/2', '', '', '', '', ''],
+    ),
+  ];
+
+  it('加上知识点和题目；空着的册别、知识点和上一行一样；名字里有顿号也认得', () => {
+    const d = device();
+    const plan = d.run(file);
+    expect(plan).toMatchObject({ nodes: { added: 2, updated: 0 }, questions: { added: 3 }, errors: [], warnings: [], extra: [] });
+    const { graph, family } = d.read();
+    expect(family.unreadable).toBe(0);
+    const [meaning, table] = graph.nodes.slice(-2);
+    expect(meaning).toMatchObject({ title: '乘法的意义', requires: ['add9', 'add5'], keyPoints: ['一', '二'], custom: true });
+    expect(table).toMatchObject({ title: '乘法口诀', book: { grade: 2, term: 1 }, requires: [meaning!.id] });
+    expect(meaning!.questions.map((question) => question.prompt)).toEqual(['3 个 5 相加写成', '[a] × [b] = ？']);
+    expect(table!.questions[0]!.prompt).toBe('{1/2} 是几');
+  });
+
+  it('再导入一次什么都不变；改过的只更新改的地方', () => {
+    const d = device();
+    d.run(file);
+    expect(d.plan(file)).toMatchObject({ nodes: { added: 0, updated: 0, same: 2 }, questions: { added: 0, updated: 0, same: 3 }, changes: [] });
+    const changed = [
+      nodes(['乘法的意义', '', '', '新的说明', '', '']),
+      questions(['乘法的意义', '3 个 5 相加写成', '5×3', '5 + 3', '', '', '', '']),
+    ];
+    const plan = d.run(changed);
+    expect(plan).toMatchObject({ nodes: { updated: 1 }, questions: { updated: 1, added: 0 }, errors: [] });
+    const node = d.read().graph.nodes.find(({ title }) => title === '乘法的意义')!;
+    expect(node).toMatchObject({ summary: '新的说明', example: '3 + 3 = 2 × 3', requires: ['add9', 'add5'], book: { grade: 2, term: 1 } });
+    expect(node.questions[0]!.answer).toBe('5×3');
+  });
+
+  it('撤销以后和导入前一样，之后还能再导入', () => {
+    const d = device();
+    d.write([{ type: 'node', id: 'add9', kid: null, fields: { summary: '我改的' } }]);
+    const before = d.read().graph;
+    const plan = d.run([nodes(['9加几', '一年级下册', '', '文档里的', '', ''], ...file[0]!.rows.slice(1)), file[1]!]);
+    expect(d.read().graph.byId.get('add9')).toMatchObject({ summary: '文档里的', book: { term: 2 } });
+    d.write(plan.undo);
+    expect(d.read().graph).toEqual(before);
+    expect(d.run(file).nodes.added).toBe(2);
+    expect(d.titles()).toContain('乘法口诀');
+  });
+
+  it('改到和预置一样，就不再算改过', () => {
+    const d = device();
+    d.run([nodes(['9加几', '一上', '', '别的', '', ''])]);
+    expect(d.read().graph.byId.get('add9')!.changed).toBe(true);
+    d.run([nodes(['9加几', '一上', '', '原文', '', ''])]);
+    expect(d.read().graph.byId.get('add9')!.changed).toBe(false);
+  });
+
+  it('按文档里的先后排，预置的也跟着；没写到的列出来，可以一起藏', () => {
+    const d = device();
+    const plan = d.plan([nodes(['认识加法', '一上', '', '', '', ''], ['9加几', '', '', '', '', ''], ['凑十', '一上', '', '', '', ''])]);
+    expect(plan).toMatchObject({ nodes: { added: 2, same: 1 } });
+    expect(plan.extra.map(({ id }) => id)).toEqual(['add5']);
+    const { changes, undo } = hideExtra(plan);
+    d.write(changes);
+    expect(d.titles()).toEqual(['认识加法', '9加几', '凑十', '两位数加一位数']);
+    d.write(undo);
+    expect(d.titles()).toEqual(['9加几', '5、4、3、2加几', '两位数加一位数']);
+  });
+
+  it('有错的行说得出第几行、为什么，别的行照样导入', () => {
+    const d = device();
+    const plan = d.run([
+      nodes(['一二三四五六七八九十一二三四五六七', '一上'], ['好的', '一上'], ['好的', '一上'], ['没有册', '一年级'], ['', '一上', '9加几']),
+      questions(['没有的', '题', '1'], ['没有册', '题', '1'], ['好的', '题', '圆'], ['好的', '', '1'], ['好的', '[a]', '[a]', '', '', '', '', 'a=9~1'], ['好的', '1+1', '2'], ['好的', '1+1', '2']),
+    ]);
+    expect(plan.errors.map(({ sheet: name, row, message }) => `${name}${row}${message}`)).toEqual([
+      expect.stringMatching(/^知识点2.*16 个字/), expect.stringMatching(/^知识点4.*第 3 行重名/), expect.stringMatching(/^知识点5.*看不懂/), expect.stringMatching(/^知识点6没有写名字/),
+      expect.stringMatching(/^题目2找不到/), expect.stringMatching(/^题目3.*有错/), expect.stringMatching(/^题目4.*错误答案/), expect.stringMatching(/^题目5请写题目/),
+      expect.stringMatching(/^题目6.*不大于/), expect.stringMatching(/^题目8和第 7 行/),
+    ]);
+    expect(plan).toMatchObject({ nodes: { added: 1 }, questions: { added: 1 } });
+  });
+
+  it('前置找不到、太晚学、绕成圈：说出来，不写进去', () => {
+    const d = device();
+    const plan = d.run([nodes(['甲', '一上', '没有的；两位数加一位数；乙'], ['乙', '一上', '甲'])]);
+    expect(plan.errors).toEqual([]);
+    const said = plan.warnings.map(({ message }) => message);
+    expect(said).toHaveLength(3);
+    for (const why of ['“没有的”找不到', '比它还晚学', '绕成了圈']) expect(said).toContainEqual(expect.stringContaining(why));
+    expect(d.read().graph.issues).toEqual([]);
+  });
+
+  it('藏起来的，文档里写到就放回来', () => {
+    const d = device();
+    d.write([{ type: 'node', id: 'add5', kid: null, fields: { hidden: true } }]);
+    const plan = d.run([nodes(['5、4、3、2加几', '一上'])]);
+    expect(plan.nodes.updated).toBe(1);
+    expect(d.titles()).toContain('5、4、3、2加几');
+    d.write(plan.undo);
+    expect(d.titles()).not.toContain('5、4、3、2加几');
+  });
+
+  it('列可以换顺序、少几列；标题带星号也认；没有标题行说清楚', () => {
+    const d = device();
+    const swapped: Sheet = { name: '我的知识点', rows: [['给孩子的'], ['哪一册*', '名字（必填）'], ['一上', '新的']], dates: new Set() };
+    expect(d.plan([swapped])).toMatchObject({ nodes: { added: 1 }, errors: [] });
+    expect(() => d.plan([{ ...swapped, rows: [['一上', '新的']] }])).toThrow('标题行');
+    expect(() => d.plan([{ ...swapped, name: 'Sheet1' }])).toThrow('找不到');
+  });
+
+  it('空白模板里的示例会跳过；导出再导入什么都不变', async () => {
+    const d = device();
+    const blank = d.plan(await readWorkbook(blankTemplate()));
+    expect(blank).toMatchObject({ changes: [], errors: [], nodes: { added: 0 } });
+    d.run(file);
+    const { graph } = d.read();
+    expect(d.plan(await readWorkbook(exportContent(graph)))).toMatchObject({ changes: [], errors: [], warnings: [], nodes: { same: 5 }, questions: { same: 3 } });
+  });
+});

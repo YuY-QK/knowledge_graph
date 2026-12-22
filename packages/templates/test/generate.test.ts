@@ -1,6 +1,6 @@
-import type { Question, QuizSpec } from '@kg/core';
+import type { OwnQuestion, Question, QuizSpec } from '@kg/core';
 import { describe, expect, it } from 'vitest';
-import { generateQuestions, ownProblem, ownQuestion, similarQuestion, type OwnQuestion } from '../src/index.ts';
+import { generateQuestions, ownProblem, ownQuestion, similarQuestion } from '../src/index.ts';
 import { seeded } from './support.ts';
 
 const count: QuizSpec = { template: 'count-objects', params: { count: [1, 30] } };
@@ -17,17 +17,18 @@ const ask: (...args: Parameters<typeof run>) => Question[] = (...args) => {
 };
 
 describe('出一组题', () => {
-  it('有自动题型时最多混进 1 道自己出的', () => {
+  it('有自动题型时，固定的题最多占一半', () => {
     for (let seed = 0; seed < 50; seed++) {
       const questions = ask({ own: mine }, seed);
       expect(questions).toHaveLength(5);
-      expect(questions.filter(isOwn)).toHaveLength(1);
+      expect(questions.filter(isOwn)).toHaveLength(2);
+      expect(ask({ own: mine, count: 3 }, seed).filter(isOwn)).toHaveLength(1);
     }
     expect(ask({ own: mine, ownMixed: 0 }).filter(isOwn)).toHaveLength(0);
   });
 
   it('自己出的题位置随机', () => {
-    const places = new Set(Array.from({ length: 50 }, (_, seed) => ask({ own: mine }, seed).findIndex(isOwn)));
+    const places = new Set(Array.from({ length: 50 }, (_, seed) => ask({ own: mine, ownMixed: 1 }, seed).findIndex(isOwn)));
     expect(places.size).toBe(5);
   });
 
@@ -86,10 +87,11 @@ describe('自己出的题', () => {
   });
 
   it.each([
-    [{ prompt: ' ', answer: '1', wrong: ['2'] }, '题干'],
+    [{ prompt: ' ', answer: '1', wrong: ['2'] }, '题目'],
     [{ prompt: '题', answer: '', wrong: ['2'] }, '正确答案'],
-    [{ prompt: '题', answer: '1', wrong: [] }, '1 到 3 个'],
-    [{ prompt: '题', answer: '1', wrong: ['2', '3', '4', '5'] }, '1 到 3 个'],
+    [{ prompt: '题', answer: '长方形', wrong: [] }, '1 到 3 个'],
+    [{ prompt: '题', answer: '1', wrong: ['2', '3', '4', '5'] }, '最多写 3 个'],
+    [{ prompt: '[a] + 1', answer: '1', wrong: [] }, '数字范围'],
     [{ prompt: '题', answer: '1', wrong: [' '] }, '空'],
     [{ prompt: '题', answer: '{1/2}', wrong: ['{2/4}'] }, '重复'],
     [{ prompt: '题', answer: '1', wrong: ['2', '2 '] }, '重复'],
@@ -105,18 +107,19 @@ describe('做错后换一道同类的', () => {
     for (let seed = 0; seed < 50; seed++) {
       const asked = ask({ quizzes: [count, lcm] }, seed);
       const wrong = asked[seed % asked.length]!;
-      const similar = similarQuestion([count, lcm], wrong, asked, seeded(seed + 1000))!;
-      expect(similar.source).toBe(wrong.source);
+      const similar = similarQuestion({ quizzes: [count, lcm] }, wrong, asked, seeded(seed + 1000))!;
+      expect(similar.source).toEqual(wrong.source);
       const same = (q: Question) => JSON.stringify([q.prompt, q.visual, q.options.find((o) => o.correct)!.value]);
       expect(asked.map(same)).not.toContain(same(similar));
     }
   });
-  it('变化用完了，宁可重复也给一道；自己出的题用自动题型代替；没有自动题型就不补', () => {
+  it('变化用完了，宁可重复也给一道；固定的题用自动题型代替，没有就换一道没出过的，再没有就不补', () => {
     const one: QuizSpec = { template: 'count-objects', params: { count: [3, 3] } };
     const [only] = ask({ quizzes: [one], count: 1 });
-    expect(similarQuestion([one], only!, [only!], seeded(1))).toBeDefined();
+    expect(similarQuestion({ quizzes: [one] }, only!, [only!], seeded(1))).toBeDefined();
     const [written] = ask({ quizzes: [], own: [own('甲')], count: 1 });
-    expect(similarQuestion([count], written!, [], seeded(1))?.source).toBe(0);
-    expect(similarQuestion([], written!, [], seeded(1))).toBeUndefined();
+    expect(similarQuestion({ quizzes: [count] }, written!, [], seeded(1))?.source).toEqual({ quiz: 0 });
+    expect(similarQuestion({ quizzes: [], own: [own('甲')] }, written!, [written!], seeded(1))).toBeUndefined();
+    expect(similarQuestion({ quizzes: [], own: [own('甲'), own('乙')] }, written!, [written!], seeded(1))?.prompt).toBe('乙');
   });
 });

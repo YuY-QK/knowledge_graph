@@ -1,0 +1,92 @@
+// 录入模板：两张要填的表和一张说明。改列名时，导入（plan.ts）跟着变
+import { ALL_BOOKS, bookName, type Graph } from '@kg/core';
+import { FUNCTIONS } from '@kg/templates';
+import { writeWorkbook, type SheetToWrite } from './xlsx.ts';
+
+export const NODE_SHEET = '知识点';
+export const QUESTION_SHEET = '题目';
+/** 第一格这样开头的是示例，导入时跳过 */
+export const SAMPLE = '（例）';
+
+export const NODE_COLUMNS = {
+  title: '名字', book: '哪一册', requires: '要先会的知识点', summary: '一句话说明', example: '例子', keyPoints: '要点',
+} as const;
+export const QUESTION_COLUMNS = {
+  node: '知识点', prompt: '题目', answer: '正确答案', wrong1: '错误答案1', wrong2: '错误答案2', wrong3: '错误答案3', hint: '答错时的提示', vars: '数字范围',
+} as const;
+
+const NODE_WIDTHS = [24, 14, 28, 40, 40, 40];
+const QUESTION_WIDTHS = [24, 46, 18, 14, 14, 14, 30, 30];
+
+const NODE_SAMPLES = [
+  [`${SAMPLE}两位数加一位数`, '一年级下册', '9加几', '先算个位，满十向十位进 1。', '28 + 5：8 + 5 = 13，20 + 13 = 33。', '个位和个位相加\n满十进一'],
+];
+const QUESTION_SAMPLES = [
+  [`${SAMPLE}两位数加一位数`, '28 + 5 = ？', '33', '23', '32', '', '个位 8 + 5 满十了，别忘了进 1', ''],
+  [`${SAMPLE}两位数加一位数`, '[a] + [b] = ？', '[a+b]', '', '', '', '先看个位有没有满十', 'a=11~89；b=2~9'],
+  [`${SAMPLE}两位数加一位数`, '小明有 [a] 颗糖，吃了 [b] 颗，还剩几颗？', '[a-b]颗', '[a+b]颗', '', '', '吃掉了，要用减法', 'a=11~30；b=2~9；a>b'],
+];
+
+const GUIDE = [
+  ['怎么填', ''],
+  ['1', `填“${NODE_SHEET}”和“${QUESTION_SHEET}”两张表，深蓝色标题的必填，其他可以空着。只填一张也行。`],
+  ['2', `“${SAMPLE}”开头的是示例，导入时会跳过，删不删都行。`],
+  ['3', '填好后保存成 .xlsx，在应用里点“家长 → 内容 → 导入文档”。导入前会先告诉你要加什么、哪一行有问题。'],
+  ['4', '改过以后可以再导入一次：名字一样的会更新，不会重复添加；空着的格子不会冲掉原来的内容。'],
+  ['', ''],
+  ['知识点', ''],
+  ['名字', '最多 16 个字，不能重名。星图上显示的就是它。排在前面的先学。'],
+  ['哪一册', '如 一年级上册，也可以写 一上、5下。空着就和上一行一样。'],
+  ['要先会的知识点', '写名字，有几个就用顿号或换行隔开。不知道可以先空着，以后在应用里补。'],
+  ['要点', '一行写一条（按 Alt+回车 换行，Mac 上是 Option+回车），或者用分号隔开。孩子讲一讲时，家长照着它打勾。'],
+  ['', ''],
+  ['题目', ''],
+  ['知识点', `写知识点的名字。它要在“${NODE_SHEET}”表里，或者应用里已经有。空着就和上一行一样。`],
+  ['错误答案', '最多 3 个。答案里有数字，或者是 对、错、大于小于号 时，可以不填，自动配。其他的至少填 1 个。'],
+  ['分数', '直接写 1/2，会显示成竖着的分数。'],
+  ['', ''],
+  ['一道题变成很多道', ''],
+  ['写法', '把会变的数写成方括号加字母，如 [a] + [b]，再在“数字范围”里写 a=2~9；b=2~9。每次做题都会换数。'],
+  ['答案', '方括号里可以写算式，如 [a+b]、[a*b]、[(a+b)÷2]。方括号外面的字照原样显示，如 [a+b]个。'],
+  ['条件', '接在数字范围后面，用分号隔开，如 a>b、a+b>10、a是b的倍数。'],
+  ['自动保证', '得数是负数或除不尽的，不会出。'],
+  ['还能用', `${Object.keys(FUNCTIONS).map((name) => `${name}(a,b)`).join('、')}，都写在方括号里。`],
+  ['', ''],
+  ['找人或 AI 帮忙填', '把这个文件和课本目录、练习题的照片一起给它，请它照这张说明填。填完自己先看一遍，再导入。'],
+];
+
+const columns = (names: Record<string, string>, widths: number[], stars: string[]) =>
+  Object.entries(names).map(([key, title], i) => ({ title, width: widths[i]!, star: stars.includes(key) }));
+
+function build(nodes: string[][], questions: string[][]): Uint8Array<ArrayBuffer> {
+  const sheets: SheetToWrite[] = [
+    { name: '填写说明', columns: [{ title: '项目', width: 20 }, { title: '说明', width: 110 }], rows: GUIDE },
+    {
+      name: NODE_SHEET,
+      columns: columns(NODE_COLUMNS, NODE_WIDTHS, ['title', 'book']),
+      rows: nodes,
+      choices: [{ column: 1, formula: `"${ALL_BOOKS.map(bookName).join(',')}"` }],
+    },
+    {
+      name: QUESTION_SHEET,
+      columns: columns(QUESTION_COLUMNS, QUESTION_WIDTHS, ['node', 'prompt', 'answer']),
+      rows: questions,
+      choices: [{ column: 0, formula: `${NODE_SHEET}!$A$2:$A$2000` }],
+    },
+  ];
+  return writeWorkbook(sheets);
+}
+
+export const blankTemplate = () => build(NODE_SAMPLES, QUESTION_SAMPLES);
+
+/** 把现在的知识点和自己出的题写成同样格式的表格，改好可以再导入 */
+export function exportContent(graph: Graph): Uint8Array<ArrayBuffer> {
+  const titleOf = (id: string) => graph.byId.get(id)?.title;
+  return build(
+    graph.nodes.map((node) => [
+      node.title, bookName(node.book), node.requires.map(titleOf).filter(Boolean).join('\n'), node.summary, node.example, node.keyPoints.join('\n'),
+    ]),
+    graph.nodes.flatMap((node) =>
+      node.questions.map(({ prompt, answer, wrong, hint, vars }) => [node.title, prompt, answer, wrong[0] ?? '', wrong[1] ?? '', wrong[2] ?? '', hint ?? '', vars ?? ''])),
+  );
+}

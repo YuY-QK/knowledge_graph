@@ -15,7 +15,8 @@ let state: FamilyState = { status: 'loading' };
 let records = new Map<string, LocalRecord>();
 let device = '';
 const listeners = new Set<() => void>();
-const graph = buildGraph(nodes as NodeDoc[], []);
+export const PRESET = nodes as NodeDoc[];
+let graph = buildGraph(PRESET, []);
 
 const keyOf = ({ type, id }: { type: string; id: string }) => `${type}/${id}`;
 
@@ -25,11 +26,18 @@ function publish(next: FamilyState): void {
   listeners.forEach((listener) => listener());
 }
 
-const refresh = () => publish({ status: 'ready', family: readFamily(records.values()), graph });
+/** 只有内容改了才重算图谱：做题、布置任务时星图不用重新排版 */
+function refresh(changed: readonly { type: string }[] | 'all'): void {
+  const family = readFamily(records.values());
+  if (changed === 'all' || changed.some(({ type }) => type === 'node' || type === 'question')) {
+    graph = buildGraph(PRESET, family.patches, family.questions);
+  }
+  publish({ status: 'ready', family, graph });
+}
 
 async function reload(): Promise<void> {
   records = new Map((await loadRecords()).map((record) => [keyOf(record), record]));
-  refresh();
+  refresh('all');
 }
 
 let starting: Promise<void> | undefined;
@@ -74,15 +82,15 @@ let queue: Promise<unknown> = Promise.resolve();
  * 做一次操作：根据最新的数据算出改动，存成功后才更新界面。
  * 存失败会抛错，调用的页面要告诉用户“没有存成功”，不能当作成功。
  */
-export function act<T extends Change[] | { changes: Change[] }>(decide: (ctx: ActionContext, family: Family) => T): Promise<T> {
+export function act<T extends Change[] | { changes: Change[] }>(decide: (ctx: ActionContext, family: Family, graph: Graph) => T): Promise<T> {
   const run = async (): Promise<T> => {
     if (state.status !== 'ready') throw new Error('数据还没有准备好');
     const now = Date.now();
-    const result = decide({ now, day: localDay(now), newId: () => crypto.randomUUID() }, state.family);
+    const result = decide({ now, day: localDay(now), newId: () => crypto.randomUUID() }, state.family, state.graph);
     const changes = Array.isArray(result) ? result : result.changes;
     if (changes.length > 0) {
       for (const record of await writeChanges(changes, { at: now, device })) records.set(keyOf(record), record);
-      refresh();
+      refresh(changes);
     }
     return result;
   };

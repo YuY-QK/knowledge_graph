@@ -1,4 +1,5 @@
 import type { LocalRecord } from './changes.ts';
+import type { Book, NodePatch, QuestionDoc, QuizSpec, VisualSpec } from './content.ts';
 import type { LearningEvent, Pace, PassRule } from './progress.ts';
 import type { Json } from './records.ts';
 
@@ -34,6 +35,44 @@ export interface Mistake {
   fixedAt: number | null;
 }
 
+/** talk：当面讲给家长听；text：写下来的 */
+export type ExplainMode = 'talk' | 'text';
+
+/** 孩子讲一讲，等家长评价 */
+export interface Explanation {
+  id: string;
+  kid: string;
+  node: string;
+  mode: ExplainMode;
+  text: string;
+  at: number;
+  /** waiting 等评价；clear 讲明白了；again 再练练 */
+  status: 'waiting' | 'clear' | 'again';
+  /** 评价时对照的要点，连原文一起存：以后改了要点，旧评价仍看得懂 */
+  checks: { text: string; ok: boolean }[];
+  reviewedAt: number | null;
+}
+
+/** similar 容易弄混；uses 用得上；other 有别的关系 */
+export type LinkKind = 'similar' | 'uses' | 'other';
+
+/** 两个知识点之间的普通连线，不影响找根源 */
+export interface Link {
+  id: string;
+  from: string;
+  to: string;
+  kind: LinkKind;
+  text: string;
+}
+
+/** 家长给知识点加的补充 */
+export interface Note {
+  id: string;
+  node: string;
+  text: string;
+  at: number;
+}
+
 export interface Rules {
   quizCount: number;
   pass: PassRule;
@@ -54,6 +93,12 @@ export interface Family {
   events: LearningEvent[];
   tasks: Task[];
   mistakes: Mistake[];
+  explanations: Explanation[];
+  /** 家长对知识点的改动 */
+  patches: NodePatch[];
+  questions: QuestionDoc[];
+  links: Link[];
+  notes: Note[];
   rules: Rules;
   lock: Lock | null;
   /** 格式不对、没法读的记录数；不为 0 时要提示 */
@@ -82,6 +127,47 @@ const oneOf = <T extends string>(fields: Fields, key: string, allowed: readonly 
   return found;
 };
 
+const list = <T>(fields: Fields, key: string, read: (item: Json) => T | undefined): T[] => {
+  const value = fields[key];
+  if (!Array.isArray(value)) throw new Unreadable(key);
+  return value.map((item) => {
+    const found = read(item);
+    if (found === undefined) throw new Unreadable(key);
+    return found;
+  });
+};
+const strings = (fields: Fields, key: string) => list(fields, key, (item) => (typeof item === 'string' ? item : undefined));
+const record = (value: Json | undefined): value is Record<string, Json> => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+function readBook(fields: Fields, key: string): Book {
+  const value = fields[key];
+  if (!record(value) || !Number.isInteger(value['grade']) || (value['term'] !== 1 && value['term'] !== 2)) throw new Unreadable(key);
+  return value as unknown as Book;
+}
+
+const readQuiz = (item: Json): QuizSpec | undefined =>
+  record(item) && typeof item['template'] === 'string' && record(item['params']) ? (item as unknown as QuizSpec) : undefined;
+
+/** 每个字段都可以没有；null 表示又改回了预置的 */
+function readPatch(id: string, f: Fields): NodePatch {
+  const fields: NodePatch['fields'] = {};
+  const has = (key: string) => f[key] !== undefined && f[key] !== null;
+  if (has('title')) fields.title = text(f, 'title');
+  if (has('book')) fields.book = readBook(f, 'book');
+  if (has('requires')) fields.requires = strings(f, 'requires');
+  if (has('summary')) fields.summary = text(f, 'summary');
+  if (has('example')) fields.example = text(f, 'example');
+  if (has('keyPoints')) fields.keyPoints = strings(f, 'keyPoints');
+  if (has('quizzes')) fields.quizzes = list(f, 'quizzes', readQuiz);
+  if (has('order')) fields.order = num(f, 'order');
+  if (has('visual')) {
+    const visual = f['visual'];
+    if (!record(visual) || typeof visual['type'] !== 'string') throw new Unreadable('visual');
+    fields.visual = visual as VisualSpec;
+  }
+  return { id, fields, hidden: f['hidden'] === true };
+}
+
 function readEffect(fields: Fields): LearningEvent['effect'] {
   const type = oneOf(fields, 'effect', ['pass', 'none', 'set']);
   if (type !== 'set') return { type };
@@ -90,7 +176,10 @@ function readEffect(fields: Fields): LearningEvent['effect'] {
 
 /** 把记录整理成全家数据。孩子已经不在的记录不算 */
 export function readFamily(records: Iterable<LocalRecord>): Family {
-  const family: Family = { kids: [], events: [], tasks: [], mistakes: [], rules: { ...DEFAULT_RULES }, lock: null, unreadable: 0 };
+  const family: Family = {
+    kids: [], events: [], tasks: [], mistakes: [], explanations: [], patches: [], questions: [], links: [], notes: [],
+    rules: { ...DEFAULT_RULES }, lock: null, unreadable: 0,
+  };
   const live = [...records].filter((record) => !record.deleted);
   const read = (type: string, take: (id: string, kid: string, fields: Fields) => void) => {
     for (const record of live) {
@@ -122,13 +211,36 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
       root: optional(f, 'root', text), at: num(f, 'at'), fixedAt: optional(f, 'fixedAt', num),
     });
   });
+  read('explanation', (id, kid, f) => {
+    if (!known.has(kid)) return;
+    const checks = list(f, 'checks', (item) => (record(item) && typeof item['text'] === 'string' ? { text: item['text'], ok: item['ok'] === true } : undefined));
+    family.explanations.push({
+      id, kid, node: text(f, 'node'), mode: oneOf(f, 'mode', ['talk', 'text']), text: text(f, 'text'), at: num(f, 'at'),
+      status: oneOf(f, 'status', ['waiting', 'clear', 'again']), checks, reviewedAt: optional(f, 'reviewedAt', num),
+    });
+  });
+  read('node', (id, _, f) => family.patches.push(readPatch(id, f)));
+  read('question', (id, _, f) => {
+    const hint = optional(f, 'hint', text);
+    const vars = optional(f, 'vars', text);
+    family.questions.push({
+      id, node: text(f, 'node'), prompt: text(f, 'prompt'), answer: text(f, 'answer'), wrong: strings(f, 'wrong'), order: num(f, 'order'),
+      ...(hint && { hint }), ...(vars && { vars }),
+    });
+  });
+  read('link', (id, _, f) =>
+    family.links.push({ id, from: text(f, 'from'), to: text(f, 'to'), kind: oneOf(f, 'kind', ['similar', 'uses', 'other']), text: text(f, 'text') }));
+  read('note', (id, _, f) => family.notes.push({ id, node: text(f, 'node'), text: text(f, 'text'), at: num(f, 'at') }));
   read('rule', (id, _, f) => {
     if (id === 'quizCount') family.rules.quizCount = num(f, 'value');
     if (id === 'pass') family.rules.pass = oneOf(f, 'value', ['all', 'one']);
     if (id === 'pace') family.rules.pace = oneOf(f, 'value', ['fast', 'std', 'slow']);
   });
   read('lock', (_, __, f) => (family.lock = { salt: text(f, 'salt'), hash: text(f, 'hash') }));
-  family.tasks.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  const byTime = (a: { at: number; id: string }, b: { at: number; id: string }) => a.at - b.at || (a.id < b.id ? -1 : 1);
+  family.tasks.sort(byTime);
+  family.explanations.sort(byTime);
+  family.notes.sort(byTime);
   return family;
 }
 

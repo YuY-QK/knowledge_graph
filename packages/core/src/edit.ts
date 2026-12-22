@@ -1,0 +1,138 @@
+// 家长改内容：知识点、自己出的题、连线、补充
+import type { ActionContext } from './actions.ts';
+import type { Change } from './changes.ts';
+import type { NodeDoc, OwnQuestion } from './content.ts';
+import type { Family, Link, LinkKind } from './family.ts';
+import { bookOrder, requireProblem, type Graph, type GraphNode } from './graph.ts';
+import type { Json } from './records.ts';
+
+export const MAX_TITLE = 16;
+
+/** 家长能改的字段 */
+export type NodeInput = Pick<NodeDoc, 'title' | 'book' | 'requires' | 'summary' | 'example' | 'keyPoints' | 'quizzes'>;
+const FIELDS = ['title', 'book', 'requires', 'summary', 'example', 'keyPoints', 'quizzes'] as const;
+
+export const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/** 名字不能用时说明原因。except 是正在改的那个知识点 */
+export function titleProblem(graph: Graph, title: string, except?: string): string | null {
+  const name = title.trim();
+  if (!name) return '先写个名字吧';
+  if ([...name].length > MAX_TITLE) return `名字最多 ${MAX_TITLE} 个字`;
+  const taken = [...graph.byId.values()].find((node) => node.id !== except && node.title === name);
+  return taken ? `已经有叫这个名字的了${taken.hidden ? '（藏起来的）' : ''}，换一个吧` : null;
+}
+
+/** 前置和册别不合理时说明原因，说清楚是哪一个 */
+export function placeProblem(graph: Graph, id: string | undefined, input: Pick<NodeInput, 'book' | 'requires'>): string | null {
+  const titleOf = (one: string) => graph.byId.get(one)?.title ?? one;
+  for (const need of input.requires) {
+    const problem = requireProblem(graph, { id: id ?? '', book: input.book }, need);
+    if (problem === 'missing') return '有一个前置已经不在了，请去掉它';
+    if (problem === 'later') return `「${titleOf(need)}」比它还晚学，不能放在它前面`;
+    if (problem === 'cycle') return `「${titleOf(need)}」本身就要先会它，不能反过来`;
+  }
+  const after = graph.nodes.find((node) => id !== undefined && node.requires.includes(id) && bookOrder(node.book) < bookOrder(input.book));
+  return after ? `「${after.title}」要先会它，它不能放得比那个更晚` : null;
+}
+
+/** 接在最后面的先后 */
+export const lastOrder = (graph: Graph): number => Math.max(-1, ...[...graph.byId.values()].map((node) => node.order ?? -1)) + 1;
+
+/** 新建或修改知识点：只存真正改过的字段，和预置一样的不存 */
+export function saveNode({ newId }: ActionContext, graph: Graph, input: { id?: string; doc: NodeInput }): { id: string; changes: Change[] } {
+  const doc: NodeInput = {
+    ...input.doc,
+    title: input.doc.title.trim(),
+    summary: input.doc.summary.trim(),
+    example: input.doc.example.trim(),
+    keyPoints: input.doc.keyPoints.map((point) => point.trim()).filter(Boolean),
+  };
+  const problem = titleProblem(graph, doc.title, input.id) ?? placeProblem(graph, input.id, doc);
+  if (problem) throw new Error(problem);
+  const before = input.id === undefined ? undefined : graph.byId.get(input.id);
+  const id = input.id ?? newId();
+  const fields: Record<string, Json> = before ? {} : { order: lastOrder(graph) };
+  for (const key of FIELDS) {
+    const old = key === 'requires' ? before?.declaredRequires : before?.[key];
+    if (before && same(doc[key], old)) continue;
+    fields[key] = before?.original && same(doc[key], before.original[key]) ? null : (doc[key] as unknown as Json);
+  }
+  return { id, changes: Object.keys(fields).length ? [{ type: 'node', id, kid: null, fields }] : [] };
+}
+
+/** 藏起来以后，要先会它的那些会自动接到上一层；放回来就恢复 */
+export const hideNode = (id: string, hidden: boolean): Change[] => [{ type: 'node', id, kid: null, fields: { hidden } }];
+
+/** 改回预置的原文。不能用删除：删掉的记录以后就再也改不了了 */
+export const restoreNode = (id: string): Change[] => [
+  { type: 'node', id, kid: null, fields: { ...Object.fromEntries([...FIELDS, 'visual', 'order'].map((key) => [key, null])), hidden: false } },
+];
+
+/** 删掉自己新建的知识点，连同它的题、连线和补充；要先会它的，接到它的前置上 */
+export function deleteNode(graph: Graph, family: Family, id: string): Change[] {
+  const node = graph.byId.get(id);
+  if (!node?.custom) throw new Error('预置的知识点只能藏起来');
+  const gone = (type: string, one: string): Change => ({ type, id: one, kid: null, deleted: true });
+  const relinked = [...graph.byId.values()]
+    .filter((other) => other.declaredRequires.includes(id))
+    .map((other): Change => {
+      const requires = [...new Set(other.declaredRequires.flatMap((one) => (one === id ? node.declaredRequires : [one])))];
+      return { type: 'node', id: other.id, kid: null, fields: { requires: requires.filter((one) => one !== other.id) } };
+    });
+  return [
+    ...relinked,
+    ...node.questions.map((question) => gone('question', question.id)),
+    ...family.links.filter((link) => link.from === id || link.to === id).map((link) => gone('link', link.id)),
+    ...family.notes.filter((note) => note.node === id).map((note) => gone('note', note.id)),
+    gone('node', id),
+  ];
+}
+
+/** 题目写得对不对，由调用的地方先用 ownProblem 检查 */
+export function saveQuestion({ newId }: ActionContext, node: GraphNode, input: OwnQuestion & { id?: string }): Change[] {
+  const { id, prompt, answer, wrong, hint, vars } = input;
+  const fields: Record<string, Json> = {
+    node: node.id, prompt: prompt.trim(), answer: answer.trim(), wrong: wrong.map((value) => value.trim()),
+    hint: hint?.trim() || null, vars: vars?.trim() || null,
+  };
+  if (id === undefined) fields['order'] = Math.max(-1, ...node.questions.map((question) => question.order)) + 1;
+  return [{ type: 'question', id: id ?? newId(), kid: null, fields }];
+}
+
+export const removeQuestion = (id: string): Change[] => [{ type: 'question', id, kid: null, deleted: true }];
+
+/** before：from 要先会，才能学 to。其余几种只是标出关系，不影响找根源 */
+export type LinkInput = { from: string; to: string; kind: LinkKind | 'before'; text: string };
+
+/** 不能连时说明原因 */
+export function linkProblem(graph: Graph, family: Family, { from, to, kind }: Omit<LinkInput, 'text'>): string | null {
+  const [a, b] = [graph.byId.get(from), graph.byId.get(to)];
+  if (!a || !b) return '有一个知识点已经不在了';
+  if (from === to) return '不能和自己连';
+  if (kind === 'before') {
+    if (b.declaredRequires.includes(from)) return `「${b.title}」已经把它当前置了`;
+    return placeProblem(graph, to, { book: b.book, requires: [from] });
+  }
+  const linked = family.links.some((link) => (link.from === from && link.to === to) || (link.from === to && link.to === from));
+  return linked ? '这两个已经连过了，先断开再重新连' : null;
+}
+
+export function saveLink({ newId }: ActionContext, graph: Graph, family: Family, input: LinkInput): Change[] {
+  const problem = linkProblem(graph, family, input);
+  if (problem) throw new Error(problem);
+  const { from, to, kind, text } = input;
+  if (kind === 'before') {
+    return [{ type: 'node', id: to, kid: null, fields: { requires: [...graph.byId.get(to)!.declaredRequires, from] } }];
+  }
+  return [{ type: 'link', id: newId(), kid: null, fields: { from, to, kind, text: text.trim() } }];
+}
+
+export const removeLink = ({ id }: Link): Change[] => [{ type: 'link', id, kid: null, deleted: true }];
+
+export function saveNote({ now, newId }: ActionContext, node: string, text: string): Change[] {
+  if (!text.trim()) throw new Error('先写点什么吧');
+  return [{ type: 'note', id: newId(), kid: null, fields: { node, text: text.trim(), at: now } }];
+}
+
+export const removeNote = (id: string): Change[] => [{ type: 'note', id, kid: null, deleted: true }];

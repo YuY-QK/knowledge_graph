@@ -1,18 +1,23 @@
-import type { Question, QuizSpec, Random } from '@kg/core';
+import type { OwnQuestion, Question, QuizSpec, Random } from '@kg/core';
 import { validate } from './draw.ts';
 import { valueKey } from './fraction.ts';
-import { ownProblem, ownQuestion, type OwnQuestion } from './own.ts';
+import { isVaried, ownQuestion, writingProblem } from './own.ts';
 import { quizTemplates } from './quiz/index.ts';
 import { shuffle } from './random.ts';
+import { prepareVaried } from './varied.ts';
 
-export interface QuizRequest {
-  /** 这个知识点的自动题型 */
+/** 一个知识点能用的题 */
+export interface QuizSources {
+  /** 自动题型 */
   quizzes: readonly QuizSpec[];
-  /** 家长自己出的题 */
+  /** 自己出的题，固定的和变数的都在里面 */
   own?: readonly OwnQuestion[];
+}
+
+export interface QuizRequest extends QuizSources {
   count: number;
   random: Random;
-  /** 有自动题型时，最多混进几道自己出的题 */
+  /** 有能一直出新题的来源时，最多混进几道固定的题；不写就是一半 */
   ownMixed?: number;
   /** 已经出过的题，尽量不再出 */
   avoid?: readonly Question[];
@@ -23,12 +28,12 @@ const identity = (question: Question) =>
   JSON.stringify([question.prompt, question.visual ?? null, valueKey(question.options.find((o) => o.correct)!.value)]);
 
 /** 资料里写明的错误含义，跟着选项一起给出去 */
-function withMeaning(question: Question, quiz: QuizSpec, source: number): Question {
+function withMeaning(question: Question, quiz: QuizSpec): Question {
   const options = question.options.map((option) => {
     const meaning = option.mistake === undefined ? undefined : quiz.mistakes?.[option.mistake];
     return meaning ? { ...option, meaning } : option;
   });
-  return { ...question, options, source };
+  return { ...question, options };
 }
 
 export interface QuizSet {
@@ -39,33 +44,39 @@ export interface QuizSet {
 
 /**
  * 出一组题。用不了的题型和自己出的题会跳过，原因放在 problems 里。
- * 没有可用的自动题型时只用自己出的题，不够就有几道出几道。
+ * 自动题型和变数题能一直出新题，轮流用；固定的题混在里面。
+ * 只有固定的题时，不够就有几道出几道。
  */
-export function generateQuestions({ quizzes, own = [], count, random, ownMixed = 1, avoid = [] }: QuizRequest): QuizSet {
+export function generateQuestions({ quizzes, own = [], count, random, ownMixed, avoid = [] }: QuizRequest): QuizSet {
   const problems: string[] = [];
-  const sources = quizzes.flatMap((quiz, index) => {
+  const sources: (() => Question)[] = [];
+  quizzes.forEach((quiz, index) => {
     const template = quizTemplates.get(quiz.template);
     const resolved = template && validate(template, quiz.params);
-    if (resolved?.ok) return [() => withMeaning(template!.generate(resolved.params, random), quiz, index)];
-    problems.push(resolved ? `题型“${template!.name}”：${resolved.message}` : `不认识的题型：${quiz.template}`);
-    return [];
+    if (resolved?.ok) sources.push(() => ({ ...withMeaning(template!.generate(resolved.params, random), quiz), source: { quiz: index } }));
+    else problems.push(resolved ? `题型“${template!.name}”：${resolved.message}` : `不认识的题型：${quiz.template}`);
   });
-  const usable = own.filter((item) => {
-    const problem = ownProblem(item);
-    if (problem) problems.push(`自己出的题“${item.prompt.trim()}”：${problem}`);
-    return !problem;
+  const fixed: Question[] = [];
+  const asked = new Set(avoid.map(identity));
+  own.forEach((item, index) => {
+    const bad = (message: string) => void problems.push(`自己出的题“${item.prompt.trim()}”：${message}`);
+    const problem = writingProblem(item);
+    if (problem) return bad(problem);
+    if (!isVaried(item)) return void fixed.push({ ...ownQuestion(item, random), source: { own: index } });
+    const varied = prepareVaried(item);
+    if (!varied.ok) return bad(varied.message);
+    sources.push(() => ({ ...varied.make(random), source: { own: index } }));
   });
-  const mine = shuffle(random, usable)
-    .slice(0, sources.length ? Math.min(ownMixed, count) : count)
-    .map((item) => ownQuestion(item, random));
+  const fresh = fixed.filter((question) => !asked.has(identity(question)));
+  const room = sources.length ? Math.min(ownMixed ?? Math.max(1, Math.floor(count / 2)), count) : count;
+  const result = shuffle(random, fresh).slice(0, room);
 
-  const result = [...mine];
-  const seen = new Set([...avoid, ...result].map(identity));
-  // 轮流用各个题型，从哪个开始随机
+  const seen = new Set([...asked, ...result.map(identity)]);
+  // 轮流用各个来源，从哪个开始随机
   const order = shuffle(random, sources);
   for (let turn = 0; sources.length && result.length < count; turn++) {
     let question: Question | undefined;
-    // 先在轮到的题型里找没出过的，它的变化用完了再换别的
+    // 先在轮到的来源里找没出过的，它的变化用完了再换别的
     for (let other = 0; other < order.length && !question; other++) {
       for (let tries = 0; tries < 50 && !question; tries++) {
         const next = order[(turn + other) % order.length]!();
@@ -79,9 +90,20 @@ export function generateQuestions({ quizzes, own = [], count, random, ownMixed =
   return { questions: shuffle(random, result), problems };
 }
 
-/** 做错后换一道同类的：同一个题型，尽量不和出过的重复。自己出的题没有同类，用任一自动题型代替 */
-export function similarQuestion(quizzes: readonly QuizSpec[], wrong: Question, avoid: readonly Question[], random: Random): Question | undefined {
-  const same = wrong.source === undefined ? undefined : quizzes[wrong.source];
-  const [question] = generateQuestions({ quizzes: same ? [same] : quizzes, count: 1, random, avoid }).questions;
-  return question && same ? { ...question, source: wrong.source! } : question;
+/**
+ * 做错后换一道同类的：同一个来源，尽量不和出过的重复。
+ * 固定的题没有同类，用任一自动题型或变数题代替；都没有就换一道这次没出过的固定题，再没有就不补。
+ */
+export function similarQuestion({ quizzes, own = [] }: QuizSources, wrong: Question, avoid: readonly Question[], random: Random): Question | undefined {
+  const { source } = wrong;
+  const make = (sources: QuizSources, mixed: number) => generateQuestions({ ...sources, count: 1, random, avoid, ownMixed: mixed }).questions[0];
+  if (source && 'quiz' in source && quizzes[source.quiz]) {
+    const question = make({ quizzes: [quizzes[source.quiz]!] }, 0);
+    return question && { ...question, source };
+  }
+  if (source && 'own' in source && own[source.own] && isVaried(own[source.own]!)) {
+    const question = make({ quizzes: [], own: [own[source.own]!] }, 0);
+    return question && { ...question, source };
+  }
+  return make({ quizzes, own }, 0);
 }

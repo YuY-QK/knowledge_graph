@@ -1,5 +1,25 @@
+import type { Book } from './content.ts';
 import { bookOrder, type Graph, type GraphNode } from './graph.ts';
 import { scopeGrade, type KidView } from './kid-view.ts';
+
+const GRADES = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '初一', '初二', '初三'];
+export const MAX_GRADE = GRADES.length;
+
+export const gradeName = (grade: number): string => GRADES[grade - 1] ?? `${grade}年级`;
+export const bookName = ({ grade, term }: Pick<Book, 'grade' | 'term'>): string => `${gradeName(grade)}${term === 1 ? '上册' : '下册'}`;
+
+/** 从一年级上册到初三下册 */
+export const ALL_BOOKS: readonly Book[] = GRADES.flatMap((_, i): Book[] => [{ grade: i + 1, term: 1 }, { grade: i + 1, term: 2 }]);
+
+/** 认出“一年级上册”“五下”“5年级下”“七年级上册”“初一上”这些写法 */
+export function readBook(text: string): Book | null {
+  const found = /^(?:小学|人教版)?(初)?([一二三四五六七八九1-9])(?:年级)?(?:第)?([上下])(?:册|学期)?$/.exec(text.replace(/\s/g, ''));
+  if (!found) return null;
+  const [, junior, digit = '', term] = found;
+  const n = /\d/.test(digit) ? Number(digit) : '一二三四五六七八九'.indexOf(digit) + 1;
+  const grade = junior ? n + 6 : n;
+  return grade > MAX_GRADE ? null : { grade, term: term === '上' ? 1 : 2 };
+}
 
 /** 小学六年，上下册 */
 const LAST_GRADE = 6;
