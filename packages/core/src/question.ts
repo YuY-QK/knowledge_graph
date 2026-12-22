@@ -1,4 +1,4 @@
-import type { VisualSpec } from './content.ts';
+import type { MistakeMeaning, VisualSpec } from './content.ts';
 
 export interface Option {
   value: string;
@@ -7,6 +7,8 @@ export interface Option {
   hint?: string;
   /** 常见错误的编号，对应 QuizSpec.mistakes 的键 */
   mistake?: string;
+  /** 这个错误说明了什么，由知识点资料决定 */
+  meaning?: MistakeMeaning;
 }
 
 /** 一道选择题。文字里的 {1/2} 表示竖着的分数，{?/12} 表示分子待填 */

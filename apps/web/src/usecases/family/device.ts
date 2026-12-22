@@ -1,0 +1,13 @@
+import { getMeta, setMeta } from '../../data/family/db.ts';
+
+/** 只留在这台设备上的设置 */
+export interface DeviceSettings {
+  /** 上次是哪个孩子在用 */
+  lastKid?: string;
+  /** 一、二年级自动读题 */
+  autoRead: boolean;
+}
+
+export const loadDeviceSettings = async (): Promise<DeviceSettings> => ({ autoRead: true, ...(await getMeta<Partial<DeviceSettings>>('settings')) });
+
+export const saveDeviceSettings = (settings: DeviceSettings): Promise<void> => setMeta('settings', settings);

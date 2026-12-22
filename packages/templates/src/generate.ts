@@ -20,6 +20,15 @@ export interface QuizRequest {
 const identity = (question: Question) =>
   JSON.stringify([question.prompt, question.visual ?? null, valueKey(question.options.find((o) => o.correct)!.value)]);
 
+/** 资料里写明的错误含义，跟着选项一起给出去 */
+function withMeaning(question: Question, quiz: QuizSpec): Question {
+  const options = question.options.map((option) => {
+    const meaning = option.mistake === undefined ? undefined : quiz.mistakes?.[option.mistake];
+    return meaning ? { ...option, meaning } : option;
+  });
+  return { ...question, options };
+}
+
 export interface QuizSet {
   questions: Question[];
   /** 没用上的题型和题目，以及原因；要告诉家长，不能悄悄丢掉 */
@@ -35,7 +44,7 @@ export function generateQuestions({ quizzes, own = [], count, random, ownMixed =
   const sources = quizzes.flatMap((quiz) => {
     const template = quizTemplates.get(quiz.template);
     const resolved = template && validate(template, quiz.params);
-    if (resolved?.ok) return [() => template!.generate(resolved.params, random)];
+    if (resolved?.ok) return [() => withMeaning(template!.generate(resolved.params, random), quiz)];
     problems.push(resolved ? `题型“${template!.name}”：${resolved.message}` : `不认识的题型：${quiz.template}`);
     return [];
   });

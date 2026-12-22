@@ -1,0 +1,19 @@
+import { assignTask, cancelTask, markLearned, saveKid, type Kid, type TaskKind } from '@kg/core';
+import { act, familyState } from './store.ts';
+
+/** 新建或修改孩子，返回编号 */
+export const storeKid = async (input: { id?: string; name: string; grade: number }): Promise<string> =>
+  (await act((ctx, family) => saveKid(ctx, family, input))).id;
+
+export const assign = (task: { kid: string; node: string; kind: TaskKind }) => act((ctx, family) => assignTask(ctx, family, task));
+export const cancel = (task: { kid: string; node: string; kind: TaskKind }) => act((_, family) => cancelTask(family, task));
+
+/** marks 是知识点编号到“学过没有”，只传有变化的 */
+export function storeLearned(kid: Pick<Kid, 'id' | 'grade'>, marks: ReadonlyMap<string, boolean>) {
+  const state = familyState();
+  if (state.status !== 'ready') throw new Error('数据还没有准备好');
+  const { graph } = state;
+  return act((ctx) =>
+    markLearned(ctx, kid, [...marks].map(([node, learned]) => ({ node, learned, nodeGrade: graph.byId.get(node)!.book.grade }))),
+  );
+}
