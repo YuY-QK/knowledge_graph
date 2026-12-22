@@ -11,3 +11,8 @@ export { NodeChip, STATE_LABEL, StateIcon, type StateName } from './NodeChip.tsx
 export { RichText, splitFractions, readFraction, type TextPart } from './RichText.tsx';
 export { StatBar, type Segment } from './StatBar.tsx';
 export { TaskRow } from './TaskRow.tsx';
+export { Card } from './Card.tsx';
+export { Choices } from './Choices.tsx';
+export { Dots } from './Dots.tsx';
+export { PinPad } from './PinPad.tsx';
+export { Tabs } from './Tabs.tsx';

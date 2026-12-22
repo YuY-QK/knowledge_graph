@@ -2,7 +2,8 @@ import nodes from '@kg/content/nodes.json';
 import type { NodeDoc } from '@kg/core';
 import { useState } from 'preact/hooks';
 import {
-  Button, Checkbox, Field, Figure, IconButton, NodeChip, Notice, OptionGroup, RichText, Sheet, StatBar, Tag, TaskRow,
+  Button, Card, Checkbox, Choices, Dots, Field, Figure, IconButton, NodeChip, Notice, OptionGroup, PinPad, RichText, Sheet, StatBar, Tabs,
+  Tag, TaskRow,
 } from '../../ui/index.ts';
 import './styleguide.css';
 
@@ -12,6 +13,10 @@ export function Styleguide() {
   const [count, setCount] = useState<'3' | '5' | '8'>('3');
   const [checked, setChecked] = useState(true);
   const [sheet, setSheet] = useState<'open' | 'locked' | null>(null);
+
+  const [picked, setPicked] = useState<number | null>(null);
+  const [tab, setTab] = useState<'todo' | 'kids'>('todo');
+  const [pin, setPin] = useState('');
 
   const toggleYoung = (on: boolean) => {
     setYoung(on);
@@ -105,6 +110,28 @@ export function Styleguide() {
           { label: '没学', count: 4, color: 'var(--field-line)' },
         ]}
       />
+
+      <h2>做题选项和进度点</h2>
+      <Dots total={3} results={[true, false]} current={2} />
+      <Choices
+        options={['14', '15', '16', '{7/12}'].map((value) => ({ value, correct: value === '15' }))}
+        picked={picked}
+        onPick={setPicked}
+      />
+      <Button variant="text" onClick={() => setPicked(null)}>重新选</Button>
+      <Choices options={['是真分数，也是最简分数', '是假分数'].map((value, i) => ({ value, correct: i === 0 }))} picked={1} onPick={() => {}} />
+
+      <h2>标签页</h2>
+      <Tabs label="家长页面" value={tab} onChange={setTab} tabs={[{ value: 'todo', label: '待办' }, { value: 'kids', label: '孩子' }]} />
+
+      <h2>列表卡片</h2>
+      <Card title="通分">
+        <p>变暗了 3 天</p>
+        <Button variant="soft">布置做题</Button>
+      </Card>
+
+      <h2>密码键盘</h2>
+      <PinPad filled={pin.length} length={4} onDigit={(d) => setPin((pin + d).slice(0, 4))} onDelete={() => setPin(pin.slice(0, -1))} />
 
       <h2>插图</h2>
       <div class="figures">
