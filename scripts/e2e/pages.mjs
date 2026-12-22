@@ -1,68 +1,13 @@
-// 启动开发服务器，在两种宽度下检查页面，输出文字结论。需要环境里已装好 playwright。
-import { spawn } from 'node:child_process';
+// 启动开发服务器，在两种宽度下检查页面
 import { mkdtempSync, rmSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { chromium, freePort, inspect, report, startServer } from './lib.mjs';
 
-const { chromium } = createRequire(import.meta.url)('playwright');
-const webPort = 5199;
-const apiPort = 8799;
-const base = `http://localhost:${webPort}`;
 const sizes = [
   { width: 1180, height: 820 },
   { width: 390, height: 800 },
 ];
-const problems = [];
-
-const dataDir = mkdtempSync(join(tmpdir(), 'kg-e2e-'));
-const server = spawn(process.execPath, [fileURLToPath(new URL('dev.mjs', import.meta.url))], {
-  env: { ...process.env, WEB_PORT: String(webPort), PORT: String(apiPort), DATA_DIR: dataDir },
-  stdio: ['ignore', 'pipe', 'pipe'],
-});
-let log = '';
-server.stdout.on('data', (chunk) => (log += chunk));
-server.stderr.on('data', (chunk) => (log += chunk));
-
-async function waitForServer() {
-  for (let i = 0; i < 100; i++) {
-    if (server.exitCode !== null) break;
-    try {
-      // 经网页服务器访问接口，两个都起来了才算
-      if ((await fetch(`${base}/api/health`)).ok) return;
-    } catch {
-      // 还没起来
-    }
-    await new Promise((done) => setTimeout(done, 200));
-  }
-  throw new Error(`开发服务器没有启动：\n${log}`);
-}
-
-/** 在页面里找横向滚动、过小的点击区域和没有名字的按钮 */
-function inspect() {
-  const found = [];
-  const root = document.documentElement;
-  if (root.scrollWidth > root.clientWidth) found.push(`页面横向滚动（${root.scrollWidth} > ${root.clientWidth}）`);
-  const dialog = document.querySelector('dialog[open]');
-  if (dialog && dialog.scrollWidth > dialog.clientWidth) found.push('弹层横向滚动');
-
-  const scope = dialog ?? document;
-  for (const element of scope.querySelectorAll('a[href], button, input, select, textarea, summary, [role="button"], [role="tab"]')) {
-    // 勾选框和单选框点整行标签都行，量标签
-    const target = element.matches('[type="checkbox"], [type="radio"]') ? (element.closest('label') ?? element) : element;
-    const box = target.getBoundingClientRect();
-    if (!box.width || !box.height || getComputedStyle(target).visibility === 'hidden') continue;
-    const name = (element.getAttribute('aria-label') ?? element.textContent ?? '').trim();
-    const what = `${element.tagName.toLowerCase()} “${name || element.getAttribute('type') || ''}”`;
-    // 容许不到 1 像素的取整误差
-    if (box.width < 43.5 || box.height < 43.5) found.push(`可点区域小于 44：${what} ${Math.round(box.width)}x${Math.round(box.height)}`);
-    if (element.matches('button, [role="button"], [role="tab"]') && !name && !element.getAttribute('title')) {
-      found.push(`按钮没有名字：${element.outerHTML.slice(0, 80)}`);
-    }
-  }
-  return found;
-}
 
 async function checkSheet(page, note) {
   const opener = page.getByRole('button', { name: '打开弹层', exact: true });
@@ -87,42 +32,55 @@ async function checkSheet(page, note) {
   else await page.getByRole('button', { name: '关闭', exact: true }).last().click();
 }
 
-let browser;
-try {
-  await waitForServer();
-  browser = await chromium.launch();
-  for (const viewport of sizes) {
-    for (const path of ['/', '/styleguide']) {
-      const page = await browser.newPage({ viewport });
-      page.setDefaultTimeout(10_000);
-      const where = `${path} ${viewport.width}x${viewport.height}`;
-      const before = problems.length;
-      const note = (problem) => problems.push(`${where}：${problem}`);
-      page.on('console', (message) => message.type() === 'error' && note(`控制台报错 ${message.text()}`));
-      page.on('pageerror', (error) => note(`页面报错 ${error.message}`));
+await report('页面检查', async (add) => {
+  const dataDir = mkdtempSync(join(tmpdir(), 'kg-e2e-'));
+  const webPort = await freePort();
+  const apiPort = await freePort();
+  const base = `http://localhost:${webPort}`;
+  let server;
+  let browser;
+  try {
+    // 经网页服务器访问接口，两个都起来了才算
+    server = await startServer(
+      process.execPath,
+      ['scripts/dev.mjs'],
+      { WEB_PORT: String(webPort), PORT: String(apiPort), DATA_DIR: dataDir },
+      `${base}/api/health`,
+    );
+    browser = await chromium.launch();
+    for (const viewport of sizes) {
+      for (const path of ['/', '/styleguide', '/check']) {
+        const page = await browser.newPage({ viewport });
+        page.setDefaultTimeout(10_000);
+        const where = `${path} ${viewport.width}x${viewport.height}`;
+        let count = 0;
+        const note = (problem) => {
+          count += 1;
+          add(`${where}：${problem}`);
+        };
+        page.on('console', (message) => message.type() === 'error' && note(`控制台报错 ${message.text()}`));
+        page.on('pageerror', (error) => note(`页面报错 ${error.message}`));
 
-      await page.goto(base + path, { waitUntil: 'networkidle' });
-      await page.locator('h1').waitFor();
-      for (const problem of await page.evaluate(inspect)) note(problem);
-      if (path === '/styleguide') {
-        await checkSheet(page, note);
-        // 一、二年级尺寸再查一遍
-        await page.getByLabel('一、二年级大字').check();
-        for (const problem of await page.evaluate(inspect)) note(`大字模式下${problem}`);
+        await page.goto(base + path, { waitUntil: 'networkidle' });
+        await page.locator('h1').waitFor();
+        for (const problem of await page.evaluate(inspect)) note(problem);
+        if (path === '/styleguide') {
+          await checkSheet(page, note);
+          // 一、二年级尺寸再查一遍
+          await page.getByLabel('一、二年级大字').check();
+          for (const problem of await page.evaluate(inspect)) note(`大字模式下${problem}`);
+        }
+        // 开发模式不注册 service worker
+        if (await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)) {
+          note('开发模式不应该注册 service worker');
+        }
+        console.log(`${where}：${count ? `${count} 个问题` : '通过'}`);
+        await page.close();
       }
-      console.log(`${where}：${problems.length === before ? '通过' : `${problems.length - before} 个问题`}`);
-      await page.close();
     }
+  } finally {
+    await browser?.close();
+    await server?.stop();
+    rmSync(dataDir, { recursive: true, force: true });
   }
-} catch (error) {
-  problems.push(error.message);
-} finally {
-  await browser?.close();
-  server.kill();
-  await new Promise((done) => (server.exitCode !== null || server.signalCode ? done() : server.once('exit', done)));
-  rmSync(dataDir, { recursive: true, force: true });
-}
-
-for (const problem of problems) console.error(problem);
-console.log(problems.length ? `页面检查发现 ${problems.length} 个问题` : '页面检查通过');
-process.exitCode = problems.length ? 1 : 0;
+});
