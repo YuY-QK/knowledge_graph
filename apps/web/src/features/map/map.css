@@ -1,0 +1,40 @@
+.star-map { position: absolute; inset: 0; background: linear-gradient(var(--sky), var(--sky-2)); }
+.star-map svg { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+.map-tools { position: absolute; right: max(var(--s3), env(safe-area-inset-right)); bottom: var(--s3); display: flex; gap: var(--s2); }
+.app.map-only .map-tools { bottom: max(var(--s3), env(safe-area-inset-bottom)); }
+.map-tools :focus-visible { outline-color: var(--star); }
+.map-only-toggle { display: none; }
+@media (max-width: 899px) { .map-only-toggle { display: contents; } }
+
+.band line { stroke: var(--sky-text); stroke-opacity: .16; }
+.band text { fill: var(--sky-hint); font-size: 14px; font-weight: 700; }
+
+.branch { fill: none; stroke: var(--edge); stroke-opacity: .45; stroke-width: 3; stroke-linecap: round; }
+.branch.on { stroke: var(--star); stroke-opacity: .75; stroke-width: 4; }
+.branch.on-path { stroke: var(--danger-line); stroke-opacity: 1; stroke-width: 4; stroke-dasharray: 8 6; }
+.branch.grow { stroke-dasharray: 1; animation: grow 1.2s ease-out both; }
+@keyframes grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.nd { cursor: pointer; }
+.nd:focus { outline: none; }
+.nd .hit { fill: transparent; }
+.nd:focus-visible .hit { stroke: var(--star); stroke-width: 3; }
+.nd .core { stroke-width: 3; }
+.nd.lit .core { fill: var(--star); stroke: var(--star-glow); }
+.nd.lit .shape { fill: var(--star-line); }
+.nd.ready .core { fill: var(--node-new); stroke: var(--star); }
+.nd.dim .core { fill: var(--node-dim); stroke: var(--node-dim-line); }
+.nd.dim .shape { fill: var(--node-dim-star); }
+.nd.unlearned .core { fill: transparent; stroke: var(--edge); stroke-width: 2; stroke-dasharray: 4 4; }
+.nd .halo { fill: var(--star); }
+.nd .name { fill: var(--sky-text); font-size: 15px; font-weight: 700; }
+.nd.unlearned .name { fill: var(--sky-hint); }
+.nd.selected .hit { fill: var(--sky-text); fill-opacity: .16; }
+.nd.on-path .hit { stroke: var(--danger-line); stroke-width: 2; }
+.nd .task-ring { fill: none; stroke: var(--sky-text); stroke-width: 3; animation: blink 1.2s ease-in-out infinite alternate; }
+@keyframes blink { from { stroke-opacity: 1; } to { stroke-opacity: .35; } }
+.nd .badge circle { fill: var(--danger); stroke: var(--sky-text); stroke-width: 2; }
+.nd .badge text { fill: var(--on-danger); font-size: 14px; font-weight: 700; text-anchor: middle; }
+.nd.pop .core, .nd.pop .shape { animation: pop .7s ease-out; }
+@keyframes pop { 40% { transform: scale(1.5); } }
