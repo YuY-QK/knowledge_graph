@@ -1,11 +1,12 @@
 import { bookList, bookOrder, currentBook, layoutStarMap, mapNodes, nextStar, type Family, type Graph, type Kid } from '@kg/core';
 import { useEffect, useMemo, useReducer, useState } from 'preact/hooks';
+import { waitingFor } from '../../usecases/family/explain.ts';
 import { kidView } from '../../usecases/family/store.ts';
 import { KidHome } from '../kid/KidHome.tsx';
 import { NodeCard } from '../kid/NodeCard.tsx';
 import { changeSettings, loadSettings, settings } from '../common/settings.ts';
 import { StarMap } from '../map/StarMap.tsx';
-import { AssignButton } from '../parent/AssignButton.tsx';
+import { AssignButtons } from '../parent/AssignButtons.tsx';
 import { CardActions } from '../parent/CardActions.tsx';
 import { ParentPanel } from '../parent/ParentPanel.tsx';
 import { Banners } from './Banners.tsx';
@@ -66,6 +67,7 @@ export function App() {
           <TopBar
             kids={kids}
             current={parent ? null : kid.id}
+            waiting={kids.reduce((sum, one) => sum + waitingFor(family.family, family.graph, one.id).length, 0)}
             onPick={pick}
             onParent={() => (parent ? dispatch({ type: 'goHome' }) : openPin('parent'))}
           />
@@ -116,7 +118,7 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
       dispatch={dispatch}
       {...(parent && {
         actions: <CardActions kid={kid} family={family} view={view} node={node} showRoots={showRoots} dispatch={dispatch} />,
-        rootActions: (root: string) => <AssignButton kid={kid.id} node={graph.byId.get(root)!} family={family} />,
+        rootActions: (root: string) => <AssignButtons kid={kid.id} node={graph.byId.get(root)!} family={family} />,
       })}
     />
   );
@@ -146,7 +148,7 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
       </div>
       <section class="panel" aria-label="内容">
         {parent ? (
-          <ParentPanel kid={kid} family={family} graph={graph} view={view} tab={parent.tab} dispatch={dispatch} card={card} />
+          <ParentPanel kid={kid} family={family} graph={graph} view={view} tab={parent.tab} mistakeFor={state.mistakeFor} dispatch={dispatch} card={card} />
         ) : (
           (card ?? <KidHome key={kid.id} kid={kid} family={family} graph={graph} view={view} books={books} book={book} dispatch={dispatch} />)
         )}

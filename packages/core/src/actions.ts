@@ -1,5 +1,5 @@
 import type { Change } from './changes.ts';
-import { hasOpenTask, type Family, type Kid, type Lock, type TaskKind } from './family.ts';
+import { hasOpenTask, type Family, type Kid, type Lock, type MistakeSource, type TaskKind } from './family.ts';
 import { foldProgress, quizPassed, startLevel } from './progress.ts';
 
 /** 一次操作发生的时间和取新编号的办法，由外部传入 */
@@ -51,7 +51,7 @@ export function cancelTask(family: Family, task: { kid: string; node: string; ki
   return openTasks(family, task).map(({ id }) => ({ type: 'task', id, kid: task.kid, deleted: true }));
 }
 
-const openTasks = (family: Family, { kid, node, kind }: { kid: string; node: string; kind: TaskKind }) =>
+export const openTasks = (family: Family, { kid, node, kind }: { kid: string; node: string; kind: TaskKind }) =>
   family.tasks.filter((task) => task.kid === kid && task.node === node && task.kind === kind && task.doneAt === null);
 
 export interface WrongAnswer {
@@ -107,6 +107,27 @@ export function abandonQuiz(ctx: ActionContext, { kid, node, wrong }: { kid: str
     kid,
     fields: { node, source: 'quiz', text, root: root ?? null, at: ctx.now, fixedAt: fixed ? ctx.now : null },
   }));
+}
+
+/** 家长手工记一道错题；题目可以不写 */
+export function recordMistake(
+  ctx: ActionContext, mistake: { kid: string; node: string; source: Exclude<MistakeSource, 'quiz'>; text: string },
+): Change[] {
+  const { kid, node, source, text } = mistake;
+  return [{ type: 'mistake', id: ctx.newId(), kid, fields: { node, source, text: text.trim(), root: null, at: ctx.now, fixedAt: null } }];
+}
+
+/** 家长点“已订正”；已经订正过或删掉了就不动 */
+export function fixMistake(ctx: ActionContext, family: Family, id: string): Change[] {
+  const mistake = family.mistakes.find((one) => one.id === id);
+  if (!mistake || mistake.fixedAt !== null) return [];
+  return [{ type: 'mistake', id, kid: mistake.kid, fields: { fixedAt: ctx.now } }];
+}
+
+/** 删掉记错的 */
+export function deleteMistake(family: Family, id: string): Change[] {
+  const mistake = family.mistakes.find((one) => one.id === id);
+  return mistake ? [{ type: 'mistake', id, kid: mistake.kid, deleted: true }] : [];
 }
 
 export const saveLock = ({ salt, hash }: Lock): Change[] => [{ type: 'lock', id: 'parent', kid: null, fields: { salt, hash } }];

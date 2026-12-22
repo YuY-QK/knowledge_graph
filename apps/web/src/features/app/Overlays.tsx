@@ -1,4 +1,5 @@
 import type { Family, Graph } from '@kg/core';
+import { Explain } from '../explain/Explain.tsx';
 import { KidProfile } from '../family/KidProfile.tsx';
 import { Learned } from '../family/Learned.tsx';
 import { PinSheet } from '../family/PinSheet.tsx';
@@ -24,6 +25,12 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
       const kid = kidOf(overlay.kid);
       return kid ? (
         <Quiz key="quiz" kid={kid} family={family} graph={graph} node={overlay.node} set={overlay.set} dispatch={dispatch} />
+      ) : null;
+    }
+    case 'explain': {
+      const kid = kidOf(overlay.kid);
+      return kid ? (
+        <Explain key={`explain/${overlay.node}`} kid={kid} family={family} graph={graph} node={overlay.node} dispatch={dispatch} />
       ) : null;
     }
     case 'pin':

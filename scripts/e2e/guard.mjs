@@ -140,7 +140,7 @@ async function writeChecks(page, expect) {
   await enterParent(page);
   await page.locator('[data-node="add10"] .core').click();
   await button(panel(page), `布置做题：${NODE}`).click();
-  await button(panel(page), `已布置：${NODE}`).waitFor();
+  await button(panel(page), `已布置做题：${NODE}`).waitFor();
   await user(page, '小宝').click();
   await button(panel(page), '开始').click();
   await answer(page);

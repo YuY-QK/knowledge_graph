@@ -34,6 +34,29 @@ export interface Mistake {
   fixedAt: number | null;
 }
 
+/** 当面讲：不用写字，家长听完再评价；写下来：打字、粘贴或家长代打 */
+export type ExplainWay = 'talk' | 'text';
+export type ExplainResult = 'pass' | 'again';
+
+/** 评价时的一条要点。原文一起存，以后改了要点，旧评价仍看得懂 */
+export interface PointCheck {
+  text: string;
+  ok: boolean;
+}
+
+/** 孩子讲过的一次 */
+export interface Explanation {
+  id: string;
+  kid: string;
+  node: string;
+  way: ExplainWay;
+  /** 当面讲时是空的 */
+  text: string;
+  at: number;
+  /** 还没评价时是 null */
+  review: { result: ExplainResult; checks: PointCheck[]; at: number } | null;
+}
+
 export interface Rules {
   quizCount: number;
   pass: PassRule;
@@ -54,6 +77,7 @@ export interface Family {
   events: LearningEvent[];
   tasks: Task[];
   mistakes: Mistake[];
+  explanations: Explanation[];
   rules: Rules;
   lock: Lock | null;
   /** 格式不对、没法读的记录数；不为 0 时要提示 */
@@ -88,9 +112,17 @@ function readEffect(fields: Fields): LearningEvent['effect'] {
   return { type, learned: fields['learned'] === true, level: num(fields, 'level') };
 }
 
+function readChecks({ checks }: Fields): PointCheck[] {
+  if (!Array.isArray(checks)) throw new Unreadable('checks');
+  return checks.map((item) => {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) throw new Unreadable('checks');
+    return { text: text(item, 'text'), ok: item['ok'] === true };
+  });
+}
+
 /** 把记录整理成全家数据。孩子已经不在的记录不算 */
 export function readFamily(records: Iterable<LocalRecord>): Family {
-  const family: Family = { kids: [], events: [], tasks: [], mistakes: [], rules: { ...DEFAULT_RULES }, lock: null, unreadable: 0 };
+  const family: Family = { kids: [], events: [], tasks: [], mistakes: [], explanations: [], rules: { ...DEFAULT_RULES }, lock: null, unreadable: 0 };
   const live = [...records].filter((record) => !record.deleted);
   const read = (type: string, take: (id: string, kid: string, fields: Fields) => void) => {
     for (const record of live) {
@@ -122,13 +154,21 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
       root: optional(f, 'root', text), at: num(f, 'at'), fixedAt: optional(f, 'fixedAt', num),
     });
   });
+  read('explanation', (id, kid, f) => {
+    if (!known.has(kid)) return;
+    const result = optional<ExplainResult>(f, 'result', (fields, key) => oneOf(fields, key, ['pass', 'again']));
+    family.explanations.push({
+      id, kid, node: text(f, 'node'), way: oneOf(f, 'way', ['talk', 'text']), text: text(f, 'text'), at: num(f, 'at'),
+      review: result === null ? null : { result, checks: readChecks(f), at: num(f, 'reviewedAt') },
+    });
+  });
   read('rule', (id, _, f) => {
     if (id === 'quizCount') family.rules.quizCount = num(f, 'value');
     if (id === 'pass') family.rules.pass = oneOf(f, 'value', ['all', 'one']);
     if (id === 'pace') family.rules.pace = oneOf(f, 'value', ['fast', 'std', 'slow']);
   });
   read('lock', (_, __, f) => (family.lock = { salt: text(f, 'salt'), hash: text(f, 'hash') }));
-  family.tasks.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  for (const list of [family.tasks, family.mistakes, family.explanations]) list.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
   return family;
 }
 

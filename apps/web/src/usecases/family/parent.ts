@@ -1,4 +1,6 @@
-import { assignTask, cancelTask, markLearned, saveKid, type Kid, type TaskKind } from '@kg/core';
+import {
+  assignTask, cancelTask, deleteMistake, fixMistake, markLearned, recordMistake, saveKid, type Kid, type MistakeSource, type TaskKind,
+} from '@kg/core';
 import { act, familyState } from './store.ts';
 
 /** 新建或修改孩子，返回编号 */
@@ -7,6 +9,11 @@ export const storeKid = async (input: { id?: string; name: string; grade: number
 
 export const assign = (task: { kid: string; node: string; kind: TaskKind }) => act((ctx, family) => assignTask(ctx, family, task));
 export const cancel = (task: { kid: string; node: string; kind: TaskKind }) => act((_, family) => cancelTask(family, task));
+
+export const storeMistake = (mistake: { kid: string; node: string; source: Exclude<MistakeSource, 'quiz'>; text: string }) =>
+  act((ctx) => recordMistake(ctx, mistake));
+export const markFixed = (id: string) => act((ctx, family) => fixMistake(ctx, family, id));
+export const removeMistake = (id: string) => act((_, family) => deleteMistake(family, id));
 
 /** marks 是知识点编号到“学过没有”，只传有变化的 */
 export function storeLearned(kid: Pick<Kid, 'id' | 'grade'>, marks: ReadonlyMap<string, boolean>) {

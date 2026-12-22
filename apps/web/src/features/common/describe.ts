@@ -1,5 +1,6 @@
 // 把核心规则的结果说成中文；孩子和家长页面共用
-import type { Book, MistakeSource, PassRule, Reason, StarState } from '@kg/core';
+import type { Book, Explanation, MistakeSource, PassRule, Reason, StarState } from '@kg/core';
+import { localDay } from '../../usecases/family/store.ts';
 
 const GRADES = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '初一', '初二', '初三'];
 
@@ -7,7 +8,19 @@ export const gradeName = (grade: number): string => GRADES[grade - 1] ?? `${grad
 
 export const bookName = ({ grade, term }: Pick<Book, 'grade' | 'term'>): string => `${gradeName(grade)}${term === 1 ? '上册' : '下册'}`;
 
-export const SOURCE_NAME: Record<MistakeSource, string> = { quiz: '做题', homework: '作业', exam: '试卷', note: '手记' };
+export const SOURCE_NAME: Record<MistakeSource, string> = { quiz: '做题', homework: '作业', exam: '试卷', note: '家长手记' };
+
+/** 等家长来听，还是来看 */
+export const waitingLabel = (way: Explanation['way']): string => (way === 'talk' ? '等家长来听' : '等家长来看');
+
+/** 今天的写几点几分，再早写日期 */
+export function describeWhen(at: number, now: number): string {
+  const date = new Date(at);
+  if (localDay(at) === localDay(now)) return `今天 ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+  if (localDay(at) === localDay(now - 86_400_000)) return '昨天';
+  const year = date.getFullYear() === new Date(now).getFullYear() ? '' : `${date.getFullYear()}年`;
+  return `${year}${date.getMonth() + 1}月${date.getDate()}日`;
+}
 
 /** 找根源和待复习清单的理由。titleOf 用来把知识点编号换成名字 */
 export function describeReason(reason: Reason, titleOf: (id: string) => string): string {
@@ -44,8 +57,8 @@ export function describeStar(star: StarState, { canQuiz, pass, mistakes }: StarC
     case 'unlearned':
       return `还没学${errors}`;
     case 'ready':
-      if (!canQuiz) return `学过了，还没点亮${errors}`;
-      return `学过了，${pass === 'one' ? '做题最多错 1 道就能点亮它' : '题目都做对就能点亮它'}${errors}`;
+      if (!canQuiz) return `学过了，讲明白就能点亮它${errors}`;
+      return `学过了，${pass === 'one' ? '做题最多错 1 道，或者讲明白，就能点亮它' : '题目都做对，或者讲明白，就能点亮它'}${errors}`;
     case 'lit':
       return `学会了！大约还能亮 ${star.daysLeft} 天${errors}`;
     case 'dim':

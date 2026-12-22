@@ -1,13 +1,15 @@
 import {
-  bookOrder, currentTasks, nextBook, nextStar, scopeGrade, type BookProgress, type Family, type Graph, type GraphNode, type Kid, type KidView,
+  bookOrder, currentTasks, nextBook, nextStar, recentReviews, scopeGrade, type BookProgress, type Explanation, type Family, type Graph, type GraphNode, type Kid, type KidView,
 } from '@kg/core';
 import { useEffect } from 'preact/hooks';
-import { Button, Icon, Notice, STATE_LABEL, StateIcon, TaskRow, type StateName } from '../../ui/index.ts';
+import { Button, Icon, Mark, Notice, STATE_LABEL, StateIcon, TaskRow, type StateName } from '../../ui/index.ts';
+import { waitingFor } from '../../usecases/family/explain.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
 import { isToday } from '../../usecases/family/store.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
-import { bookName, gradeName } from '../common/describe.ts';
+import { bookName, gradeName, waitingLabel } from '../common/describe.ts';
+import { startExplain } from '../explain/start.ts';
 import { startQuiz } from '../quiz/start.ts';
 import './kid.css';
 
@@ -17,6 +19,12 @@ const LEGEND: { state: StateName; meaning: string }[] = [
   { state: 'dim', meaning: '该复习了' },
   { state: 'unlearned', meaning: '还没开始' },
 ];
+
+/** 家长评价的结果，说给孩子听 */
+function reviewText({ way, review }: Explanation, title: string): string {
+  const heard = `家长${way === 'talk' ? '听' : '看'}了你讲的「${title}」：`;
+  return heard + (review!.result === 'pass' ? '讲明白了，星星亮起来了！' : '还差一点点，再讲一次吧。');
+}
 
 interface Props {
   kid: Kid;
@@ -49,6 +57,10 @@ export function KidHome({ kid, family, graph, view, books, book, dispatch }: Pro
   const name = bookName(book);
   const total = book.nodes.length;
   const progress = `${book.finished ? `${total} 颗全学会了` : `学会了 ${book.done} 颗，还差 ${total - book.done} 颗`}${book.dim > 0 ? `，其中 ${book.dim} 颗变暗了` : ''}`;
+  const titleOf = (id: string) => graph.byId.get(id)!.title;
+  const waiting = waitingFor(family, graph, kid.id);
+  const reviews = recentReviews(family, kid.id, Date.now()).filter((one) => graph.byId.get(one.node)?.hidden === false);
+  const mistakes = view.visible.some((id) => view.openMistakes(id) > 0);
   const shownGrade = scopeGrade(graph, kid.grade);
 
   useEffect(() => stopSpeaking, []);
@@ -56,6 +68,7 @@ export function KidHome({ kid, family, graph, view, books, book, dispatch }: Pro
     const list = tasks
       .filter((task) => task.doneAt === null)
       .map((task) => `${task.kind === 'quiz' ? '做题' : '讲一讲'}，${graph.byId.get(task.node)!.title}。`);
+    list.push(...reviews.map((one) => reviewText(one, titleOf(one.node))));
     if (left === 0 && faded) list.push(`${faded.title}变暗了，来复习一下。`);
     if (left === 0 && next) list.push(`下一颗星是${next.title}。`);
     speak(`${kid.name}，${headline}。${list.join('')}${name}，${progress}。`);
@@ -95,13 +108,33 @@ export function KidHome({ kid, family, graph, view, books, book, dispatch }: Pro
         <div>
           {tasks.map((task) => (
             <TaskRow key={task.id} kind={task.kind} title={graph.byId.get(task.node)!.title} done={task.doneAt !== null}>
-              {/* 讲一讲 M2 再做，先不给入口 */}
-              {task.kind === 'quiz' && (
-                <Button onClick={() => startQuiz(dispatch, kid, family, graph.byId.get(task.node)!)}>
-                  开始
-                </Button>
-              )}
+              <Button
+                onClick={() => {
+                  const node = graph.byId.get(task.node)!;
+                  if (task.kind === 'quiz') startQuiz(dispatch, kid, family, node);
+                  else startExplain(dispatch, kid, node);
+                }}
+              >
+                开始
+              </Button>
             </TaskRow>
+          ))}
+        </div>
+      )}
+      {(waiting.length > 0 || reviews.length > 0) && (
+        <div class="told">
+          {reviews.map((one) => (
+            <Notice key={one.id} {...(one.review!.result === 'pass' && { tone: 'good' as const })}>
+              {reviewText(one, titleOf(one.node))}
+            </Notice>
+          ))}
+          {waiting.map((one) => (
+            <p key={one.id}>
+              <Mark tone="explain">讲</Mark>
+              <span>
+                <b>{titleOf(one.node)}</b>：讲好了，{waitingLabel(one.way)}
+              </span>
+            </p>
           ))}
         </div>
       )}
@@ -136,6 +169,22 @@ export function KidHome({ kid, family, graph, view, books, book, dispatch }: Pro
             </span>
           </li>
         ))}
+        {mistakes && (
+          <li>
+            <Mark>1</Mark>
+            <span>
+              <b>数字</b>：有几道错题
+            </span>
+          </li>
+        )}
+        {waiting.length > 0 && (
+          <li>
+            <Mark tone="explain">讲</Mark>
+            <span>
+              <b>讲</b>：等家长评价
+            </span>
+          </li>
+        )}
       </ul>
     </div>
   );

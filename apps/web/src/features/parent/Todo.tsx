@@ -5,7 +5,8 @@ import { isToday } from '../../usecases/family/store.ts';
 import type { Dispatch } from '../app/state.ts';
 import { describeReason } from '../common/describe.ts';
 import { useSave } from '../common/useSave.tsx';
-import { AssignButton } from './AssignButton.tsx';
+import { AssignButtons } from './AssignButtons.tsx';
+import { Reviews } from './Reviews.tsx';
 
 const MAX_REVIEW = 8;
 
@@ -40,6 +41,7 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
 
   return (
     <>
+      <Reviews kid={kid.id} family={family} graph={graph} dispatch={dispatch} />
       <h3>今天布置的任务（{tasks.length}）</h3>
       {tasks.length === 0 ? (
         <p class="muted">还没有布置。</p>
@@ -67,7 +69,7 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
               }
             >
               <p>{item.reasons.map((reason) => describeReason(reason, titleOf)).join('，')}</p>
-              <AssignButton kid={kid.id} node={graph.byId.get(item.id)!} family={family} />
+              <AssignButtons kid={kid.id} node={graph.byId.get(item.id)!} family={family} />
             </Card>
           ))}
           {all.length > review.length && (

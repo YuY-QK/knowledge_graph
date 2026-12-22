@@ -2,7 +2,7 @@ import nodes from '@kg/content/nodes.json';
 import type { NodeDoc } from '@kg/core';
 import { useState } from 'preact/hooks';
 import {
-  Button, Card, Checkbox, Choices, Dots, Field, Figure, IconButton, NodeChip, Notice, OptionGroup, PinPad, RichText, Sheet, Tabs,
+  Button, Card, Checkbox, Choices, Dots, Field, Figure, IconButton, Mark, NodeChip, Notice, OptionGroup, PinPad, RichText, Sheet, Tabs,
   Tag, TaskRow,
 } from '../../ui/index.ts';
 import './styleguide.css';
@@ -35,7 +35,7 @@ export function Styleguide() {
         <Button variant="soft">布置做题</Button>
         <Button variant="text">编辑</Button>
         <Button variant="danger">删除</Button>
-        <Button disabled>已布置</Button>
+        <Button disabled>已布置做题</Button>
         <IconButton label="关闭">×</IconButton>
       </div>
       <Button wide>整行大按钮</Button>
@@ -45,6 +45,8 @@ export function Styleguide() {
         <Tag>做题</Tag>
         <Tag tone="explain">讲一讲</Tag>
         <Tag tone="off">未启用</Tag>
+        <Mark>2</Mark>
+        <Mark tone="explain">讲</Mark>
       </div>
 
       <h2>提示</h2>

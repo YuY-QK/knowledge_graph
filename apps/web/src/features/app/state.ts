@@ -1,7 +1,7 @@
 // 界面状态：谁在用、面板显示什么、弹层开着哪个。业务数据不放这里，都从 usecases 读
 import type { QuizSet } from '@kg/templates';
 
-export type ParentTab = 'todo' | 'kids';
+export type ParentTab = 'todo' | 'mistakes' | 'kids';
 
 /** 现在是谁在用。家长的 kid 是正在看哪个孩子 */
 export type User = { role: 'kid'; kid: string } | { role: 'parent'; kid: string; tab: ParentTab };
@@ -12,6 +12,8 @@ export type Overlay =
   | { type: 'none' }
   /** set 是打开弹层的那次点按里出好的题 */
   | { type: 'quiz'; kid: string; node: string; set: QuizSet }
+  /** 讲一讲 */
+  | { type: 'explain'; kid: string; node: string }
   /** 家长密码。then 是通过以后去哪 */
   | { type: 'pin'; then: 'parent' | 'addKid' }
   /** 不带 kid 是新添加 */
@@ -25,6 +27,8 @@ export interface AppState {
   overlay: Overlay;
   /** 正在看哪个知识点的根源，星图上标出路径 */
   rootsOf: string | null;
+  /** 从知识卡片点“记错题”时，先选好的知识点 */
+  mistakeFor: string | null;
   /** 刚点亮的星星；弹层关掉后放一次动画 */
   justLit: string | null;
   /** 自己点开看的那一册（bookOrder）；null 表示按学习进度来 */
@@ -40,6 +44,8 @@ export type Action =
   /** 家长换一个孩子看；孩子身份时不起作用 */
   | { type: 'viewKid'; kid: string }
   | { type: 'parentTab'; tab: ParentTab }
+  /** 去错题页记一笔，先选好这个知识点 */
+  | { type: 'recordMistake'; node: string }
   /** book：知识点可能不在现在的星图上时，换到它那一册 */
   | { type: 'openNode'; node: string; book?: number }
   /** 换一册看 */
@@ -58,6 +64,7 @@ export const initialState: AppState = {
   panel: { view: 'home' },
   overlay: { type: 'none' },
   rootsOf: null,
+  mistakeFor: null,
   justLit: null,
   book: null,
   mapOnly: false,
@@ -70,10 +77,13 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...initialState, user: action.user, mapOnly: state.mapOnly, visit: state.visit + 1 };
     case 'viewKid':
       if (state.user?.role !== 'parent') return state;
-      return { ...state, user: { ...state.user, kid: action.kid }, panel: { view: 'home' }, rootsOf: null, justLit: null, book: null };
+      return { ...state, user: { ...state.user, kid: action.kid }, panel: { view: 'home' }, rootsOf: null, mistakeFor: null, justLit: null, book: null };
     case 'parentTab':
       if (state.user?.role !== 'parent') return state;
-      return { ...state, user: { ...state.user, tab: action.tab }, panel: { view: 'home' }, rootsOf: null };
+      return { ...state, user: { ...state.user, tab: action.tab }, panel: { view: 'home' }, rootsOf: null, mistakeFor: null };
+    case 'recordMistake':
+      if (state.user?.role !== 'parent') return state;
+      return { ...state, user: { ...state.user, tab: 'mistakes' }, panel: { view: 'home' }, rootsOf: null, mistakeFor: action.node };
     case 'openNode': {
       const rootsOf = state.rootsOf === action.node ? state.rootsOf : null;
       return { ...state, panel: { view: 'node', node: action.node }, rootsOf, book: action.book ?? state.book, mapOnly: false };

@@ -66,8 +66,8 @@ async function assignByParent(page, expect) {
 
   // 布置、撤回、再布置
   await button(panel(page), `布置做题：${NODE}`).click();
-  await button(panel(page), `已布置：${NODE}`).waitFor();
-  expect(await button(panel(page), `已布置：${NODE}`).isDisabled(), '布置过的按钮应该不能再点');
+  await button(panel(page), `已布置做题：${NODE}`).waitFor();
+  expect(await button(panel(page), `已布置做题：${NODE}`).isDisabled(), '布置过的按钮应该不能再点');
   await button(panel(page), `撤回：${NODE}`).click();
   await button(panel(page), `布置做题：${NODE}`).click();
   await button(panel(page), `撤回：${NODE}`).waitFor();

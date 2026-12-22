@@ -1,4 +1,4 @@
-import { currentTasks, type BookProgress, type Family, type Graph, type KidView, type StarMapLayout } from '@kg/core';
+import { currentTasks, waitingExplanations, type BookProgress, type Family, type Graph, type KidView, type StarMapLayout } from '@kg/core';
 import { useEffect } from 'preact/hooks';
 import { Button, IconButton } from '../../ui/index.ts';
 import { isToday } from '../../usecases/family/store.ts';
@@ -39,6 +39,7 @@ interface Props {
 }
 
 export function StarMap({ kid, visit, layout, graph, view, shown, books, book, next, picked, family, selected, paths, justLit, mapOnly, dispatch }: Props) {
+  const waiting = new Set(waitingExplanations(family, kid).map((one) => one.node));
   const tasks = new Set(currentTasks(family, kid, isToday).filter((task) => task.doneAt === null).map((task) => task.node));
   // 有任务先看任务，没有就看下一颗；整册都点亮了，看最上面那颗
   const task = picked ? undefined : [...tasks].find((id) => layout.stars.has(id));
@@ -96,6 +97,7 @@ export function StarMap({ kid, visit, layout, graph, view, shown, books, book, n
                 task={tasks.has(id)}
                 next={tasks.size === 0 && next === id}
                 mistakes={view.openMistakes(id)}
+                waiting={waiting.has(id)}
                 selected={selected === id}
                 onPath={onPath.has(id)}
                 justLit={justLit === id}

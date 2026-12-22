@@ -1,11 +1,12 @@
-import { bookOrder, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
+import { bookOrder, waitingExplanations, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { Button, Figure, Icon, NodeChip, RichText } from '../../ui/index.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
-import { bookName, describeStar, SOURCE_NAME } from '../common/describe.ts';
+import { bookName, describeStar, SOURCE_NAME, waitingLabel } from '../common/describe.ts';
+import { startExplain } from '../explain/start.ts';
 import { startQuiz } from '../quiz/start.ts';
 import { Roots } from './Roots.tsx';
 import './kid.css';
@@ -31,6 +32,7 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, showRoot
   const star = view.star(node.id);
   const status = describeStar(star, { canQuiz: hasQuiz(node), pass: family.rules.pass, mistakes: view.openMistakes(node.id) });
   const mistakes = family.mistakes.filter((m) => m.kid === kid.id && m.node === node.id && m.fixedAt === null).reverse();
+  const waiting = waitingExplanations(family, kid.id).find((one) => one.node === node.id);
   const open = (id: string) => dispatch({ type: 'openNode', node: id });
   const before = node.requires.filter((id) => shown.includes(id));
   const after = shown.filter((id) => graph.byId.get(id)!.requires.includes(node.id));
@@ -58,14 +60,24 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, showRoot
       </section>
     );
 
+  /** 讲过的先等家长评价，不重复交 */
+  const explain = (variant: 'star' | 'soft') => (
+    <Button variant={variant} wide disabled={waiting !== undefined} onClick={() => startExplain(dispatch, kid, node)}>
+      {waiting ? waitingLabel(waiting.way) : '讲一讲'}
+    </Button>
+  );
+
   /** 一直贴在面板底部：这一刻最该做的事 */
   const main = () => {
     const quiz = (label: string, variant: 'star' | 'soft') => (
-      <Button variant={variant} wide onClick={() => startQuiz(dispatch, kid, family, node)}>
-        {label}
-      </Button>
+      <div class="pair">
+        <Button variant={variant} wide onClick={() => startQuiz(dispatch, kid, family, node)}>
+          {label}
+        </Button>
+        {explain('soft')}
+      </div>
     );
-    if (!hasQuiz(node)) return star.state === 'unlearned' ? <p>这里还没有题目。学会了，请家长来标记。</p> : null;
+    if (!hasQuiz(node)) return explain(star.state === 'lit' ? 'soft' : 'star');
     if (star.state === 'unlearned') return quiz('我学会了，来点亮', 'star');
     if (star.state === 'ready') return quiz('做题，点亮它', 'star');
     if (star.state === 'dim') return quiz('做题，重新点亮', 'star');

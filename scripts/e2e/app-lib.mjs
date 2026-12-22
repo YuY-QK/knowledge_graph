@@ -65,10 +65,12 @@ export const recordCount = (page) =>
 export const dialog = (page) => page.locator('dialog[open]');
 export const panel = (page) => page.getByRole('region', { name: '内容' });
 export const who = (page) => page.getByRole('navigation', { name: '使用者' });
-export const user = (page, name) => who(page).getByRole('button', { name, exact: true });
+/** 有讲解等评价时，名字后面多一句“，N 个讲解等你评价” */
+const named = (name) => new RegExp(`^${name}(\\s?，\\d+ 个讲解等你评价)?$`);
+export const user = (page, name) => who(page).getByRole('button', { name: named(name) });
 export const tab = (page, name) => panel(page).getByRole('tab', { name, exact: true });
 export const viewKid = (page, name) =>
-  panel(page).getByRole('group', { name: '看哪个孩子' }).getByRole('button', { name, exact: true }).click();
+  panel(page).getByRole('group', { name: '看哪个孩子' }).getByRole('button', { name: named(name) }).click();
 export const button = (scope, name) => scope.getByRole('button', { name, exact: true });
 
 export async function typePin(page, pin) {

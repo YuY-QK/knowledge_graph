@@ -14,6 +14,8 @@ interface Props {
   /** 下一颗要点亮的，轻轻发光，提醒点这里 */
   next: boolean;
   mistakes: number;
+  /** 有讲解等家长评价 */
+  waiting: boolean;
   selected: boolean;
   onPath: boolean;
   justLit: boolean;
@@ -22,9 +24,9 @@ interface Props {
   onFocus: (element: Element) => void;
 }
 
-export function Star({ id, title, at, star, task, next, mistakes, selected, onPath, justLit, onOpen, onActivate, onFocus }: Props) {
+export function Star({ id, title, at, star, task, next, mistakes, waiting, selected, onPath, justLit, onOpen, onActivate, onFocus }: Props) {
   const names = ['nd', star.state, selected && 'selected', onPath && 'on-path', justLit && 'pop'];
-  const label = [title, STATE_LABEL[star.state], task && '有任务', mistakes > 0 && `${mistakes} 道错题没订正`];
+  const label = [title, STATE_LABEL[star.state], task && '有任务', mistakes > 0 && `${mistakes} 道错题没订正`, waiting && '讲解等家长评价'];
   return (
     <g
       class={names.filter(Boolean).join(' ')}
@@ -55,6 +57,12 @@ export function Star({ id, title, at, star, task, next, mistakes, selected, onPa
         <g class="badge" transform="translate(17 -17)" aria-hidden="true">
           <circle r={11} />
           <text y={5}>{mistakes}</text>
+        </g>
+      )}
+      {waiting && (
+        <g class="badge explain" transform="translate(-17 -17)" aria-hidden="true">
+          <circle r={11} />
+          <text y={5}>讲</text>
         </g>
       )}
     </g>

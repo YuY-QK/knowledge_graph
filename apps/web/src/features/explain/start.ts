@@ -1,0 +1,19 @@
+import type { GraphNode, Kid } from '@kg/core';
+import { speak } from '../../usecases/speech.ts';
+import type { Dispatch } from '../app/state.ts';
+import { autoRead } from '../quiz/start.ts';
+
+/** 请孩子讲什么 */
+export const explainPrompt = (kid: Kid, node: GraphNode): string =>
+  kid.grade <= 2 ? `当一回小老师，讲讲「${node.title}」。` : `假装你是小老师，给没学过的同学讲讲「${node.title}」。`;
+
+/** 讲的时候可以说的几件事；不列要点，不然就是照着念了 */
+export const EXPLAIN_IDEAS = ['它是怎么回事？', '举一个例子', '哪里容易弄错？'];
+
+export const explainAloud = (kid: Kid, node: GraphNode): string => [explainPrompt(kid, node), '可以说说', ...EXPLAIN_IDEAS].join('。');
+
+/** 只能在点按的事件处理里调用：iPad 要求第一次朗读发生在点按里 */
+export function startExplain(dispatch: Dispatch, kid: Kid, node: GraphNode): void {
+  if (autoRead(kid)) speak(explainAloud(kid, node));
+  dispatch({ type: 'openOverlay', overlay: { type: 'explain', kid: kid.id, node: node.id } });
+}
