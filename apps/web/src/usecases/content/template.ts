@@ -1,6 +1,6 @@
 // 录入模板：两张要填的表和一张说明。改列名时，导入（plan.ts）跟着变
 import { ALL_BOOKS, bookName, type Graph } from '@kg/core';
-import { FUNCTIONS } from '@kg/templates';
+import { FUNCTIONS, plainFractions } from '@kg/templates';
 import { writeWorkbook, type SheetToWrite } from './xlsx.ts';
 
 export const NODE_SHEET = '知识点';
@@ -84,9 +84,16 @@ export function exportContent(graph: Graph): Uint8Array<ArrayBuffer> {
   const titleOf = (id: string) => graph.byId.get(id)?.title;
   return build(
     graph.nodes.map((node) => [
-      node.title, bookName(node.book), node.requires.map(titleOf).filter(Boolean).join('\n'), node.summary, node.example, node.keyPoints.join('\n'),
+      node.title,
+      bookName(node.book),
+      node.requires.map(titleOf).filter(Boolean).join('\n'),
+      ...[node.summary, node.example, node.keyPoints.join('\n')].map(plainFractions),
     ]),
     graph.nodes.flatMap((node) =>
-      node.questions.map(({ prompt, answer, wrong, hint, vars }) => [node.title, prompt, answer, wrong[0] ?? '', wrong[1] ?? '', wrong[2] ?? '', hint ?? '', vars ?? ''])),
+      node.questions.map(({ prompt, answer, wrong, hint, vars }) => [
+        node.title,
+        ...[prompt, answer, wrong[0] ?? '', wrong[1] ?? '', wrong[2] ?? '', hint ?? ''].map(plainFractions),
+        vars ?? '',
+      ])),
   );
 }

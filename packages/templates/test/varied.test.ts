@@ -1,6 +1,6 @@
 import type { OwnQuestion } from '@kg/core';
 import { describe, expect, it } from 'vitest';
-import { generateQuestions, ownProblem, ownQuestion, similarQuestion, tidyFractions } from '../src/index.ts';
+import { generateQuestions, ownProblem, ownQuestion, plainFractions, similarQuestion, tidyFractions } from '../src/index.ts';
 import { seeded } from './support.ts';
 
 const own = (prompt: string, answer: string, vars = '', wrong: string[] = []): OwnQuestion => ({ prompt, answer, wrong, vars });
@@ -116,4 +116,6 @@ describe('自动配错误答案', () => {
 it('分数写成竖着的样子，日期和已经写好的不动', () => {
   expect(tidyFractions('1/2 + 3/4，[a]/[b]')).toBe('{1/2} + {3/4}，{[a]/[b]}');
   expect(tidyFractions('{1/2} 2026/12/22 元/千克')).toBe('{1/2} 2026/12/22 元/千克');
+  expect(plainFractions('{1/2} + {3/4} = {?/4}')).toBe('1/2 + 3/4 = {?/4}');
+  for (const text of ['第{1/2}1 页', '{1/2}/3', '{a/b}']) expect(tidyFractions(plainFractions(text))).toBe(text);
 });

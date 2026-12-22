@@ -22,6 +22,8 @@ const GAP = 30;
 /** 左边留给册名 */
 const LEFT = 104;
 const EDGE = 46;
+/** 一行最多放几颗星 */
+const PER_ROW = 6;
 
 /** 估算名字的宽度：汉字 15，字母数字 9 */
 export const labelWidth = (text: string): number => [...text].reduce((sum, c) => sum + (c.charCodeAt(0) < 256 ? 9 : 15), 0);
@@ -46,15 +48,18 @@ export function layoutStarMap(graph: Graph, visible: readonly string[]): StarMap
   const nodes = graph.nodes.filter((node) => shown.has(node.id));
   if (nodes.length === 0) return { width: 0, height: 0, stars: new Map(), branches: [], bands: [] };
 
-  // 每颗星在第几行：同一册里，前置在前一行
+  // 每颗星在第几行：同一册里，前置在前一行。一行满了就放到上一行，没写前置的多时不会排成一长条
   const row = new Map<string, number>();
   const bandRows: { grade: number; term: 1 | 2; first: number; last: number }[] = [];
   let depth = 0;
   for (const order of [...new Set(nodes.map((node) => bookOrder(node.book)))]) {
     const own = nodes.filter((node) => bookOrder(node.book) === order);
     let last = depth;
+    const filled = new Map<number, number>();
     for (const node of own) {
-      const r = Math.max(depth, ...node.requires.filter((id) => shown.has(id)).map((id) => row.get(id)! + 1));
+      let r = Math.max(depth, ...node.requires.filter((id) => shown.has(id)).map((id) => row.get(id)! + 1));
+      while ((filled.get(r) ?? 0) >= PER_ROW) r++;
+      filled.set(r, (filled.get(r) ?? 0) + 1);
       row.set(node.id, r);
       last = Math.max(last, r);
     }

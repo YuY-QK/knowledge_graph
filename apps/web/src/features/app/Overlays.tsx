@@ -1,7 +1,14 @@
 import type { Family, Graph } from '@kg/core';
+import { ImportSheet } from '../content/ImportSheet.tsx';
+import { NodeEditor } from '../content/NodeEditor.tsx';
+import { Questions } from '../content/Questions.tsx';
 import { KidProfile } from '../family/KidProfile.tsx';
 import { Learned } from '../family/Learned.tsx';
 import { PinSheet } from '../family/PinSheet.tsx';
+import { Explain } from '../kid/Explain.tsx';
+import { RestoreSheet } from '../parent/Backup.tsx';
+import { ConnectSheet, NoteSheet } from '../parent/Connect.tsx';
+import { EraseSheet } from '../parent/Erase.tsx';
 import { Quiz } from '../quiz/Quiz.tsx';
 import type { AppState, Dispatch } from './state.ts';
 
@@ -30,9 +37,11 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
       return (
         <PinSheet
           key="pin"
-          lock={family.lock}
+          lock={overlay.then === 'change' ? null : family.lock}
+          {...(overlay.then === 'change' && { hint: '设一个新的 4 位密码' })}
           onClose={close}
           onDone={() => {
+            if (overlay.then === 'change') return close();
             if (overlay.then === 'addKid') return dispatch({ type: 'openOverlay', overlay: { type: 'kidProfile' } });
             const kid = kidOf(user?.kid) ?? family.kids[0];
             if (kid) dispatch({ type: 'switchUser', user: { role: 'parent', kid: kid.id, tab: 'todo' } });
@@ -72,6 +81,44 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
         />
       ) : null;
     }
+    case 'explain': {
+      const kid = kidOf(overlay.kid);
+      const node = graph.byId.get(overlay.node);
+      return kid && node ? <Explain key="explain" kid={kid} node={node} onClose={close} /> : null;
+    }
+    case 'import':
+      return <ImportSheet key="import" onClose={close} />;
+    case 'editNode':
+      return (
+        <NodeEditor
+          key={`edit/${overlay.node ?? ''}`}
+          graph={graph}
+          id={overlay.node}
+          book={overlay.book}
+          onClose={close}
+          onSaved={(id) => {
+            close();
+            // 新建的接着出题
+            if (overlay.node === undefined) dispatch({ type: 'openOverlay', overlay: { type: 'questions', node: id } });
+          }}
+        />
+      );
+    case 'questions': {
+      const node = graph.byId.get(overlay.node);
+      return node ? <Questions key={`questions/${node.id}`} node={node} onClose={close} /> : null;
+    }
+    case 'connect': {
+      const node = graph.byId.get(overlay.node);
+      return node ? <ConnectSheet key="connect" node={node} family={family} graph={graph} onClose={close} /> : null;
+    }
+    case 'note': {
+      const node = graph.byId.get(overlay.node);
+      return node ? <NoteSheet key="note" node={node} onClose={close} /> : null;
+    }
+    case 'restore':
+      return <RestoreSheet key="restore" onClose={close} />;
+    case 'erase':
+      return <EraseSheet key="erase" family={family} kid={kidOf(overlay.kid)} onClose={close} />;
     case 'none':
       return null;
   }

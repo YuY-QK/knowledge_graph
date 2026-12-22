@@ -1,8 +1,11 @@
 // 在几种尺寸下把每个弹层和家长页面都打开一遍，查横向滚动、点击区域和按钮名字
+import { readFileSync } from 'node:fs';
 import { chromium, inspect, report } from './lib.mjs';
 import {
   answer, appServer, button, dialog, enterParent, fillKid, nextButton, panel, PIN, prepare, saveLearned, tab, typePin, user,
 } from './app-lib.mjs';
+import { SAMPLE } from '../../apps/web/src/usecases/content/template.ts';
+import { readWorkbook, writeWorkbook } from '../../apps/web/src/usecases/content/xlsx.ts';
 
 const sizes = [
   { width: 1180, height: 820 },
@@ -11,6 +14,125 @@ const sizes = [
   { width: 390, height: 800 },
 ];
 const NODE = '10以内的加减法';
+
+const LONG = '一二三四五六七八九十一二三四五六';
+
+/** 内容页和录入用的弹层 */
+async function contents(page, look) {
+  await tab(page, '内容').click();
+  await look('内容页');
+  await button(panel(page), '导入文档').click();
+  await look('导入：选文件');
+  const [template] = await Promise.all([page.waitForEvent('download'), button(dialog(page), '下载模板').click()]);
+  // 去掉例子标记，就是一份能导入的文档；再留一行有问题的
+  const sheets = await readWorkbook(new Uint8Array(readFileSync(await template.path())));
+  const rows = sheets.slice(1).map(({ name, rows: [head, ...rest] }) => ({
+    name,
+    columns: head.map((title) => ({ title, width: 10 })),
+    rows: [...rest.map((row) => row.map((cell) => cell.replace(SAMPLE, ''))), [LONG, '没有这一册']],
+  }));
+  await dialog(page).locator('input[type="file"]').setInputFiles({
+    name: `${LONG}.xlsx`, mimeType: 'application/octet-stream', buffer: Buffer.from(writeWorkbook(rows)),
+  });
+  await dialog(page).getByRole('heading', { name: '导入前看一看' }).waitFor();
+  for (const one of await dialog(page).locator('summary').all()) await one.click();
+  await look('导入：预览');
+  await button(dialog(page), '导入').click();
+  await dialog(page).getByText('导入好了').waitFor();
+  await look('导入：完成');
+  await button(dialog(page), '撤销这次导入').click();
+  await dialog(page).getByText('已经撤销').waitFor();
+  await button(dialog(page), '关掉').click();
+
+  await button(panel(page), '新建知识点').click();
+  await dialog(page).getByLabel('名字（最多 16 个字）').fill(LONG);
+  await dialog(page).getByLabel('再加一个要先会的').selectOption({ label: NODE });
+  await button(dialog(page), '关闭').click();
+  await look('新建知识点');
+  await button(dialog(page), '接着写').click();
+  await button(dialog(page), '存好').click();
+  await dialog(page).getByRole('heading', { name: `题目 · ${LONG}` }).waitFor();
+  await button(dialog(page), '出一道题').click();
+  await dialog(page).getByLabel('题目', { exact: true }).fill('[a] + [b] = ？'.repeat(3));
+  await dialog(page).getByLabel('正确答案').fill('[a+b]');
+  await dialog(page).getByLabel(/^数字范围/).fill('a=1~9；b=1~9');
+  await dialog(page).getByText('怎么让一道题变成很多道').click();
+  await dialog(page).locator('.samples .right').first().waitFor();
+  await look('出题');
+  await button(dialog(page), '存好').click();
+  await button(dialog(page), '加一个').click();
+  const type = dialog(page).getByLabel('题型', { exact: true });
+  const types = await type.locator('option').evaluateAll((all) => all.map((one) => one.value).filter(Boolean));
+  for (const one of types) {
+    await type.selectOption(one);
+    await look(`自动题型 ${one}`);
+  }
+  await button(dialog(page), '存好').click();
+  await dialog(page).getByText('自动题型（1）').waitFor();
+  await look('题目');
+  await button(dialog(page), '关闭').click();
+  const row = panel(page).locator('.book-list li').filter({ hasText: LONG });
+  await look('有新建知识点的内容页');
+  await row.getByRole('button', { name: /^编辑/ }).click();
+  await dialog(page).getByText('藏起来、').click();
+  await look('编辑知识点');
+  await button(dialog(page), '藏起来').click();
+  await panel(page).getByText('藏起来的（1）').waitFor();
+  await look('有藏起来的内容页');
+}
+
+/** 错题、连线、补充、设置、备份、删除 */
+async function extras(page, look) {
+  await tab(page, '错题').click();
+  await button(panel(page), '记一道错题').click();
+  await panel(page).getByLabel('哪个知识点（学过的）').selectOption({ label: NODE });
+  await panel(page).getByLabel('错成了什么（可以不写）').fill('一'.repeat(60));
+  await button(panel(page), '记下来').click();
+  await panel(page).getByRole('region', { name: '可能的根源' }).waitFor();
+  await look('错题');
+  await button(panel(page), NODE).last().click();
+  await button(panel(page), '连线').click();
+  await dialog(page).getByLabel('和哪个知识点连').selectOption({ label: '9加几' });
+  await look('连线');
+  await button(dialog(page), '连上').click();
+  await button(panel(page), '加补充').click();
+  await look('加补充');
+  await dialog(page).getByRole('textbox').fill(`https://example.com/${'a'.repeat(80)}`);
+  await button(dialog(page), '存好').click();
+  await panel(page).getByRole('link', { name: /example/ }).waitFor();
+  await button(panel(page), `布置讲一讲：${NODE}`).click();
+  await look('有连线和补充的卡片');
+  await tab(page, '设置').click();
+  await look('设置');
+  const [backup] = await Promise.all([page.waitForEvent('download'), button(panel(page), '下载备份').click()]);
+  await button(panel(page), '从备份恢复').click();
+  await dialog(page).locator('input[type="file"]').setInputFiles(await backup.path());
+  await button(dialog(page), '恢复').waitFor();
+  await look('从备份恢复');
+  await button(dialog(page), '关闭').click();
+  await button(panel(page), '清空全部数据').click();
+  await look('清空');
+  await button(dialog(page), '清空全部数据').click();
+  await look('删除前输密码');
+  await button(dialog(page), '关闭').click();
+  await button(dialog(page), '算了').click();
+
+  await user(page, '一二三四五六七八').click();
+  await panel(page).getByRole('button', { name: '开始' }).last().click();
+  await button(dialog(page), '写下来').click();
+  await dialog(page).getByRole('textbox').fill('一'.repeat(60));
+  await look('讲一讲');
+  await button(dialog(page), '交给家长').click();
+  await button(dialog(page), '好的').click();
+  await enterParent(page);
+  await panel(page).getByText('等你评价的讲解（1）').waitFor();
+  await look('有讲解的待办');
+  await button(panel(page), `再练练，重新布置：${NODE}`).click();
+  await panel(page).getByText('等你评价的讲解').waitFor({ state: 'detached' });
+  await user(page, '一二三四五六七八').click();
+  await look('有评价的首页');
+  await enterParent(page);
+}
 
 async function walk(page, look) {
   await look('欢迎页');
@@ -43,6 +165,8 @@ async function walk(page, look) {
   await button(panel(page), NODE).first().click();
   await button(panel(page), '找根源').click();
   await look('家长的卡片');
+  await contents(page, look);
+  await extras(page, look);
   await tab(page, '孩子').click();
   await look('孩子页');
   await button(panel(page), '添加孩子').click();
@@ -53,7 +177,7 @@ async function walk(page, look) {
 
   await user(page, '一二三四五六七八').click();
   await look('孩子首页');
-  await button(panel(page), '开始').click();
+  await button(panel(page), '开始').first().click();
   await look('做题');
   await answer(page, false);
   await look('答错');
@@ -101,7 +225,7 @@ await report('各尺寸检查', async (add) => {
             for (const problem of await page.evaluate(inspect)) fail(`${name}${problem}`);
           });
         } catch (error) {
-          fail(error.message);
+          fail(`${error.message}（${/sizes\.mjs:\d+/.exec(error.stack)?.[0]}）`);
         }
         console.log(`弹层和家长页面 ${where}：${count ? `${count} 个问题` : '通过'}`);
         await context.close();

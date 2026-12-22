@@ -1,11 +1,15 @@
 import { currentTasks, type Family, type Graph, type Kid, type KidView, type Task } from '@kg/core';
-import { Button, Card, TaskRow } from '../../ui/index.ts';
+import { Button, Card, Notice, TaskRow } from '../../ui/index.ts';
+import { waitingExplanations } from '../../usecases/family/explain.ts';
 import { cancel } from '../../usecases/family/parent.ts';
 import { isToday } from '../../usecases/family/store.ts';
 import type { Dispatch } from '../app/state.ts';
 import { describeReason } from '../common/describe.ts';
+import { settings } from '../common/settings.ts';
 import { useSave } from '../common/useSave.tsx';
 import { AssignButton } from './AssignButton.tsx';
+import { backupDue, firstUse } from './Backup.tsx';
+import { ReviewCard } from './Reviews.tsx';
 
 const MAX_REVIEW = 8;
 
@@ -34,12 +38,31 @@ function Row({ task, title }: { task: Task; title: string }) {
 export function Todo({ kid, family, graph, view, dispatch }: Props) {
   const titleOf = (id: string) => graph.byId.get(id)!.title;
   const tasks = currentTasks(family, kid.id, isToday).filter((task) => graph.byId.get(task.node)?.hidden === false);
+  const waiting = waitingExplanations(family, kid.id).filter((one) => graph.byId.has(one.node));
   const all = view.reviewList();
   const review = all.slice(0, MAX_REVIEW);
   const learned = view.visible.some((id) => view.star(id).state !== 'unlearned');
 
   return (
     <>
+      {backupDue(firstUse(family)) && (
+        <Notice>
+          {settings().backupAt ? '超过 30 天没有备份了。' : '还没有下载过备份。'}
+          <Button variant="text" onClick={() => dispatch({ type: 'parentTab', tab: 'settings' })}>
+            去备份
+          </Button>
+        </Notice>
+      )}
+      {waiting.length > 0 && (
+        <>
+          <h3>等你评价的讲解（{waiting.length}）</h3>
+          <div>
+            {waiting.map((one) => (
+              <ReviewCard key={one.id} explanation={one} node={graph.byId.get(one.node)!} />
+            ))}
+          </div>
+        </>
+      )}
       <h3>今天布置的任务（{tasks.length}）</h3>
       {tasks.length === 0 ? (
         <p class="muted">还没有布置。</p>
@@ -67,7 +90,10 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
               }
             >
               <p>{item.reasons.map((reason) => describeReason(reason, titleOf)).join('，')}</p>
-              <AssignButton kid={kid.id} node={graph.byId.get(item.id)!} family={family} />
+              <div class="row">
+                <AssignButton kid={kid.id} node={graph.byId.get(item.id)!} family={family} kind="quiz" />
+                <AssignButton kid={kid.id} node={graph.byId.get(item.id)!} family={family} kind="explain" />
+              </div>
             </Card>
           ))}
           {all.length > review.length && (

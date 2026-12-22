@@ -4,6 +4,8 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
+// 没有这个，下载的中文文件名读不出来
+process.env.LC_ALL ??= 'C.UTF-8';
 export const { chromium } = createRequire(import.meta.url)('playwright');
 export const root = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -79,7 +81,9 @@ export async function report(name, run) {
   try {
     await run((problem) => problems.push(problem));
   } catch (error) {
-    problems.push(error.message);
+    // 带上是脚本哪一行停下的
+    const line = /e2e\/(?!lib|app-lib)[\w-]+\.mjs:\d+/.exec(error.stack ?? '')?.[0];
+    problems.push(`${error.message}${line ? `（${line}）` : ''}`);
   }
   for (const problem of problems) console.error(problem);
   console.log(problems.length ? `${name}发现 ${problems.length} 个问题` : `${name}通过`);

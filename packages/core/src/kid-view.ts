@@ -62,8 +62,11 @@ export function scopeGrade(graph: Graph, grade: number): number {
 export function mapNodes(graph: Graph, visible: readonly string[], book: number): string[] {
   const found = new Set(visible);
   const picked = graph.nodes.filter((node) => bookOrder(node.book) === book);
+  const walked = new Set<string>();
   const add = (id: string) => {
-    if (graph.byId.get(id)?.hidden === false) found.add(id);
+    if (walked.has(id)) return;
+    walked.add(id);
+    found.add(id);
     graph.byId.get(id)!.requires.forEach(add);
   };
   picked.forEach((node) => add(node.id));

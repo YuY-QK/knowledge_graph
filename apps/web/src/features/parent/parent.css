@@ -8,3 +8,15 @@
 .parent > .btn.wide { margin-top: var(--s3); }
 .parent .small-link { margin-top: var(--s3); color: var(--muted); }
 .parent .opts + .note, .parent .muted + .note { margin-top: var(--s3); }
+.parent > .tabs button { padding: 0 2px; }
+.parent .stack { display: grid; gap: var(--s2); margin-top: var(--s2); }
+.parent .told { margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r1); background: var(--paper); overflow-wrap: anywhere; }
+.parent .card > .tag, .parent .card p .tag { background: var(--paper); }
+.parent .card .roots { margin: var(--s3) 0 0; padding: 0; list-style: none; }
+.parent .roots li { margin-bottom: var(--s2); padding: var(--s3); border-radius: var(--r2); background: var(--paper); }
+.parent .roots .btn.soft { background: var(--soft); }
+.just-added { margin-top: var(--s3); padding: var(--s3); border-radius: var(--r2); background: var(--star-soft); }
+.just-added h3 { margin-top: 0; }
+.just-added .roots { margin: 0; padding: 0; list-style: none; }
+.add-mistake .opts { margin-bottom: var(--s3); }
+.edit .erase-row { margin-top: var(--s4); }

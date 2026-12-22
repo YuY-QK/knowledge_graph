@@ -2,7 +2,10 @@ import type { Family, Graph, Kid, KidView } from '@kg/core';
 import type { ComponentChildren } from 'preact';
 import { OptionGroup, Tabs } from '../../ui/index.ts';
 import type { Dispatch, ParentTab } from '../app/state.ts';
+import { ContentTab } from '../content/ContentTab.tsx';
 import { Kids } from './Kids.tsx';
+import { Mistakes } from './Mistakes.tsx';
+import { SettingsTab } from './SettingsTab.tsx';
 import { Todo } from './Todo.tsx';
 import './parent.css';
 
@@ -12,13 +15,15 @@ interface Props {
   graph: Graph;
   view: KidView;
   tab: ParentTab;
+  /** 从哪个知识点来记错题 */
+  about: string | null;
   dispatch: Dispatch;
   /** 打开着的知识卡片；没有就显示当前标签页 */
   card: ComponentChildren;
 }
 
 /** 家长模式的面板：上面选看哪个孩子和标签页 */
-export function ParentPanel({ kid, family, graph, view, tab, dispatch, card }: Props) {
+export function ParentPanel({ kid, family, graph, view, tab, about, dispatch, card }: Props) {
   return (
     <div class="parent">
       <OptionGroup
@@ -33,15 +38,20 @@ export function ParentPanel({ kid, family, graph, view, tab, dispatch, card }: P
         onChange={(next) => dispatch({ type: 'parentTab', tab: next })}
         tabs={[
           { value: 'todo', label: '待办' },
+          { value: 'mistakes', label: '错题' },
+          { value: 'content', label: '内容' },
           { value: 'kids', label: '孩子' },
+          { value: 'settings', label: '设置' },
         ]}
       />
       {card ??
-        (tab === 'todo' ? (
-          <Todo key={kid.id} kid={kid} family={family} graph={graph} view={view} dispatch={dispatch} />
-        ) : (
-          <Kids family={family} graph={graph} dispatch={dispatch} />
-        ))}
+        {
+          todo: () => <Todo key={kid.id} kid={kid} family={family} graph={graph} view={view} dispatch={dispatch} />,
+          mistakes: () => <Mistakes key={`${kid.id}/${about}`} kid={kid} family={family} graph={graph} view={view} about={about} dispatch={dispatch} />,
+          content: () => <ContentTab kid={kid} graph={graph} dispatch={dispatch} />,
+          kids: () => <Kids family={family} graph={graph} dispatch={dispatch} />,
+          settings: () => <SettingsTab family={family} dispatch={dispatch} />,
+        }[tab]()}
     </div>
   );
 }

@@ -243,7 +243,7 @@ async function secondKid(page, expect) {
   expect(at.y > map.y && at.y + at.height < map.y + map.height, '切到孩子时，星图应该对准有任务的星星');
   await enterParent(page);
   await button(panel(page), '撤回：异分母分数加减法').click();
-  await tab(page, '孩子').click();
+  await tab(page, '设置').click();
 
   // 设置：关掉自动读题
   await button(panel(page).getByRole('group', { name: '一、二年级自动读题' }), '关').click();

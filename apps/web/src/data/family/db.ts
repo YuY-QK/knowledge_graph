@@ -85,6 +85,17 @@ export async function writeChanges(changes: readonly Change[], stamp: Stamp): Pr
   return saved;
 }
 
+/** 整条写进去，一次全成或全不成；从备份恢复时用 */
+export async function putRecords(list: readonly LocalRecord[]): Promise<void> {
+  await transact([RECORDS, OUTBOX], 'readwrite', async (tx) => {
+    for (const record of list) {
+      tx.objectStore(RECORDS).put(record);
+      tx.objectStore(OUTBOX).put({ type: record.type, id: record.id });
+    }
+  });
+  channel?.postMessage('changed');
+}
+
 /** 别的窗口改了数据 */
 export function onOtherWindowChange(listener: () => void): void {
   channel?.addEventListener('message', listener);

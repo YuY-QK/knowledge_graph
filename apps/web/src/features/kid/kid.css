@@ -31,3 +31,17 @@
 .node-card .roots li { margin-bottom: var(--s2); padding: var(--s3); border-radius: var(--r2); background: var(--soft); }
 .roots p { margin: var(--s2) 0 0; }
 .roots .path { color: var(--muted); font-size: var(--f1); }
+.explain > * { margin: 0 0 var(--s3); }
+.explain ul { padding-left: 1.4em; }
+.explain .sheet-foot { margin: 0 calc(-1 * var(--s4)) calc(-1 * var(--s5)); }
+.reviews { display: grid; gap: var(--s2); margin-bottom: var(--s3); }
+.reviews .note + .note { margin: 0; }
+.node-card .notes { padding: 0; list-style: none; }
+.notes a { color: var(--primary); overflow-wrap: anywhere; }
+.notes li { margin-bottom: var(--s2); padding: var(--s3); border-radius: var(--r2); background: var(--soft); }
+.notes .btn { margin-top: var(--s2); }
+.links { display: grid; gap: var(--s2); }
+.links > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+.links p { flex-basis: 100%; margin: 0; color: var(--muted); }
+.actions.pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.actions.pairs > .note { grid-column: 1 / -1; }

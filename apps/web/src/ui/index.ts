@@ -17,3 +17,4 @@ export { Dots, type SlotResult } from './Dots.tsx';
 export { starPath } from './star.ts';
 export { PinPad } from './PinPad.tsx';
 export { Tabs } from './Tabs.tsx';
+export { ConfirmButton } from './ConfirmButton.tsx';

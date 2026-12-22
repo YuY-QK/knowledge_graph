@@ -21,6 +21,8 @@ interface Counts {
 export interface ImportPlan {
   nodes: Counts;
   questions: Counts;
+  /** 新加的和更新的知识点名字 */
+  titles: { added: string[]; updated: string[] };
   /** 这几行有错，不会导入 */
   errors: RowMessage[];
   /** 会导入，但有要留意的地方 */
@@ -79,7 +81,7 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
   const find = (name: string) => sheets.find((sheet) => plain(sheet.name) === name) ?? sheets.find((sheet) => sheet.name.includes(name));
   const [nodeSheet, questionSheet] = [find(NODE_SHEET), find(QUESTION_SHEET)];
   if (!nodeSheet && !questionSheet) throw new BadWorkbook(`找不到“${NODE_SHEET}”或“${QUESTION_SHEET}”这两张表，请用模板填写`);
-  const plan: ImportPlan = { nodes: newCounts(), questions: newCounts(), errors: [], warnings: [], extra: [], changes: [], undo: [] };
+  const plan: ImportPlan = { nodes: newCounts(), questions: newCounts(), titles: { added: [], updated: [] }, errors: [], warnings: [], extra: [], changes: [], undo: [] };
   const { errors, warnings, changes, undo } = plan;
 
   // ---- 知识点 ----
@@ -183,7 +185,9 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
     if (before?.hidden) [changed['hidden'], old['hidden']] = [false, true];
     // 只是先后变了，不算“更新”
     const real = Object.keys(changed).some((key) => key !== 'order');
-    plan.nodes[before ? (real ? 'updated' : 'same') : 'added'] += 1;
+    const kind = before ? (real ? 'updated' : 'same') : 'added';
+    plan.nodes[kind] += 1;
+    if (kind !== 'same') plan.titles[kind].push(fields.title!);
     if (Object.keys(changed).length === 0) continue;
     changes.push({ type: 'node', id, kid: null, fields: changed });
     undo.push(before ? { type: 'node', id, kid: null, fields: old } : { type: 'node', id, kid: null, deleted: true });

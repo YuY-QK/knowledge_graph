@@ -25,7 +25,7 @@ export { ALL_BOOKS, bookList, bookName, currentBook, gradeName, MAX_GRADE, nextB
 export { applyChange, mergeRecords, type Change, type LocalRecord } from './changes.ts';
 export {
   deleteNode, hideNode, lastOrder, linkProblem, MAX_TITLE, placeProblem, removeLink, removeNote, removeQuestion, restoreNode, same,
-  saveLink, saveNode, saveNote, saveQuestion, titleProblem, type LinkInput, type NodeInput,
+  saveLink, saveNode, saveNote, saveQuestion, saveQuizzes, titleProblem, type LinkInput, type NodeInput,
 } from './edit.ts';
 export {
   currentTasks,

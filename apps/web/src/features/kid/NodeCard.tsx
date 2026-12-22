@@ -1,11 +1,14 @@
 import { bookOrder, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { Button, Figure, Icon, NodeChip, RichText } from '../../ui/index.ts';
+import { Button, ConfirmButton, Figure, Icon, NodeChip, RichText } from '../../ui/index.ts';
+import { waitingExplanations } from '../../usecases/family/explain.ts';
+import { disconnect, dropNote } from '../../usecases/family/parent.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
-import { bookName, describeStar, SOURCE_NAME } from '../common/describe.ts';
+import { bookName, describeStar, LINK_NAME, SOURCE_NAME } from '../common/describe.ts';
+import { useSave } from '../common/useSave.tsx';
 import { startQuiz } from '../quiz/start.ts';
 import { Roots } from './Roots.tsx';
 import './kid.css';
@@ -27,6 +30,23 @@ interface Props {
   rootActions?: (node: string) => ComponentChildren;
 }
 
+/** 补充里 https 开头的网址可以点开 */
+function LinkedText({ text }: { text: string }) {
+  return (
+    <span class="rich">
+      {text.split(/(https:\/\/[^\s，。；）]+)/).map((part, i) =>
+        i % 2 ? (
+          <a key={i} href={part} target="_blank" rel="noopener noreferrer">
+            {part}
+          </a>
+        ) : (
+          part
+        ),
+      )}
+    </span>
+  );
+}
+
 export function NodeCard({ kid, family, graph, view, shown, next, node, showRoots, dispatch, actions, rootActions }: Props) {
   const star = view.star(node.id);
   const status = describeStar(star, { canQuiz: hasQuiz(node), pass: family.rules.pass, mistakes: view.openMistakes(node.id) });
@@ -34,6 +54,14 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, showRoot
   const open = (id: string) => dispatch({ type: 'openNode', node: id });
   const before = node.requires.filter((id) => shown.includes(id));
   const after = shown.filter((id) => graph.byId.get(id)!.requires.includes(node.id));
+  const related = family.links.flatMap((link) => {
+    const other = link.from === node.id ? link.to : link.to === node.id ? link.from : null;
+    return other !== null && graph.byId.get(other)?.hidden === false ? [{ link, other }] : [];
+  });
+  const notes = family.notes.filter((note) => note.node === node.id);
+  const waiting = waitingExplanations(family, kid.id, node.id).length > 0;
+  const editing = useSave();
+  const explain = () => dispatch({ type: 'openOverlay', overlay: { type: 'explain', kid: kid.id, node: node.id } });
   const heading = useRef<HTMLHeadingElement>(null);
 
   // 从卡片里跳到别的知识点时，回到卡片开头
@@ -65,7 +93,15 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, showRoot
         {label}
       </Button>
     );
-    if (!hasQuiz(node)) return star.state === 'unlearned' ? <p>这里还没有题目。学会了，请家长来标记。</p> : null;
+    if (!hasQuiz(node)) {
+      // 没有题的，讲明白了也能点亮
+      if (star.state === 'lit' || waiting) return null;
+      return (
+        <Button variant="star" wide onClick={explain}>
+          讲给家长听，点亮它
+        </Button>
+      );
+    }
     if (star.state === 'unlearned') return quiz('我学会了，来点亮', 'star');
     if (star.state === 'ready') return quiz('做题，点亮它', 'star');
     if (star.state === 'dim') return quiz('做题，重新点亮', 'star');
@@ -136,14 +172,68 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, showRoot
           </ul>
         </section>
       )}
-      {actions === undefined && star.state !== 'unlearned' && (
-        <div class="actions">
-          <Button variant="soft" wide aria-expanded={showRoots} onClick={() => dispatch({ type: 'toggleRoots', node: node.id })}>
-            {showRoots ? '收起根源' : '找找根源'}
-          </Button>
+      {related.length > 0 && (
+        <section>
+          <h3>有关系的知识点</h3>
+          <div class="links">
+            {related.map(({ link, other }) => (
+              <div key={link.id}>
+                <span>{LINK_NAME[link.kind]}</span>
+                <NodeChip
+                  state={view.star(other).state}
+                  label={graph.byId.get(other)!.title}
+                  onClick={() => dispatch({ type: 'openNode', node: other, book: bookOrder(graph.byId.get(other)!.book) })}
+                />
+                {actions !== undefined && (
+                  <ConfirmButton aria-label={`断开：${graph.byId.get(other)!.title}`} confirm="再点一次就断开" disabled={editing.busy} onConfirm={() => void editing.run(() => disconnect(link))}>
+                    断开
+                  </ConfirmButton>
+                )}
+                {link.text && <p>{link.text}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {notes.length > 0 && (
+        <section>
+          <h3>补充</h3>
+          <ul class="notes">
+            {notes.map((note) => (
+              <li key={note.id}>
+                <LinkedText text={note.text} />
+                {actions !== undefined && (
+                  <div>
+                    <ConfirmButton variant="text" confirm="再点一次就删除" disabled={editing.busy} onConfirm={() => void editing.run(() => dropNote(note.id))}>
+                      删除这条补充
+                    </ConfirmButton>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {editing.error}
+      {actions === undefined && (
+        <div class="actions pairs">
+          {waiting ? (
+            <p>已经讲过了，等家长评价</p>
+          ) : (
+            hasQuiz(node) && (
+              <Button variant="soft" onClick={explain}>
+                讲一讲
+              </Button>
+            )
+          )}
+          {star.state !== 'unlearned' && (
+            <Button variant="soft" aria-expanded={showRoots} onClick={() => dispatch({ type: 'toggleRoots', node: node.id })}>
+              {showRoots ? '收起根源' : '找找根源'}
+            </Button>
+          )}
         </div>
       )}
-      {actions !== undefined && <div class="actions">{actions}</div>}
+      {actions !== undefined && <div class="actions pairs">{actions}</div>}
       {showRoots && <Roots node={node.id} graph={graph} view={view} onOpen={open} {...(rootActions && { actions: rootActions })} />}
       {actions === undefined && <div class="actions main">{main()}</div>}
     </article>

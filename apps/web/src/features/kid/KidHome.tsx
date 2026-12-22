@@ -2,7 +2,8 @@ import {
   bookOrder, currentTasks, nextBook, nextStar, scopeGrade, type BookProgress, type Family, type Graph, type GraphNode, type Kid, type KidView,
 } from '@kg/core';
 import { useEffect } from 'preact/hooks';
-import { Button, Icon, Notice, STATE_LABEL, StateIcon, TaskRow, type StateName } from '../../ui/index.ts';
+import { Button, Icon, Notice, RichText, STATE_LABEL, StateIcon, TaskRow, type StateName } from '../../ui/index.ts';
+import { recentReviews } from '../../usecases/family/explain.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
 import { isToday } from '../../usecases/family/store.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
@@ -41,6 +42,7 @@ function mostFaded(graph: Graph, view: KidView): GraphNode | undefined {
 
 export function KidHome({ kid, family, graph, view, books, book, dispatch }: Props) {
   const tasks = currentTasks(family, kid.id, isToday).filter((task) => graph.byId.get(task.node)?.hidden === false);
+  const reviews = recentReviews(family, kid.id).filter((one) => graph.byId.has(one.node));
   const left = tasks.filter((task) => task.doneAt === null).length;
   const headline = tasks.length === 0 ? (book.finished ? '真棒' : '来点亮星星吧') : left > 0 ? `还有 ${left} 个任务` : '今天的任务都做完啦';
   const faded = mostFaded(graph, view);
@@ -91,16 +93,36 @@ export function KidHome({ kid, family, graph, view, books, book, dispatch }: Pro
           听一听
         </Button>
       )}
+      {reviews.length > 0 && (
+        <div class="reviews">
+          {reviews.map((one) => {
+            const title = graph.byId.get(one.node)!.title;
+            const missed = one.checks.filter((check) => !check.ok);
+            return one.status === 'clear' ? (
+              <Notice key={one.id} tone="good" title={`「${title}」讲得真明白！`}>
+                星星亮起来了。
+              </Notice>
+            ) : (
+              <Notice key={one.id} title={`「${title}」再练练，再讲一次`}>
+                {missed.length > 0 && <RichText text={`想一想：${missed.map((check) => check.text).join('；')}`} />}
+              </Notice>
+            );
+          })}
+        </div>
+      )}
       {tasks.length > 0 && (
         <div>
           {tasks.map((task) => (
             <TaskRow key={task.id} kind={task.kind} title={graph.byId.get(task.node)!.title} done={task.doneAt !== null}>
-              {/* 讲一讲 M2 再做，先不给入口 */}
-              {task.kind === 'quiz' && (
-                <Button onClick={() => startQuiz(dispatch, kid, family, graph.byId.get(task.node)!)}>
-                  开始
-                </Button>
-              )}
+              <Button
+                onClick={() =>
+                  task.kind === 'quiz'
+                    ? startQuiz(dispatch, kid, family, graph.byId.get(task.node)!)
+                    : dispatch({ type: 'openOverlay', overlay: { type: 'explain', kid: kid.id, node: task.node } })
+                }
+              >
+                开始
+              </Button>
             </TaskRow>
           ))}
         </div>
@@ -122,9 +144,9 @@ export function KidHome({ kid, family, graph, view, books, book, dispatch }: Pro
         ) : (
           <Notice tone="good">后面的内容还没加进来，先把变暗的星星复习一下吧。</Notice>
         ))}
-      {shownGrade !== kid.grade && (
+      {(shownGrade !== kid.grade || graph.nodes.length === 0) && (
         <Notice>
-          {gradeName(kid.grade)}的知识点还没加进来，先显示到{gradeName(shownGrade)}。
+          {graph.nodes.length === 0 ? '还没有知识点，请家长在“内容”里加。' : `${gradeName(kid.grade)}的知识点还没加进来，先显示到${gradeName(shownGrade)}。`}
         </Notice>
       )}
       <ul class="legend" aria-label="图例">

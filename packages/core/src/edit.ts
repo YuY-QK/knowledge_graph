@@ -1,7 +1,7 @@
 // 家长改内容：知识点、自己出的题、连线、补充
 import type { ActionContext } from './actions.ts';
 import type { Change } from './changes.ts';
-import type { NodeDoc, OwnQuestion } from './content.ts';
+import type { NodeDoc, OwnQuestion, QuizSpec } from './content.ts';
 import type { Family, Link, LinkKind } from './family.ts';
 import { bookOrder, requireProblem, type Graph, type GraphNode } from './graph.ts';
 import type { Json } from './records.ts';
@@ -60,6 +60,11 @@ export function saveNode({ newId }: ActionContext, graph: Graph, input: { id?: s
   }
   return { id, changes: Object.keys(fields).length ? [{ type: 'node', id, kid: null, fields }] : [] };
 }
+
+/** 只换自动题型，别的不动 */
+export const saveQuizzes = (node: GraphNode, quizzes: QuizSpec[]): Change[] => [
+  { type: 'node', id: node.id, kid: null, fields: { quizzes: node.original && same(quizzes, node.original.quizzes) ? null : (quizzes as unknown as Json) } },
+];
 
 /** 藏起来以后，要先会它的那些会自动接到上一层；放回来就恢复 */
 export const hideNode = (id: string, hidden: boolean): Change[] => [{ type: 'node', id, kid: null, fields: { hidden } }];

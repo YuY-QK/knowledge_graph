@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { requestPersist } from '../../usecases/check/device.ts';
 import { familyState, onFamilyChange, startFamily, type FamilyState } from '../../usecases/family/store.ts';
 
 /** 读全家数据，数据变了重新渲染 */
@@ -8,6 +9,8 @@ export function useFamily(): FamilyState {
     const read = () => setState(familyState());
     const stop = onFamilyChange(read);
     void startFamily().then(read);
+    // 学习记录只存在这台设备上，请系统别自动清掉
+    void requestPersist();
     return stop;
   }, []);
   return state;

@@ -1,0 +1,90 @@
+import type { Family, Rules } from '@kg/core';
+import { useState } from 'preact/hooks';
+import { Button, Notice, OptionGroup } from '../../ui/index.ts';
+import { storeRule } from '../../usecases/family/parent.ts';
+import { speechSupported } from '../../usecases/speech.ts';
+import type { Dispatch } from '../app/state.ts';
+import { changeSettings, settings } from '../common/settings.ts';
+import { useSave } from '../common/useSave.tsx';
+import { BackupSection, firstUse } from './Backup.tsx';
+
+/** 家长 · 设置 */
+export function SettingsTab({ family, dispatch }: { family: Family; dispatch: Dispatch }) {
+  return (
+    <>
+      <RulesSection rules={family.rules} />
+      <Reading />
+      <h3>备份</h3>
+      <BackupSection since={firstUse(family)} dispatch={dispatch} />
+      <h3>其他</h3>
+      <div class="stack">
+        <Button variant="soft" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'pin', then: 'change' } })}>
+          改 4 位密码
+        </Button>
+        <Button variant="soft" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'erase' } })}>
+          清空全部数据
+        </Button>
+        <a class="small-link" href="#/check">
+          设备测试
+        </a>
+      </div>
+    </>
+  );
+}
+
+function RulesSection({ rules }: { rules: Rules }) {
+  const save = useSave();
+  const group = <K extends keyof Rules>(key: K, label: string, options: { value: Rules[K]; label: string }[]) => (
+    <>
+      <p class="label">{label}</p>
+      <OptionGroup
+        label={label}
+        value={String(rules[key])}
+        onChange={(value) => void save.run(() => storeRule(key, options.find((option) => String(option.value) === value)!.value))}
+        options={options.map((option) => ({ value: String(option.value), label: option.label }))}
+      />
+    </>
+  );
+  return (
+    <>
+      <h3>学习规则</h3>
+      {group('quizCount', '每次做几道题', [3, 5, 8].map((count) => ({ value: count as Rules['quizCount'], label: `${count} 道` })))}
+      {group('pass', '怎样算点亮', [
+        { value: 'all', label: '都做对' },
+        { value: 'one', label: '最多错 1 道' },
+      ])}
+      {group('pace', '多久变暗', [
+        { value: 'fast', label: '快' },
+        { value: 'std', label: '标准' },
+        { value: 'slow', label: '慢' },
+      ])}
+      <p class="muted">变暗得越快，复习越勤。已经亮着的星星也按新的算。所有孩子共用。</p>
+      {save.error}
+    </>
+  );
+}
+
+function Reading() {
+  const [autoRead, setAutoRead] = useState(settings().autoRead);
+  const save = useSave();
+  const change = async (value: 'on' | 'off') => {
+    if (await save.run(() => changeSettings({ autoRead: value === 'on' }))) setAutoRead(value === 'on');
+  };
+  return (
+    <>
+      <h3>这台设备</h3>
+      <p class="label">一、二年级自动读题</p>
+      <OptionGroup
+        label="一、二年级自动读题"
+        value={autoRead ? 'on' : 'off'}
+        onChange={(value) => void change(value)}
+        options={[
+          { value: 'on', label: '开' },
+          { value: 'off', label: '关' },
+        ]}
+      />
+      {!speechSupported() && <Notice>这台设备没有朗读声音，读题按钮不会显示。</Notice>}
+      {save.error}
+    </>
+  );
+}

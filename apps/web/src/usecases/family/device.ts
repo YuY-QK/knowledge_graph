@@ -6,6 +6,8 @@ export interface DeviceSettings {
   lastKid?: string;
   /** 一、二年级自动读题 */
   autoRead: boolean;
+  /** 上次下载备份的时间 */
+  backupAt?: number;
 }
 
 export const loadDeviceSettings = async (): Promise<DeviceSettings> => ({ autoRead: true, ...(await getMeta<Partial<DeviceSettings>>('settings')) });

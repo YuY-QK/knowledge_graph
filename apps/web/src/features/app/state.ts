@@ -1,10 +1,11 @@
 // 界面状态：谁在用、面板显示什么、弹层开着哪个。业务数据不放这里，都从 usecases 读
+import type { Book } from '@kg/core';
 import type { QuizSet } from '@kg/templates';
 
-export type ParentTab = 'todo' | 'kids';
+export type ParentTab = 'todo' | 'mistakes' | 'content' | 'kids' | 'settings';
 
-/** 现在是谁在用。家长的 kid 是正在看哪个孩子 */
-export type User = { role: 'kid'; kid: string } | { role: 'parent'; kid: string; tab: ParentTab };
+/** 现在是谁在用。家长的 kid 是正在看哪个孩子；about 是从哪个知识点来记错题的 */
+export type User = { role: 'kid'; kid: string } | { role: 'parent'; kid: string; tab: ParentTab; about?: string };
 
 export type Panel = { view: 'home' } | { view: 'node'; node: string };
 
@@ -12,12 +13,23 @@ export type Overlay =
   | { type: 'none' }
   /** set 是打开弹层的那次点按里出好的题 */
   | { type: 'quiz'; kid: string; node: string; set: QuizSet }
-  /** 家长密码。then 是通过以后去哪 */
-  | { type: 'pin'; then: 'parent' | 'addKid' }
+  /** 家长密码。then 是通过以后去哪；change 是换一个新密码 */
+  | { type: 'pin'; then: 'parent' | 'addKid' | 'change' }
   /** 不带 kid 是新添加 */
   | { type: 'kidProfile'; kid?: string }
   /** 勾选学到哪了。guess：低年级的先勾上 */
-  | { type: 'learned'; kid: string; guess: boolean };
+  | { type: 'learned'; kid: string; guess: boolean }
+  /** 孩子讲一讲 */
+  | { type: 'explain'; kid: string; node: string }
+  | { type: 'import' }
+  /** 不带 node 是新建；book 是先选好的那一册 */
+  | { type: 'editNode'; node?: string; book: Book }
+  | { type: 'questions'; node: string }
+  | { type: 'connect'; node: string }
+  | { type: 'note'; node: string }
+  | { type: 'restore' }
+  /** 不带 kid 是清空全部 */
+  | { type: 'erase'; kid?: string };
 
 export interface AppState {
   user: User | null;
@@ -39,7 +51,7 @@ export type Action =
   | { type: 'switchUser'; user: User }
   /** 家长换一个孩子看；孩子身份时不起作用 */
   | { type: 'viewKid'; kid: string }
-  | { type: 'parentTab'; tab: ParentTab }
+  | { type: 'parentTab'; tab: ParentTab; about?: string }
   /** book：知识点可能不在现在的星图上时，换到它那一册 */
   | { type: 'openNode'; node: string; book?: number }
   /** 换一册看 */
@@ -73,7 +85,12 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, user: { ...state.user, kid: action.kid }, panel: { view: 'home' }, rootsOf: null, justLit: null, book: null };
     case 'parentTab':
       if (state.user?.role !== 'parent') return state;
-      return { ...state, user: { ...state.user, tab: action.tab }, panel: { view: 'home' }, rootsOf: null };
+      return {
+        ...state,
+        user: { role: 'parent', kid: state.user.kid, tab: action.tab, ...(action.about && { about: action.about }) },
+        panel: { view: 'home' },
+        rootsOf: null,
+      };
     case 'openNode': {
       const rootsOf = state.rootsOf === action.node ? state.rootsOf : null;
       return { ...state, panel: { view: 'node', node: action.node }, rootsOf, book: action.book ?? state.book, mapOnly: false };

@@ -7,12 +7,14 @@ import './family.css';
 interface Props {
   /** 还没设过密码时是 null */
   lock: Lock | null;
+  /** 代替第一句说明 */
+  hint?: string;
   onDone: () => void;
   onClose: () => void;
 }
 
 /** 家长锁：没设过就设（输两次），设过就输入 */
-export function PinSheet({ lock: given, onDone, onClose }: Props) {
+export function PinSheet({ lock: given, hint, onDone, onClose }: Props) {
   // 打开时定下是设还是输：密码一存好 given 就变了，不能跟着变
   const [lock] = useState(given);
   const [value, setValue] = useState('');
@@ -89,9 +91,9 @@ export function PinSheet({ lock: given, onDone, onClose }: Props) {
     <Sheet title={title} closeOnBackdrop={value === '' && first === null} onClose={onClose}>
       <p class="pin-hint">
         {lock
-          ? '输入 4 位密码'
+          ? (hint ?? '输入 4 位密码')
           : first === null
-            ? '第一次用，先设一个 4 位密码。它只防孩子误点，别用银行卡之类的重要密码。'
+            ? (hint ?? '第一次用，先设一个 4 位密码。它只防孩子误点，别用银行卡之类的重要密码。')
             : '再输一次刚才的 4 位密码'}
       </p>
       <div class="pin-message" aria-live="polite">

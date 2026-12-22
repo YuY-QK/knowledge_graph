@@ -5,7 +5,8 @@ import { isToday } from '../../usecases/family/store.ts';
 import { bookName } from '../common/describe.ts';
 import type { Dispatch } from '../app/state.ts';
 import { Books } from './Books.tsx';
-import { Branches } from './Branches.tsx';
+import { Branches, Links } from './Branches.tsx';
+import { waitingExplanations } from '../../usecases/family/explain.ts';
 import { Sky } from './Sky.tsx';
 import { Star } from './Star.tsx';
 import { useViewport } from './useViewport.ts';
@@ -40,6 +41,7 @@ interface Props {
 
 export function StarMap({ kid, visit, layout, graph, view, shown, books, book, next, picked, family, selected, paths, justLit, mapOnly, dispatch }: Props) {
   const tasks = new Set(currentTasks(family, kid, isToday).filter((task) => task.doneAt === null).map((task) => task.node));
+  const told = new Set(waitingExplanations(family, kid).map((one) => one.node));
   // 有任务先看任务，没有就看下一颗；整册都点亮了，看最上面那颗
   const task = picked ? undefined : [...tasks].find((id) => layout.stars.has(id));
   const target = task ?? next ?? book.nodes.at(-1)?.id ?? shown[0];
@@ -83,6 +85,7 @@ export function StarMap({ kid, visit, layout, graph, view, shown, books, book, n
               </text>
             </g>
           ))}
+          <Links links={family.links} stars={layout.stars} />
           <Branches branches={layout.branches} lit={lit} path={branchPath} justLit={justLit} />
           {shown.map((id) => {
             const at = layout.stars.get(id)!;
@@ -96,6 +99,7 @@ export function StarMap({ kid, visit, layout, graph, view, shown, books, book, n
                 task={tasks.has(id)}
                 next={tasks.size === 0 && next === id}
                 mistakes={view.openMistakes(id)}
+                told={told.has(id)}
                 selected={selected === id}
                 onPath={onPath.has(id)}
                 justLit={justLit === id}

@@ -41,6 +41,8 @@ export function Sheet({ title, onClose, closeOnBackdrop = true, children }: Prop
         onClose();
       }}
       onCancel={(event) => {
+        // 选文件时点取消也会传到这里，那不是要关弹层
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         onClose();
       }}

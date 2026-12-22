@@ -116,7 +116,7 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
       dispatch={dispatch}
       {...(parent && {
         actions: <CardActions kid={kid} family={family} view={view} node={node} showRoots={showRoots} dispatch={dispatch} />,
-        rootActions: (root: string) => <AssignButton kid={kid.id} node={graph.byId.get(root)!} family={family} />,
+        rootActions: (root: string) => <AssignButton kid={kid.id} node={graph.byId.get(root)!} family={family} kind="quiz" />,
       })}
     />
   );
@@ -146,7 +146,7 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
       </div>
       <section class="panel" aria-label="内容">
         {parent ? (
-          <ParentPanel kid={kid} family={family} graph={graph} view={view} tab={parent.tab} dispatch={dispatch} card={card} />
+          <ParentPanel kid={kid} family={family} graph={graph} view={view} tab={parent.tab} about={parent.about ?? null} dispatch={dispatch} card={card} />
         ) : (
           (card ?? <KidHome key={kid.id} kid={kid} family={family} graph={graph} view={view} books={books} book={book} dispatch={dispatch} />)
         )}

@@ -42,6 +42,12 @@ export function ownQuestion(own: OwnQuestion, random: Random): Question {
   return { prompt: own.prompt.trim(), options: shuffle(random, options) };
 }
 
+/** 反过来：编辑和导出时写成 1/2，好认。换回去会不一样的，保留原样 */
+export function plainFractions(text: string): string {
+  const plain = text.replace(/\{([^{}/?]+)\/([^{}/?]+)\}/g, '$1/$2');
+  return tidyFractions(plain) === text ? plain : text;
+}
+
 /** 1/2 写成竖着的分数 {1/2}，[a]/[b] 也一样。已经写好的、日期这样连着几个斜杠的不动 */
 export const tidyFractions = (text: string): string =>
   // 不用“往前看”的正则写法：旧版 Safari 不认，会整个打不开

@@ -1,5 +1,7 @@
+import type { ComponentChildren } from 'preact';
+
 interface Props {
-  label: string;
+  label: ComponentChildren;
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
@@ -14,7 +16,7 @@ export function Checkbox({ label, checked, onChange, disabled }: Props) {
         disabled={disabled}
         onChange={(event) => onChange(event.currentTarget.checked)}
       />
-      {label}
+      <span>{label}</span>
     </label>
   );
 }

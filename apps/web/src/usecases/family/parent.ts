@@ -1,4 +1,7 @@
-import { assignTask, cancelTask, markLearned, saveKid, type Kid, type TaskKind } from '@kg/core';
+import {
+  addMistake, assignTask, cancelTask, fixMistake, markLearned, removeLink, removeMistake, removeNote, saveKid, saveLink, saveNote, saveRule,
+  type Kid, type Link, type LinkInput, type Mistake, type MistakeSource, type Rules, type TaskKind,
+} from '@kg/core';
 import { act, familyState } from './store.ts';
 
 /** 新建或修改孩子，返回编号 */
@@ -17,3 +20,14 @@ export function storeLearned(kid: Pick<Kid, 'id' | 'grade'>, marks: ReadonlyMap<
     markLearned(ctx, kid, [...marks].map(([node, learned]) => ({ node, learned, nodeGrade: graph.byId.get(node)!.book.grade }))),
   );
 }
+
+export const noteMistake = (mistake: { kid: string; node: string; source: MistakeSource; text: string }) => act((ctx) => addMistake(ctx, mistake));
+export const markFixed = (mistake: Mistake) => act((ctx) => fixMistake(ctx, mistake));
+export const dropMistake = (mistake: Mistake) => act(() => removeMistake(mistake));
+
+export const storeRule = <K extends keyof Rules>(id: K, value: Rules[K]) => act(() => saveRule(id, value));
+
+export const connect = (link: LinkInput) => act((ctx, family, graph) => saveLink(ctx, graph, family, link));
+export const disconnect = (link: Link) => act(() => removeLink(link));
+export const addNote = (node: string, text: string) => act((ctx) => saveNote(ctx, node, text));
+export const dropNote = (id: string) => act(() => removeNote(id));

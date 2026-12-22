@@ -3,7 +3,7 @@ import {
   type ActionContext, type Change, type Family, type Graph, type Kid, type KidView, type LocalRecord, type NodeDoc,
 } from '@kg/core';
 import nodes from '@kg/content/nodes.json';
-import { getMeta, loadRecords, onOtherWindowChange, setMeta, writeChanges } from '../../data/family/db.ts';
+import { getMeta, loadRecords, onOtherWindowChange, putRecords, setMeta, writeChanges } from '../../data/family/db.ts';
 
 export type FamilyState =
   | { status: 'loading' }
@@ -82,11 +82,13 @@ let queue: Promise<unknown> = Promise.resolve();
  * 做一次操作：根据最新的数据算出改动，存成功后才更新界面。
  * 存失败会抛错，调用的页面要告诉用户“没有存成功”，不能当作成功。
  */
-export function act<T extends Change[] | { changes: Change[] }>(decide: (ctx: ActionContext, family: Family, graph: Graph) => T): Promise<T> {
+export function act<T extends Change[] | { changes: Change[] }>(
+  decide: (ctx: ActionContext, family: Family, graph: Graph, records: Iterable<LocalRecord>) => T,
+): Promise<T> {
   const run = async (): Promise<T> => {
     if (state.status !== 'ready') throw new Error('数据还没有准备好');
     const now = Date.now();
-    const result = decide({ now, day: localDay(now), newId: () => crypto.randomUUID() }, state.family, state.graph);
+    const result = decide({ now, day: localDay(now), newId: () => crypto.randomUUID() }, state.family, state.graph, records.values());
     const changes = Array.isArray(result) ? result : result.changes;
     if (changes.length > 0) {
       for (const record of await writeChanges(changes, { at: now, device })) records.set(keyOf(record), record);
@@ -94,11 +96,25 @@ export function act<T extends Change[] | { changes: Change[] }>(decide: (ctx: Ac
     }
     return result;
   };
-  // 一个接一个做，后一个看得到前一个的结果
+  return enqueue(run);
+}
+
+/** 一个接一个做，后一个看得到前一个的结果 */
+function enqueue<T>(run: () => Promise<T>): Promise<T> {
   const result = queue.then(run, run);
   queue = result.catch(() => {});
   return result;
 }
+
+/** 全部记录的原样，做备份用 */
+export const allRecords = (): LocalRecord[] => [...records.values()];
+
+/** 整条换掉记录，只用在从备份恢复：merge 拿到现在的记录，返回要写进去的 */
+export const replaceRecords = (merge: (current: ReadonlyMap<string, LocalRecord>) => LocalRecord[]): Promise<void> =>
+  enqueue(async () => {
+    await putRecords(merge(records));
+    await reload();
+  });
 
 const views = new Map<string, { minute: number; view: KidView }>();
 

@@ -1,4 +1,4 @@
-import type { Point, StarMapLayout } from '@kg/core';
+import type { Link, Point, StarMapLayout } from '@kg/core';
 
 /** 枝条两头离星星中心的距离 */
 const GAP = 23;
@@ -34,6 +34,22 @@ export function Branches({ branches, lit, path, justLit }: Props) {
         const grow = justLit === from || justLit === to;
         const names = ['branch', lit(from) && lit(to) && 'on', path.has(key) && 'on-path', grow && 'grow'];
         return <path key={key} data-branch={key} class={names.filter(Boolean).join(' ')} d={curve(points)} pathLength={grow ? 1 : undefined} />;
+      })}
+    </g>
+  );
+}
+
+/** 家长连的普通连线：画成虚线，向一边弯，不和枝条混在一起 */
+export function Links({ links, stars }: { links: readonly Link[]; stars: ReadonlyMap<string, Point> }) {
+  return (
+    <g class="links-on-map" aria-hidden="true">
+      {links.map(({ id, from, to }) => {
+        const [a, b] = [stars.get(from), stars.get(to)];
+        if (!a || !b) return null;
+        const bend = Math.min(60, Math.hypot(b.x - a.x, b.y - a.y) / 3);
+        const flat = Math.abs(a.y - b.y) < 40;
+        const [cx, cy] = [(a.x + b.x) / 2 - (flat ? 0 : bend), (a.y + b.y) / 2 - (flat ? bend : 0)];
+        return <path key={id} data-link={id} d={`M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`} />;
       })}
     </g>
   );

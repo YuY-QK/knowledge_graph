@@ -42,6 +42,14 @@ describe('星图排版', () => {
     check(graph, [ids[0]!]);
     expect(layoutStarMap(graph, []).stars.size).toBe(0);
   });
+  it('一册里都没写前置：一行最多 6 颗，往上排', () => {
+    const flat = buildGraph(Array.from({ length: 20 }, (_, i): NodeDoc => ({
+      id: `n${i}`, title: `知识点${i}`, book: { grade: 1, term: 1 }, requires: [], summary: '', example: '', keyPoints: [], quizzes: [],
+    })), []);
+    const rows = new Map<number, number>();
+    for (const { y } of check(flat, flat.nodes.map((n) => n.id)).stars.values()) rows.set(y, (rows.get(y) ?? 0) + 1);
+    expect([...rows].sort(([a], [b]) => b - a).map(([, count]) => count)).toEqual([6, 6, 6, 2]);
+  });
   it('200 个知识点也能很快排好', () => {
     const many: NodeDoc[] = Array.from({ length: 200 }, (_, i) => ({
       id: `n${i}`, title: `知识点${i}`, book: { grade: 1 + Math.floor(i / 34), term: i % 34 < 17 ? 1 : 2 },
