@@ -9,7 +9,7 @@ if (spawnSync('npm', ['run', 'build', '--silent'], { cwd: root, stdio: 'inherit'
 }
 
 const codes = await Promise.all(
-  ['pages', 'offline', 'update', 'preview'].map(
+  ['pages', 'map', 'offline', 'update', 'preview'].map(
     (name) =>
       new Promise((done) => {
         const child = spawn(process.execPath, [`scripts/e2e/${name}.mjs`], { cwd: root });

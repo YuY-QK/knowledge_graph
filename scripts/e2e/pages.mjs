@@ -63,6 +63,8 @@ await report('页面检查', async (add) => {
 
         await page.goto(base + path, { waitUntil: 'networkidle' });
         await page.locator('h1').waitFor();
+        // 首页要等读完本机数据
+        if (path === '/') await page.getByRole('link', { name: '设备测试' }).waitFor();
         for (const problem of await page.evaluate(inspect)) note(problem);
         if (path === '/styleguide') {
           await checkSheet(page, note);

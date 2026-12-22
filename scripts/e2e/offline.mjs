@@ -74,7 +74,7 @@ await report('离线检查', async (add) => {
     expect(api === 'failed', '/api 请求不应该从缓存返回');
     await page.goto(`${base}/some/other/page`);
     await page.getByRole('heading', { name: '知识星图' }).waitFor();
-    await page.getByRole('button', { name: '设备测试' }).click();
+    await page.getByRole('link', { name: '设备测试' }).click();
     await notes(page).nth(2).waitFor();
 
     server = await start();
@@ -104,7 +104,7 @@ await report('离线检查', async (add) => {
     expect(!text.includes(CODE), '复制的结果里不能有测试码');
     for (const problem of await page.evaluate(inspect)) add(`/check 做完后 ${problem}`);
     await page.getByRole('link', { name: '返回首页' }).click();
-    await page.getByRole('button', { name: '设备测试' }).waitFor();
+    await page.getByRole('link', { name: '设备测试' }).waitFor();
     for (const problem of await page.evaluate(inspect)) add(`首页 ${problem}`);
   } finally {
     await other?.close();

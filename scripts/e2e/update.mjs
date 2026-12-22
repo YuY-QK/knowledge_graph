@@ -60,7 +60,7 @@ await report('更新检查', async (add) => {
     await page.evaluate(() => (window.notReloaded = true));
     await page.getByRole('button', { name: '现在更新' }).click();
     await page.waitForFunction(() => !window.notReloaded);
-    await page.getByRole('button', { name: '设备测试' }).waitFor();
+    await page.getByRole('link', { name: '设备测试' }).waitFor();
     const after = await shells();
     expect(after.length === 1 && after[0] !== first, `切换后应该只剩新版本的缓存，实际：${after.join('、')}`);
     expect(await page.evaluate(() => caches.has('someone-else')), '不应该清掉别人的缓存');

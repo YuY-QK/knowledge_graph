@@ -34,7 +34,7 @@ await report('预览版检查', async (add) => {
     page.on('pageerror', (error) => add(`页面报错 ${error.message}`));
     page.on('console', (message) => message.type() === 'error' && add(`控制台报错 ${message.text()}`));
     await page.goto(url);
-    await page.getByRole('button', { name: '设备测试' }).click();
+    await page.getByRole('link', { name: '设备测试' }).click();
     return page;
   };
   const notes = (page) => page.getByRole('list', { name: '记录' }).getByRole('listitem');

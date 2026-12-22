@@ -59,7 +59,8 @@ export function inspect() {
   for (const element of scope.querySelectorAll('a[href], button, input, select, textarea, summary, [role="button"], [role="tab"]')) {
     // 勾选框和单选框点整行标签都行，量标签
     const target = element.matches('[type="checkbox"], [type="radio"]') ? (element.closest('label') ?? element) : element;
-    const box = target.getBoundingClientRect();
+    // 星图可以缩放，里面的星星按 1 倍缩放时的大小算
+    const box = element.closest('[data-map-view]') ? element.getBBox() : target.getBoundingClientRect();
     if (!box.width || !box.height || getComputedStyle(target).visibility === 'hidden') continue;
     const name = (element.getAttribute('aria-label') ?? element.textContent ?? '').trim();
     const what = `${element.tagName.toLowerCase()} “${name || element.getAttribute('type') || ''}”`;
