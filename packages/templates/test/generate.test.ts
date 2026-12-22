@@ -1,0 +1,91 @@
+import type { Question, QuizSpec } from '@kg/core';
+import { describe, expect, it } from 'vitest';
+import { generateQuestions, ownProblem, ownQuestion, type OwnQuestion } from '../src/index.ts';
+import { seeded } from './support.ts';
+
+const count: QuizSpec = { template: 'count-objects', params: { count: [1, 30] } };
+const lcm: QuizSpec = { template: 'factor-multiple', params: { ask: ['lcm'] } };
+const own = (prompt: string): OwnQuestion => ({ prompt, answer: '对', wrong: ['错'] });
+const mine = [own('甲'), own('乙'), own('丙')];
+const isOwn = (q: Question) => ['甲', '乙', '丙'].includes(q.prompt);
+const ask = (request: Partial<Parameters<typeof generateQuestions>[0]>, seed = 1) =>
+  generateQuestions({ quizzes: [count], count: 5, random: seeded(seed), ...request });
+
+describe('出一组题', () => {
+  it('有自动题型时最多混进 1 道自己出的', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const questions = ask({ own: mine }, seed);
+      expect(questions).toHaveLength(5);
+      expect(questions.filter(isOwn)).toHaveLength(1);
+    }
+    expect(ask({ own: mine, ownMixed: 0 }).filter(isOwn)).toHaveLength(0);
+  });
+
+  it('自己出的题位置随机', () => {
+    const places = new Set(Array.from({ length: 50 }, (_, seed) => ask({ own: mine }, seed).findIndex(isOwn)));
+    expect(places.size).toBe(5);
+  });
+
+  it('没有自动题型时只用自己出的，不够就有几道出几道', () => {
+    expect(ask({ quizzes: [], own: mine }).map((q) => q.prompt).sort()).toEqual(['丙', '乙', '甲'].sort());
+    expect(ask({ quizzes: [], own: mine, count: 2 })).toHaveLength(2);
+    expect(ask({ quizzes: [] })).toEqual([]);
+  });
+
+  it('不认识或参数不对的题型、写得不完整的题会跳过', () => {
+    const bad: QuizSpec[] = [{ template: 'nothing', params: {} }, { template: 'count-objects', params: { count: [9, 1] } }];
+    expect(ask({ quizzes: bad, own: [own('甲'), { prompt: '', answer: '1', wrong: ['2'] }] }).map((q) => q.prompt)).toEqual(['甲']);
+  });
+
+  it('多个题型轮流出', () => {
+    for (let seed = 0; seed < 30; seed++) {
+      const fromCount = ask({ quizzes: [count, lcm], count: 8 }, seed).filter((q) => q.visual);
+      expect(fromCount).toHaveLength(4);
+    }
+  });
+
+  it('不出重复的题', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const questions = ask({ quizzes: [{ template: 'count-objects', params: { count: [1, 8] } }], count: 8 }, seed);
+      expect(new Set(questions.map((q) => q.visual!.count)).size).toBe(8);
+    }
+  });
+
+  it('一个题型的变化用完了，先换别的题型', () => {
+    const one: QuizSpec = { template: 'count-objects', params: { count: [3, 3] } };
+    const questions = ask({ quizzes: [one, lcm], count: 8 });
+    expect(questions.filter((q) => q.visual)).toHaveLength(1);
+  });
+
+  it('变化实在不够时允许重复，题数照出', () => {
+    expect(ask({ quizzes: [{ template: 'count-objects', params: { count: [3, 3] } }], count: 8 })).toHaveLength(8);
+  });
+
+  it('同样的种子结果相同', () => {
+    expect(ask({ own: mine, quizzes: [count, lcm] }, 9)).toEqual(ask({ own: mine, quizzes: [count, lcm] }, 9));
+  });
+});
+
+describe('自己出的题', () => {
+  it('2 到 4 个选项，一个正确', () => {
+    for (const wrong of [['2'], ['2', '3', '4']]) {
+      const { options } = ownQuestion({ prompt: ' 题 ', answer: ' 1 ', wrong }, seeded(1));
+      expect(options).toHaveLength(wrong.length + 1);
+      expect(options.filter((o) => o.correct).map((o) => o.value)).toEqual(['1']);
+    }
+  });
+
+  it.each([
+    [{ prompt: ' ', answer: '1', wrong: ['2'] }, '题干'],
+    [{ prompt: '题', answer: '', wrong: ['2'] }, '正确答案'],
+    [{ prompt: '题', answer: '1', wrong: [] }, '1 到 3 个'],
+    [{ prompt: '题', answer: '1', wrong: ['2', '3', '4', '5'] }, '1 到 3 个'],
+    [{ prompt: '题', answer: '1', wrong: [' '] }, '空'],
+    [{ prompt: '题', answer: '{1/2}', wrong: ['{2/4}'] }, '重复'],
+    [{ prompt: '题', answer: '1', wrong: ['2', '2 '] }, '重复'],
+  ])('%j 说明哪里不对', (item, message) => expect(ownProblem(item)).toContain(message));
+
+  it('题干要求最简分数时，没约分的写法可以作错误答案', () => {
+    expect(ownProblem({ prompt: '化成最简分数', answer: '{1/2}', wrong: ['{2/4}'] })).toBeNull();
+  });
+});
