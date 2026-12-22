@@ -6,3 +6,8 @@ export { Notice } from './Notice.tsx';
 export { OptionGroup, type Option } from './OptionGroup.tsx';
 export { Sheet } from './Sheet.tsx';
 export { Tag } from './Tag.tsx';
+export { Figure } from './Figure.tsx';
+export { NodeChip, STATE_LABEL, StateIcon, type StateName } from './NodeChip.tsx';
+export { RichText, splitFractions, readFraction, type TextPart } from './RichText.tsx';
+export { StatBar, type Segment } from './StatBar.tsx';
+export { TaskRow } from './TaskRow.tsx';

@@ -4,7 +4,7 @@
   --sky: #1b2899; --sky-2: #2d47cc; --sky-deep: #141f7e; --sky-text: #fff; --sky-hint: #cdd3ff; --edge: #a9b3f2;
   --node-dim: #4a56a8; --node-dim-line: #9aa5e0; --node-dim-star: #a9b2ea; --node-new: #26349f;
   --primary: #2340c8; --ink: #151a3d; --muted: #5b6185; --line: #e1e5f4; --field-line: #7f87ad; --soft: #eef1ff; --paper: #fff;
-  --star: #ffe45c; --star-ink: #3a2f00; --star-line: #b08a00; --star-text: #6f5900; --star-soft: #fff6c7;
+  --star: #ffe45c; --star-ink: #3a2f00; --star-line: #b08a00; --star-glow: #fff6c4; --accent: #e8871e; --star-text: #6f5900; --star-soft: #fff6c7;
   --danger: #c2352a; --danger-line: #ff6b57; --danger-soft: #ffe9e6;
   --on-primary: #fff; --on-danger: #fff; --off-soft: #eceef5;
   --shadow: 0 12px 40px rgba(10, 15, 60, .35); --backdrop: rgba(10, 15, 60, .55);

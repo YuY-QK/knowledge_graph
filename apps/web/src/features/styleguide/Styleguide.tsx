@@ -1,5 +1,9 @@
+import nodes from '@kg/content/nodes.json';
+import type { NodeDoc } from '@kg/core';
 import { useState } from 'preact/hooks';
-import { Button, Checkbox, Field, IconButton, Notice, OptionGroup, Sheet, Tag } from '../../ui/index.ts';
+import {
+  Button, Checkbox, Field, Figure, IconButton, NodeChip, Notice, OptionGroup, RichText, Sheet, StatBar, Tag, TaskRow,
+} from '../../ui/index.ts';
 import './styleguide.css';
 
 /** 直接用真正的组件展示样式，只在开发模式能打开 */
@@ -72,6 +76,52 @@ export function Styleguide() {
       <h2>勾选</h2>
       <Checkbox label="先通分，再加减" checked={checked} onChange={setChecked} />
       <Checkbox label="不可用" checked={false} onChange={() => {}} disabled />
+
+      <h2>分数</h2>
+      <p>
+        <RichText text={'{1/2} + {1/3} = {?/6}\n换行保留'} />
+      </p>
+
+      <h2>知识点标签</h2>
+      <div class="row">
+        <NodeChip state="lit" label="约分" onClick={() => {}} />
+        <NodeChip state="dim" label="通分" onClick={() => {}} />
+        <NodeChip state="ready" label="同分母分数加减法" onClick={() => {}} />
+        <NodeChip state="unlearned" label="混合运算" onClick={() => {}} />
+      </div>
+
+      <h2>任务条</h2>
+      <TaskRow kind="quiz" title="最小公倍数" done={false}>
+        <Button>开始</Button>
+      </TaskRow>
+      <TaskRow kind="explain" title="真分数和假分数" done />
+
+      <h2>统计条</h2>
+      <StatBar
+        segments={[
+          { label: '亮着', count: 9, color: 'var(--star)' },
+          { label: '待点亮', count: 3, color: 'var(--primary)' },
+          { label: '变暗', count: 4, color: 'var(--muted)' },
+          { label: '没学', count: 4, color: 'var(--field-line)' },
+        ]}
+      />
+
+      <h2>插图</h2>
+      <div class="figures">
+        {(nodes as NodeDoc[]).map(
+          (node) =>
+            node.visual && (
+              <figure key={node.id}>
+                <figcaption>{node.title}</figcaption>
+                <Figure spec={node.visual} />
+              </figure>
+            ),
+        )}
+        <figure>
+          <figcaption>画不出来时</figcaption>
+          <Figure spec={{ type: 'none' }} />
+        </figure>
+      </div>
 
       <h2>弹层</h2>
       <div class="row">
