@@ -17,8 +17,9 @@
     "start": "npm run start --workspace @kg/adapter-local",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "node scripts/check-boundaries.mjs",
+    "check:content": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-content.mjs",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "check": "npm run typecheck && npm run lint && npm run check:content && npm run test && npm run build",
     "e2e": "node scripts/e2e.mjs",
     "dev:cloudflare": "npm run build && npm run dev --workspace @kg/adapter-cloudflare"
   },

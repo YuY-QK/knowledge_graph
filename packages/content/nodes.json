@@ -14,7 +14,13 @@
       "0 表示一个也没有",
       "数越往后越大"
     ],
-    "quizzes": []
+    "visual": { "type": "dots", "count": 3 },
+    "quizzes": [
+      {
+        "template": "count-objects",
+        "params": { "count": [2, 10] }
+      }
+    ]
   },
   {
     "id": "split10",
@@ -32,7 +38,13 @@
       "10 的分法要记熟：1 和 9、2 和 8、3 和 7、4 和 6、5 和 5",
       "分与合是算加减法、凑十的基础"
     ],
-    "quizzes": []
+    "visual": { "type": "dots", "count": 3, "second": 7 },
+    "quizzes": [
+      {
+        "template": "compose",
+        "params": { "ask": ["split"], "total": [5, 10] }
+      }
+    ]
   },
   {
     "id": "add10",
@@ -50,7 +62,17 @@
       "合起来用加法，拿走用减法",
       "可以想分与合：7 可以分成 4 和 3"
     ],
-    "quizzes": []
+    "visual": { "type": "dots", "count": 4, "second": 3 },
+    "quizzes": [
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "+", "a": [1, 8], "b": [1, 9], "result": [2, 10], "visual": "dots" }
+      },
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "-", "a": [3, 10], "b": [1, 9], "result": [1, 9] }
+      }
+    ]
   },
   {
     "id": "teens",
@@ -69,7 +91,13 @@
       "十几 = 1 个十 + 几个一",
       "20 是 2 个十"
     ],
-    "quizzes": []
+    "visual": { "type": "tens-and-ones", "ones": 4 },
+    "quizzes": [
+      {
+        "template": "compose",
+        "params": { "ask": ["make-teen", "ones-of-teen"], "ones": [1, 9] }
+      }
+    ]
   },
   {
     "id": "add9",
@@ -90,7 +118,16 @@
       "9 只差 1 就是 10",
       "凑成十以后，10 加几就是十几"
     ],
-    "quizzes": []
+    "visual": { "type": "ten-frame", "a": 9, "b": 5, "makeTen": true },
+    "quizzes": [
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "+", "a": [9, 9], "b": [2, 9], "result": [11, 18], "carry": true, "method": "make-ten", "visual": "ten-frame" },
+        "mistakes": {
+          "forgot-to-split": { "root": "split10" }
+        }
+      }
+    ]
   },
   {
     "id": "add876",
@@ -109,7 +146,16 @@
       "把另一个数拆开，补给它",
       "再算 10 加剩下的"
     ],
-    "quizzes": []
+    "visual": { "type": "ten-frame", "a": 8, "b": 5, "makeTen": true },
+    "quizzes": [
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "+", "a": [6, 8], "b": [2, 9], "result": [11, 17], "carry": true, "method": "make-ten", "visual": "ten-frame" },
+        "mistakes": {
+          "forgot-to-split": { "root": "split10" }
+        }
+      }
+    ]
   },
   {
     "id": "add5432",
@@ -127,7 +173,13 @@
       "交换两个加数的位置，和不变",
       "大数加小数，用凑十法更好算"
     ],
-    "quizzes": []
+    "visual": { "type": "ten-frame", "a": 9, "b": 4, "makeTen": true },
+    "quizzes": [
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "+", "a": [2, 5], "b": [2, 9], "result": [11, 14], "carry": true, "method": "swap", "visual": "ten-frame" }
+      }
+    ]
   },
   {
     "id": "mult",
@@ -146,7 +198,13 @@
       "乘法口诀从 1 × 1 到 9 × 9",
       "交换两个乘数的位置，积不变"
     ],
-    "quizzes": []
+    "visual": { "type": "dots", "count": 3, "groups": 4 },
+    "quizzes": [
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "×", "a": [2, 9], "b": [2, 9], "result": [4, 81] }
+      }
+    ]
   },
   {
     "id": "share",
@@ -165,7 +223,13 @@
       "求每份是多少，用除法",
       "可以用乘法口诀求商"
     ],
-    "quizzes": []
+    "visual": { "type": "dots", "count": 4, "groups": 3 },
+    "quizzes": [
+      {
+        "template": "equal-sharing",
+        "params": { "each": [2, 6], "people": [2, 5], "scene": "peach" }
+      }
+    ]
   },
   {
     "id": "frac3",
@@ -184,7 +248,13 @@
       "分母表示平均分成几份，分子表示取了几份",
       "分母相同时，分子大的分数大"
     ],
-    "quizzes": []
+    "visual": { "type": "fraction-circle", "parts": 4, "shaded": 1 },
+    "quizzes": [
+      {
+        "template": "fraction-picture",
+        "params": { "parts": [3, 8] }
+      }
+    ]
   },
   {
     "id": "fadd3",
@@ -203,7 +273,13 @@
       "只把分子相加或相减",
       "1 可以看作 {5/5} 这样的分数"
     ],
-    "quizzes": []
+    "visual": { "type": "fraction-bars", "parts1": 5, "shaded1": 1, "extra1": 2 },
+    "quizzes": [
+      {
+        "template": "fraction-arithmetic",
+        "params": { "form": "same", "ops": ["+", "-"], "denominators": ["5", "6", "7", "8", "9"], "reduce": false }
+      }
+    ]
   },
   {
     "id": "factor",
@@ -222,7 +298,12 @@
       "一个数的因数个数有限，倍数个数无限",
       "一个数最小的倍数是它本身"
     ],
-    "quizzes": []
+    "quizzes": [
+      {
+        "template": "factor-multiple",
+        "params": { "ask": ["multiple", "factor"] }
+      }
+    ]
   },
   {
     "id": "lcm",
@@ -241,7 +322,15 @@
       "两个数是倍数关系时，最小公倍数是较大的数",
       "两个数只有公因数 1 时，最小公倍数是它们的积"
     ],
-    "quizzes": []
+    "quizzes": [
+      {
+        "template": "factor-multiple",
+        "params": { "ask": ["lcm"] },
+        "mistakes": {
+          "gave-gcd": { "confusedWith": "gcd" }
+        }
+      }
+    ]
   },
   {
     "id": "gcd",
@@ -260,7 +349,15 @@
       "两个数是倍数关系时，最大公因数是较小的数",
       "约分要用到最大公因数"
     ],
-    "quizzes": []
+    "quizzes": [
+      {
+        "template": "factor-multiple",
+        "params": { "ask": ["gcd"] },
+        "mistakes": {
+          "gave-lcm": { "confusedWith": "lcm" }
+        }
+      }
+    ]
   },
   {
     "id": "fmean",
@@ -279,7 +376,13 @@
       "表示其中一份的数叫分数单位，{3/8} 的分数单位是 {1/8}",
       "分数和除法的关系：a ÷ b = {a/b}（b 不是 0）"
     ],
-    "quizzes": []
+    "visual": { "type": "dots", "count": 2, "groups": 3, "highlight": 1 },
+    "quizzes": [
+      {
+        "template": "classify",
+        "params": { "concepts": ["unit", "unit-count", "part-of-whole"], "denominator": [3, 9] }
+      }
+    ]
   },
   {
     "id": "fprop",
@@ -298,7 +401,13 @@
       "假分数大于或等于 1，分子分母相等时等于 1",
       "分子是分母倍数的假分数，可以化成整数，比如 {10/5} = 2"
     ],
-    "quizzes": []
+    "visual": { "type": "fraction-bars", "parts1": 5, "shaded1": 3, "parts2": 5, "shaded2": 5 },
+    "quizzes": [
+      {
+        "template": "classify",
+        "params": { "concepts": ["proper", "improper"], "denominator": [2, 9] }
+      }
+    ]
   },
   {
     "id": "fbasic",
@@ -317,7 +426,13 @@
       "乘或除以的必须是“相同”的数",
       "0 除外"
     ],
-    "quizzes": []
+    "visual": { "type": "fraction-bars", "parts1": 3, "shaded1": 2, "parts2": 6, "shaded2": 4 },
+    "quizzes": [
+      {
+        "template": "fraction-convert",
+        "params": { "ask": ["fill-numerator"], "denominator": [2, 6], "factor": [2, 4] }
+      }
+    ]
   },
   {
     "id": "reduce",
@@ -337,7 +452,17 @@
       "用最大公因数去除，一次就能约成最简分数",
       "约分以后分数大小不变"
     ],
-    "quizzes": []
+    "visual": { "type": "fraction-bars", "parts1": 6, "shaded1": 4, "parts2": 3, "shaded2": 2 },
+    "quizzes": [
+      {
+        "template": "fraction-convert",
+        "params": { "ask": ["reduce"] },
+        "mistakes": {
+          "not-fully-reduced": { "root": "gcd" },
+          "one-side-only": { "root": "fbasic" }
+        }
+      }
+    ]
   },
   {
     "id": "common",
@@ -357,7 +482,20 @@
       "分母乘几，分子也要乘几",
       "通分以后分数大小不变"
     ],
-    "quizzes": []
+    "visual": { "type": "fraction-bars", "parts1": 4, "shaded1": 1, "parts2": 12, "shaded2": 3, "parts3": 6, "shaded3": 1, "parts4": 12, "shaded4": 2 },
+    "quizzes": [
+      {
+        "template": "fraction-convert",
+        "params": { "ask": ["lcd", "convert"] },
+        "mistakes": {
+          "product-not-least": { "root": "lcm" },
+          "sum-as-denominator": { "root": "lcm" },
+          "gave-gcd": { "root": "lcm" },
+          "numerator-not-scaled": { "root": "fbasic" },
+          "added-not-multiplied": { "root": "fbasic" }
+        }
+      }
+    ]
   },
   {
     "id": "fsame",
@@ -376,7 +514,18 @@
       "分母不变，分子相加减",
       "结果能约分的，要约成最简分数"
     ],
-    "quizzes": []
+    "visual": { "type": "fraction-bars", "parts1": 12, "shaded1": 5, "extra1": 1, "parts2": 2, "shaded2": 1 },
+    "quizzes": [
+      {
+        "template": "fraction-arithmetic",
+        "params": { "form": "same", "ops": ["+", "-"], "denominators": ["6", "8", "9", "10", "12"], "reduce": true },
+        "mistakes": {
+          "not-reduced": { "root": "reduce" },
+          "added-denominators": { "root": "fadd3" },
+          "wrong-sign": { "root": "fadd3" }
+        }
+      }
+    ]
   },
   {
     "id": "fdiff",
@@ -396,7 +545,18 @@
       "先通分，再按同分母分数加减",
       "结果要约成最简分数"
     ],
-    "quizzes": []
+    "visual": { "type": "fraction-bars", "parts1": 12, "shaded1": 3, "extra1": 2 },
+    "quizzes": [
+      {
+        "template": "fraction-arithmetic",
+        "params": { "form": "different", "ops": ["+", "-"], "reduce": true },
+        "mistakes": {
+          "no-common-denominator": { "root": "common" },
+          "numerator-not-scaled": { "root": "fbasic" },
+          "not-reduced": { "root": "reduce" }
+        }
+      }
+    ]
   },
   {
     "id": "fmix",
@@ -415,6 +575,14 @@
       "可以一次通分，再从左往右算",
       "整数的运算定律，在分数里也能用"
     ],
-    "quizzes": []
+    "quizzes": [
+      {
+        "template": "fraction-arithmetic",
+        "params": { "form": "mixed", "reduce": true },
+        "mistakes": {
+          "not-reduced": { "root": "reduce" }
+        }
+      }
+    ]
   }
 ]
