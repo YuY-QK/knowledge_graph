@@ -12,7 +12,9 @@ const NODE = '10以内的加减法';
 const heading = (page) => panel(page).locator('h2').first().innerText();
 const star = (page, id) => page.locator(`[data-node="${id}"]`);
 const spoken = (page) => page.evaluate(() => window.spoken);
-const active = (page) => page.evaluate(() => document.activeElement?.textContent ?? '');
+/** 焦点会在画面更新后才移过去，等一下再看 */
+const focused = (page, text) =>
+  page.waitForFunction((want) => document.activeElement?.textContent === want, text, { timeout: 2000 }).then(() => true, () => false);
 
 async function setup(page, expect) {
   await button(page, '添加孩子').click();
@@ -105,13 +107,13 @@ async function firstQuiz(page, expect) {
   expect((await dialog(page).getByText('✗ 你选的').count()) === 1, '选错的要有叉号');
   expect((await dialog(page).getByText('✓ 正确答案').count()) === 1, '要标出正确答案');
   expect((await dialog(page).getByRole('group', { name: '选项' }).locator('button:enabled').count()) === 0, '选了以后不能改');
-  expect((await active(page)) === '再来一道同类的', `焦点应该在“再来一道同类的”：${await active(page)}`);
+  expect(await focused(page, '再来一道同类的'), '焦点应该在“再来一道同类的”');
   expect((await spoken(page)).at(-1) === `正确答案是 ${right}`, '答完应该读出对错');
   await nextButton(page).click();
   expect((await spoken(page)).length === 4, '补的题应该自动读');
   await dialog(page).getByText('再来一道同类的，做对就补回来了').waitFor();
   await answer(page, false);
-  expect((await active(page)) === '下一题', `只补一道，补错了就去下一题：${await active(page)}`);
+  expect(await focused(page, '下一题'), '只补一道，补错了就去下一题');
   await nextButton(page).click();
   expect((await spoken(page)).length === 6, '下一题应该自动读');
   expect((await dialog(page).getByText('再来一道同类的').count()) === 0, '到了下一题不应该还说是补题');
@@ -229,7 +231,11 @@ async function secondKid(page, expect) {
   await saveLearned(page, ['异分母分数加减法']);
   await viewKid(page, '大宝');
   await tab(page, '待办').click();
+  await panel(page).getByText(/还有 \d+ 个没列出来/).waitFor();
+  await star(page, 'fdiff').focus();
+  await page.keyboard.press('Enter');
   await button(panel(page), '布置做题：异分母分数加减法').click();
+  await tab(page, '待办').click();
   await button(panel(page), '撤回：异分母分数加减法').waitFor();
   await user(page, '大宝').click();
   const at = await star(page, 'fdiff').locator('.core').boundingBox();

@@ -59,7 +59,7 @@ function sameDenominator(params: Params, random: Random): Question {
     wrongs,
     fill: () => write(int(random, 1, n - 1), n),
     spare: (i) => write(i, n),
-    lowest: simplest,
+    exactForm: simplest,
   });
 }
 
@@ -89,7 +89,7 @@ function differentDenominators(params: Params, random: Random): Question {
     ],
     fill: () => write(int(random, 1, 2 * L), L),
     spare: (i) => write(i, L),
-    lowest: simplest,
+    exactForm: simplest,
   });
 }
 
@@ -125,7 +125,7 @@ function threeTerms(params: Params, random: Random): Question {
     ],
     fill: () => write(int(random, 1, 2 * L), L),
     spare: (i) => write(i, L),
-    lowest: simplest,
+    exactForm: simplest,
   });
 }
 

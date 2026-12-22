@@ -16,13 +16,16 @@ export function splitFractions(text: string): TextPart[] {
 /** 分数读作“2分之1”，分子待填时读“12分之几” */
 export const readFraction = ({ top, bottom }: { top: string; bottom: string }): string => `${bottom}分之${top === '?' ? '几' : top}`;
 
+/** 填空的括号不从中间断行 */
+const keepBlank = (text: string) => text.replace(/（ ）/g, '（\u00a0）');
+
 /** 显示带分数的文字，换行保留 */
 export function RichText({ text }: { text: string }) {
   return (
     <span class="rich">
       {splitFractions(text).map((part, i) =>
         typeof part === 'string' ? (
-          part
+          keepBlank(part)
         ) : (
           <span key={i}>
             <span class="fr" aria-hidden="true">

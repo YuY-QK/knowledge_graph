@@ -100,7 +100,7 @@ export function StarMap({ kid, visit, layout, graph, view, shown, books, book, n
                 onPath={onPath.has(id)}
                 justLit={justLit === id}
                 onOpen={() => open(id)}
-                onActivate={() => viewport.wasDragged() || open(id)}
+                onActivate={() => viewport.canOpen() && open(id)}
                 // 只有键盘选到看不见的星星时才移过去
                 onFocus={(element) => element.matches(':focus-visible') && viewport.reveal(at)}
               />
@@ -108,6 +108,7 @@ export function StarMap({ kid, visit, layout, graph, view, shown, books, book, n
           })}
         </g>
       </svg>
+      <p class="far-hint">点哪里，就放大哪里</p>
       <div class="map-tools">
         <span class="map-only-toggle">
           <Button variant="soft" onClick={() => dispatch({ type: 'toggleMapOnly' })}>

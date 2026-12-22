@@ -25,6 +25,8 @@ async function seed(DAY) {
     const at = now - daysAgo * DAY;
     add('event', `${kid}-${node}`, kid, { node, at, day: day(at), effect: 'set', learned: true, level });
   };
+  // 五年级上册学完了，正在学下册
+  for (const node of ['dmulint', 'dmul', 'dmulround', 'dlaw', 'pair', 'ddivint', 'ddiv', 'ddivround', 'recur', 'chance', 'letter', 'eq1', 'eq2', 'eqword', 'para', 'tri', 'trap', 'compo', 'tree']) learned('k5', node, 5);
   for (const node of ['count10', 'split10', 'add10', 'mult', 'share', 'frac3', 'fadd3', 'factor', 'fbasic', 'fmean']) learned('k5', node, 5);
   learned('k5', 'lcm', 1, 30);
   learned('k5', 'common', 1, 10);
@@ -73,7 +75,12 @@ const outside = (page) =>
   });
 
 const star = (page, id) => page.locator(`[data-node="${id}"]`);
-const clickStar = (page, id) => star(page, id).locator('.core').click();
+/** 远景里点一下先放大，看得清了再点星星 */
+async function clickStar(page, id) {
+  await page.getByRole('button', { name: '全图' }).click();
+  if (await page.locator('.star-map[data-far]').count()) await star(page, id).locator('.core').click({ force: true });
+  await star(page, id).locator('.core').click();
+}
 const heading = (page) => page.locator('.panel h2').innerText();
 
 async function flows(page, expect, size) {
@@ -100,6 +107,17 @@ async function flows(page, expect, size) {
   const hidden = await outside(page);
   expect(hidden.length === 0, `全图后还有看不见的星星：${hidden.join('、')}`);
   const fitted = await scale(page);
+  // 知识点多了，全图看不清名字：只画星星和册名，点一下放大
+  expect(fitted < 0.5, `五年级的全图应该是远景：${fitted}`);
+  expect(!(await star(page, 'fdiff').locator('.name').isVisible()), '远景里不应该写看不清的名字');
+  const label = await page.locator('.band text').last().boundingBox();
+  expect(label.height >= 9, `远景里的册名太小：${label.height}`);
+  const before = await heading(page);
+  await star(page, 'fdiff').locator('.core').click({ force: true });
+  expect((await scale(page)) >= 0.8, '远景里点一下应该放大到看得清');
+  expect((await heading(page)) === before, '远景里点一下不应该打开卡片');
+  expect(!(await outside(page)).includes('fdiff'), '放大后应该看得到点的那颗');
+  await page.getByRole('button', { name: '全图' }).click();
   await page.getByRole('button', { name: '放大' }).click();
   expect((await scale(page)) > fitted, '放大按钮没有放大');
   await page.getByRole('button', { name: '缩小' }).click();
@@ -147,7 +165,7 @@ async function flows(page, expect, size) {
   const books = page.getByRole('group', { name: '看哪一册' });
   const book = (name) => books.getByRole('button', { name: new RegExp(`^${name}，`) });
   expect((await book('五年级下册').getAttribute('aria-pressed')) === 'true', '打开时应该在看五年级下册');
-  expect(await book('五年级上册').isDisabled(), '没有内容的册不能点');
+  expect(await book('四年级上册').isDisabled(), '没有内容的册不能点');
   await book('一年级上册').click();
   expect((await book('一年级上册').getAttribute('aria-pressed')) === 'true', '没有换到一年级上册');
   expect((await star(page, 'add9').count()) === 1, '换到一年级上册，应该看得到 9加几');
@@ -192,6 +210,7 @@ async function flows(page, expect, size) {
     expect((await heading(page)) === '最小公倍数', `拖动后误开了卡片：${await heading(page)}`);
     // 手指轻微晃动仍然算点
     await page.getByRole('button', { name: '全图' }).click();
+    await star(page, 'gcd').locator('.core').click({ force: true });
     const box = await star(page, 'gcd').locator('.core').boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
@@ -250,6 +269,8 @@ async function flows(page, expect, size) {
 /** 手指点一下打开卡片，单指拖动只移动星图 */
 async function fingers(page, expect) {
   await page.getByRole('button', { name: '全图' }).click();
+  await star(page, 'common').locator('.core').tap({ force: true });
+  expect((await scale(page)) >= 0.8, '手指点远景没有放大');
   await star(page, 'common').locator('.core').tap();
   expect((await heading(page)) === '通分', '手指点星星没有打开卡片');
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: '放大' }).click();
@@ -279,6 +300,7 @@ async function pinch(page, expect) {
     { x: box.x + box.width / 2 - spread, y: box.y + box.height / 2, id: 1 },
     { x: box.x + box.width / 2 + spread, y: box.y + box.height / 2, id: 2 },
   ];
+  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: '缩小' }).click();
   const before = await scale(page);
   const opened = await heading(page);
   await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(30) });

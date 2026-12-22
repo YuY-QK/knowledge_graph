@@ -16,6 +16,9 @@
 .panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) max(var(--s4), env(safe-area-inset-right)) max(var(--s5), env(safe-area-inset-bottom)) var(--s4); background: var(--paper); }
 
 .banners { position: absolute; top: 68px; left: max(var(--s3), env(safe-area-inset-left)); display: grid; gap: var(--s2); max-width: min(320px, calc(100% - 2 * var(--s3))); }
+/* 提示下面的星星照样能点 */
+.banners { pointer-events: none; }
+.banners button { pointer-events: auto; }
 .banners .note { margin: 0; color: var(--ink); box-shadow: var(--shadow); }
 .banners .note b { margin-bottom: var(--s2); }
 

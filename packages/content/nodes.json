@@ -182,6 +182,428 @@
     ]
   },
   {
+    "id": "shape2d",
+    "title": "认识平面图形",
+    "book": {
+      "grade": 1,
+      "term": 2
+    },
+    "requires": [
+      "count10"
+    ],
+    "summary": "长方形、正方形、三角形、平行四边形和圆，都是平平的图形。",
+    "example": "数学书的封面是长方形，硬币的面是圆。",
+    "keyPoints": [
+      "正方形的四条边一样长",
+      "三角形有 3 条边；圆没有直直的边",
+      "两个一样的三角形，可以拼成一个平行四边形"
+    ],
+    "visual": { "type": "shape-set", "triangle": 1, "circle": 1, "rectangle": 1 },
+    "quizzes": [
+      {
+        "template": "classify",
+        "params": { "concepts": ["shape-name"] }
+      },
+      {
+        "template": "classify",
+        "params": { "concepts": ["shape-count"] }
+      }
+    ]
+  },
+  {
+    "id": "sub9",
+    "title": "十几减9",
+    "book": {
+      "grade": 1,
+      "term": 2
+    },
+    "requires": [
+      "add9"
+    ],
+    "summary": "个位不够减，就先从 10 里减去 9，剩 1，再加上个位的数。",
+    "example": "13 − 9：10 − 9 = 1，1 + 3 = 4。也可以想：9 + 4 = 13，所以 13 − 9 = 4。",
+    "keyPoints": [
+      "个位不够减，就从 10 里减",
+      "也可以想加法：9 加几等于十几",
+      "十几减 9，得数比个位上的数大 1"
+    ],
+    "visual": { "type": "ten-frame", "a": 9, "b": 4, "makeTen": true },
+    "quizzes": [
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "-", "a": [11, 18], "b": [9, 9], "result": [2, 9], "carry": true, "method": "break-ten" },
+        "mistakes": {
+          "count-slip": { "root": "add9" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "sub876",
+    "title": "十几减8、7、6",
+    "book": {
+      "grade": 1,
+      "term": 2
+    },
+    "requires": [
+      "sub9",
+      "add876"
+    ],
+    "summary": "和十几减 9 一样：先从 10 里减，再加上个位的数。",
+    "example": "12 − 8：10 − 8 = 2，2 + 2 = 4。也可以想：8 + 4 = 12。",
+    "keyPoints": [
+      "10 减 8 剩 2，10 减 7 剩 3，10 减 6 剩 4",
+      "别忘了加上个位的数",
+      "想加法也能算：8 加几等于 12？"
+    ],
+    "visual": { "type": "ten-frame", "a": 8, "b": 4, "makeTen": true },
+    "quizzes": [
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "-", "a": [11, 17], "b": [6, 8], "result": [3, 9], "carry": true, "method": "break-ten" },
+        "mistakes": {
+          "count-slip": { "root": "add876" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "sub5432",
+    "title": "十几减5、4、3、2",
+    "book": {
+      "grade": 1,
+      "term": 2
+    },
+    "requires": [
+      "sub876",
+      "add5432"
+    ],
+    "summary": "减的数比较小时，可以先减到 10，再减剩下的。",
+    "example": "12 − 5：先减 2 得 10，再减 3 得 7。",
+    "keyPoints": [
+      "把减的数拆开，先减到 10",
+      "也可以从 10 里减，再加上个位的数",
+      "20 以内的退位减法要算得又对又快"
+    ],
+    "visual": { "type": "ten-frame", "a": 7, "b": 5, "makeTen": true },
+    "quizzes": [
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "-", "a": [11, 14], "b": [2, 5], "result": [6, 9], "carry": true, "method": "break-ten" },
+        "mistakes": {
+          "count-slip": { "root": "add5432" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "num100",
+    "title": "100以内数的认识",
+    "book": {
+      "grade": 1,
+      "term": 2
+    },
+    "requires": [
+      "teens"
+    ],
+    "summary": "几十几，就是几个十和几个一；10 个十是 100。",
+    "example": "35 是 3 个十和 5 个一，读作三十五。",
+    "keyPoints": [
+      "十位上的数表示几个十，个位上的数表示几个一",
+      "10 个一是 1 个十，10 个十是 1 个百",
+      "读数、写数都从最左边的那一位开始"
+    ],
+    "visual": { "type": "tens-and-ones", "tens": 3, "ones": 5 },
+    "quizzes": [
+      {
+        "template": "place-value",
+        "params": { "ask": ["picture", "compose"] },
+        "mistakes": {
+          "ten-as-one": { "root": "teens" }
+        }
+      },
+      {
+        "template": "place-value",
+        "params": { "ask": ["count-tens", "meaning"], "ones": [1, 9] }
+      }
+    ]
+  },
+  {
+    "id": "order100",
+    "title": "数的顺序和比大小",
+    "book": {
+      "grade": 1,
+      "term": 2
+    },
+    "requires": [
+      "num100"
+    ],
+    "summary": "比两个数的大小，先看十位，十位上的数大，这个数就大；十位一样，再看个位。",
+    "example": "43 和 38：4 个十比 3 个十多，43 大。\n67 和 62：十位一样，7 比 2 大，67 大。",
+    "keyPoints": [
+      "先比十位，再比个位",
+      "59 的后面是 60，99 的后面是 100",
+      "100 比所有的两位数都大"
+    ],
+    "quizzes": [
+      {
+        "template": "compare",
+        "params": { "ask": ["largest", "smallest"], "number": [11, 99] },
+        "mistakes": {
+          "wrong-order": { "root": "num100" }
+        }
+      },
+      {
+        "template": "compare",
+        "params": { "ask": ["next", "previous"], "number": [11, 99] }
+      }
+    ]
+  },
+  {
+    "id": "money",
+    "title": "认识人民币",
+    "book": {
+      "grade": 1,
+      "term": 2
+    },
+    "requires": [
+      "num100"
+    ],
+    "summary": "人民币的单位有元、角、分。1 元 = 10 角，1 角 = 10 分。",
+    "example": "2 元 5 角 = 25 角。1 张 5 元和 2 张 1 元，合起来是 7 元。",
+    "keyPoints": [
+      "1 元 = 10 角",
+      "先看清是元还是角，再换算",
+      "找回的钱 = 付的钱 − 要付的钱"
+    ],
+    "visual": { "type": "money", "yuan5": 1, "yuan1": 2 },
+    "quizzes": [
+      {
+        "template": "money",
+        "params": { "ask": ["to-jiao", "to-yuan", "join", "split"] }
+      },
+      {
+        "template": "money",
+        "params": { "ask": ["picture"] }
+      },
+      {
+        "template": "word-problem",
+        "params": { "kinds": ["change"], "big": [10, 10], "small": [2, 9] }
+      }
+    ]
+  },
+  {
+    "id": "tens",
+    "title": "整十数加、减整十数",
+    "book": {
+      "grade": 1,
+      "term": 2
+    },
+    "requires": [
+      "num100",
+      "add10"
+    ],
+    "summary": "几十加几十、几十减几十，只要看有几个十。",
+    "example": "30 + 20：3 个十加 2 个十是 5 个十，就是 50。\n50 − 20：5 个十减 2 个十是 3 个十，就是 30。",
+    "keyPoints": [
+      "把几十看成几个十",
+      "想 3 + 2 = 5，就知道 30 + 20 = 50"
+    ],
+    "visual": { "type": "tens-and-ones", "tens": 5, "ones": 0 },
+    "quizzes": [
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "+", "a": [10, 80], "b": [10, 80], "result": [20, 90], "tens": "both" },
+        "mistakes": {
+          "tens-as-ones": { "root": "num100" }
+        }
+      },
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "-", "a": [20, 90], "b": [10, 80], "result": [10, 80], "tens": "both" },
+        "mistakes": {
+          "tens-as-ones": { "root": "num100" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "add2d",
+    "title": "两位数加一位数、整十数",
+    "book": {
+      "grade": 1,
+      "term": 2
+    },
+    "requires": [
+      "tens",
+      "add5432"
+    ],
+    "summary": "先看清加的是几个一，还是几个十：一和一相加，十和十相加。",
+    "example": "25 + 2 = 27，25 + 20 = 45。\n28 + 5：8 + 5 = 13，20 + 13 = 33。",
+    "keyPoints": [
+      "加一位数，加在个位上",
+      "加整十数，加在十位上",
+      "个位满十，十位要多 1"
+    ],
+    "quizzes": [
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "+", "a": [12, 89], "b": [2, 9], "result": [14, 99], "method": "mental" },
+        "mistakes": {
+          "wrong-place": { "root": "num100" }
+        }
+      },
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "+", "a": [12, 89], "b": [10, 80], "result": [22, 99], "tens": "second", "method": "mental" },
+        "mistakes": {
+          "wrong-place": { "root": "num100" }
+        }
+      },
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "+", "a": [12, 89], "b": [2, 9], "result": [20, 99], "carry": true, "method": "column" }
+      }
+    ]
+  },
+  {
+    "id": "sub2d",
+    "title": "两位数减一位数、整十数",
+    "book": {
+      "grade": 1,
+      "term": 2
+    },
+    "requires": [
+      "tens",
+      "sub5432"
+    ],
+    "summary": "先看清减的是几个一，还是几个十：从个位里减一，从十位里减十。",
+    "example": "35 − 2 = 33，35 − 20 = 15。\n36 − 8：16 − 8 = 8，20 + 8 = 28。",
+    "keyPoints": [
+      "减一位数，从个位减",
+      "减整十数，从十位减",
+      "个位不够减，从十位退 1 当 10"
+    ],
+    "quizzes": [
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "-", "a": [21, 99], "b": [2, 9], "result": [11, 97], "method": "mental" },
+        "mistakes": {
+          "wrong-place": { "root": "num100" }
+        }
+      },
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "-", "a": [21, 99], "b": [10, 80], "result": [1, 89], "tens": "second", "method": "mental" },
+        "mistakes": {
+          "wrong-place": { "root": "num100" }
+        }
+      },
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "-", "a": [21, 98], "b": [2, 9], "result": [12, 89], "carry": true, "method": "column" }
+      }
+    ]
+  },
+  {
+    "id": "addcol",
+    "title": "两位数加两位数",
+    "book": {
+      "grade": 1,
+      "term": 2
+    },
+    "requires": [
+      "add2d"
+    ],
+    "summary": "列竖式时，个位和个位对齐，十位和十位对齐，从个位加起；个位满十，向十位进 1。",
+    "example": "36 + 35：个位 6 + 5 = 11，写 1 进 1；十位 3 + 3 + 1 = 7，得 71。",
+    "keyPoints": [
+      "相同的数位对齐",
+      "从个位算起",
+      "个位满十，向十位进 1，别忘了加上"
+    ],
+    "quizzes": [
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "+", "a": [11, 88], "b": [11, 88], "result": [30, 99], "carry": true, "method": "column" },
+        "mistakes": {
+          "forgot-carry": { "root": "add2d" }
+        }
+      },
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "+", "a": [11, 88], "b": [11, 88], "result": [22, 99], "method": "column" },
+        "mistakes": {
+          "forgot-carry": { "root": "add2d" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "subcol",
+    "title": "两位数减两位数",
+    "book": {
+      "grade": 1,
+      "term": 2
+    },
+    "requires": [
+      "sub2d"
+    ],
+    "summary": "列竖式时，相同的数位对齐，从个位减起；个位不够减，从十位退 1 当 10。",
+    "example": "56 − 18：个位 6 减 8 不够减，退 1 当 10，16 − 8 = 8；十位剩 4，4 − 1 = 3，得 38。",
+    "keyPoints": [
+      "相同的数位对齐",
+      "从个位算起",
+      "退位以后，十位要少 1"
+    ],
+    "quizzes": [
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "-", "a": [21, 98], "b": [12, 89], "result": [2, 79], "carry": true, "method": "column" },
+        "mistakes": {
+          "forgot-borrow": { "root": "sub2d" },
+          "reversed-ones": { "root": "sub2d" }
+        }
+      },
+      {
+        "template": "integer-arithmetic",
+        "params": { "op": "-", "a": [21, 99], "b": [11, 88], "result": [2, 88], "method": "column" },
+        "mistakes": {
+          "forgot-borrow": { "root": "sub2d" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "relation",
+    "title": "数量间的加减关系",
+    "book": {
+      "grade": 1,
+      "term": 2
+    },
+    "requires": [
+      "addcol",
+      "subcol"
+    ],
+    "summary": "把两部分合起来，用加法；知道一共有多少和其中一部分，求另一部分，用减法。",
+    "example": "小明有 12 张贴纸，小红比小明多 5 张，小红有 12 + 5 = 17 张。",
+    "keyPoints": [
+      "求一共有多少，用加法；求还剩多少，用减法",
+      "求相差多少，用大数减小数",
+      "先想清楚谁多谁少，再决定用加还是用减"
+    ],
+    "quizzes": [
+      {
+        "template": "word-problem",
+        "params": { "kinds": ["total", "left", "before"], "big": [20, 80], "small": [5, 30] }
+      },
+      {
+        "template": "word-problem",
+        "params": { "kinds": ["diff", "more", "fewer"], "big": [20, 60], "small": [5, 19] }
+      }
+    ]
+  },
+  {
     "id": "mult",
     "title": "乘法口诀",
     "book": {
@@ -278,6 +700,532 @@
       {
         "template": "fraction-arithmetic",
         "params": { "form": "same", "ops": ["+", "-"], "denominators": ["5", "6", "7", "8", "9"], "reduce": false }
+      }
+    ]
+  },
+  {
+    "id": "dmulint",
+    "title": "小数乘整数",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "mult"
+    ],
+    "summary": "先按整数乘法算，再看小数有几位小数，就从积的右边起数出几位，点上小数点。",
+    "example": "3.5 × 3：35 × 3 = 105，3.5 有一位小数，所以是 10.5。",
+    "keyPoints": [
+      "先不看小数点，按整数算",
+      "小数有几位小数，积就数出几位",
+      "积末尾的 0 可以去掉：2.5 × 4 = 10.0 = 10"
+    ],
+    "quizzes": [
+      {
+        "template": "decimal-arithmetic",
+        "params": { "op": "×", "a": [11, 99], "aPlaces": [1, 2], "b": [2, 9], "bPlaces": [0, 0] }
+      }
+    ]
+  },
+  {
+    "id": "dmul",
+    "title": "小数乘小数",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "dmulint"
+    ],
+    "summary": "先按整数乘法算，再看两个数一共有几位小数，就从积的右边起数出几位，点上小数点。",
+    "example": "2.4 × 0.8：24 × 8 = 192，一共有两位小数，所以是 1.92。",
+    "keyPoints": [
+      "数小数位数时，两个数的都要算",
+      "位数不够，在前面用 0 补足：0.3 × 0.2 = 0.06",
+      "一个数（0 除外）乘比 1 小的数，积比原来的数小"
+    ],
+    "quizzes": [
+      {
+        "template": "decimal-arithmetic",
+        "params": { "op": "×", "a": [2, 99], "aPlaces": [1, 1], "b": [2, 39], "bPlaces": [1, 1] },
+        "mistakes": {
+          "misplaced-point": { "root": "dmulint" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "dmulround",
+    "title": "积的近似数",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "dmul"
+    ],
+    "summary": "积的小数位数太多时，可以按需要用四舍五入法保留几位小数。",
+    "example": "0.49 × 0.45 = 0.2205，保留两位小数约是 0.22。",
+    "keyPoints": [
+      "看要保留的位数后面那一位：满 5 进 1，不满 5 舍去",
+      "末尾的 0 不能去掉：2.96 保留一位小数约是 3.0"
+    ],
+    "quizzes": [
+      {
+        "template": "rounding",
+        "params": { "source": ["number"], "keep": [0, 2] }
+      },
+      {
+        "template": "rounding",
+        "params": { "source": ["product"], "keep": [1, 2] }
+      }
+    ]
+  },
+  {
+    "id": "dlaw",
+    "title": "小数乘法的简便计算",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "dmul"
+    ],
+    "summary": "整数乘法的交换律、结合律和分配律，小数乘法也能用。",
+    "example": "0.25 × 4.7 × 4 = 0.25 × 4 × 4.7 = 4.7\n3.6 × 1.7 + 3.6 × 8.3 = 3.6 ×（1.7 + 8.3）= 36",
+    "keyPoints": [
+      "先找能凑成 1、10、100 的数：0.25 × 4、1.25 × 8",
+      "有相同的数，可以先把另外两个数加起来",
+      "10.2 可以看成 10 + 0.2"
+    ],
+    "quizzes": [
+      {
+        "template": "decimal-laws",
+        "params": { "ask": ["associate", "distribute", "split"] },
+        "mistakes": {
+          "wrong-round": { "root": "dmul" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "pair",
+    "title": "用数对表示位置",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [],
+    "summary": "用两个数表示位置：先写第几列，再写第几行，中间用逗号隔开。",
+    "example": "第 3 列第 2 行，写作 (3, 2)。",
+    "keyPoints": [
+      "竖排叫列，从左往右数；横排叫行，从前往后数",
+      "先列后行，(3, 2) 和 (2, 3) 不是同一个位置"
+    ],
+    "visual": { "type": "grid", "columns": 6, "rows": 5, "column": 3, "row": 2 },
+    "quizzes": [
+      {
+        "template": "position",
+        "params": { "ask": ["picture"] }
+      },
+      {
+        "template": "position",
+        "params": { "ask": ["write", "read"] }
+      }
+    ]
+  },
+  {
+    "id": "ddivint",
+    "title": "除数是整数的小数除法",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "share",
+      "dmulint"
+    ],
+    "summary": "按整数除法的方法算，商的小数点要和被除数的小数点对齐。",
+    "example": "22.4 ÷ 4 = 5.6，商的小数点和 22.4 的小数点对齐。",
+    "keyPoints": [
+      "整数部分不够除，商 0，点上小数点再除",
+      "除到末尾还有余数，添 0 继续除",
+      "可以用乘法检验：5.6 × 4 = 22.4"
+    ],
+    "quizzes": [
+      {
+        "template": "decimal-arithmetic",
+        "params": { "op": "÷", "a": [11, 99], "aPlaces": [1, 1], "b": [2, 9], "bPlaces": [0, 0] },
+        "mistakes": {
+          "misplaced-point": { "root": "dmulint" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "ddiv",
+    "title": "除数是小数的除法",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "ddivint"
+    ],
+    "summary": "先把除数变成整数：除数的小数点向右移几位，被除数的小数点也向右移几位，再计算。",
+    "example": "7.65 ÷ 0.85 = 765 ÷ 85 = 9",
+    "keyPoints": [
+      "看除数有几位小数，两个数的小数点就一起移几位",
+      "被除数的位数不够，在末尾用 0 补足",
+      "一个数（0 除外）除以比 1 小的数，商比原来的数大"
+    ],
+    "quizzes": [
+      {
+        "template": "decimal-arithmetic",
+        "params": { "op": "÷", "a": [2, 99], "aPlaces": [0, 1], "b": [2, 19], "bPlaces": [1, 2] }
+      }
+    ]
+  },
+  {
+    "id": "ddivround",
+    "title": "商的近似数",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "ddiv",
+      "dmulround"
+    ],
+    "summary": "除不尽，或者商的小数位数太多时，可以按需要保留几位小数。",
+    "example": "19.4 ÷ 12 的商，保留一位小数约是 1.6，保留两位小数约是 1.62。",
+    "keyPoints": [
+      "除到比要保留的多一位，再四舍五入",
+      "解决问题要看实际：装瓶子要进一，做衣服要去尾"
+    ],
+    "quizzes": [
+      {
+        "template": "rounding",
+        "params": { "source": ["quotient"], "keep": [0, 2] },
+        "mistakes": {
+          "wrong-place": { "root": "dmulround" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "recur",
+    "title": "循环小数",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "ddivint"
+    ],
+    "summary": "小数部分从某一位起，一个数字或几个数字依次不断重复出现，这样的小数叫循环小数。",
+    "example": "1 ÷ 3 = 0.333……，循环节是 3。\n5.32727…… 的循环节是 27。",
+    "keyPoints": [
+      "依次不断重复出现的数字，叫循环节",
+      "位数有限的叫有限小数，位数无限的叫无限小数",
+      "循环小数是无限小数"
+    ],
+    "quizzes": [
+      {
+        "template": "classify",
+        "params": { "concepts": ["recurring-which"] }
+      },
+      {
+        "template": "classify",
+        "params": { "concepts": ["recurring-period"] }
+      }
+    ]
+  },
+  {
+    "id": "chance",
+    "title": "可能性",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [],
+    "summary": "有的事一定会发生，有的事不可能发生，有的事可能发生；可能发生的事，可能性有大有小。",
+    "example": "盒子里有 5 个红球和 1 个蓝球：摸到红球的可能性大，但也可能摸到蓝球，不可能摸到绿球。",
+    "keyPoints": [
+      "个数越多，摸到的可能性越大",
+      "可能性小，不等于不可能"
+    ],
+    "quizzes": [
+      {
+        "template": "classify",
+        "params": { "concepts": ["chance-most", "chance-least"] }
+      },
+      {
+        "template": "classify",
+        "params": { "concepts": ["chance-never"] }
+      }
+    ]
+  },
+  {
+    "id": "letter",
+    "title": "用字母表示数",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "mult"
+    ],
+    "summary": "可以用字母表示数，也可以用含有字母的式子表示数量和数量关系。",
+    "example": "一支铅笔 3 元，买 a 支要付 3a 元。\n当 a = 4 时，3a = 3 × 4 = 12。",
+    "keyPoints": [
+      "数和字母相乘，乘号可以不写，数写在前面：a × 3 写成 3a",
+      "a × a 写成 a²，表示 2 个 a 相乘",
+      "加号、减号、除号不能省略"
+    ],
+    "quizzes": [
+      {
+        "template": "algebra",
+        "params": { "ask": ["expression"] }
+      },
+      {
+        "template": "algebra",
+        "params": { "ask": ["value"], "x": [2, 9], "m": [2, 9] }
+      }
+    ]
+  },
+  {
+    "id": "eq1",
+    "title": "解方程",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "letter"
+    ],
+    "summary": "含有未知数的等式叫方程。方程两边同时加、减、乘或除以同一个数（除以的数不是 0），两边仍然相等。",
+    "example": "x + 3 = 9\n两边同时减去 3，x = 6。",
+    "keyPoints": [
+      "目标是让方程的一边只剩下 x",
+      "加了几就减几，乘了几就除以几",
+      "算出 x 以后，代回去检验"
+    ],
+    "quizzes": [
+      {
+        "template": "algebra",
+        "params": { "ask": ["add", "subtract"] }
+      },
+      {
+        "template": "algebra",
+        "params": { "ask": ["times", "divide"], "x": [2, 12] }
+      }
+    ]
+  },
+  {
+    "id": "eq2",
+    "title": "解稍复杂的方程",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "eq1"
+    ],
+    "summary": "把 3x 或者括号看成一个整体，一步一步地解。",
+    "example": "3x + 4 = 40\n两边同时减去 4，3x = 36\n两边同时除以 3，x = 12。",
+    "keyPoints": [
+      "先处理加减，再处理乘除",
+      "有括号时，把括号里的看成一个整体"
+    ],
+    "quizzes": [
+      {
+        "template": "algebra",
+        "params": { "ask": ["times-add", "times-subtract", "bracket"], "x": [2, 12], "m": [2, 15] },
+        "mistakes": {
+          "stopped-early": { "root": "eq1" },
+          "wrong-inverse": { "root": "eq1" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "eqword",
+    "title": "列方程解决问题",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "eq2"
+    ],
+    "summary": "用 x 表示要求的数，找出相等的数量关系，列出方程来解。",
+    "example": "母鸡有 20 只，比公鸡的 3 倍多 5 只。\n设公鸡有 x 只，3x + 5 = 20，x = 5。",
+    "keyPoints": [
+      "先写“设……是 x”",
+      "关键是找出相等的数量关系",
+      "解完要检验，再写答句"
+    ],
+    "quizzes": [
+      {
+        "template": "algebra",
+        "params": { "ask": ["pick-equation"], "x": [4, 15], "k": [2, 5], "m": [2, 9] },
+        "mistakes": {
+          "wrong-relation": { "root": "letter" }
+        }
+      },
+      {
+        "template": "algebra",
+        "params": { "ask": ["solve-problem"], "x": [4, 15], "k": [2, 5], "m": [2, 9] },
+        "mistakes": {
+          "stopped-early": { "root": "eq2" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "para",
+    "title": "平行四边形的面积",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "mult"
+    ],
+    "summary": "平行四边形的面积 = 底 × 高。沿着高剪开，可以拼成一个长方形。",
+    "example": "底 6 厘米、高 4 厘米，面积是 6 × 4 = 24 平方厘米。",
+    "keyPoints": [
+      "底和高要互相垂直",
+      "不能用底乘斜着的那条边"
+    ],
+    "visual": { "type": "plane-shape", "shape": "parallelogram", "base": 6, "height": 4, "measured": true },
+    "quizzes": [
+      {
+        "template": "area",
+        "params": { "shapes": ["parallelogram"], "ask": ["area"] }
+      },
+      {
+        "template": "area",
+        "params": { "shapes": ["parallelogram"], "ask": ["height"] }
+      }
+    ]
+  },
+  {
+    "id": "tri",
+    "title": "三角形的面积",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "para"
+    ],
+    "summary": "三角形的面积 = 底 × 高 ÷ 2。两个一样的三角形，可以拼成一个平行四边形。",
+    "example": "底 6 厘米、高 4 厘米，面积是 6 × 4 ÷ 2 = 12 平方厘米。",
+    "keyPoints": [
+      "别忘了除以 2",
+      "知道面积求高，要先把面积乘 2"
+    ],
+    "visual": { "type": "plane-shape", "shape": "triangle", "base": 6, "height": 4, "measured": true },
+    "quizzes": [
+      {
+        "template": "area",
+        "params": { "shapes": ["triangle"], "ask": ["area"] },
+        "mistakes": {
+          "forgot-half": { "root": "para" }
+        }
+      },
+      {
+        "template": "area",
+        "params": { "shapes": ["triangle"], "ask": ["height"] }
+      }
+    ]
+  },
+  {
+    "id": "trap",
+    "title": "梯形的面积",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "tri"
+    ],
+    "summary": "梯形的面积 =（上底 + 下底）× 高 ÷ 2。两个一样的梯形，可以拼成一个平行四边形。",
+    "example": "上底 3 厘米、下底 7 厘米、高 4 厘米，面积是（3 + 7）× 4 ÷ 2 = 20 平方厘米。",
+    "keyPoints": [
+      "先把上底和下底加起来",
+      "最后别忘了除以 2"
+    ],
+    "visual": { "type": "plane-shape", "shape": "trapezoid", "base": 7, "height": 4, "top": 3, "measured": true },
+    "quizzes": [
+      {
+        "template": "area",
+        "params": { "shapes": ["trapezoid"], "ask": ["area"] },
+        "mistakes": {
+          "forgot-half": { "root": "tri" }
+        }
+      },
+      {
+        "template": "area",
+        "params": { "shapes": ["trapezoid"], "ask": ["height"] }
+      }
+    ]
+  },
+  {
+    "id": "compo",
+    "title": "组合图形的面积",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "trap"
+    ],
+    "summary": "把组合图形分成几个学过的图形，分别算出面积，再加起来或减去。",
+    "example": "长方形长 6 厘米、宽 4 厘米，上面的三角形底 6 厘米、高 3 厘米：6 × 4 + 6 × 3 ÷ 2 = 33 平方厘米。",
+    "keyPoints": [
+      "先想清楚分成哪几个图形",
+      "也可以先补成一个大图形，再减去多出来的",
+      "不要漏算其中一部分"
+    ],
+    "visual": { "type": "plane-shape", "shape": "composite", "base": 6, "height": 4, "top": 3, "measured": true },
+    "quizzes": [
+      {
+        "template": "area",
+        "params": { "shapes": ["composite"], "ask": ["area"] },
+        "mistakes": {
+          "forgot-half": { "root": "tri" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "tree",
+    "title": "植树问题",
+    "book": {
+      "grade": 5,
+      "term": 1
+    },
+    "requires": [
+      "share"
+    ],
+    "summary": "先算有几个间隔：全长 ÷ 每隔的长度；再看两端栽不栽，决定棵数。",
+    "example": "20 米的小路，每隔 5 米栽一棵，有 20 ÷ 5 = 4 个间隔。两端都栽是 5 棵，只栽一端是 4 棵，两端都不栽是 3 棵。",
+    "keyPoints": [
+      "两端都栽：棵数 = 间隔数 + 1",
+      "只栽一端，或者围成一圈：棵数 = 间隔数",
+      "两端都不栽：棵数 = 间隔数 − 1"
+    ],
+    "quizzes": [
+      {
+        "template": "tree-planting",
+        "params": { "kinds": ["both", "one", "none"] }
+      },
+      {
+        "template": "tree-planting",
+        "params": { "kinds": ["loop"] }
       }
     ]
   },

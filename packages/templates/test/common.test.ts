@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { decimal, fixed, roundDiv } from '../src/decimal.ts';
 import { gcd, lcm, raw, reduced, valueKey } from '../src/fraction.ts';
 import { choices, wrong } from '../src/options.ts';
 import { quizTemplates, resolveParams, validate, type ParamSpec } from '../src/index.ts';
@@ -22,25 +23,37 @@ describe('公共函数', () => {
     expect([raw(2, 4), raw('?', 12), reduced(2, 4), reduced(6, 6), reduced(8, 4)]).toEqual(['{2/4}', '{?/12}', '{1/2}', '1', '2']);
   });
 
+  it('小数的写法和四舍五入', () => {
+    expect([fixed(170, 2), fixed(5, 2), fixed(37, 0), decimal(170, 2), decimal(200, 2), decimal(20, 0), decimal(37, -1)]).toEqual(['1.70', '0.05', '37', '1.7', '2', '20', '370']);
+    expect([roundDiv(25, 10), roundDiv(24, 10), roundDiv(2, 3), roundDiv(9, 3)]).toEqual([3, 2, 1, 3]);
+  });
+
   it('按大小比较选项', () => {
+    expect(valueKey('0.50')).toBe(valueKey('{1/2}'));
+    expect(valueKey('1.7')).not.toBe(valueKey('17'));
     expect(valueKey('{2/4}')).toBe(valueKey('{1/2}'));
     expect(valueKey('{6/3}')).toBe(valueKey('2'));
     expect(valueKey('苹果')).toBe('苹果');
     expect(valueKey('{?/4}')).toBe('{?/4}');
   });
 
-  const values = (lowest: boolean) =>
+  const values = (exactForm: boolean) =>
     choices(seeded(1), {
       prompt: '题',
       answer: '{1/2}',
       wrongs: [wrong('{2/4}', 'a'), wrong('{1/3}'), wrong('{2/6}'), false],
       fill: () => '{3/6}',
       spare: (i) => `{${i}/7}`,
-      lowest,
+      exactForm,
     }).options.map((o) => o.value);
 
   it('组装选项：值不重复，随机补不上时按顺序找', () => {
     expect(values(false).sort()).toEqual(['{1/2}', '{1/3}', '{1/7}', '{2/7}']);
+  });
+
+  it('规定了写法时，和答案相等的写法最多用一个', () => {
+    const { options } = choices(seeded(1), { prompt: '题', answer: '1.70', wrongs: [wrong('1.7'), wrong('1.700'), wrong('2')], fill: () => '1.71', spare: (i) => i, exactForm: true });
+    expect(options.map((o) => o.value).sort()).toEqual(['1.7', '1.70', '1.71', '2']);
   });
 
   it('要求最简分数时，只有常见错误里的未约分写法能当错误选项', () => {
@@ -99,6 +112,15 @@ describe('参数检查', () => {
     ['integer-arithmetic', { a: [0, 9], visual: 'dots' }, '圆点图'],
     ['integer-arithmetic', { a: [1, 11], visual: 'ten-frame' }, '十格图'],
     ['integer-arithmetic', { a: [1, 2], b: [1, 2], result: [10, 20] }, '一道题也出不了'],
+    ['integer-arithmetic', { op: '-', method: 'break-ten' }, '破十法只用于十几减几'],
+    ['integer-arithmetic', { op: '×', method: 'column' }, '不能用在这种运算上'],
+    ['integer-arithmetic', { tens: 'both' }, '一道题也出不了'],
+    ['compare', { number: [5, 7] }, '至少要有 4 个数'],
+    ['place-value', { ask: ['meaning'], tens: [3, 3], ones: [3, 3] }, '十位和个位要能不一样'],
+    ['word-problem', { big: [5, 9], small: [5, 9] }, '较小的数'],
+    ['decimal-arithmetic', { aPlaces: [0, 1] }, '至少有一个要带小数'],
+    ['decimal-arithmetic', { a: [10, 10] }, '末位不是 0'],
+    ['area', { shapes: ['composite'], ask: ['height'] }, '组合图形只能求面积'],
     ['classify', { concepts: ['improper'], denominator: [3, 3] }, '分母范围'],
   ])('%s %j 的组合不合理时说明原因', (id, params, message) => {
     const result = validate(quizTemplates.get(id)!, params);
@@ -119,6 +141,17 @@ describe('题型', () => {
       'factor-multiple',
       'fraction-convert',
       'classify',
+      'compare',
+      'place-value',
+      'money',
+      'word-problem',
+      'decimal-arithmetic',
+      'decimal-laws',
+      'rounding',
+      'algebra',
+      'area',
+      'position',
+      'tree-planting',
     ]);
   });
 

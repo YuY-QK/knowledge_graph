@@ -34,7 +34,8 @@ function Row({ task, title }: { task: Task; title: string }) {
 export function Todo({ kid, family, graph, view, dispatch }: Props) {
   const titleOf = (id: string) => graph.byId.get(id)!.title;
   const tasks = currentTasks(family, kid.id, isToday).filter((task) => graph.byId.get(task.node)?.hidden === false);
-  const review = view.reviewList().slice(0, MAX_REVIEW);
+  const all = view.reviewList();
+  const review = all.slice(0, MAX_REVIEW);
   const learned = view.visible.some((id) => view.star(id).state !== 'unlearned');
 
   return (
@@ -69,6 +70,9 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
               <AssignButton kid={kid.id} node={graph.byId.get(item.id)!} family={family} />
             </Card>
           ))}
+          {all.length > review.length && (
+            <p class="muted">还有 {all.length - review.length} 个没列出来。点星图上的星星，也能布置。</p>
+          )}
         </div>
       )}
     </>

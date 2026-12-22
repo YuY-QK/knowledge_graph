@@ -45,7 +45,7 @@ const KINDS: Record<string, { label: string; make(params: Params, random: Random
         ],
         fill: () => raw(p + int(random, 1, 2), q),
         spare: (i) => raw(p + i, q),
-        lowest: true,
+        exactForm: true,
       });
     },
   },

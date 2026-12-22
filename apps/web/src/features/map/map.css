@@ -18,6 +18,13 @@
 .band line { stroke: var(--sky-text); stroke-opacity: .16; }
 .band text { fill: var(--sky-hint); font-size: 14px; font-weight: 700; }
 
+/* 远景：名字太小看不清，只留星星和册名，都画大一些 */
+[data-far] .nd .name, [data-far] .nd .badge text { display: none; }
+[data-far] .nd .core { transform: scale(var(--far-star)); }
+[data-far] .band text { font-size: var(--far-band); text-anchor: end; transform: translateX(76px); }
+.far-hint { display: none; position: absolute; right: max(var(--s3), env(safe-area-inset-right)); bottom: calc(var(--s3) + var(--tap) + var(--s2)); margin: 0; color: var(--sky-text); font-size: var(--f1); font-weight: 700; pointer-events: none; }
+[data-far] .far-hint { display: block; }
+
 .branch { fill: none; stroke: var(--edge); stroke-opacity: .45; stroke-width: 3; stroke-linecap: round; }
 .branch.on { stroke: var(--star); stroke-opacity: .75; stroke-width: 4; }
 .branch.on-path { stroke: var(--danger-line); stroke-opacity: 1; stroke-width: 4; stroke-dasharray: 8 6; }

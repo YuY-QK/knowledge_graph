@@ -2,7 +2,7 @@
 import type { Point } from '@kg/core';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { centerOn, clampView, fitView, inView, openingView, zoomAt, type Size, type View } from './view.ts';
+import { centerOn, clampView, farSizes, fitView, inView, isFar, openingView, zoomAt, zoomInto, type Size, type View } from './view.ts';
 
 /** 手指移动超过这么多像素就算拖动，不算点 */
 const TAP_SLOP = 10;
@@ -44,6 +44,12 @@ export function useViewport(options: Options) {
     view.current = clampView(next, latest.current.content, size.current);
     const { x, y, k } = view.current;
     group.current!.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})`);
+    const far = isFar(view.current);
+    svg.current!.parentElement!.toggleAttribute('data-far', far);
+    if (!far) return;
+    const { star, band } = farSizes(view.current);
+    group.current!.style.setProperty('--far-star', star.toFixed(2));
+    group.current!.style.setProperty('--far-band', `${band.toFixed(1)}px`);
   };
 
   const reveal = (point: Point) => {
@@ -143,15 +149,21 @@ export function useViewport(options: Options) {
       zoom(Math.exp(-event.deltaY * 0.0015), local(event.clientX, event.clientY));
     },
     // 比星星的 click 晚执行：拖动只挡掉紧接着的这一次
-    onClick: () => void (dragged.current = false),
+    onClick(event: JSX.TargetedMouseEvent<SVGSVGElement>) {
+      if (!dragged.current && isFar(view.current)) {
+        mode.current = 'user';
+        apply(zoomInto(local(event.clientX, event.clientY), view.current, latest.current.content, size.current));
+      }
+      dragged.current = false;
+    },
   };
 
   return {
     svg,
     group,
     handlers,
-    /** 这次点击是不是拖动带出来的 */
-    wasDragged: () => dragged.current,
+    /** 这次点击能不能打开星星：拖动带出来的不算；远景里看不清名字，先放大 */
+    canOpen: () => !dragged.current && !isFar(view.current),
     zoom,
     fit() {
       mode.current = 'fit';

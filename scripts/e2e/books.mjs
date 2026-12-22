@@ -57,10 +57,10 @@ await report('学完一册检查', async (add) => {
     await backToMap(page).click();
     await button(panel(page), '‹ 返回').click();
     expect(await has(panel(page), '一年级上册学完了！'), '首页应该写学完了');
-    await button(panel(page), '去看二年级上册').click();
-    expect((await page.locator('.books [aria-pressed="true"]').innerText()).startsWith('二年级上册'), '应该换到二年级上册');
-    expect((await page.locator('[data-node="share"]').count()) === 1, '星图上应该有二年级上册的平均分');
-    expect(await has(panel(page), '学会了 0 颗，还差 2 颗'), '首页应该写二年级上册学了多少');
+    await button(panel(page), '去看一年级下册').click();
+    expect((await page.locator('.books [aria-pressed="true"]').innerText()).startsWith('一年级下册'), '应该换到一年级下册');
+    expect((await page.locator('[data-node="sub9"]').count()) === 1, '星图上应该有一年级下册的十几减9');
+    expect(await has(panel(page), '学会了 0 颗，还差 13 颗'), '首页应该写一年级下册学了多少');
     for (const problem of await page.evaluate(inspect)) add(problem);
 
     // 过些天再打开，先提醒复习
