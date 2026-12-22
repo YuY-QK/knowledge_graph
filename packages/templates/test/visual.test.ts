@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { drawVisual, validate, visualTemplates, type Drawing, type Shape } from '../src/index.ts';
 
 const draw = (spec: VisualSpec): Drawing => {
-  const drawing = drawVisual(spec);
-  if (!drawing) throw new Error(`画不出来：${JSON.stringify(spec)}`);
-  return drawing;
+  const result = drawVisual(spec);
+  if (!result.ok) throw new Error(`画不出来：${result.message}`);
+  return result.drawing;
 };
 const of = <K extends Shape['kind']>(drawing: Drawing, kind: K) => drawing.shapes.filter((s): s is Extract<Shape, { kind: K }> => s.kind === kind);
 
@@ -107,7 +107,8 @@ describe('插图', () => {
     [{ type: 'fraction-bars', parts1: 4, shaded1: 3, extra1: 2 }],
     [{ type: 'fraction-bars', shaded2: 1 }],
     [{ type: 'nothing' }],
-  ])('%j 画不出来时返回空', (spec) => expect(drawVisual(spec as VisualSpec)).toBeNull());
+  ])('%j 画不出来时说明原因', (spec) =>
+    expect(drawVisual(spec as VisualSpec)).toEqual({ ok: false, message: expect.stringMatching(/.+/) }));
 
   it('不合理的参数有中文说明', () => {
     const result = validate(visualTemplates.get('fraction-circle')!, { parts: 4, shaded: 5 });

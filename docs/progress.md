@@ -8,6 +8,11 @@
 - 代码框架完成：分层检查、两个适配器共用的存取测试、基础组件、GitHub 自动检查，已合到 `develop`。
 - iPad 测试页（`/check`）和开通步骤（`deploy/CLOUDFLARE.md`）完成；自动测试通过，**真 iPad 和真实 Cloudflare 都没测**。
 
+- M1 已完成（和设备无关的部分）：
+  - 核心规则在 `packages/core`，用 40 组随机数据对照原型，结果一致（`scripts/golden-from-prototype.mjs` 生成对照数据）。
+  - 第一批 9 个题型、5 种插图在 `packages/templates`；22 个知识点的资料在 `packages/content/nodes.json`，内容检查和独立验算通过。
+- M1 还没做：本地库、页面 P02 到 P06、P10、P11 最小版、P16。等 iPad 离线实测通过再开始。
+
 ## 计划
 
 1. 用户按 `deploy/CLOUDFLARE.md` 开通测试环境，在 iPad 上实测并发回结果。

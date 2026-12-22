@@ -20,17 +20,31 @@ export interface QuizRequest {
 const identity = (question: Question) =>
   JSON.stringify([question.prompt, question.visual ?? null, valueKey(question.options.find((o) => o.correct)!.value)]);
 
+export interface QuizSet {
+  questions: Question[];
+  /** 没用上的题型和题目，以及原因；要告诉家长，不能悄悄丢掉 */
+  problems: string[];
+}
+
 /**
- * 出一组题。参数不对或不认识的题型、写得不完整的自己出的题会跳过。
+ * 出一组题。用不了的题型和自己出的题会跳过，原因放在 problems 里。
  * 没有可用的自动题型时只用自己出的题，不够就有几道出几道。
  */
-export function generateQuestions({ quizzes, own = [], count, random, ownMixed = 1 }: QuizRequest): Question[] {
+export function generateQuestions({ quizzes, own = [], count, random, ownMixed = 1 }: QuizRequest): QuizSet {
+  const problems: string[] = [];
   const sources = quizzes.flatMap((quiz) => {
     const template = quizTemplates.get(quiz.template);
     const resolved = template && validate(template, quiz.params);
-    return resolved?.ok ? [() => template!.generate(resolved.params, random)] : [];
+    if (resolved?.ok) return [() => template!.generate(resolved.params, random)];
+    problems.push(resolved ? `题型“${template!.name}”：${resolved.message}` : `不认识的题型：${quiz.template}`);
+    return [];
   });
-  const mine = shuffle(random, own.filter((item) => !ownProblem(item)))
+  const usable = own.filter((item) => {
+    const problem = ownProblem(item);
+    if (problem) problems.push(`自己出的题“${item.prompt.trim()}”：${problem}`);
+    return !problem;
+  });
+  const mine = shuffle(random, usable)
     .slice(0, sources.length ? Math.min(ownMixed, count) : count)
     .map((item) => ownQuestion(item, random));
 
@@ -51,5 +65,5 @@ export function generateQuestions({ quizzes, own = [], count, random, ownMixed =
     seen.add(identity(question));
     result.push(question);
   }
-  return shuffle(random, result);
+  return { questions: shuffle(random, result), problems };
 }

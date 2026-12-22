@@ -8,8 +8,13 @@ const lcm: QuizSpec = { template: 'factor-multiple', params: { ask: ['lcm'] } };
 const own = (prompt: string): OwnQuestion => ({ prompt, answer: '对', wrong: ['错'] });
 const mine = [own('甲'), own('乙'), own('丙')];
 const isOwn = (q: Question) => ['甲', '乙', '丙'].includes(q.prompt);
-const ask = (request: Partial<Parameters<typeof generateQuestions>[0]>, seed = 1) =>
+const run = (request: Partial<Parameters<typeof generateQuestions>[0]>, seed = 1) =>
   generateQuestions({ quizzes: [count], count: 5, random: seeded(seed), ...request });
+const ask: (...args: Parameters<typeof run>) => Question[] = (...args) => {
+  const { questions, problems } = run(...args);
+  expect(problems).toEqual([]);
+  return questions;
+};
 
 describe('出一组题', () => {
   it('有自动题型时最多混进 1 道自己出的', () => {
@@ -32,9 +37,14 @@ describe('出一组题', () => {
     expect(ask({ quizzes: [] })).toEqual([]);
   });
 
-  it('不认识或参数不对的题型、写得不完整的题会跳过', () => {
+  it('不认识或参数不对的题型、写得不完整的题会跳过，并说明原因', () => {
     const bad: QuizSpec[] = [{ template: 'nothing', params: {} }, { template: 'count-objects', params: { count: [9, 1] } }];
-    expect(ask({ quizzes: bad, own: [own('甲'), { prompt: '', answer: '1', wrong: ['2'] }] }).map((q) => q.prompt)).toEqual(['甲']);
+    const { questions, problems } = run({ quizzes: bad, own: [own('甲'), { prompt: '乙', answer: '', wrong: ['2'] }] });
+    expect(questions.map((q) => q.prompt)).toEqual(['甲']);
+    expect(problems).toHaveLength(3);
+    expect(problems[0]).toContain('nothing');
+    expect(problems[1]).toContain('看图数数');
+    expect(problems[2]).toContain('乙');
   });
 
   it('多个题型轮流出', () => {

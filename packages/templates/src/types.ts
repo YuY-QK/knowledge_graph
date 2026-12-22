@@ -32,7 +32,7 @@ export type Shape =
   | { kind: 'circle'; x: number; y: number; r: number; tone: Tone }
   | { kind: 'rect'; x: number; y: number; width: number; height: number; radius?: number; tone: Tone }
   | { kind: 'path'; d: string; tone: Tone }
-  /** text 里可以有 {1/2} 形式的分数；align 是文字相对 x 的位置 */
+  /** text 里可以有 {1/2} 形式的分数；align 是文字相对 x 的位置，y 是文字的垂直中心 */
   | { kind: 'text'; x: number; y: number; text: string; align: 'start' | 'middle' | 'end' };
 
 export interface Drawing {

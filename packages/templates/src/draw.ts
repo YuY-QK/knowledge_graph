@@ -11,11 +11,13 @@ export function validate(template: { params: ParamSpec[]; check?(params: Params)
   return message ? { ok: false, message } : resolved;
 }
 
-/** 画插图；编号不认识或参数不对时返回 null，页面就不显示图 */
-export function drawVisual(spec: VisualSpec): Drawing | null {
+export type DrawResult = { ok: true; drawing: Drawing } | { ok: false; message: string };
+
+/** 画插图；编号不认识或参数不对时说明原因 */
+export function drawVisual(spec: VisualSpec): DrawResult {
   const { type, ...params } = spec;
   const template = visualTemplates.get(type);
-  if (!template) return null;
+  if (!template) return { ok: false, message: `不认识的插图：${type}` };
   const resolved = validate(template, params);
-  return resolved.ok ? template.draw(resolved.params) : null;
+  return resolved.ok ? { ok: true, drawing: template.draw(resolved.params) } : resolved;
 }

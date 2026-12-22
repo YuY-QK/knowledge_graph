@@ -35,6 +35,7 @@
 - 安装：`npm ci`
 - 全部检查（类型、分层、样式、测试、构建）：`npm run check`
 - 构建：`npm run build`
+- 只查知识点资料和题目：`npm run check:content`
 - 单元测试：`npm test`
 - 本机开发：`npm run dev`；本机版服务：`npm start`；本机模拟 Cloudflare：`npm run dev:cloudflare`
 - 页面检查（输出文字结论）：`npm run e2e`
