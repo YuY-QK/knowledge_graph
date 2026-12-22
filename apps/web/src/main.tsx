@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import { Home } from './features/home/Home.tsx';
+import { registerShell } from './usecases/shell/updates.ts';
 import './ui/tokens.css';
 import './ui/ui.css';
 
@@ -11,3 +12,5 @@ if (import.meta.env.DEV && location.pathname === '/styleguide') {
 } else {
   render(<Home />, root);
 }
+
+registerShell();

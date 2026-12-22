@@ -10,3 +10,6 @@
 }
 .home h1 { margin: 0; font-size: var(--f6); }
 .home p { margin: var(--s2) 0 0; color: var(--sky-hint); font-size: var(--f2); }
+.home { gap: var(--s3); align-content: center; }
+.home .note { color: var(--ink); text-align: center; }
+.home .note b { margin-bottom: var(--s2); }
