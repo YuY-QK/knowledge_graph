@@ -5,16 +5,18 @@
 ## 现状
 
 - 需求、技术设计、UI 规范、开发计划都已定稿（2026-12-22）。
-- 正在做 M0（实测和地基）。
+- 代码框架完成：分层检查、两个适配器共用的存取测试、基础组件、GitHub 自动检查，已合到 `develop`。
+- iPad 测试页（`/check`）和开通步骤（`deploy/CLOUDFLARE.md`）完成；自动测试通过，**真 iPad 和真实 Cloudflare 都没测**。
 
 ## 计划
 
-1. `feature/project-setup`：代码框架、自动检查、基础样式。
-2. `feature/ipad-check`：iPad 测试页（离线保存、朗读、联网同步）和 Cloudflare 开通步骤。
-3. 用户开通 Cloudflare，在 iPad 上实测；通过后进入 M1。
+1. 用户按 `deploy/CLOUDFLARE.md` 开通测试环境，在 iPad 上实测并发回结果。
+2. 离线通过后进入 M1；不通过要重新考虑 ADR 001。
 
 ## 待办
 
 - 用户提供：iPad 型号和系统版本、课本目录和版权页照片（不进仓库）、预置哪几册。
 - 用户在 GitHub 上删除旧分支 `claude/tech-design`（会话没有权限删）。
+- 测完后删掉测试页：`packages/server/src/check.ts` 及测试和 `app.ts` 里的挂载、`apps/web/src` 下三个 `check` 目录、`main.tsx` 的路由、首页按钮、`scripts/e2e` 里相关部分。保留 `password-hash.ts`。
+- `@cloudflare/vitest-pool-workers` 已改名为 `@cloudflare/vitest-plugin`，M3 做服务端之前换掉；`npm audit` 的告警都来自开发工具，一起看。
 - 默认规则待试用后定：做错要不要马上变暗。

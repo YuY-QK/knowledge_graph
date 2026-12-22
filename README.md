@@ -1,6 +1,6 @@
 # 知识星图
 
-给自家孩子用的数学知识地图。现在只有代码框架：首页占位、基础组件和 `/api/health`。
+给自家孩子用的数学知识地图。现在有代码框架、离线外壳、基础组件，以及一个临时的设备测试页 `/check`。
 
 需要 Node.js 22.13 以上（推荐 24）。
 
@@ -14,7 +14,9 @@ npm run check            # 类型、分层和色号、测试、构建
 npm run e2e              # 页面检查，需要环境里已装好 playwright 和 Chromium
 ```
 
-本机版的数据在 `.data/`，可以用 `DATA_DIR`、`PORT`、`HOST` 改位置和监听地址。
+本机版的数据在 `.data/`，可以用 `DATA_DIR`、`PORT`、`HOST` 改位置和监听地址。设了 `CHECK_CODE` 才会开启测试接口。
+
+测试环境的开通步骤见 `deploy/CLOUDFLARE.md`。
 
 | 目录 | 内容 |
 |---|---|
@@ -26,4 +28,5 @@ npm run e2e              # 页面检查，需要环境里已装好 playwright �
 | `adapters/local` | Node.js + SQLite |
 | `apps/web` | 网页应用 |
 | `scripts` | 开发、分层检查、页面检查脚本 |
+| `deploy` | Cloudflare 开通步骤 |
 | `docs` | 需求、设计和计划 |
