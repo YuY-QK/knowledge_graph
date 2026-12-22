@@ -1,0 +1,19 @@
+/* 颜色、字号、间距、圆角只在这里定义；取自组件样式页的“设计变量” */
+:root {
+  color-scheme: light;
+  --sky: #1b2899; --sky-2: #2d47cc; --sky-deep: #141f7e; --sky-text: #fff; --sky-hint: #cdd3ff; --edge: #a9b3f2;
+  --node-dim: #4a56a8; --node-dim-line: #9aa5e0; --node-dim-star: #a9b2ea; --node-new: #26349f;
+  --primary: #2340c8; --ink: #151a3d; --muted: #5b6185; --line: #e1e5f4; --field-line: #7f87ad; --soft: #eef1ff; --paper: #fff;
+  --star: #ffe45c; --star-ink: #3a2f00; --star-line: #b08a00; --star-text: #6f5900; --star-soft: #fff6c7;
+  --danger: #c2352a; --danger-line: #ff6b57; --danger-soft: #ffe9e6;
+  --on-primary: #fff; --on-danger: #fff; --off-soft: #eceef5;
+  --shadow: 0 12px 40px rgba(10, 15, 60, .35); --backdrop: rgba(10, 15, 60, .55);
+  --f1: 14px; --f2: 16px; --f3: 18px; --f4: 20px; --f5: 24px; --f6: 30px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --r1: 8px; --r2: 14px; --r3: 22px; --rf: 999px;
+  --tap: 44px; --choice: 76px;
+}
+/* 一、二年级：只换尺寸，不换组件 */
+.young {
+  --f2: 18px; --f3: 20px; --f4: 24px; --f5: 30px; --f6: 36px; --tap: 56px; --choice: 92px;
+}
