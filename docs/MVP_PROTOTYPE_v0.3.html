@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>知识星图原型</title>
-<meta name="claude:search" content="一个给孩子复习数学的知识星图原型：知识点像星星一样连成一张网，掌握了会亮起来，时间久了会变暗，提醒该复习了。星图从上往下按年级生长。孩子可以点开星星看知识卡片、做题、讲一讲，还能自己加连线和例子；家长用密码进入，可以管理孩子、编辑知识点、布置复习任务、记录错题，并顺着前置关系找到出错的根源。深蓝夜空背景上的黄色星星，类似技能树、知识地图和错题本。">
+<meta name="claude:search" content="一个给孩子复习数学的知识星图原型：知识点像星星一样连成一张网，掌握了会亮起来，时间久了会变暗，提醒该复习了。星图从下往上按年级生长。孩子可以点开星星看知识卡片、做题、讲一讲，还能自己加连线和例子；家长用密码进入，可以管理孩子、编辑知识点和题目、调整系统设置、布置复习任务、记录错题，并顺着前置关系找到出错的根源。深蓝夜空背景上的黄色星星，类似技能树、知识地图和错题本。">
 <style>
-:root{color-scheme:dark;--sky:#1b2899;--sky2:#2d47cc;--deep:#141f7e;--star:#ffe45c;--gold:#c99a00;--coral:#ff6b57;--coralInk:#c2352a;--cobalt:#2340c8;--ink:#151a3d;--muted:#5b6185;--line:#e1e5f4;--soft:#eef1ff;--paper:#fff}
+:root{color-scheme:dark;--sky:#1b2899;--sky2:#2d47cc;--deep:#141f7e;--star:#ffe45c;--gold:#c99a00;--coral:#ff6b57;--coralInk:#c2352a;--cobalt:#2340c8;--ink:#151a3d;--muted:#5b6185;--line:#e1e5f4;--soft:#eef1ff;--paper:#fff;--fade:rgba(27,40,153,0);--shade:#16228a;--tab:#33409a;--out:#2236b0;--core:#3c4aa8;--cs:#8e9ae2;--nw:#26349f;--dim:#4a56a8;--ds:#7480c8;--dt:#8b95d4;--edge:#a9b3f2;--hint:#cdd3ff}
+:root[data-look=forest]{--sky:#0c4a40;--sky2:#1b7459;--deep:#08372f;--cobalt:#0e6a52;--ink:#12302a;--muted:#4f6a63;--line:#dcebe4;--soft:#e8f5ee;--fade:rgba(12,74,64,0);--shade:#07332b;--tab:#24594d;--out:#125a49;--core:#2f7566;--cs:#86c2ae;--nw:#0f5144;--dim:#3c7d6d;--ds:#6fae9b;--dt:#8fc4b3;--edge:#a3d6c4;--hint:#cbeadf}
+:root[data-look=dusk]{--sky:#45205f;--sky2:#87427f;--deep:#331648;--cobalt:#7b2f86;--ink:#2e1838;--muted:#6d5877;--line:#eee0f0;--soft:#f8edf8;--fade:rgba(69,32,95,0);--shade:#331648;--tab:#54366a;--out:#6a3370;--core:#75478a;--cs:#c79bd0;--nw:#532a6e;--dim:#80548f;--ds:#b487bd;--dt:#c6a0cd;--edge:#dcb4e0;--hint:#f0d9f3}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -19,21 +21,20 @@ h1{margin:0;font:400 32px/1.05 "ZCOOL KuaiLe",-apple-system,"PingFang SC","Micro
 #ptime{font-size:14px;color:#ffe9a0}
 .who{display:flex;max-width:100%;overflow-x:auto;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.12)}
 .who button{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 6px;border:0;border-radius:999px;background:transparent;color:#fff;font-weight:700;cursor:pointer}
-.who [data-id=parent]{position:sticky;right:0;background:#33409a}
+.who [data-id=parent]{position:sticky;right:0;background:var(--tab)}
 .who i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);font-style:normal;font-size:14px}
 .who button.on{background:#fff;color:var(--ink)}
 .who button.on i{background:var(--star);color:#3a2f00}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px)}
 #mapwrap{position:relative;min-height:0;overflow:hidden;background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 100%)}
-#mapwrap::after{content:"";position:absolute;inset:0 0 auto;height:84px;background:linear-gradient(180deg,var(--sky) 45%,rgba(27,40,153,0));pointer-events:none}
+#mapwrap::after{content:"";position:absolute;inset:0 0 auto;height:84px;background:linear-gradient(180deg,var(--sky) 45%,var(--fade));pointer-events:none}
 #map{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.mapinfo{position:absolute;z-index:1;left:16px;top:12px;color:#fff;font-weight:700;font-size:18px;pointer-events:none;text-shadow:0 1px 4px #16228a,0 0 8px #16228a}
-.mapinfo small{display:block;font-weight:400;font-size:14px;color:#cdd3ff}
-.maphint{position:absolute;left:16px;bottom:16px;color:#cdd3ff;font-size:13px;pointer-events:none}
+.mapinfo{position:absolute;z-index:1;left:16px;top:12px;color:#fff;font-weight:700;font-size:18px;pointer-events:none;text-shadow:0 1px 4px var(--shade),0 0 8px var(--shade)}
+.mapinfo small{display:block;font-weight:400;font-size:14px;color:var(--hint)}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
 .zoom button{min-width:44px;height:44px;padding:0 12px;border:0;border-radius:22px;background:rgba(255,255,255,.94);color:var(--ink);font-size:18px;font-weight:800;cursor:pointer}
 #panel{min-height:0;overflow:auto;padding:16px 20px 40px;background:var(--paper);color:var(--ink);color-scheme:light}
-@media(max-width:899px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,44fr) minmax(0,56fr)}#panel{position:relative;margin-top:-14px;border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.25)}.maphint{display:none}.zoom{bottom:26px}.mapbig main{grid-template-rows:minmax(0,1fr)}.mapbig #panel{display:none}.mapbig .zoom{bottom:12px}}
+@media(max-width:899px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,44fr) minmax(0,56fr)}#panel{position:relative;margin-top:-14px;border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.25)}.zoom{bottom:26px}.mapbig main{grid-template-rows:minmax(0,1fr)}.mapbig #panel{display:none}.mapbig .zoom{bottom:12px}}
 @media(min-width:900px){#bigbtn{display:none}}
 @media(max-width:480px){header{padding-top:8px;padding-bottom:8px}h1{font-size:26px}.sub{display:none}.who button{padding-right:10px}}
 :focus-visible{outline:3px solid var(--star);outline-offset:2px}
@@ -41,7 +42,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax
 
 /* 星图 */
 .bg{fill:#fff;opacity:.35}
-.ed{fill:none;stroke:#a9b3f2;stroke-opacity:.45;stroke-width:2;stroke-linecap:round}
+.ed{fill:none;stroke:var(--edge);stroke-opacity:.45;stroke-width:2;stroke-linecap:round}
 .ed.on{stroke:var(--star);stroke-opacity:.7;stroke-width:var(--w)}
 .ed.grow{stroke-dasharray:1;animation:grow 1.2s ease-out both}
 @keyframes grow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -49,22 +50,22 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax
 .lk.mine{stroke:#fff;stroke-opacity:.9;stroke-width:2.5}
 .lk.near{stroke-opacity:1;stroke-width:3.5}
 .band line{stroke:#fff;stroke-opacity:.16}
-.band text{fill:#cdd3ff;font-size:14px;font-weight:700}
+.band text{fill:var(--hint);font-size:14px;font-weight:700}
 .hit{fill:transparent}
 .pop .core,.pop .star{animation:pop .7s ease-out}
 .ed.hl{stroke:var(--coral);stroke-opacity:1;stroke-width:3;stroke-dasharray:7 5}
 .nd{cursor:pointer}
-.nd .core{fill:#3c4aa8;stroke:#8e9ae2;stroke-width:2}
+.nd .core{fill:var(--core);stroke:var(--cs);stroke-width:2}
 .s-lit .core{fill:var(--star);stroke:#fff6c4}
 .s-lit .star{fill:var(--gold)}
 .halo{fill:url(#glow)}
-.s-new .core{fill:#26349f;stroke:var(--star);stroke-width:3}
-.s-dim .core{fill:#4a56a8;stroke:#7480c8}
-.s-dim .star{fill:#8b95d4}
-.s-fog .core{fill:rgba(255,255,255,.04);stroke:#aab3ee;stroke-dasharray:4 4}
-.lb{fill:#fff;font-size:15px;font-weight:700;paint-order:stroke;stroke:#2236b0;stroke-width:4px;stroke-linejoin:round}
+.s-new .core{fill:var(--nw);stroke:var(--star);stroke-width:3}
+.s-dim .core{fill:var(--dim);stroke:var(--ds)}
+.s-dim .star{fill:var(--dt)}
+.s-fog .core{fill:rgba(255,255,255,.04);stroke:var(--edge);stroke-dasharray:4 4}
+.lb{fill:#fff;font-size:15px;font-weight:700;paint-order:stroke;stroke:var(--out);stroke-width:4px;stroke-linejoin:round}
 .s-dim .lb{fill:#d6daf7}
-.s-fog .lb{fill:#b8c0f0}
+.s-fog .lb{fill:var(--hint);opacity:.85}
 .s-edit .core{fill:#fff;stroke:#aab6ff}
 .s-edit .star{fill:#8fa0ee}
 .s-edit.chg .core{fill:var(--star);stroke:#fff6c4}
@@ -101,7 +102,7 @@ p{margin:8px 0}
 .say{margin:4px 0 10px}
 .seg{display:flex;height:14px;margin-top:6px;border-radius:7px;overflow:hidden;background:var(--soft)}
 .seg i{display:block}
-.k-lit{background:var(--star)}.k-dim{background:#7b86c9}.k-new{background:var(--cobalt)}.k-fog{background:#d9def3}
+.k-lit{background:var(--star)}.k-dim{background:var(--ds)}.k-new{background:var(--cobalt)}.k-fog{background:#d9def3}
 .segl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:14px}
 .segl span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%;background:var(--c)}
 .fbk{margin:10px 0;padding:12px;border-radius:14px;background:#fff6c7}
@@ -254,11 +255,40 @@ audio{width:100%;margin-top:8px}
 .choices.long{grid-template-columns:minmax(0,1fr)}
 .choices.long .ch{min-height:56px;font-size:19px}
 
+/* 设置 */
+.still *{animation:none!important;transition:none!important}
+.bigtext #panel>*,.bigtext .sheet>*{zoom:1.15}
+@media(min-width:900px){.sideleft main{grid-template-columns:minmax(340px,420px) minmax(0,1fr)}.sideleft #panel{order:-1}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 4px;padding:5px;border-radius:16px;background:var(--soft)}
+.two button{min-height:48px;padding:0 8px;border:0;border-radius:12px;background:none;color:var(--cobalt);font-weight:800;cursor:pointer}
+.two button.on{background:var(--cobalt);color:#fff}
+.opt{display:grid;gap:6px;margin:0 0 14px;padding:0;border:0}
+.opt legend{padding:0;margin-bottom:6px}
+.opt div{display:flex;flex-wrap:wrap;gap:6px}
+.opt button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+.opt button.on{border-color:var(--cobalt);background:var(--soft);color:var(--cobalt);font-weight:800}
+.opt i{width:20px;height:20px;border-radius:50%}
+.opt .muted{margin:0}
+.plug{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:start;margin-bottom:8px;padding:12px;border:2px dashed var(--line);border-radius:14px}
+.plug p{grid-column:1/-1;margin:0}
+.plug .tag{background:#eceef5;color:var(--muted)}
+.bank{margin-bottom:8px;border:2px solid var(--line);border-radius:14px}
+.bank summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;font-weight:700;cursor:pointer}
+.bank summary .muted{margin-left:auto;font-weight:400}
+.bank summary::before{content:"›";width:12px;font-size:20px;color:var(--cobalt)}
+.bank[open] summary::before{transform:rotate(90deg)}
+.bank summary::-webkit-details-marker{display:none}
+.bq{padding:8px 14px;border-top:1px solid var(--line)}
+.bq .acts{margin-top:0;gap:0 10px;margin-left:-8px}
+.samp{margin:0;padding:0;list-style:none}
+.samp li{padding:12px 0;border-top:1px solid var(--line)}
+.samp p{margin:0 0 4px}
+
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><h1>知识星图</h1><span class="sub">原型 v0.2 · 内容是示例</span></div>
+  <div class="brand"><h1>知识星图</h1><span class="sub">原型 v0.3 · 内容是示例</span></div>
   <span id="ptime" hidden></span>
   <nav class="who" id="who" aria-label="切换使用者"></nav>
 </header>
@@ -274,7 +304,6 @@ audio{width:100%;margin-top:8px}
     <div class="mapinfo" id="mapinfo"></div>
     <button type="button" class="ebtn" id="editbtn" data-act="editmode" hidden>编辑图谱</button>
     <div class="banner" id="banner" role="status" hidden></div>
-    <div class="maphint">上面是以前学的，越往下越新</div>
     <div class="zoom">
       <button type="button" id="bigbtn" data-act="big">只看星图</button>
       <button type="button" data-act="zout" aria-label="缩小">−</button>
@@ -289,13 +318,16 @@ audio{width:100%;margin-top:8px}
 {
 /* ========== 常量 ========== */
 const DAY = 864e5, KEY = 'kg-proto-v2', KEY1 = 'kg-proto-v1';
-const IV = [0, 2, 4, 8, 16, 32]; // 每个等级点亮后能亮的天数
+const PACE = { fast: [0, 1, 2, 4, 8, 16], std: [0, 2, 4, 8, 16, 32], slow: [0, 3, 6, 12, 24, 48] }; // 每个等级点亮后能亮的天数
+/* 系统设置：界面怎么显示、怎么操作；学习规则：属于数据设置 */
+const SYS = { look: 'night', dir: 'up', side: 'right', text: 'std', motion: 'on', rate: 'std', auto: 'on', lock: '5' };
+const RULE = { qn: '3', pass: 'all', pace: 'std' };
 const SRC = { quiz: '应用里的测验', hw: '作业', exam: '试卷', note: '家长手记' };
 const ICON = {
   spk: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   mic: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 };
-const STCOLOR = { lit: 'var(--star)', dim: '#7b86c9', new: 'var(--cobalt)', fog: '#c9cfe8' };
+const STCOLOR = { lit: 'var(--star)', dim: 'var(--ds)', new: 'var(--cobalt)', fog: '#c9cfe8' };
 
 /* ========== 小工具 ========== */
 const $ = s => document.querySelector(s);
@@ -522,7 +554,8 @@ function rebuild() {
   NODES = order.filter(n => !n.off).sort((a, b) => a.gi - b.gi); byId = all; TV++;
 }
 const canQuiz = id => Object.hasOwn(GEN, id) || byId[id].qs.length > 0;
-const quizN = id => Object.hasOwn(GEN, id) ? 3 : Math.min(3, byId[id].qs.length);
+const quizN = id => Object.hasOwn(GEN, id) ? +S.rule.qn : Math.min(+S.rule.qn, byId[id].qs.length);
+const passOk = (right, total) => right === total || (S.rule.pass === 'one' && total >= 3 && right === total - 1);
 const above = (id, seen = new Set()) => { for (const p of byId[id].p) if (!seen.has(p)) { seen.add(p); above(p, seen); } return seen; }; // 全部前置
 function preProblem(p, id, gi = byId[id] ? byId[id].gi : 99) {
   if (byId[p].gi > gi) return `「${byId[p].raw}」是${byId[p].band}的，比它还晚，不能当它的前置`;
@@ -543,12 +576,12 @@ const linkify = s => esc(s).replace(/https:\/\/[\w\-./?=&;%#~:+,@]+/g, u => `<a 
    S.links、S.notes 是连线和补充：kid 为空的大家都能看到，有 kid 的只属于那个孩子。
    S.demo 为 true 时，学习记录是示例数据。 */
 let S, Q = null, E = null, P = null, K = null, D = null, N = null, LINK = null;
-const UI = { sel: null, rootFor: null, pkid: null, tab: 'todo', hl: new Set(), hle: new Set(), checks: {}, mfNode: null, lastMis: null, arm: null, viewFor: null, big: false, grow: null, started: false, edit: false, msg: '' };
+const UI = { sel: null, rootFor: null, pkid: null, tab: 'todo', set: 'sys', hl: new Set(), hle: new Set(), checks: {}, mfNode: null, lastMis: null, arm: null, viewFor: null, big: false, grow: null, started: false, edit: false, msg: '' };
 const SIM = { on: false, off: 0, real: null }; // 演示用的“时间快进”：期间的改动都不保存
 const now = () => Date.now() + SIM.off * DAY;
 const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
 
-const blank = () => ({ v: 2, demo: false, last: null, kids: [], prog: {}, mis: [], tasks: [], exp: [], nodes: {}, links: [], notes: [], ptime: {}, lock: null });
+const blank = () => ({ v: 2, demo: false, last: null, kids: [], prog: {}, mis: [], tasks: [], exp: [], nodes: {}, links: [], notes: [], ptime: {}, lock: null, sys: { ...SYS }, rule: { ...RULE } });
 function seed() {
   const t = Date.now(), ago = d => t - d * DAY, P = (level, days) => ({ learned: true, level, last: ago(days) });
   return {
@@ -587,7 +620,7 @@ function seed() {
 /* v0.1 存下来的数据：转成新格式，当作示例数据保留 */
 function upgrade(d) {
   if (!d) return null;
-  if (d.v === 2) return Array.isArray(d.kids) && d.kids.length ? { ...blank(), ...d } : null;
+  if (d.v === 2) return Array.isArray(d.kids) && d.kids.length ? { ...blank(), ...d, sys: { ...SYS, ...d.sys }, rule: { ...RULE, ...d.rule } } : null;
   if (d.v !== 1 || !d.prog) return null;
   const t = Date.now(), s = { ...seed(), prog: d.prog, mis: d.mis || [], tasks: d.tasks || [], exp: d.exp || [], ptime: d.ptime || {} };
   const fix = (o, f) => { if (o[f] > t) o[f] = t; };
@@ -693,13 +726,13 @@ function stat(kid, id) {
   const p = progOf(kid)[id], err = own('mis', kid).filter(m => m.node === id && !m.done).length;
   if (!p || !p.learned) return { st: 'fog', err };
   if (!p.level) return { st: 'new', err };
-  const iv = IV[p.level] * DAY, el = Math.max(0, now() - p.last);
+  const iv = PACE[S.rule.pace][p.level] * DAY, el = Math.max(0, now() - p.last);
   if (el > iv) return { st: 'dim', err, over: Math.max(1, Math.floor((el - iv) / DAY)) };
   return { st: 'lit', err, glow: 1 - el / iv, left: Math.max(1, Math.ceil((iv - el) / DAY)) };
 }
 function statusText(s, id) {
   const e = s.err ? `，有 ${s.err} 道错题还没订正` : '';
-  return { fog: '还没学到这里', new: canQuiz(id) ? '学过了，题目全做对就能点亮它' : '学过了，讲明白就能点亮它', lit: `亮着，大约还能亮 ${s.left} 天`, dim: `变暗了 ${s.over} 天，复习一下让它重新亮起来` }[s.st] + e;
+  return { fog: '还没学到这里', new: canQuiz(id) ? S.rule.pass === 'one' ? '学过了，做题最多错 1 道就能点亮它' : '学过了，题目全做对就能点亮它' : '学过了，讲明白就能点亮它', lit: `亮着，大约还能亮 ${s.left} 天`, dim: `变暗了 ${s.over} 天，复习一下让它重新亮起来` }[s.st] + e;
 }
 function levelUp(kid, id) { const p = progOf(kid)[id] || { level: 0 }; if (stat(kid, id).st !== 'lit') UI.grow = { id, until: 0 }; progOf(kid)[id] = { learned: true, level: Math.min(5, (p.level || 0) + 1), last: now() }; }
 function setLearn(kid, id, on, level = 0) { progOf(kid)[id] = { learned: on, level: on ? level : 0, last: now() }; }
@@ -834,7 +867,7 @@ function kidHome(kid) {
     <h3>我的星图</h3>
     <div class="seg">${['lit', 'new', 'dim', 'fog'].map(k => c[k] ? `<i class="k-${k}" style="flex:${c[k]}"></i>` : '').join('')}</div>
     <div class="segl"><span style="--c:var(--star)">亮着 ${c.lit}</span><span style="--c:var(--cobalt)">待点亮 ${c.new}</span><span style="--c:#7b86c9">变暗了 ${c.dim}</span><span style="--c:#c9cfe8">还没学 ${c.fog}</span></div>
-    <p class="muted">一共 ${c.lit + c.new + c.dim + c.fog} 颗星，从上往下长。亮的是掌握了的；暗下去的该复习了；虚线圈是还没学到的。点一颗星星，看看里面有什么。</p>
+    <p class="muted">一共 ${c.lit + c.new + c.dim + c.fog} 颗星，${S.sys.dir === 'up' ? '从下往上长，最下面是最早学的' : '从上往下长，最上面是最早学的'}。亮的是掌握了的；暗下去的该复习了；虚线圈是还没学到的。点一颗星星，看看里面有什么。</p>
     ${found.length ? `<p class="found">我自己织的：${found.join('，')}</p>` : ''}
     ${gradeNote(kidOf(kid).grade) ? `<p class="muted">${gradeNote(kidOf(kid).grade)}</p>` : ''}`;
 }
@@ -868,12 +901,12 @@ function errsTab(kid) {
       <div class="acts">${m.done ? '<span class="okt">已订正</span>' : `<button class="btn ghost" data-act="fixed" data-id="${esc(m.id)}">已订正</button>`}<button class="btn ghost" data-act="rootof" data-id="${m.node}">找根源</button></div></div>`).join('') || '<p class="muted">还没有错题。</p>'}`;
 }
 function kidsTab() {
-  return `${S.demo ? `<div class="demo"><b>现在是示例数据</b><p>先把下面两个孩子改成自家孩子的昵称和年级，也可以再添加，然后正式开始。你在图谱上做的修改会保留。</p>
+  return `${S.demo ? `<div class="demo"><b>现在是示例数据</b><p>先把下面的孩子改成自家孩子的昵称和年级，也可以再添加，然后正式开始。你在图谱上做的修改会保留。</p>
       <div class="acts"><button class="btn star" data-act="startreal" data-id="clean">清空示例记录，正式开始</button><button class="btn ghost" data-act="startreal" data-id="keep">带着这些记录开始</button></div></div>` : UI.started ? '<div class="demo"><b>可以正式用了</b><p>下一步：点每个孩子的“学到哪了”，把学过的知识点勾上。</p></div>' : ''}
     ${S.kids.map(k => { const c = counts(k.id); return `<div class="card2 kidc"><i class="ava">${esc([...k.name][0])}</i><div class="kmain"><b>${esc(k.name)}</b><span class="muted">${GNAME[k.grade]} · 亮着 ${c.lit} · 待点亮 ${c.new} · 变暗 ${c.dim} · 没学 ${c.fog}</span>${gradeNote(k.grade) ? `<span class="muted">${gradeNote(k.grade)}</span>` : ''}</div>
       <div class="acts"><button class="btn ghost" data-act="kidedit" data-id="${esc(k.id)}">改昵称和年级</button><button class="btn ghost" data-act="kidticks" data-id="${esc(k.id)}">学到哪了</button>${S.kids.length > 1 ? `<button class="btn ghost" data-act="kiddel" data-id="${esc(k.id)}">${UI.arm === 'kid:' + k.id ? '再点一次，连同记录一起删掉' : '删除'}</button>` : ''}</div></div>`; }).join('')}
     ${S.kids.length < 6 ? '<button class="btn big" data-act="kidnew">添加孩子</button>' : '<p class="muted">最多添加 6 个孩子。</p>'}
-    <p class="muted">每个孩子的进度、任务、错题和讲解都是分开的。知识点、题目和连线是大家共用的一套，按年级显示其中的一部分。</p>`;
+    <p class="muted">每个孩子的进度、任务、错题和讲解都是分开的，年级决定能看到知识点的哪一部分。</p>`;
 }
 function kpiTab() {
   const k = kpis(), m = Math.round(k.sec / 60), pct = k.tot ? Math.round(k.pass / k.tot * 100) : 0;
@@ -884,25 +917,71 @@ function kpiTab() {
     ${row('讲解一次就讲明白', `${pct}%`, k.tot ? k.pass / k.tot : 0, `${k.pass} / ${k.tot} 个知识点第一次讲就通过了；希望越来越高。`)}
     ${row('反复出错的知识点', `${k.rep} 个`, null, '同一个知识点错了 2 次及以上的个数（所有孩子合计）；希望越来越少。')}`;
 }
+/* 设置分两块：系统设置管“怎么显示、怎么用”，数据设置管“孩子、知识点、题目和规则” */
+const optRow = (g, k, label, list, note = '') => `<fieldset class="opt"><legend>${label}</legend><div>${list.map(([v, t, sw]) => `<button type="button" class="${S[g][k] === v ? 'on' : ''}" aria-pressed="${S[g][k] === v}" data-act="opt" data-id="${g}.${k}.${v}">${sw ? `<i style="background:${sw}"></i>` : ''}${t}</button>`).join('')}</div>${note ? `<p class="muted">${note}</p>` : ''}</fieldset>`;
+const ONOFF = [['on', '开'], ['off', '关']];
 function setTab() {
-  return `<h3>家长锁</h3>
-    <p>${S.lock ? '已经设好。切到孩子、刷新页面，或者 5 分钟没有操作，都会自动锁上。' : '还没设密码，孩子也能进家长模式。'}</p>
-    <button class="btn ghost" data-act="pinset">${S.lock ? '改密码' : '设置密码'}</button>
-    <h3>时间快进（演示）</h3>
-    <p class="muted">用来看“遗忘”：过几天，亮着的星星会慢慢变暗。快进期间的操作不会保存，回到今天就恢复原样。</p>
-    <div class="acts"><button class="btn ghost" data-act="time" data-id="1">过 1 天</button><button class="btn ghost" data-act="time" data-id="7">过 7 天</button></div>
-    <h3>原型里暂定的规则</h3>
-    <ul class="rules"><li>做题：一次 3 道，全对才点亮</li><li>点亮后能亮的天数：2 → 4 → 8 → 16 → 32 天，每复习成功一次就往后走一档</li><li>做错的题自动记成错题；同一个知识点 3 道全对时，它的错题算订正了</li><li>讲一讲：家长对照要点打勾，选“讲明白了”就点亮</li><li>找根源：顺着“学它之前要先会”往回找，没学过、变暗了、也出过错的排在前面</li><li>新添加的孩子：低三个年级以上的知识点直接亮着，其他学过的是“待点亮”</li></ul>
-    <h3>数据</h3>
-    <p class="muted">数据只存在这台设备的这个浏览器里，换设备看不到。</p>
-    <button class="btn ghost" data-act="reset">${UI.arm === 'reset' ? (S.demo ? '再点一次，确定重置' : '再点一次，学习记录和图谱改动都会清空') : S.demo ? '重置示例数据' : '清空全部数据，重新开始'}</button>`;
+  return `<div class="two" role="group" aria-label="设置分类">${[['sys', '系统设置'], ['data', '数据设置']].map(([k, t]) => `<button type="button" class="${UI.set === k ? 'on' : ''}" aria-pressed="${UI.set === k}" data-act="setpart" data-id="${k}">${t}</button>`).join('')}</div>
+    ${UI.set === 'sys' ? setSys() : setData()}`;
+}
+function setSys() {
+  const plug = (t, d) => `<div class="plug"><b>${t}</b><span class="tag">还没接入</span><p class="muted">${d}</p></div>`;
+  return `<p class="muted">管这个应用怎么显示、怎么操作，不影响学习内容和进度。</p>
+    <h3>样式</h3>
+    ${optRow('sys', 'look', '星图配色', [['night', '夜空', '#2340c8'], ['forest', '森林', '#1b7459'], ['dusk', '晚霞', '#87427f']])}
+    ${optRow('sys', 'text', '文字大小', [['std', '标准'], ['big', '大一点']], '一、二年级本来就会用大字、大按钮。')}
+    ${optRow('sys', 'motion', '动画效果', ONOFF)}
+    <h3>布局</h3>
+    ${optRow('sys', 'dir', '星图方向', [['up', '从下往上长'], ['down', '从上往下长']])}
+    ${optRow('sys', 'side', '卡片放在哪边', [['left', '左边'], ['right', '右边']], '横着用 iPad 或电脑时有效；竖屏和手机上，卡片固定在下方。')}
+    <h3>朗读</h3>
+    ${optRow('sys', 'auto', '一、二年级自动读题', ONOFF)}
+    ${optRow('sys', 'rate', '语速', [['slow', '慢一点'], ['std', '标准']])}
+    <h3>家长锁</h3>
+    <p>${S.lock ? '已经设好。切到孩子、刷新页面，或者一段时间没有操作，都会自动锁上。' : '还没设密码，孩子也能进家长模式。'}</p>
+    <button class="btn ghost" data-act="pinset" style="margin-bottom:14px">${S.lock ? '改密码' : '设置密码'}</button>
+    ${optRow('sys', 'lock', '多久没操作就锁上', [['1', '1 分钟'], ['5', '5 分钟'], ['15', '15 分钟']])}
+    <h3>接入</h3>
+    ${plug('数据存储与同步', '接上自己的服务器或网盘后，几台设备就能共用一份数据。现在数据只存在这台设备的这个浏览器里。')}
+    ${plug('AI 服务', '拍照识别错题、起草知识点、录音转文字、点评讲解。第一版先不接。')}
+    <p class="muted">这里先占个位置，用哪种服务、怎么配置，到技术设计时再定。</p>
+    <h3>演示工具</h3>
+    <p class="muted">时间快进，用来看“遗忘”：过几天，亮着的星星会慢慢变暗。快进期间的学习记录不会保存，回到今天就恢复原样。</p>
+    <div class="acts"><button class="btn ghost" data-act="time" data-id="1">过 1 天</button><button class="btn ghost" data-act="time" data-id="7">过 7 天</button></div>`;
+}
+function setData() {
+  const bands = []; for (const n of NODES) (bands.find(b => b.t === n.band) || bands[bands.push({ t: n.band, ns: [] }) - 1]).ns.push(n);
+  const mine = NODES.reduce((t, n) => t + n.qs.length, 0), none = NODES.filter(n => !canQuiz(n.id)), iv = PACE[S.rule.pace].slice(1).join('、');
+  return `<p class="muted">管孩子、知识点、题目和学习规则。知识点、题目和规则是所有孩子共用的。</p>
+    <h3>孩子</h3>${kidsTab()}
+    <h3>知识点</h3>
+    <p>一共 ${NODES.length} 个知识点，改过或新建的有 ${NODES.filter(n => n.changed).length} 个。</p>
+    <div class="acts"><button class="btn" data-act="editmode">编辑图谱</button><button class="btn ghost" data-act="newnode">新建知识点</button></div>
+    <h3>题目</h3>
+    <p>${NODES.length - none.length} 个知识点有题可做，其中自己出的题有 ${mine} 道。${none.length ? `还没有题目的：${none.map(n => n.t).join('、')}。` : ''}</p>
+    ${bands.map(b => `<details class="bank"><summary>${b.t}<span class="muted">${b.ns.length} 个知识点</span></summary>${b.ns.map(n => `<div class="bq"><b>${n.t}</b> <span class="muted">${[Object.hasOwn(GEN, n.id) && '自动出题', n.qs.length && `自己出的 ${n.qs.length} 道`].filter(Boolean).join(' + ') || '还没有题目'}</span><div class="acts">${canQuiz(n.id) ? `<button class="mini" data-act="samples" data-id="${n.id}">看看题目</button>` : ''}<button class="mini" data-act="editqs" data-id="${n.id}">自己出题</button></div></div>`).join('')}</details>`).join('')}
+    <h3>学习规则</h3>
+    ${optRow('rule', 'qn', '每次做几道题', [['3', '3 道'], ['5', '5 道'], ['8', '8 道']])}
+    ${optRow('rule', 'pass', '怎样算点亮', [['all', '全对'], ['one', '最多错 1 道']], '做错的题都会记成错题。以后全对一次，这个知识点的错题就算订正了。')}
+    ${optRow('rule', 'pace', '多久变暗', [['fast', '快一点'], ['std', '标准'], ['slow', '慢一点']], `点亮后依次能亮 ${iv} 天，每复习成功一次就往后走一档。改了以后，已经点亮的星星也会按新的天数算。`)}
+    <h3>清理数据</h3>
+    <button class="btn ghost" data-act="reset">${UI.arm === 'reset' ? (S.demo ? '再点一次，确定重置' : '再点一次，孩子、学习记录、图谱改动和学习规则都会清空') : S.demo ? '重置示例数据' : '清空全部数据，重新开始'}</button>
+    <p class="muted">系统设置和家长密码会保留。</p>`;
+}
+function renderSamples(id) {
+  const n = byId[id], own = n.qs.map(q => ({ q: q.q, ans: q.a, own: true })), gen = [];
+  if (Object.hasOwn(GEN, id)) for (let g = 0; g < 40 && gen.length < 5; g++) { const it = GEN[id](); if (!gen.some(x => x.q + x.ans === it.q + it.ans)) gen.push(it); }
+  ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="看看题目：${n.t}"><div class="sh"><b>看看题目 · ${n.t}</b><button class="x" data-act="close" aria-label="关闭">×</button></div>
+    ${gen.length ? '<p class="muted">自动出的题每次都不一样，下面随便出了几道，看看难度合不合适。</p>' : ''}
+    <ul class="samp">${[...own, ...gen].map(x => `<li><p>${x.own ? '<span class="tag">自己出的</span> ' : ''}${fmt(x.q)}</p>${x.pic ? `<div class="picbox">${x.pic}</div>` : ''}<span class="okt">答案：${fmt(x.ans)}</span></li>`).join('')}</ul>
+    <div class="acts">${gen.length ? `<button class="btn ghost" data-act="samples" data-id="${id}">换几道看看</button>` : ''}<button class="btn" data-act="close">好的</button></div></div>`;
 }
 function parentHome() {
-  const kid = UI.pkid, T = [['todo', '待办'], ['err', '错题'], ['kids', '孩子'], ['kpi', '指标'], ['set', '设置']];
+  const kid = UI.pkid, T = [['todo', '待办'], ['err', '错题'], ['kpi', '指标'], ['set', '设置']];
   return `${UI.tab === 'todo' || UI.tab === 'err' ? `<div class="kidsw">${S.kids.map(k => `<button class="${k.id === kid ? 'on' : ''}" data-act="pkid" data-id="${esc(k.id)}">${esc(k.name)} · ${GNAME[k.grade]}</button>`).join('')}</div>` : ''}
     <div class="tabs" role="tablist">${T.map(([k, l]) => `<button role="tab" aria-selected="${UI.tab === k}" class="${UI.tab === k ? 'on' : ''}" data-act="tab" data-id="${k}">${l}</button>`).join('')}</div>
-    ${S.demo && UI.tab === 'todo' ? '<div class="demo"><b>现在是示例数据</b><p>可以先随便点点。要正式用，先设置自家孩子。</p><button class="btn star" data-act="tab" data-id="kids">去设置孩子</button></div>' : ''}
-    ${{ todo: () => todo(kid), err: () => errsTab(kid), kids: kidsTab, kpi: kpiTab, set: setTab }[UI.tab]()}`;
+    ${S.demo && UI.tab === 'todo' ? '<div class="demo"><b>现在是示例数据</b><p>可以先随便点点。要正式用，先设置自家孩子。</p><button class="btn star" data-act="gokids">去设置孩子</button></div>' : ''}
+    ${{ todo: () => todo(kid), err: () => errsTab(kid), kpi: kpiTab, set: setTab }[UI.tab]()}`;
 }
 const simBar = () => SIM.on ? `<div class="simbar"><span>演示：假装到了 ${dateStr(now())}，现在的操作不会保存</span><button class="btn" data-act="time" data-id="0">回到今天</button></div>` : '';
 function renderPanel() {
@@ -917,6 +996,8 @@ function renderHeader() {
   const w = $('#who'); if (w._h !== h) { w._h = h; const x = w.scrollLeft; w.innerHTML = h; w.scrollLeft = x; }
   document.body.classList.toggle('young', mode() !== 'parent' && isYoung(mode()));
   document.body.classList.toggle('mapbig', UI.big);
+  const y = S.sys, B = document.body.classList; document.documentElement.dataset.look = y.look;
+  B.toggle('bigtext', y.text === 'big'); B.toggle('still', y.motion === 'off'); B.toggle('sideleft', y.side === 'left');
   $('#bigbtn').textContent = UI.big ? '显示卡片' : '只看星图';
   const eb = $('#editbtn'); eb.hidden = mode() !== 'parent'; eb.textContent = UI.edit ? '退出编辑' : '编辑图谱'; eb.classList.toggle('on', UI.edit);
   const bn = $('#banner'); bn.hidden = !(LINK && !LINK.to); if (!bn.hidden) bn.innerHTML = `<span>点一颗星，和「${byId[LINK.from].t}」连起来</span><button type="button" data-act="linkoff">取消</button>`;
@@ -932,7 +1013,7 @@ function ensureCtx() {
 }
 function render() { ensureCtx(); if (UI.grow && !UI.grow.until && ov.hidden) UI.grow.until = Date.now() + 1500; renderPanel(); drawMap(); renderHeader(); }
 
-/* ========== 星图：从上往下分层，按年级分带，长连线走专门的通道 ========== */
+/* ========== 星图：默认从下往上分层，按年级分带，长连线走专门的通道 ========== */
 const STAR = (() => { let d = ''; for (let i = 0; i < 10; i++) { const r = i % 2 ? 5.5 : 13, a = -Math.PI / 2 + i * Math.PI / 5; d += (i ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); } return d + 'Z'; })();
 const RH = 90, BG = 16, GAP = 30, LM = 104;
 const textW = t => [...t].reduce((s, c) => s + (c.charCodeAt(0) < 256 ? 9 : 15), 0);
@@ -940,7 +1021,7 @@ let LAY = null;
 const mapIds = () => UI.edit ? NODES.map(n => n.id) : visible(ctxKid());
 const viewKey = () => UI.edit ? 'edit' : ctxKid();
 function layout() {
-  const ids = mapIds(), key = TV + ':' + ids.join();
+  const ids = mapIds(), up = S.sys.dir === 'up', key = TV + S.sys.dir + ids.join();
   if (LAY && LAY.key === key) return LAY;
   const set = new Set(ids), row = {}, bands = []; let depth = 0;
   for (const gi of [...new Set(ids.map(i => byId[i].gi))].sort((a, b) => a - b)) {
@@ -981,7 +1062,9 @@ function layout() {
   const all = rows.flat(), min = Math.min(...all.map(c => c.x - c.L)), max = Math.max(...all.map(c => c.x + c.R)), bandOf = r => bands.findIndex(b => r >= b.r0 && r <= b.r1);
   rows.forEach((r, i) => r.forEach(c => { c.x = Math.round(c.x - min + LM); c.y = 46 + i * RH + bandOf(i) * BG; }));
   bands.forEach((b, i) => { b.y = 46 + b.r0 * RH + i * BG; });
-  return LAY = { key, ids, pos: cell, edges, bands, crossings: best, W: max - min + LM + 20, H: 46 + (depth - 1) * RH + (bands.length - 1) * BG + 44, row };
+  const H = 46 + (depth - 1) * RH + (bands.length - 1) * BG + 44;
+  if (up) { all.forEach(c => { c.y = H - c.y; }); bands.forEach(b => { b.y = H - b.y; }); } // 从下往上：最早学的在最下面
+  return LAY = { key, ids, pos: cell, edges, bands, crossings: best, W: max - min + LM + 20, H, row, s: up ? -1 : 1 };
 }
 function bgStars(L) {
   let s = 11, o = ''; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
@@ -992,10 +1075,10 @@ function bgStars(L) {
 function drawMap() {
   const kid = ctxKid(), L = layout(), grow = UI.grow && Date.now() < UI.grow.until ? UI.grow.id : null;
   let s = bgStars(L);
-  L.bands.forEach((b, i) => { s += `<g class="band">${i ? `<line x1="14" x2="${L.W - 10}" y1="${b.y - 52}" y2="${b.y - 52}"/>` : ''}<text x="14" y="${b.y + 5}">${b.t}</text></g>`; });
+  L.bands.forEach((b, i) => { s += `<g class="band">${i ? `<line x1="14" x2="${L.W - 10}" y1="${b.y - 52 * L.s}" y2="${b.y - 52 * L.s}"/>` : ''}<text x="14" y="${b.y + 5}">${b.t}</text></g>`; });
   for (const { p, id, chain } of L.edges) {
     const hl = UI.hle.has(p + '>' + id), on = !UI.edit && stat(kid, p).st === 'lit' && stat(kid, id).st === 'lit', g = grow === p || grow === id;
-    const d = chain.map((c, i) => { if (!i) return `M${c.x} ${c.y + 24}`; const a = chain[i - 1], y0 = a.lane ? a.y : a.y + 24, y1 = c.lane ? c.y : c.y - (hl ? 30 : 24), m = (y0 + y1) / 2; return `C${a.x} ${m} ${c.x} ${m} ${c.x} ${y1}`; }).join('');
+    const d = chain.map((c, i) => { if (!i) return `M${c.x} ${c.y + 24 * L.s}`; const a = chain[i - 1], y0 = a.lane ? a.y : a.y + 24 * L.s, y1 = c.lane ? c.y : c.y - (hl ? 30 : 24) * L.s, m = (y0 + y1) / 2; return `C${a.x} ${m} ${c.x} ${m} ${c.x} ${y1}`; }).join('');
     s += `<path class="ed${on ? ' on' : ''}${hl ? ' hl' : ''}${g ? ' grow' : ''}" ${g ? 'pathLength="1"' : ''} style="--w:${Math.max(2, 5 - L.row[p] * .3).toFixed(1)}px" d="${d}"${hl ? ' marker-end="url(#ahh)"' : ''}/>`;
   }
   for (const l of linksOf(UI.edit ? null : kid)) {
@@ -1019,16 +1102,16 @@ function drawMap() {
   }
   vp.innerHTML = s; applyView();
 }
-const V = { x: 0, y: 0, k: 1 }, IT = 66, IB = 64; // 上下留给标题和按钮的空
+const V = { x: 0, y: 0, k: 1 }, IB = 64, top = () => LINK && !LINK.to ? 134 : 66; // 上下留给标题、连线提示和按钮的空
 const applyView = () => vp.setAttribute('transform', `translate(${V.x.toFixed(1)},${V.y.toFixed(1)}) scale(${V.k.toFixed(3)})`);
 function clampView() {
-  const L = layout(), w = svg.clientWidth, h = svg.clientHeight, W = L.W * V.k, H = L.H * V.k, fh = h - IT - IB;
+  const L = layout(), w = svg.clientWidth, h = svg.clientHeight, W = L.W * V.k, H = L.H * V.k, fh = h - top() - IB;
   V.x = W <= w ? (w - W) / 2 : Math.min(0, Math.max(w - W, V.x));
-  V.y = H <= fh ? IT + (fh - H) / 2 : Math.min(IT, Math.max(h - IB - H, V.y));
+  V.y = H <= fh ? top() + (fh - H) / 2 : Math.min(top(), Math.max(h - IB - H, V.y));
   applyView();
 }
 function centerOn(id, k) { const p = layout().pos[id]; if (!p) return; if (k) V.k = k; V.x = svg.clientWidth / 2 - (p.x + 40) * V.k; V.y = svg.clientHeight / 2 - p.y * V.k; clampView(); }
-const fitK = () => { const L = layout(); return Math.max(.3, Math.min(svg.clientWidth / L.W, (svg.clientHeight - IT - IB) / L.H, 1.2)); };
+const fitK = () => { const L = layout(); return Math.max(.3, Math.min(svg.clientWidth / L.W, (svg.clientHeight - top() - IB) / L.H, 1.2)); };
 function fitAll() { V.k = fitK(); clampView(); }
 function zoomAt(f, cx, cy) { const k = Math.min(2.5, Math.max(.3, V.k * f)); V.x = cx - (cx - V.x) * k / V.k; V.y = cy - (cy - V.y) * k / V.k; V.k = k; applyView(); }
 function initView() {
@@ -1065,7 +1148,8 @@ function openNode(id) {
 }
 
 /* ========== 朗读（设备自带） ========== */
-function say(t) { try { const ss = window.speechSynthesis; if (!ss) return; ss.cancel(); const u = new SpeechSynthesisUtterance(speakable(t)); u.lang = 'zh-CN'; u.rate = .9; ss.speak(u); } catch (e) { } }
+const autoSay = kid => isYoung(kid) && S.sys.auto === 'on';
+function say(t) { try { const ss = window.speechSynthesis; if (!ss) return; ss.cancel(); const u = new SpeechSynthesisUtterance(speakable(t)); u.lang = 'zh-CN'; u.rate = S.sys.rate === 'slow' ? .7 : .9; ss.speak(u); } catch (e) { } }
 
 /* ========== 做题：模板出题，加上家长自己出的题 ========== */
 function startQuiz(kid, id) {
@@ -1075,7 +1159,7 @@ function startQuiz(kid, id) {
   while (items.length < total && g++ < 40) { const it = GEN[id](); if (!items.some(x => x.q + x.ans === it.q + it.ans)) items.push(it); }
   while (items.length < total) items.push(GEN[id]());
   Q = { kid, id, items: shuffle(items), i: 0, picked: null, res: [], wrong: [] };
-  openOv(); renderQuiz(); if (isYoung(kid)) say(Q.items[0].q);
+  openOv(); renderQuiz(); if (autoSay(kid)) say(Q.items[0].q);
 }
 function renderQuiz() {
   const n = byId[Q.id], young = isYoung(Q.kid);
@@ -1094,11 +1178,12 @@ function renderQuiz() {
   const nb = ov.querySelector(pk != null ? '[data-act=next]' : '.ch'); if (nb) nb.focus({ preventScroll: true });
 }
 function finishQuiz() {
-  const { kid, id } = Q, all = Q.res.every(Boolean);
+  const { kid, id } = Q, all = Q.res.every(Boolean), pass = passOk(Q.res.filter(Boolean).length, Q.items.length);
   for (const w of Q.wrong) S.mis.push({ id: uid(), kid, node: id, src: 'quiz', text: `${plain(w.it.q)}　选了 ${plain(w.o.v)}，正确答案是 ${plain(w.it.ans)}`, at: now(), done: false, root: w.o.root || null });
-  if (all) { levelUp(kid, id); for (const m of S.mis) if (m.kid === kid && m.node === id && !m.done) { m.done = true; m.fixedAt = now(); } }
+  if (pass) levelUp(kid, id);
+  if (all) { for (const m of S.mis) if (m.kid === kid && m.node === id && !m.done) { m.done = true; m.fixedAt = now(); } }
   markTask(kid, id, 'quiz'); save();
-  Q.done = true; Q.all = all;
+  Q.done = true; Q.all = all; Q.pass = pass;
 }
 function renderQuizEnd() {
   if (!Q.done) finishQuiz();
@@ -1106,9 +1191,9 @@ function renderQuizEnd() {
   const star = `<svg class="cele" viewBox="-30 -30 60 60" aria-hidden="true"><circle r="28" fill="#ffe45c" opacity=".35"/><path d="${STAR}" transform="scale(1.9)" fill="#ffe45c" stroke="#c99a00" stroke-width="1"/></svg>`;
   ov.innerHTML = `<div class="sheet end" role="dialog" aria-modal="true" aria-label="做题结果">
     <div class="sh"><b>做题 · ${n.t}</b><button class="x" data-act="close" aria-label="关闭">×</button></div>
-    ${Q.all ? `${star}<h2>「${n.t}」亮起来了！</h2><p>${tot} 道全对。大约能亮 ${s.left} 天。</p>` : `<h2>答对了 ${right} 道</h2><p>做错的 ${tot - right} 道题已经记下来了。全对才能点亮，再来一次吧。</p>${rootList(kid, id, false)}`}
-    <div class="acts" style="justify-content:center">${Q.all ? '' : '<button class="btn ghost" data-act="again">再做一次</button>'}<button class="btn" data-act="close">完成</button></div></div>`;
-  if (isYoung(kid)) say(Q.all ? `太棒了，${n.raw}亮起来了` : `答对了${right}道，再来一次吧`);
+    ${Q.pass ? `${star}<h2>「${n.t}」亮起来了！</h2><p>${Q.all ? `${tot} 道全对。` : `答对了 ${right} 道，做错的 ${tot - right} 道已经记下来，回头再订正。`}大约能亮 ${s.left} 天。</p>` : `<h2>答对了 ${right} 道</h2><p>做错的 ${tot - right} 道题已经记下来了。${S.rule.pass === 'one' && tot >= 3 ? '最多错 1 道' : '全对'}才能点亮，再来一次吧。</p>${rootList(kid, id, false)}`}
+    <div class="acts" style="justify-content:center">${Q.pass ? '' : '<button class="btn ghost" data-act="again">再做一次</button>'}<button class="btn" data-act="close">完成</button></div></div>`;
+  if (autoSay(kid)) say(Q.pass ? `太棒了，${n.raw}亮起来了` : `答对了${right}道，再来一次吧`);
 }
 
 /* ========== 讲一讲 ========== */
@@ -1231,9 +1316,9 @@ function editPanel() {
       <label for="d-keys">要点，一行写一条（也是评价讲解时打勾的清单）</label><textarea id="d-keys" data-d="keys" rows="4">${esc(D.keys)}</textarea>
       <p class="muted">分数写成 {1/2}，就会显示成竖着的分数。</p>
       <b class="efb">学它之前要先会</b>
-      <div class="chips">${D.p.map(p => `<span class="chip pre">${byId[p].t}<button data-act="dpdel" data-id="${p}" aria-label="去掉前置：${byId[p].t}">×</button></span>`).join('') || '<span class="muted">没有前置，会出现在最上面。</span>'}</div>
+      <div class="chips">${D.p.map(p => `<span class="chip pre">${byId[p].t}<button data-act="dpdel" data-id="${p}" aria-label="去掉前置：${byId[p].t}">×</button></span>`).join('') || '<span class="muted">没有前置，是一个新的起点。</span>'}</div>
       <label for="d-pre">再加一个前置</label><select id="d-pre"><option value="">选一个知识点…</option>${can.map(x => `<option value="${x.id}">${x.t}（${x.g}）</option>`).join('')}</select>
-      <b class="efb">自己出的题</b>
+      <b class="efb" id="d-qs">自己出的题</b>
       <p class="muted">${Object.hasOwn(GEN, D.id) ? '这个知识点会自动出题。自己加了题以后，每次做题会混进 1 道。' : '新知识点没有自动出题，加几道才能布置做题；不加也行，可以用“讲一讲”来点亮。'}</p>
       ${D.qs.map((q, i) => `<div class="qf"><label for="d-q${i}">题目</label><textarea id="d-q${i}" data-d="qs.${i}.q" rows="2">${esc(q.q)}</textarea><label for="d-a${i}">正确答案</label><input type="text" id="d-a${i}" data-d="qs.${i}.a" autocomplete="off" value="${esc(q.a)}"><label for="d-w${i}0">错误答案（1 到 3 个）</label>${[0, 1, 2].map(j => `<input type="text" id="d-w${i}${j}" data-d="qs.${i}.w.${j}" aria-label="错误答案 ${j + 1}" autocomplete="off" value="${esc(q.w[j] || '')}">`).join('')}<button class="mini" data-act="dqdel" data-id="${i}">删掉这道题</button></div>`).join('')}
       <button class="btn ghost" data-act="dqadd">加一道题</button>
@@ -1331,7 +1416,7 @@ async function saveMistake() {
   S.mis.push({ id: uid(), kid, node, src, text, photo, at: now(), done: false });
   UI.lastMis = { kid, node }; UI.mfNode = node; save(); render();
 }
-function endSim() { const m = S.mode, last = S.last; S = JSON.parse(SIM.real); S.mode = m; S.last = last; SIM.on = false; SIM.off = 0; SIM.real = null; UI.lastMis = null; rebuild(); }
+function endSim() { const { mode: m, last, sys } = S; S = { ...JSON.parse(SIM.real), mode: m, last, sys }; SIM.on = false; SIM.off = 0; SIM.real = null; UI.lastMis = null; rebuild(); save(); }
 const armed = (key, go) => { if (UI.arm === key) { UI.arm = null; go(); return true; } UI.arm = key; render(); return false; };
 function act(a, id, el) {
   const kid = ctxKid();
@@ -1346,8 +1431,8 @@ function act(a, id, el) {
     case 'say': { const n = byId[id]; say(`${n.raw}。${n.one}${n.ex ? '。例子：' + n.ex : ''}`); break; }
     case 'sayhome': say(panel.querySelector('h2').textContent); break;
     case 'sayq': if (Q) say(Q.items[Q.i].q); break;
-    case 'pick': if (Q && Q.picked == null) { const j = +id, it = Q.items[Q.i], o = it.opts[j]; Q.picked = j; Q.res[Q.i] = !!o.ok; if (!o.ok) Q.wrong.push({ it, o }); renderQuiz(); if (isYoung(Q.kid)) say(o.ok ? '答对了' : `正确答案是 ${it.ans}`); } break;
-    case 'next': if (Q) { Q.i++; Q.picked = null; renderQuiz(); if (isYoung(Q.kid) && Q.i < Q.items.length) say(Q.items[Q.i].q); } break;
+    case 'pick': if (Q && Q.picked == null) { const j = +id, it = Q.items[Q.i], o = it.opts[j]; Q.picked = j; Q.res[Q.i] = !!o.ok; if (!o.ok) Q.wrong.push({ it, o }); renderQuiz(); if (autoSay(Q.kid)) say(o.ok ? '答对了' : `正确答案是 ${it.ans}`); } break;
+    case 'next': if (Q) { Q.i++; Q.picked = null; renderQuiz(); if (autoSay(Q.kid) && Q.i < Q.items.length) say(Q.items[Q.i].q); } break;
     case 'again': if (Q) startQuiz(Q.kid, Q.id); break;
     case 'close': closeOv(); break;
     case 'recstart': recStart(); break;
@@ -1356,7 +1441,12 @@ function act(a, id, el) {
     case 'root': UI.rootFor = UI.rootFor === id ? null : id; render(); break;
     case 'rootof': UI.sel = id; UI.rootFor = id; render(); panel.scrollTop = 0; centerOn(id); break;
     case 'pkid': UI.pkid = id; UI.sel = null; UI.rootFor = null; UI.lastMis = null; render(); initView(); break;
-    case 'tab': UI.tab = id; UI.sel = null; if (id !== 'kids') UI.started = false; render(); break;
+    case 'tab': UI.tab = id; UI.sel = null; UI.started = false; render(); panel.scrollTop = 0; break;
+    case 'setpart': UI.set = id; UI.started = false; render(); panel.scrollTop = 0; break;
+    case 'gokids': UI.tab = 'set'; UI.set = 'data'; UI.sel = null; render(); panel.scrollTop = 0; break;
+    case 'opt': { const [g, k, v] = id.split('.'); S[g][k] = v; save(); render(); if (k === 'dir' || k === 'side') initView(); const b = panel.querySelector(`[data-id="${id}"]`); if (b) b.focus({ preventScroll: true }); break; }
+    case 'samples': openOv(); renderSamples(id); break;
+    case 'editqs': UI.edit = true; editNode(id); centerOn(id); UI.viewFor = 'edit'; $('#d-qs').scrollIntoView(); break;
     case 'assign': addTask(kid, id, el.dataset.type); save(); render(); break;
     case 'untask': S.tasks = S.tasks.filter(t => t.id !== id); save(); render(); break;
     case 'learn': setLearn(kid, id, stat(kid, id).st === 'fog'); save(); render(); break;
@@ -1375,7 +1465,7 @@ function act(a, id, el) {
     case 'pindel': if (P) { P.val = P.val.slice(0, -1); renderPin(); } break;
     case 'pinskip': enterParent(); break;
     case 'pinforgot': if (P) { P.forgot = true; renderPin(); } break;
-    case 'pinreset': S = { ...seed(), mode: 'big', last: 'big' }; LS.set(TRY, ''); rebuild(); save(); closeOv(); initView(); break;
+    case 'pinreset': S = { ...seed(), sys: S.sys, mode: 'big', last: 'big' }; LS.set(TRY, ''); rebuild(); save(); closeOv(); initView(); break;
     case 'pinset': P = { step: 'set', change: true, val: '', first: '', msg: '' }; openOv(); renderPin(); break;
     // 孩子
     case 'kidnew': K = { step: 'edit', id: null, name: '', grade: 1, msg: '' }; openOv(); renderKid(); break;
@@ -1390,7 +1480,7 @@ function act(a, id, el) {
     case 'editmode': setEdit(!UI.edit); break;
     case 'editoff': setEdit(false); break;
     case 'editnode': UI.edit = true; editNode(id); centerOn(id); UI.viewFor = 'edit'; break;
-    case 'newnode': editNode(null); break;
+    case 'newnode': editNode(null); if (UI.viewFor !== viewKey()) initView(); break;
     case 'editback': if (D && D.dirty) { D.msg = '先存好，或者点“放弃改动”。'; renderPanel(); panel.scrollTop = panel.scrollHeight; } else { D = null; UI.sel = null; render(); } break;
     case 'dcancel': D = null; UI.sel = null; render(); break;
     case 'dsave': editSave(); break;
@@ -1410,7 +1500,7 @@ function act(a, id, el) {
     case 'xdel': if (armed('x:' + id, () => { const k = el.dataset.k; S[k] = S[k].filter(y => y.id !== id); })) { save(); render(); } break;
     // 其他
     case 'time': if (id === '0') { if (SIM.on) endSim(); } else { if (!SIM.on) { SIM.real = JSON.stringify(S); SIM.on = true; } SIM.off += Number(id); } render(); break;
-    case 'reset': if (armed('reset', () => { const lock = S.lock; S = { ...seed(), lock, mode: 'parent', last: 'big' }; SIM.on = false; SIM.off = 0; rebuild(); })) { UI.pkid = 'big'; UI.sel = null; UI.lastMis = null; UI.checks = {}; save(); render(); initView(); } break;
+    case 'reset': if (armed('reset', () => { const { lock, sys } = S; S = { ...seed(), lock, sys, mode: 'parent', last: 'big' }; SIM.on = false; SIM.off = 0; rebuild(); })) { UI.pkid = 'big'; UI.sel = null; UI.lastMis = null; UI.checks = {}; save(); render(); initView(); } break;
     case 'big': UI.big = !UI.big; renderHeader(); initView(); break;
     case 'zin': zoomAt(1.25, svg.clientWidth / 2, svg.clientHeight / 2); break;
     case 'zout': zoomAt(.8, svg.clientWidth / 2, svg.clientHeight / 2); break;
@@ -1446,7 +1536,7 @@ function tickTime() {
   if (!S || mode() !== 'parent') { el.hidden = true; return; }
   const s = S.ptime[weekKey(now())] || 0; el.hidden = false; el.textContent = `家长本周用时 ${Math.floor(s / 60)} 分 ${s % 60} 秒`;
 }
-function autoLock() { if (S && S.lock && mode() === 'parent' && Date.now() - lastAct > 300000) setMode(kidOf(S.last) ? S.last : S.kids[0].id); }
+function autoLock() { if (S && S.lock && mode() === 'parent' && Date.now() - lastAct > S.sys.lock * 60000) setMode(kidOf(S.last) ? S.last : S.kids[0].id); }
 setInterval(() => {
   autoLock();
   if (!S || SIM.on || mode() !== 'parent' || document.visibilityState !== 'visible' || Date.now() - lastAct > 120000) return;
