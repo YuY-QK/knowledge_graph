@@ -1,0 +1,11 @@
+.quiz .question { margin: 0 0 var(--s4); font-size: var(--f5); font-weight: 700; line-height: 1.6; }
+.quiz > .btn { margin-bottom: var(--s3); }
+.quiz .figure { margin-bottom: var(--s4); }
+.quiz [aria-live] .note { margin-top: var(--s3); }
+.quiz-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); margin-top: var(--s4); }
+.quiz-end { text-align: center; }
+.quiz-end > .state-icon { width: 96px; height: 96px; }
+.quiz-end h3 { margin: var(--s2) 0; font-size: var(--f5); }
+.quiz-end h4 { margin: var(--s4) 0 var(--s2); font-size: var(--f2); text-align: left; }
+.quiz-end .roots { margin: 0; padding: 0; list-style: none; text-align: left; }
+.quiz-end .roots li { margin-bottom: var(--s2); padding: var(--s3); border-radius: var(--r2); background: var(--soft); }

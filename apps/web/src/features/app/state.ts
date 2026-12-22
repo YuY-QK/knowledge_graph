@@ -1,19 +1,23 @@
 // 界面状态：谁在用、面板显示什么、弹层开着哪个。业务数据不放这里，都从 usecases 读
+import type { QuizSet } from '@kg/templates';
 
-/** 现在是谁在用。家长模式由后面的批次接入 */
-export type User = { role: 'kid'; kid: string } | { role: 'parent' };
+export type ParentTab = 'todo' | 'kids';
+
+/** 现在是谁在用。家长的 kid 是正在看哪个孩子 */
+export type User = { role: 'kid'; kid: string } | { role: 'parent'; kid: string; tab: ParentTab };
 
 export type Panel = { view: 'home' } | { view: 'node'; node: string };
 
 export type Overlay =
   | { type: 'none' }
-  | { type: 'quiz'; kid: string; node: string }
-  /** 输家长密码 */
-  | { type: 'pin' }
+  /** set 是打开弹层的那次点按里出好的题 */
+  | { type: 'quiz'; kid: string; node: string; set: QuizSet }
+  /** 家长密码。then 是通过以后去哪 */
+  | { type: 'pin'; then: 'parent' | 'addKid' }
   /** 不带 kid 是新添加 */
   | { type: 'kidProfile'; kid?: string }
-  /** 勾选学到哪了 */
-  | { type: 'learned'; kid: string };
+  /** 勾选学到哪了。guess：低年级的先勾上 */
+  | { type: 'learned'; kid: string; guess: boolean };
 
 export interface AppState {
   user: User | null;
@@ -29,6 +33,9 @@ export interface AppState {
 
 export type Action =
   | { type: 'switchUser'; user: User }
+  /** 家长换一个孩子看；孩子身份时不起作用 */
+  | { type: 'viewKid'; kid: string }
+  | { type: 'parentTab'; tab: ParentTab }
   | { type: 'openNode'; node: string }
   | { type: 'goHome' }
   | { type: 'toggleRoots'; node: string }
@@ -52,6 +59,12 @@ export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'switchUser':
       return { ...initialState, user: action.user, mapOnly: state.mapOnly };
+    case 'viewKid':
+      if (state.user?.role !== 'parent') return state;
+      return { ...state, user: { ...state.user, kid: action.kid }, panel: { view: 'home' }, rootsOf: null, justLit: null };
+    case 'parentTab':
+      if (state.user?.role !== 'parent') return state;
+      return { ...state, user: { ...state.user, tab: action.tab }, panel: { view: 'home' }, rootsOf: null };
     case 'openNode': {
       const rootsOf = state.rootsOf === action.node ? state.rootsOf : null;
       return { ...state, panel: { view: 'node', node: action.node }, rootsOf, mapOnly: false };

@@ -5,6 +5,7 @@ import { isToday } from '../../usecases/family/store.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
 import { gradeName } from '../common/describe.ts';
+import { startQuiz } from '../quiz/start.ts';
 import './kid.css';
 
 const STATES: { state: StateName; color: string; meaning: string }[] = [
@@ -58,7 +59,7 @@ export function KidHome({ kid, family, graph, view, dispatch }: Props) {
             <TaskRow key={task.id} kind={task.kind} title={graph.byId.get(task.node)!.title} done={task.doneAt !== null}>
               {/* 讲一讲 M2 再做，先不给入口 */}
               {task.kind === 'quiz' && (
-                <Button onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'quiz', kid: kid.id, node: task.node } })}>
+                <Button onClick={() => startQuiz(dispatch, kid, family, graph.byId.get(task.node)!)}>
                   开始
                 </Button>
               )}

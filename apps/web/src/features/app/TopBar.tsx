@@ -2,12 +2,14 @@ import type { Kid } from '@kg/core';
 
 interface Props {
   kids: Kid[];
-  current: string;
+  /** 正在用的孩子；家长模式时是 null */
+  current: string | null;
   onPick: (kid: string) => void;
+  onParent: () => void;
 }
 
-/** 顶栏：应用名和使用者切换。“家长”入口由后面的批次加在孩子后面 */
-export function TopBar({ kids, current, onPick }: Props) {
+/** 顶栏：应用名和使用者切换 */
+export function TopBar({ kids, current, onPick, onParent }: Props) {
   return (
     <header class="topbar">
       <h1>知识星图</h1>
@@ -17,6 +19,9 @@ export function TopBar({ kids, current, onPick }: Props) {
             {kid.name}
           </button>
         ))}
+        <button type="button" aria-pressed={current === null} onClick={onParent}>
+          家长
+        </button>
       </nav>
     </header>
   );

@@ -1,20 +1,21 @@
 import { layoutStarMap, type Family, type Graph, type Kid } from '@kg/core';
 import { useEffect, useMemo, useReducer, useState } from 'preact/hooks';
-import { loadDeviceSettings, saveDeviceSettings } from '../../usecases/family/device.ts';
 import { kidView } from '../../usecases/family/store.ts';
 import { KidHome } from '../kid/KidHome.tsx';
 import { NodeCard } from '../kid/NodeCard.tsx';
+import { changeSettings, loadSettings, settings } from '../common/settings.ts';
 import { StarMap } from '../map/StarMap.tsx';
+import { AssignButton } from '../parent/AssignButton.tsx';
+import { CardActions } from '../parent/CardActions.tsx';
+import { ParentPanel } from '../parent/ParentPanel.tsx';
 import { Banners } from './Banners.tsx';
 import { Overlays } from './Overlays.tsx';
 import { Failed, Loading, Welcome } from './StartScreens.tsx';
 import { initialState, reducer, type AppState, type Dispatch } from './state.ts';
 import { TopBar } from './TopBar.tsx';
+import { useAutoLock } from './useAutoLock.ts';
 import { useFamily, useMinuteTick } from './useFamily.ts';
 import './app.css';
-
-/** 上次是哪个孩子；读不到时当作没有，本地库坏了另有提示 */
-const lastKid = () => loadDeviceSettings().then((settings) => settings.lastKid ?? '', () => '');
 
 export function App() {
   const family = useFamily();
@@ -24,47 +25,58 @@ export function App() {
 
   // 每次打开都从上次的孩子开始，不进家长模式
   useEffect(() => {
-    void lastKid().then((kid) => dispatch({ type: 'switchUser', user: { role: 'kid', kid } }));
+    void loadSettings().then(({ lastKid }) => dispatch({ type: 'switchUser', user: { role: 'kid', kid: lastKid ?? '' } }));
   }, []);
 
   const kids = family.status === 'ready' ? family.family.kids : [];
-  const wanted = state.user?.role === 'kid' ? state.user.kid : undefined;
-  const kid = kids.find((one) => one.id === wanted) ?? kids[0];
-  const young = kid !== undefined && kid.grade <= 2;
+  const parent = state.user?.role === 'parent' ? state.user : null;
+  const kid = kids.find((one) => one.id === state.user?.kid) ?? kids[0];
+  // 家长页面不用大字
+  const young = !parent && kid !== undefined && kid.grade <= 2;
 
   useEffect(() => {
     document.documentElement.classList.toggle('young', young);
     return () => document.documentElement.classList.remove('young');
   }, [young]);
 
-  const pick = (id: string) => {
-    if (id === kid?.id) return dispatch({ type: 'goHome' });
+  // 自动上锁，回到上次用的孩子
+  useAutoLock(parent !== null, () => dispatch({ type: 'switchUser', user: { role: 'kid', kid: settings().lastKid ?? '' } }));
+
+  const enterKid = (id: string) => {
     dispatch({ type: 'switchUser', user: { role: 'kid', kid: id } });
-    loadDeviceSettings()
-      .then((settings) => saveDeviceSettings({ ...settings, lastKid: id }))
-      .then(() => setNotRemembered(false), () => setNotRemembered(true));
+    changeSettings({ lastKid: id }).then(
+      () => setNotRemembered(false),
+      () => setNotRemembered(true),
+    );
   };
+  const pick = (id: string) => (!parent && id === kid?.id ? dispatch({ type: 'goHome' }) : enterKid(id));
 
   if (family.status === 'failed') return <Failed />;
   if (family.status === 'loading' || state.user === null) return <Loading />;
-  const overlays = <Overlays overlay={state.overlay} dispatch={dispatch} />;
   const banners = (
     <Banners busy={state.overlay.type !== 'none'} unreadable={family.family.unreadable} notRemembered={notRemembered} />
   );
-  if (!kid) {
-    return (
-      <>
-        <Welcome banner={banners} />
-        {overlays}
-      </>
-    );
-  }
+  const openPin = (then: 'parent' | 'addKid') => dispatch({ type: 'openOverlay', overlay: { type: 'pin', then } });
+  const addFirstKid = () =>
+    family.family.lock ? dispatch({ type: 'openOverlay', overlay: { type: 'kidProfile' } }) : openPin('addKid');
   return (
-    <div class={state.mapOnly ? 'app map-only' : 'app'}>
-      <TopBar kids={kids} current={kid.id} onPick={pick} />
-      <Main kid={kid} family={family.family} graph={family.graph} state={state} dispatch={dispatch} banners={banners} />
-      {overlays}
-    </div>
+    <>
+      {kid ? (
+        <div class={state.mapOnly ? 'app map-only' : 'app'}>
+          <TopBar
+            kids={kids}
+            current={parent ? null : kid.id}
+            onPick={pick}
+            onParent={() => (parent ? dispatch({ type: 'goHome' }) : openPin('parent'))}
+          />
+          <Main kid={kid} family={family.family} graph={family.graph} state={state} dispatch={dispatch} banners={banners} />
+        </div>
+      ) : (
+        <Welcome banner={banners} onAdd={addFirstKid} />
+      )}
+      {/* 位置固定：添加第一个孩子时画面换了，弹层不能跟着重来 */}
+      <Overlays state={state} family={family.family} graph={family.graph} dispatch={dispatch} enterKid={enterKid} />
+    </>
   );
 }
 
@@ -84,6 +96,26 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
   const selected = state.panel.view === 'node' && view.visible.includes(state.panel.node) ? state.panel.node : null;
   const paths = selected !== null && state.rootsOf === selected ? view.roots(selected).map((root) => root.path) : [];
 
+  const parent = state.user?.role === 'parent' ? state.user : null;
+  const node = selected === null ? undefined : graph.byId.get(selected)!;
+  const showRoots = selected !== null && state.rootsOf === selected;
+  const card = node && (
+    <NodeCard
+      key={`${parent ? 'parent' : 'kid'}/${kid.id}/${node.id}`}
+      kid={kid}
+      family={family}
+      graph={graph}
+      view={view}
+      node={node}
+      showRoots={showRoots}
+      dispatch={dispatch}
+      {...(parent && {
+        actions: <CardActions kid={kid} family={family} view={view} node={node} showRoots={showRoots} dispatch={dispatch} />,
+        rootActions: (root: string) => <AssignButton kid={kid.id} node={graph.byId.get(root)!} family={family} />,
+      })}
+    />
+  );
+
   return (
     <main class="app-main">
       <div class="map-area">
@@ -102,19 +134,10 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
         {banners}
       </div>
       <section class="panel" aria-label="内容">
-        {selected === null ? (
-          <KidHome key={kid.id} kid={kid} family={family} graph={graph} view={view} dispatch={dispatch} />
+        {parent ? (
+          <ParentPanel kid={kid} family={family} graph={graph} view={view} tab={parent.tab} dispatch={dispatch} card={card} />
         ) : (
-          <NodeCard
-            key={`${kid.id}/${selected}`}
-            kid={kid}
-            family={family}
-            graph={graph}
-            view={view}
-            node={graph.byId.get(selected)!}
-            showRoots={state.rootsOf === selected}
-            dispatch={dispatch}
-          />
+          (card ?? <KidHome key={kid.id} kid={kid} family={family} graph={graph} view={view} dispatch={dispatch} />)
         )}
       </section>
     </main>

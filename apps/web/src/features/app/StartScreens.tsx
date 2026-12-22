@@ -35,11 +35,13 @@ export const Failed = () => (
   </Start>
 );
 
-export const Welcome = ({ banner }: { banner: ComponentChildren }) => (
+export const Welcome = ({ banner, onAdd }: { banner: ComponentChildren; onAdd: () => void }) => (
   <Start>
     <p>先添加一个孩子，就能看到他的星图了。</p>
     {banner}
-    {/* 下一批在这里放“添加孩子”按钮：dispatch({ type: 'openOverlay', overlay: { type: 'kidProfile' } })，弹层做好前不显示 */}
+    <Button variant="star" onClick={onAdd}>
+      添加孩子
+    </Button>
     <DeviceTestLink />
   </Start>
 );

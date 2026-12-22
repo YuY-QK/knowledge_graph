@@ -1,18 +1,78 @@
-import { Sheet } from '../../ui/index.ts';
-import type { Dispatch, Overlay } from './state.ts';
+import type { Family, Graph } from '@kg/core';
+import { KidProfile } from '../family/KidProfile.tsx';
+import { Learned } from '../family/Learned.tsx';
+import { PinSheet } from '../family/PinSheet.tsx';
+import { Quiz } from '../quiz/Quiz.tsx';
+import type { AppState, Dispatch } from './state.ts';
 
-/** 所有弹层从这里出。后面的批次按类型换成真正的内容 */
-export function Overlays({ overlay, dispatch }: { overlay: Overlay; dispatch: Dispatch }) {
+interface Props {
+  state: AppState;
+  family: Family;
+  graph: Graph;
+  dispatch: Dispatch;
+  /** 孩子身份下换成这个孩子，并记住 */
+  enterKid: (kid: string) => void;
+}
+
+/** 所有弹层从这里出 */
+export function Overlays({ state: { overlay, user }, family, graph, dispatch, enterKid }: Props) {
   const close = () => dispatch({ type: 'closeOverlay' });
+  const kidOf = (id: string | undefined) => family.kids.find((kid) => kid.id === id);
+
   switch (overlay.type) {
-    case 'quiz':
+    case 'quiz': {
+      const kid = kidOf(overlay.kid);
+      return kid ? (
+        <Quiz key="quiz" kid={kid} family={family} graph={graph} node={overlay.node} set={overlay.set} dispatch={dispatch} />
+      ) : null;
+    }
+    case 'pin':
       return (
-        <Sheet title="做题" closeOnBackdrop={false} onClose={close}>
-          <p>做题页还没做好。</p>
-        </Sheet>
+        <PinSheet
+          key="pin"
+          lock={family.lock}
+          onClose={close}
+          onDone={() => {
+            if (overlay.then === 'addKid') return dispatch({ type: 'openOverlay', overlay: { type: 'kidProfile' } });
+            const kid = kidOf(user?.kid) ?? family.kids[0];
+            if (kid) dispatch({ type: 'switchUser', user: { role: 'parent', kid: kid.id, tab: 'todo' } });
+          }}
+        />
       );
-    // 密码、孩子资料、学到哪了：内容做好之前没有打开它们的入口
-    default:
+    case 'kidProfile':
+      return (
+        <KidProfile
+          key={`profile/${overlay.kid ?? ''}`}
+          kid={kidOf(overlay.kid)}
+          graph={graph}
+          onClose={close}
+          onSaved={(id, { isNew, upgraded }) => {
+            if (!isNew && !upgraded) return close();
+            dispatch({ type: 'viewKid', kid: id });
+            dispatch({ type: 'openOverlay', overlay: { type: 'learned', kid: id, guess: true } });
+          }}
+        />
+      );
+    case 'learned': {
+      const kid = kidOf(overlay.kid);
+      // 家长身份下留在家长页面；第一次使用时直接进这个孩子的首页
+      const leave = () => (user?.role === 'parent' ? close() : enterKid(overlay.kid));
+      return kid ? (
+        <Learned
+          key={`learned/${kid.id}`}
+          kid={kid}
+          family={family}
+          graph={graph}
+          guess={overlay.guess}
+          onClose={leave}
+          onSaved={() => {
+            dispatch({ type: 'viewKid', kid: kid.id });
+            leave();
+          }}
+        />
+      ) : null;
+    }
+    case 'none':
       return null;
   }
 }

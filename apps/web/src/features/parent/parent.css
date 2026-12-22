@@ -1,0 +1,9 @@
+.parent > .tabs { margin: var(--s3) 0; }
+.parent h3 { margin: var(--s5) 0 var(--s2); font-size: var(--f3); }
+.parent .tabs + h3 { margin-top: var(--s3); }
+.parent .muted, .parent .label { margin: var(--s2) 0; color: var(--muted); }
+.parent .card h4 .btn { justify-content: flex-start; margin-left: calc(-1 * var(--s2)); font-size: var(--f2); text-align: left; }
+.parent .card .row { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.parent .card ~ .note, .parent .card .note { margin-top: var(--s2); }
+.parent > .btn.wide { margin-top: var(--s3); }
+.parent .opts + .note, .parent .muted + .note { margin-top: var(--s3); }

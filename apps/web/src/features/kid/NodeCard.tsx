@@ -6,6 +6,7 @@ import { hasQuiz } from '../../usecases/family/quiz.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
 import { bookName, describeStar, SOURCE_NAME } from '../common/describe.ts';
+import { startQuiz } from '../quiz/start.ts';
 import { Roots } from './Roots.tsx';
 import './kid.css';
 
@@ -17,7 +18,7 @@ interface Props {
   node: GraphNode;
   showRoots: boolean;
   dispatch: Dispatch;
-  /** 传了就替换掉孩子的操作按钮，家长模式用 */
+  /** 传了就替换掉孩子的操作按钮，并且不显示“听一听”，家长模式用 */
   actions?: ComponentChildren;
   rootActions?: (node: string) => ComponentChildren;
 }
@@ -60,7 +61,7 @@ export function NodeCard({ kid, family, graph, view, node, showRoots, dispatch, 
       <h2 ref={heading}>{node.title}</h2>
       <p class="book">{bookName(node.book)}</p>
       <p class={`status ${star.state}`}>{status}</p>
-      {kid.grade <= 2 && speechSupported() && (
+      {actions === undefined && kid.grade <= 2 && speechSupported() && (
         <Button variant="soft" onClick={readAloud}>
           听一听
         </Button>
@@ -113,7 +114,7 @@ export function NodeCard({ kid, family, graph, view, node, showRoots, dispatch, 
           ) : (
             <>
               {hasQuiz(node) && (
-                <Button variant="star" wide onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'quiz', kid: kid.id, node: node.id } })}>
+                <Button variant="star" wide onClick={() => startQuiz(dispatch, kid, family, node)}>
                   做题
                 </Button>
               )}
