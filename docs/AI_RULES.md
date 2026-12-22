@@ -13,11 +13,11 @@
 | `packages/content` | 只放 JSON 资料，不放代码 |
 | `packages/server` | `core`、`hono` |
 | `adapters/cloudflare`、`adapters/local` | `server`、`core`、各自的平台能力 |
-| `apps/web` | `core`、`templates`、`content` |
+| `apps/web` | `core`、`templates`、`content`、`preact` |
 
 - 只有 `adapters/cloudflare` 能出现 Cloudflare 的类型、包和配置；只有 `adapters/local` 能用 `node:` 模块（测试和 `scripts/` 除外）。
-- `core`、`templates`、`server` 不用浏览器专有功能（`window`、`document`、`localStorage`、`indexedDB`），也不直接取当前时间和随机数，由外部传入。
-- `apps/web/src`：`features` → `usecases` → `data`；`ui` 不引用前三者。组件不直接读写数据库。
+- `core`、`templates`、`server` 不用浏览器或 Node 专有功能（`window`、`document`、`navigator`、`localStorage`、`indexedDB`、`process`、`Buffer` 等），也不直接取当前时间和随机数，由外部传入。
+- `apps/web/src`：`features` → `usecases` → `data`；`ui` 不引用前三者。`features` 不能直接引用 `data`。
 - 样式里的颜色只写在 `apps/web/src/ui/tokens.css`。
 
 ## 2. 写法

@@ -33,8 +33,9 @@
 
 - 安装：`npm ci`
 - 全部检查（类型、分层、样式、测试、构建）：`npm run check`
+- 构建：`npm run build`
 - 单元测试：`npm test`
-- 本机运行：`npm run dev`
+- 本机开发：`npm run dev`；本机版服务：`npm start`；本机模拟 Cloudflare：`npm run dev:cloudflare`
 - 页面检查（输出文字结论）：`npm run e2e`
 
 仓库是公开的：不提交孩子的真实信息、试用记录、域名、账号和密钥。
