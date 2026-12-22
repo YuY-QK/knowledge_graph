@@ -33,7 +33,7 @@ function inside(drawing: Drawing) {
 
 describe('插图', () => {
   it('编号固定', () => {
-    expect([...visualTemplates.keys()]).toEqual(['dots', 'ten-frame', 'tens-and-ones', 'fraction-circle', 'fraction-bars', 'plane-shape', 'shape-set', 'money', 'grid']);
+    expect([...visualTemplates.keys()]).toEqual(['dots', 'ten-frame', 'tens-and-ones', 'fraction-circle', 'fraction-bars', 'plane-shape', 'shape-set', 'money', 'grid', 'solid-shape', 'chart']);
   });
 
   it.each([
@@ -132,6 +132,29 @@ describe('插图', () => {
     inside(high);
   });
 
+  it('立体图形：太长太扁也画得下，长宽高都写上', () => {
+    for (const [length, width, height] of [[5, 3, 4], [100, 1, 1], [1, 1, 100], [1, 100, 1], [6, 6, 6]] as const) {
+      const drawing = draw({ type: 'solid-shape', length, width, height });
+      expect(of(drawing, 'path')).toHaveLength(3);
+      expect(of(drawing, 'text').map((t) => t.text)).toEqual([length, height, width].map((n) => `${n} 厘米`));
+      inside(drawing);
+      for (const t of of(drawing, 'text')) {
+        if (t.align === 'start') expect(t.x + t.text.length * 12).toBeLessThanOrEqual(drawing.width);
+        if (t.align === 'end') expect(t.x - t.text.length * 12).toBeGreaterThanOrEqual(-12);
+      }
+    }
+  });
+
+  it('统计图：数越大画得越高，最多的也不出界', () => {
+    const bars = draw({ type: 'chart', unit: 5, count: 4, v1: 10, v2: 50, v3: 0, v4: 25 });
+    expect(of(bars, 'rect').map((r) => r.height)).toEqual([2, 10, 0, 5].map((n) => n * 17));
+    expect(of(bars, 'text').map((t) => t.text)).toEqual(expect.arrayContaining(['喜欢吃的水果（人）', '0', '10', '50', '苹果', '桃子']));
+    inside(bars);
+    const line = draw({ type: 'chart', style: 'line', theme: 'month', unit: 1, count: 6 });
+    expect(of(line, 'circle')).toHaveLength(6);
+    inside(line);
+  });
+
   it.each([
     [{ type: 'tens-and-ones', tens: 0, ones: 0 }],
     [{ type: 'plane-shape', shape: 'trapezoid', base: 4, top: 4 }],
@@ -139,6 +162,8 @@ describe('插图', () => {
     [{ type: 'shape-set', triangle: 0, circle: 0, rectangle: 0 }],
     [{ type: 'money', yuan1: 0 }],
     [{ type: 'grid', columns: 3, column: 4 }],
+    [{ type: 'chart', unit: 1, v1: 11 }],
+    [{ type: 'chart', style: 'line', theme: 'fruit' }],
     [{ type: 'dots', count: 31 }],
     [{ type: 'dots', count: 3, second: 3, groups: 2 }],
     [{ type: 'dots', count: 3, highlight: 2 }],

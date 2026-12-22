@@ -106,6 +106,31 @@ const PLACES = { 整数: 0, 一位小数: 1, 两位小数: 2, 三位小数: 3 };
 /** 植树问题：n 个间隔对应的棵数 */
 const TREES = { 两端都栽: 1, 只栽一端: 0, 两端都不栽: -1 };
 
+/** 空的那个数代进去，要正好是一种规律：差一样、差每次多 1，或者每次乘同一个数 */
+const sequenceRule = (items) => (x) => {
+  if (x === null || x.d !== 1) return false;
+  const all = items.map((n) => n ?? x.n);
+  const gaps = all.slice(1).map((n, i) => n - all[i]);
+  const known = (list) => list.every((n) => n === list[0]);
+  if (known(gaps) && gaps[0] !== 0) return true;
+  if (known(gaps.slice(1).map((n, i) => n - gaps[i])) && gaps[1] - gaps[0] === 1) return true;
+  return all[0] > 0 && known(all.slice(1).map((n, i) => n / all[i])) && all[1] / all[0] > 1;
+};
+/** 找最短的一组，按它接着排 */
+const nextSymbol = (items) => {
+  const size = [1, 2, 3].find((n) => items.every((one, i) => one === items[i % n]));
+  return items[items.length % size];
+};
+const CHART_ITEMS = {
+  fruit: '苹果 香蕉 梨 桃子 葡萄 西瓜', sport: '跑步 跳绳 游泳 踢球 打球 骑车', week: '周一 周二 周三 周四 周五 周六', month: '1月 2月 3月 4月 5月 6月',
+};
+/** 图上每一项的名字和数；有一样多的就分不出最多最少，算题目有问题 */
+const chartRule = (v, use) => {
+  if (v?.type !== 'chart') return null;
+  const all = CHART_ITEMS[v.theme].split(' ').slice(0, v.count).map((name, i) => [name, v[`v${i + 1}`]]);
+  return new Set(all.map(([, n]) => n)).size === all.length ? use(all) : null;
+};
+
 /** 插图里能数出来的圆点数 */
 const dotCount = (v) => v.count * (v.groups ?? 1) + (v.second ?? 0);
 
@@ -239,6 +264,24 @@ const RULES = [
     (m) => (m[1] % m[2] === 0 && m[3] in TREES ? equals(m[1] / m[2] + TREES[m[3]]) : null),
   ],
   [/^一个圆形池塘的一周长 (\d+) 米，沿着一周每隔 (\d+) 米栽一棵树，一共要栽几棵？$/, (m) => (m[1] % m[2] === 0 ? equals(m[1] / m[2]) : null)],
+  // 找规律、长方体、统计图
+  [/^找规律填数：(.+)$/, (m) => sequenceRule(m[1].split('、').map((x) => (x === '（ ）' ? null : Number(x))))],
+  [/^接着画，下一个是什么？\n(.+) （ ）$/, (m) => exactly(nextSymbol(m[1].split(' '))), TEXT],
+  [
+    /^(长方体的长是 (\d+) 厘米，宽是 (\d+) 厘米，高是 (\d+)|正方体的棱长是 (\d+)) 厘米，(体积是|表面积是|所有的棱加起来长)（ ）(立方厘米|平方厘米|厘米)$/,
+    (m, v) => {
+      const [a, b, c] = m[5] ? [m[5], m[5], m[5]].map(Number) : [m[2], m[3], m[4]].map(Number);
+      if (v?.type !== 'solid-shape' || v.length !== a || v.width !== b || v.height !== c) return null;
+      if (m[6] === '体积是') return m[7] === '立方厘米' ? equals(a * b * c) : null;
+      if (m[6] === '表面积是') return m[7] === '平方厘米' ? equals(a * b * 2 + b * c * 2 + a * c * 2) : null;
+      return m[7] === '厘米' ? equals(a * 4 + b * 4 + c * 4) : null;
+    },
+  ],
+  [/^长方体的体积是 (\d+) 立方厘米，长是 (\d+) 厘米，宽是 (\d+) 厘米，高是（ ）厘米$/, (m) => equals(Number(m[1]), m[2] * m[3])],
+  [/^看图，哪一项最(多|少)？$/, (m, v) => chartRule(v, (all) => exactly(all.sort((a, b) => (m[1] === '多' ? b[1] - a[1] : a[1] - b[1]))[0][0])), TEXT],
+  [/^看图，“(.+)”有（ ）(人|本|吨)$/, (m, v) => chartRule(v, (all) => equals(new Map(all).get(m[1])))],
+  [/^看图，“(.+)”比“(.+)”多（ ）(人|本|吨)$/, (m, v) => chartRule(v, (all) => equals(new Map(all).get(m[1]) - new Map(all).get(m[2])))],
+  [/^看图，全部加起来一共（ ）(人|本|吨)$/, (_, v) => chartRule(v, (all) => equals(all.reduce((sum, [, n]) => sum + n, 0)))],
   [new RegExp(`^把 ${F} 化成分母是 (\\d+) 的分数$`), (m) => (x) => x !== null && !x.plain && x.d === Number(m[3]) && same(x, Number(m[1]), Number(m[2]))],
 ];
 

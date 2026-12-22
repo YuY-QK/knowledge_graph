@@ -152,6 +152,9 @@ describe('题型', () => {
       'area',
       'position',
       'tree-planting',
+      'sequence',
+      'solid',
+      'chart',
     ]);
   });
 

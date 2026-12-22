@@ -25,6 +25,8 @@ export function ImportSheet({ onClose }: { onClose: () => void }) {
 
   const read = async (file: File) => {
     setReading(true);
+    // 上一个文件的问题不要留在屏幕上
+    setStep((now) => (now.type === 'pick' ? { type: 'pick' } : now));
     try {
       const sheets = await readSheets(file);
       setHide(false);

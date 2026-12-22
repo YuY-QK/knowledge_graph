@@ -1,6 +1,7 @@
 import type { QuizTemplate } from '../types.ts';
 import { algebra } from './algebra.ts';
 import { area } from './area.ts';
+import { chartQuiz } from './chart.ts';
 import { classify } from './classify.ts';
 import { compare } from './compare.ts';
 import { compose } from './compose.ts';
@@ -17,6 +18,8 @@ import { money } from './money.ts';
 import { placeValue } from './place-value.ts';
 import { position } from './position.ts';
 import { rounding } from './rounding.ts';
+import { sequence } from './sequence.ts';
+import { solid } from './solid.ts';
 import { treePlanting } from './tree-planting.ts';
 import { wordProblem } from './word-problem.ts';
 
@@ -41,6 +44,9 @@ const all: QuizTemplate[] = [
   area,
   position,
   treePlanting,
+  sequence,
+  solid,
+  chartQuiz,
 ];
 
 /** 按编号查题型 */

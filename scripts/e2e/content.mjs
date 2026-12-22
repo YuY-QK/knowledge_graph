@@ -59,6 +59,7 @@ async function run(page, app, expect) {
     ]),
   ];
   await upload('我的.xlsx', sheets);
+  await dialog(page).getByText('我的.xlsx').waitFor();
   const preview = await dialog(page).innerText();
   expect(preview.includes('1 个知识点、2 道题') && preview.includes('更新'), `导入预览的数字不对：${preview.slice(0, 200)}`);
   expect(preview.includes('2 行有问题') && preview.includes('“知识点”第 4 行') && preview.includes('“题目”第 4 行'), `导入预览没说清哪一行有问题：${preview.slice(0, 400)}`);
