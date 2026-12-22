@@ -27,6 +27,8 @@ export interface AppState {
   rootsOf: string | null;
   /** 刚点亮的星星；弹层关掉后放一次动画 */
   justLit: string | null;
+  /** 自己点开看的那一册（bookOrder）；null 表示按学习进度来 */
+  book: number | null;
   /** 窄屏只看星图 */
   mapOnly: boolean;
   /** 每次换使用者加 1，星图据此重新对准任务 */
@@ -38,7 +40,10 @@ export type Action =
   /** 家长换一个孩子看；孩子身份时不起作用 */
   | { type: 'viewKid'; kid: string }
   | { type: 'parentTab'; tab: ParentTab }
-  | { type: 'openNode'; node: string }
+  /** book：知识点可能不在现在的星图上时，换到它那一册 */
+  | { type: 'openNode'; node: string; book?: number }
+  /** 换一册看 */
+  | { type: 'pickBook'; book: number }
   | { type: 'goHome' }
   | { type: 'toggleRoots'; node: string }
   | { type: 'openOverlay'; overlay: Exclude<Overlay, { type: 'none' }> }
@@ -54,6 +59,7 @@ export const initialState: AppState = {
   overlay: { type: 'none' },
   rootsOf: null,
   justLit: null,
+  book: null,
   mapOnly: false,
   visit: 0,
 };
@@ -64,14 +70,16 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...initialState, user: action.user, mapOnly: state.mapOnly, visit: state.visit + 1 };
     case 'viewKid':
       if (state.user?.role !== 'parent') return state;
-      return { ...state, user: { ...state.user, kid: action.kid }, panel: { view: 'home' }, rootsOf: null, justLit: null };
+      return { ...state, user: { ...state.user, kid: action.kid }, panel: { view: 'home' }, rootsOf: null, justLit: null, book: null };
     case 'parentTab':
       if (state.user?.role !== 'parent') return state;
       return { ...state, user: { ...state.user, tab: action.tab }, panel: { view: 'home' }, rootsOf: null };
     case 'openNode': {
       const rootsOf = state.rootsOf === action.node ? state.rootsOf : null;
-      return { ...state, panel: { view: 'node', node: action.node }, rootsOf, mapOnly: false };
+      return { ...state, panel: { view: 'node', node: action.node }, rootsOf, book: action.book ?? state.book, mapOnly: false };
     }
+    case 'pickBook':
+      return { ...state, book: action.book, panel: { view: 'home' }, rootsOf: null, visit: state.visit + 1 };
     case 'goHome':
       return { ...state, panel: { view: 'home' }, rootsOf: null };
     case 'toggleRoots':

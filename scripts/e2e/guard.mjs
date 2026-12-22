@@ -1,8 +1,8 @@
 // 家长锁（连错要等、自动上锁、从后台回来）和存不进去时的提示
 import { chromium, report } from './lib.mjs';
 import {
-  answer, appServer, button, dialog, enterParent, failWrites, fillKid, finishQuiz, firstRun, nextButton, panel, PIN,
-  prepare, tab, typePin, user,
+  answer, appServer, backToMap, button, dialog, enterParent, failWrites, fillKid, finishQuiz, firstRun, missTwice, nextButton,
+  panel, PIN, prepare, quizButton, tab, typePin, user,
   recordCount,
 } from './app-lib.mjs';
 
@@ -80,7 +80,7 @@ async function writeChecks(page, expect) {
   // 做题：存不进去时答案留着，再试一次只记一次
   await user(page, '小宝').click();
   await button(panel(page), '开始').click();
-  await answer(page, false);
+  await missTwice(page);
   await nextButton(page).click();
   await answer(page);
   await nextButton(page).click();
@@ -92,13 +92,13 @@ async function writeChecks(page, expect) {
   await failWrites(page, false);
   await button(dialog(page), '再试一次').click();
   await dialog(page).getByRole('heading', { name: '答对了 2 道' }).waitFor();
-  await button(dialog(page), '完成').click();
+  await button(dialog(page), '看看讲解').click();
   const badge = page.locator('[data-node="add10"] .badge');
-  expect((await badge.textContent()) === '1', `错题应该只记一次：${await badge.textContent()}`);
+  expect((await badge.textContent()) === '2', `错题应该只记一次：${await badge.textContent()}`);
 
   // 中途关掉时存不进去
   await page.locator('[data-node="add10"] .core').click();
-  await button(panel(page), '做题').click();
+  await quizButton(page).click();
   await answer(page, false);
   await failWrites(page, true);
   await button(dialog(page), '关闭').click();
@@ -106,10 +106,10 @@ async function writeChecks(page, expect) {
   await failWrites(page, false);
   await button(dialog(page), '再试一次').click();
   await dialog(page).waitFor({ state: 'detached' });
-  expect((await badge.textContent()) === '2', '再试一次后错题应该记上');
+  expect((await badge.textContent()) === '3', '再试一次后错题应该记上');
 
   // 写到一半出错：先写进去的那条也要撤回
-  await button(panel(page), '做题').click();
+  await quizButton(page).click();
   for (let i = 0; i < 2; i++) {
     await answer(page, false);
     await nextButton(page).click();
@@ -125,7 +125,7 @@ async function writeChecks(page, expect) {
   await dialog(page).waitFor({ state: 'detached' });
 
   // 答完最后一题直接关掉，也算做完
-  await button(panel(page), '做题').click();
+  await quizButton(page).click();
   for (let i = 0; i < 2; i++) {
     await answer(page);
     await nextButton(page).click();
@@ -156,7 +156,7 @@ async function writeChecks(page, expect) {
     await nextButton(page).click();
   }
   await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
-  await button(dialog(page), '完成').click();
+  await backToMap(page).click();
 }
 
 await report('家长锁和存储检查', async (add) => {
@@ -175,7 +175,7 @@ await report('家长锁和存储检查', async (add) => {
     await writeChecks(page, expect);
     // 三道题全做对，走一遍结果页
     await page.locator('[data-node="add10"] .core').click();
-    await button(panel(page), '做题').click();
+    await quizButton(page).click();
     await finishQuiz(page);
     await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
   } finally {

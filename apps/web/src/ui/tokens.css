@@ -1,8 +1,9 @@
 /* 颜色、字号、间距、圆角只在这里定义；取自组件样式页的“设计变量” */
 :root {
   color-scheme: light;
-  --sky: #1b2899; --sky-2: #2d47cc; --sky-deep: #141f7e; --sky-text: #fff; --sky-hint: #cdd3ff; --edge: #a9b3f2;
-  --node-dim: #4a56a8; --node-dim-line: #9aa5e0; --node-dim-star: #a9b2ea; --node-new: #26349f;
+  --sky: #070b2e; --sky-2: #222e84; --sky-deep: #050824; --sky-text: #fff; --sky-hint: #cdd3ff; --edge: #a9b3f2;
+  --nebula-1: rgba(122, 88, 214, .42); --nebula-2: rgba(42, 110, 214, .34); --milky: rgba(185, 194, 255, .16); --sky-star: #fff; --sky-star-warm: #ffe9b0; --sky-chip: rgba(255, 255, 255, .12);
+  --node-dim: #5a66b4; --node-dim-line: #9aa5e0; --node-dim-star: #a9b2ea; --node-new: rgba(255, 228, 92, .16); --node-off: rgba(255, 255, 255, .06);
   --primary: #2340c8; --ink: #151a3d; --muted: #5b6185; --line: #e1e5f4; --field-line: #7f87ad; --soft: #eef1ff; --paper: #fff;
   --star: #ffe45c; --star-ink: #3a2f00; --star-line: #b08a00; --star-glow: #fff6c4; --accent: #e8871e; --star-text: #6f5900; --star-soft: #fff6c7;
   --danger: #c2352a; --danger-line: #ff6b57; --danger-soft: #ffe9e6;

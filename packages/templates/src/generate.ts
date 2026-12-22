@@ -14,6 +14,8 @@ export interface QuizRequest {
   random: Random;
   /** 有自动题型时，最多混进几道自己出的题 */
   ownMixed?: number;
+  /** 已经出过的题，尽量不再出 */
+  avoid?: readonly Question[];
 }
 
 /** 题干、图和答案都相同，算同一道题 */
@@ -21,12 +23,12 @@ const identity = (question: Question) =>
   JSON.stringify([question.prompt, question.visual ?? null, valueKey(question.options.find((o) => o.correct)!.value)]);
 
 /** 资料里写明的错误含义，跟着选项一起给出去 */
-function withMeaning(question: Question, quiz: QuizSpec): Question {
+function withMeaning(question: Question, quiz: QuizSpec, source: number): Question {
   const options = question.options.map((option) => {
     const meaning = option.mistake === undefined ? undefined : quiz.mistakes?.[option.mistake];
     return meaning ? { ...option, meaning } : option;
   });
-  return { ...question, options };
+  return { ...question, options, source };
 }
 
 export interface QuizSet {
@@ -39,12 +41,12 @@ export interface QuizSet {
  * 出一组题。用不了的题型和自己出的题会跳过，原因放在 problems 里。
  * 没有可用的自动题型时只用自己出的题，不够就有几道出几道。
  */
-export function generateQuestions({ quizzes, own = [], count, random, ownMixed = 1 }: QuizRequest): QuizSet {
+export function generateQuestions({ quizzes, own = [], count, random, ownMixed = 1, avoid = [] }: QuizRequest): QuizSet {
   const problems: string[] = [];
-  const sources = quizzes.flatMap((quiz) => {
+  const sources = quizzes.flatMap((quiz, index) => {
     const template = quizTemplates.get(quiz.template);
     const resolved = template && validate(template, quiz.params);
-    if (resolved?.ok) return [() => withMeaning(template!.generate(resolved.params, random), quiz)];
+    if (resolved?.ok) return [() => withMeaning(template!.generate(resolved.params, random), quiz, index)];
     problems.push(resolved ? `题型“${template!.name}”：${resolved.message}` : `不认识的题型：${quiz.template}`);
     return [];
   });
@@ -58,7 +60,7 @@ export function generateQuestions({ quizzes, own = [], count, random, ownMixed =
     .map((item) => ownQuestion(item, random));
 
   const result = [...mine];
-  const seen = new Set(result.map(identity));
+  const seen = new Set([...avoid, ...result].map(identity));
   // 轮流用各个题型，从哪个开始随机
   const order = shuffle(random, sources);
   for (let turn = 0; sources.length && result.length < count; turn++) {
@@ -75,4 +77,11 @@ export function generateQuestions({ quizzes, own = [], count, random, ownMixed =
     result.push(question);
   }
   return { questions: shuffle(random, result), problems };
+}
+
+/** 做错后换一道同类的：同一个题型，尽量不和出过的重复。自己出的题没有同类，用任一自动题型代替 */
+export function similarQuestion(quizzes: readonly QuizSpec[], wrong: Question, avoid: readonly Question[], random: Random): Question | undefined {
+  const same = wrong.source === undefined ? undefined : quizzes[wrong.source];
+  const [question] = generateQuestions({ quizzes: same ? [same] : quizzes, count: 1, random, avoid }).questions;
+  return question && same ? { ...question, source: wrong.source! } : question;
 }

@@ -2,8 +2,8 @@
 import { join } from 'node:path';
 import { chromium, report } from './lib.mjs';
 import {
-  answer, answerText, appServer, button, dialog, enterParent, fillKid, finishQuiz, nextButton, panel, PIN, prepare,
-  saveLearned, tab, typePin, user, viewKid,
+  answer, answerText, appServer, backToMap, button, dialog, enterParent, fillKid, finishQuiz, nextButton, panel, PIN, prepare,
+  quizButton, saveLearned, tab, typePin, user, viewKid,
 } from './app-lib.mjs';
 
 const viewport = { width: 1180, height: 820 };
@@ -45,7 +45,7 @@ async function setup(page, expect) {
   expect((await dialog(page).getByRole('checkbox', { checked: true }).count()) === 0, '一年级没有更低年级，不应该预先勾上');
   await saveLearned(page, ['10以内数的认识', '数的分与合', NODE]);
 
-  expect((await heading(page)) === '小宝，今天没有任务', `存完应该到孩子首页：${await heading(page)}`);
+  expect((await heading(page)) === '小宝，来点亮星星吧', `存完应该到孩子首页：${await heading(page)}`);
   expect((await user(page, '小宝').getAttribute('aria-pressed')) === 'true', '应该是孩子身份，不是家长');
   for (const id of ['count10', 'split10', 'add10']) {
     expect((await star(page, id).getAttribute('class')).includes('ready'), `${id} 应该待点亮`);
@@ -74,7 +74,7 @@ async function assignByParent(page, expect) {
   // 家长的知识卡片
   await button(panel(page), '数的分与合').click();
   expect((await heading(page)) === '数的分与合', '从清单点名字没有打开卡片');
-  expect((await button(panel(page), '做题').count()) === 0, '家长不能做题');
+  expect((await quizButton(page).count()) === 0, '家长不能做题');
   expect((await panel(page).getByRole('button', { name: '听一听' }).count()) === 0, '家长的卡片不需要“听一听”');
   await button(panel(page), '标记没学').click();
   await button(panel(page), '标记学过').waitFor();
@@ -105,27 +105,34 @@ async function firstQuiz(page, expect) {
   expect((await dialog(page).getByText('✗ 你选的').count()) === 1, '选错的要有叉号');
   expect((await dialog(page).getByText('✓ 正确答案').count()) === 1, '要标出正确答案');
   expect((await dialog(page).getByRole('group', { name: '选项' }).locator('button:enabled').count()) === 0, '选了以后不能改');
-  expect((await active(page)) === '下一题', `焦点应该在“下一题”：${await active(page)}`);
+  expect((await active(page)) === '再来一道同类的', `焦点应该在“再来一道同类的”：${await active(page)}`);
   expect((await spoken(page)).at(-1) === `正确答案是 ${right}`, '答完应该读出对错');
   await nextButton(page).click();
-  expect((await spoken(page)).length === 4, '下一题应该自动读');
+  expect((await spoken(page)).length === 4, '补的题应该自动读');
+  await dialog(page).getByText('再来一道同类的，做对就补回来了').waitFor();
+  await answer(page, false);
+  expect((await active(page)) === '下一题', `只补一道，补错了就去下一题：${await active(page)}`);
+  await nextButton(page).click();
+  expect((await spoken(page)).length === 6, '下一题应该自动读');
+  expect((await dialog(page).getByText('再来一道同类的').count()) === 0, '到了下一题不应该还说是补题');
   await answer(page);
   await nextButton(page).click();
   await answer(page);
   await nextButton(page).click();
 
-  await dialog(page).getByRole('heading', { name: '答对了 2 道' }).waitFor();
-  await dialog(page).getByText('做错的 1 道题已经记下来了').waitFor();
+  await dialog(page).getByRole('heading', { name: '答对了 2 道，还差一点点' }).waitFor();
+  await dialog(page).getByText('做错的题已经记下来了').waitFor();
   const roots = dialog(page).getByRole('list', { name: '可能的根源' });
   expect((await roots.getByRole('listitem').count()) >= 1, '没通过应该列出根源');
-  expect((await star(page, 'add10').locator('.badge').textContent()) === '1', '错题数应该是 1');
+  expect((await star(page, 'add10').locator('.badge').textContent()) === '2', '错题数应该是 2');
 
   await button(dialog(page), '再做一次').click();
   await dialog(page).locator('.question').waitFor();
   await finishQuiz(page);
   await dialog(page).getByRole('heading', { name: `「${NODE}」亮起来了！` }).waitFor();
-  await dialog(page).getByText('3 道全对。大约能亮 2 天。').waitFor();
-  await button(dialog(page), '完成').click();
+  await dialog(page).getByText('3 道全对，大约能亮 2 天。').waitFor();
+  await dialog(page).getByText('一年级上册还差 6 颗就学完了').waitFor();
+  await backToMap(page).click();
   expect((await star(page, 'add10').getAttribute('class')).includes('lit'), '星星应该点亮');
   expect((await star(page, 'add10').locator('.badge').count()) === 0, '全对后错题应该订正');
   expect((await panel(page).getByText('✓ 完成了').count()) === 1, '任务应该完成');
@@ -135,19 +142,44 @@ async function firstQuiz(page, expect) {
 async function rootJump(page, expect) {
   // 中途关掉：做错的照记
   await star(page, 'add10').locator('.core').click();
-  await button(panel(page), '做题').click();
+  await quizButton(page).click();
   await answer(page, false);
   await button(dialog(page), '关闭').click();
   await dialog(page).waitFor({ state: 'detached' });
   await panel(page).getByText('这里有 1 道错题').waitFor();
   // 从结果页点根源跳过去
-  await button(panel(page), '做题').click();
+  await quizButton(page).click();
   await finishQuiz(page, [1]);
   const first = dialog(page).getByRole('list', { name: '可能的根源' }).getByRole('button').first();
   const name = (await first.getAttribute('aria-label')).split('，')[0];
   await first.click();
   await dialog(page).waitFor({ state: 'detached' });
   expect((await heading(page)) === name, `点根源没有跳过去：${await heading(page)}`);
+}
+
+/** 没人勾过的，孩子自己也能点亮；做错的当场补对就算数 */
+async function lightByKid(page, expect) {
+  await star(page, 'add9').locator('.core').click();
+  expect((await star(page, 'add9').getAttribute('class')).includes('unlearned'), '9加几应该还没学');
+  await button(panel(page), '我学会了，来点亮').click();
+  await answer(page, false);
+  await nextButton(page).click();
+  await answer(page);
+  await dialog(page).getByText('补对了！').waitFor();
+  await nextButton(page).click();
+  for (let i = 0; i < 2; i++) {
+    await answer(page);
+    await nextButton(page).click();
+  }
+  await dialog(page).getByRole('heading', { name: '「9加几」亮起来了！' }).waitFor();
+  await dialog(page).getByText('做错的也补对了').waitFor();
+  expect((await star(page, 'add9').getAttribute('class')).includes('lit'), '补对以后应该点亮');
+  expect((await star(page, 'add9').locator('.badge').count()) === 0, '当场补对的不应该再标错题');
+  const next = dialog(page).getByRole('button', { name: /^下一颗：/ });
+  const title = (await next.innerText()).replace('下一颗：', '');
+  await next.click();
+  await dialog(page).waitFor({ state: 'detached' });
+  expect((await heading(page)) === title, `“下一颗”没有打开那张卡片：${await heading(page)}`);
 }
 
 async function secondKid(page, expect) {
@@ -157,6 +189,14 @@ async function secondKid(page, expect) {
   await fillKid(page, '大宝', 5);
   expect((await dialog(page).getByLabel('平均分', { exact: true }).isChecked()) === true, '低年级的应该默认勾上');
   expect((await dialog(page).getByLabel('通分', { exact: true }).isChecked()) === false, '本年级的不应该默认勾上');
+  // 选“学到这里”，前面的一起勾上，后面的不动；改选靠前的，后面的跟着去掉
+  const upTo = dialog(page).getByLabel(/^现在学到哪了/);
+  const ticked = (title) => dialog(page).getByLabel(title, { exact: true }).isChecked();
+  await upTo.selectOption({ label: '约分' });
+  expect(await ticked('9加几'), '低年级的应该全部列出来并勾上');
+  expect((await ticked('约分')) && (await ticked('因数和倍数')) && !(await ticked('分数加减混合运算')), '选了“约分”，应该只勾到约分');
+  await upTo.selectOption({ label: '因数和倍数' });
+  expect((await ticked('因数和倍数')) && !(await ticked('约分')), '改选靠前的，后面的应该去掉');
   await button(dialog(page), '五年级下册全选').click();
   await button(dialog(page), '五年级下册全不选').click();
   await saveLearned(page);
@@ -164,7 +204,7 @@ async function secondKid(page, expect) {
   const card = (name) => panel(page).locator('.card', { has: page.getByRole('heading', { name, exact: true }) }).locator('p');
   await card('大宝').waitFor();
   expect((await card('大宝').innerText()).includes('五年级 · 亮着'), '五年级孩子的卡片不对');
-  expect((await card('小宝').innerText()).includes('亮着 1 · 待点亮 2'), `小宝的进度变了：${await card('小宝').innerText()}`);
+  expect((await card('小宝').innerText()).includes('亮着 2 · 待点亮 2'), `小宝的进度变了：${await card('小宝').innerText()}`);
   await viewKid(page, '大宝');
   expect((await star(page, 'common').count()) === 1, '看大宝时应该是他的星图');
   await viewKid(page, '小宝');
@@ -203,11 +243,11 @@ async function secondKid(page, expect) {
   await button(panel(page).getByRole('group', { name: '一、二年级自动读题' }), '关').click();
   await panel(page).getByText('数据只存在这台设备上').waitFor();
   await user(page, '大宝').click();
-  expect((await heading(page)) === '大宝，今天没有任务', '大宝不应该有小宝的任务');
+  expect((await heading(page)) === '大宝，来点亮星星吧', '大宝不应该有小宝的任务');
   await user(page, '小宝').click();
   await page.evaluate(() => (window.spoken = []));
   await star(page, 'add10').locator('.core').click();
-  await button(panel(page), '做题').click();
+  await quizButton(page).click();
   await dialog(page).locator('.question').waitFor();
   expect((await spoken(page)).length === 0, '关掉自动读题后不应该读');
   await button(dialog(page), '关闭').click();
@@ -230,6 +270,7 @@ await report('完整流程检查', async (add) => {
     await assignByParent(page, expect);
     await firstQuiz(page, expect);
     await rootJump(page, expect);
+    await lightByKid(page, expect);
 
     // 断网、停服务器、关掉浏览器再打开
     await page.evaluate(() => navigator.serviceWorker.ready);
@@ -246,7 +287,7 @@ await report('完整流程检查', async (add) => {
     await answerText(page);
     await finishQuiz(page);
     await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
-    await button(dialog(page), '完成').click();
+    await backToMap(page).click();
     expect((await star(page, 'add10').getAttribute('class')).includes('lit'), '断网做题后应该点亮');
 
     await app.restart();

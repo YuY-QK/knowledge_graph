@@ -78,6 +78,9 @@ function Device() {
       {!speechSupported() && <p class="muted">这台设备没有朗读声音，读题按钮不会显示。</p>}
       {save.error}
       <Notice>数据只存在这台设备上，试用阶段随时可能清空，请不要存舍不得丢的内容</Notice>
+      <a class="small-link" href="#/check">
+        设备测试
+      </a>
     </>
   );
 }

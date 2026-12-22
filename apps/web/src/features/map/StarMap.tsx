@@ -1,10 +1,12 @@
-import { currentTasks, type Family, type Graph, type KidView, type StarMapLayout } from '@kg/core';
+import { currentTasks, type BookProgress, type Family, type Graph, type KidView, type StarMapLayout } from '@kg/core';
 import { useEffect } from 'preact/hooks';
 import { Button, IconButton } from '../../ui/index.ts';
 import { isToday } from '../../usecases/family/store.ts';
 import { bookName } from '../common/describe.ts';
 import type { Dispatch } from '../app/state.ts';
+import { Books } from './Books.tsx';
 import { Branches } from './Branches.tsx';
+import { Sky } from './Sky.tsx';
 import { Star } from './Star.tsx';
 import { useViewport } from './useViewport.ts';
 import './map.css';
@@ -19,6 +21,14 @@ interface Props {
   layout: StarMapLayout;
   graph: Graph;
   view: KidView;
+  /** 画哪些知识点，按图谱顺序 */
+  shown: readonly string[];
+  books: readonly BookProgress[];
+  /** 正在看的那一册，和其中下一颗要点亮的 */
+  book: BookProgress;
+  next: string | undefined;
+  /** 这一册是孩子自己点的：对准这一册，不管任务在哪 */
+  picked: boolean;
   family: Family;
   selected: string | null;
   /** 要标出来的根源路径，每条从出错的知识点往回走 */
@@ -28,19 +38,11 @@ interface Props {
   dispatch: Dispatch;
 }
 
-/** 最近学过或做通过的那颗星 */
-function recentlyLearned(family: Family, kid: string, shown: StarMapLayout['stars']): string | undefined {
-  let best: { node: string; at: number } | undefined;
-  for (const { kid: owner, node, at, effect } of family.events) {
-    if (owner !== kid || !shown.has(node) || effect.type === 'none' || (effect.type === 'set' && !effect.learned)) continue;
-    if (!best || at > best.at) best = { node, at };
-  }
-  return best?.node;
-}
-
-export function StarMap({ kid, visit, layout, graph, view, family, selected, paths, justLit, mapOnly, dispatch }: Props) {
+export function StarMap({ kid, visit, layout, graph, view, shown, books, book, next, picked, family, selected, paths, justLit, mapOnly, dispatch }: Props) {
   const tasks = new Set(currentTasks(family, kid, isToday).filter((task) => task.doneAt === null).map((task) => task.node));
-  const target = [...tasks].find((id) => layout.stars.has(id)) ?? recentlyLearned(family, kid, layout.stars) ?? view.visible[0];
+  // 有任务先看任务，没有就看下一颗；整册都点亮了，看最上面那颗
+  const task = picked ? undefined : [...tasks].find((id) => layout.stars.has(id));
+  const target = task ?? next ?? book.nodes.at(-1)?.id ?? shown[0];
   const viewport = useViewport({
     content: layout,
     resetKey: `${visit}/${kid}`,
@@ -50,6 +52,8 @@ export function StarMap({ kid, visit, layout, graph, view, family, selected, pat
 
   useEffect(() => {
     if (justLit === null) return;
+    const at = layout.stars.get(justLit);
+    if (at) viewport.reveal(at);
     const timer = setTimeout(() => dispatch({ type: 'justLit', node: null }), LIT_MS);
     return () => clearTimeout(timer);
   }, [justLit]);
@@ -61,10 +65,12 @@ export function StarMap({ kid, visit, layout, graph, view, family, selected, pat
 
   return (
     <div class="star-map">
-      <svg ref={viewport.svg} {...viewport.handlers} role="group" aria-label="星图">
+      <Sky />
+      <Books books={books} current={book.order} onPick={(order) => dispatch({ type: 'pickBook', book: order })} />
+      <svg class="stars" ref={viewport.svg} {...viewport.handlers} role="group" aria-label="星图">
         <defs>
           <radialGradient id="star-halo">
-            <stop offset="45%" stop-color="var(--star)" stop-opacity={0.75} />
+            <stop offset="35%" stop-color="var(--star)" stop-opacity={0.75} />
             <stop offset="100%" stop-color="var(--star)" stop-opacity={0} />
           </radialGradient>
         </defs>
@@ -78,7 +84,7 @@ export function StarMap({ kid, visit, layout, graph, view, family, selected, pat
             </g>
           ))}
           <Branches branches={layout.branches} lit={lit} path={branchPath} justLit={justLit} />
-          {view.visible.map((id) => {
+          {shown.map((id) => {
             const at = layout.stars.get(id)!;
             return (
               <Star
@@ -88,6 +94,7 @@ export function StarMap({ kid, visit, layout, graph, view, family, selected, pat
                 at={at}
                 star={view.star(id)}
                 task={tasks.has(id)}
+                next={tasks.size === 0 && next === id}
                 mistakes={view.openMistakes(id)}
                 selected={selected === id}
                 onPath={onPath.has(id)}

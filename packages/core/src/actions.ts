@@ -1,6 +1,6 @@
 import type { Change } from './changes.ts';
 import { hasOpenTask, type Family, type Kid, type Lock, type TaskKind } from './family.ts';
-import { quizPassed, startLevel } from './progress.ts';
+import { foldProgress, quizPassed, startLevel } from './progress.ts';
 
 /** 一次操作发生的时间和取新编号的办法，由外部传入 */
 export interface ActionContext {
@@ -58,6 +58,8 @@ export interface WrongAnswer {
   /** 给家长看的说明：题目、选了什么、正确答案 */
   text: string;
   root?: string;
+  /** 当场补对了一道同类的，直接算订正 */
+  fixed?: boolean;
 }
 
 export interface QuizOutcome {
@@ -68,13 +70,21 @@ export interface QuizOutcome {
 
 /**
  * 做完一次测验要存的全部改动，一起存才算数。
- * 只要做完，不管过没过，任务都算完成；全对时订正这个知识点以前的错题。
+ * 只要做完，不管过没过，任务都算完成；一道都没错过时，订正这个知识点以前的错题。
+ * right 是最后答对的题数：做错后当场补对一道同类的，也算答对；wrong 是做错过的每一次，补对了也照记，只是直接算订正。
+ * 没学的也能做：孩子点了“我学会了”。没通过就记成学过，等着点亮。
  */
-export function finishQuiz(ctx: ActionContext, family: Family, quiz: { kid: string; node: string; total: number; wrong: WrongAnswer[] }): QuizOutcome {
-  const { kid, node, total, wrong } = quiz;
+export function finishQuiz(
+  ctx: ActionContext, family: Family, quiz: { kid: string; node: string; total: number; right: number; wrong: WrongAnswer[] },
+): QuizOutcome {
+  const { kid, node, total, right, wrong } = quiz;
   const allRight = wrong.length === 0;
-  const passed = quizPassed(total - wrong.length, total, family.rules.pass);
+  const passed = quizPassed(right, total, family.rules.pass);
   const changes = abandonQuiz(ctx, quiz);
+  const learned = foldProgress(family.events.filter((event) => event.kid === kid)).get(node)?.learned ?? false;
+  if (!passed && !learned) {
+    changes.push({ type: 'event', id: ctx.newId(), kid, fields: { node, at: ctx.now, day: ctx.day, effect: 'set', learned: true, level: 0 } });
+  }
   changes.push({ type: 'event', id: ctx.newId(), kid, fields: { node, at: ctx.now, day: ctx.day, effect: passed ? 'pass' : 'none' } });
   for (const { id } of openTasks(family, { kid, node, kind: 'quiz' })) {
     changes.push({ type: 'task', id, kid, fields: { doneAt: ctx.now } });
@@ -91,11 +101,11 @@ export function finishQuiz(ctx: ActionContext, family: Family, quiz: { kid: stri
 
 /** 中途退出：只记下已经做错的题 */
 export function abandonQuiz(ctx: ActionContext, { kid, node, wrong }: { kid: string; node: string; wrong: WrongAnswer[] }): Change[] {
-  return wrong.map(({ text, root }) => ({
+  return wrong.map(({ text, root, fixed }) => ({
     type: 'mistake',
     id: ctx.newId(),
     kid,
-    fields: { node, source: 'quiz', text, root: root ?? null, at: ctx.now, fixedAt: null },
+    fields: { node, source: 'quiz', text, root: root ?? null, at: ctx.now, fixedAt: fixed ? ctx.now : null },
   }));
 }
 

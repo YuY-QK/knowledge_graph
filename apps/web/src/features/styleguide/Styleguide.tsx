@@ -2,7 +2,7 @@ import nodes from '@kg/content/nodes.json';
 import type { NodeDoc } from '@kg/core';
 import { useState } from 'preact/hooks';
 import {
-  Button, Card, Checkbox, Choices, Dots, Field, Figure, IconButton, NodeChip, Notice, OptionGroup, PinPad, RichText, Sheet, StatBar, Tabs,
+  Button, Card, Checkbox, Choices, Dots, Field, Figure, IconButton, NodeChip, Notice, OptionGroup, PinPad, RichText, Sheet, Tabs,
   Tag, TaskRow,
 } from '../../ui/index.ts';
 import './styleguide.css';
@@ -101,18 +101,8 @@ export function Styleguide() {
       </TaskRow>
       <TaskRow kind="explain" title="真分数和假分数" done />
 
-      <h2>统计条</h2>
-      <StatBar
-        segments={[
-          { label: '亮着', count: 9, color: 'var(--star)' },
-          { label: '待点亮', count: 3, color: 'var(--primary)' },
-          { label: '变暗', count: 4, color: 'var(--muted)' },
-          { label: '没学', count: 4, color: 'var(--field-line)' },
-        ]}
-      />
-
       <h2>做题选项和进度点</h2>
-      <Dots total={3} results={[true, false]} current={2} />
+      <Dots total={4} results={['right', 'fixed', 'wrong']} current={3} />
       <Choices
         options={['14', '15', '16', '{7/12}'].map((value) => ({ value, correct: value === '15' }))}
         picked={picked}

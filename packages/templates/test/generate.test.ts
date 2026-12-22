@@ -1,6 +1,6 @@
 import type { Question, QuizSpec } from '@kg/core';
 import { describe, expect, it } from 'vitest';
-import { generateQuestions, ownProblem, ownQuestion, type OwnQuestion } from '../src/index.ts';
+import { generateQuestions, ownProblem, ownQuestion, similarQuestion, type OwnQuestion } from '../src/index.ts';
 import { seeded } from './support.ts';
 
 const count: QuizSpec = { template: 'count-objects', params: { count: [1, 30] } };
@@ -97,5 +97,26 @@ describe('自己出的题', () => {
 
   it('题干要求最简分数时，没约分的写法可以作错误答案', () => {
     expect(ownProblem({ prompt: '化成最简分数', answer: '{1/2}', wrong: ['{2/4}'] })).toBeNull();
+  });
+});
+
+describe('做错后换一道同类的', () => {
+  it('用同一个题型，不和出过的重复', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const asked = ask({ quizzes: [count, lcm] }, seed);
+      const wrong = asked[seed % asked.length]!;
+      const similar = similarQuestion([count, lcm], wrong, asked, seeded(seed + 1000))!;
+      expect(similar.source).toBe(wrong.source);
+      const same = (q: Question) => JSON.stringify([q.prompt, q.visual, q.options.find((o) => o.correct)!.value]);
+      expect(asked.map(same)).not.toContain(same(similar));
+    }
+  });
+  it('变化用完了，宁可重复也给一道；自己出的题用自动题型代替；没有自动题型就不补', () => {
+    const one: QuizSpec = { template: 'count-objects', params: { count: [3, 3] } };
+    const [only] = ask({ quizzes: [one], count: 1 });
+    expect(similarQuestion([one], only!, [only!], seeded(1))).toBeDefined();
+    const [written] = ask({ quizzes: [], own: [own('甲')], count: 1 });
+    expect(similarQuestion([count], written!, [], seeded(1))?.source).toBe(0);
+    expect(similarQuestion([], written!, [], seeded(1))).toBeUndefined();
   });
 });

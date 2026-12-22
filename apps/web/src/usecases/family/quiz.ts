@@ -1,11 +1,15 @@
 import { abandonQuiz, finishQuiz, type GraphNode, type Option, type Question, type QuizOutcome, type WrongAnswer } from '@kg/core';
-import { generateQuestions, type QuizSet } from '@kg/templates';
+import { generateQuestions, similarQuestion, type QuizSet } from '@kg/templates';
 import { act } from './store.ts';
 
 export const hasQuiz = (node: GraphNode): boolean => node.quizzes.length > 0;
 
 export const createQuiz = (node: GraphNode, count: number): QuizSet =>
   generateQuestions({ quizzes: node.quizzes, count, random: Math.random });
+
+/** 做错后换一道同类的；asked 是这次出过的全部题 */
+export const createSimilar = (node: GraphNode, wrong: Question, asked: readonly Question[]): Question | undefined =>
+  similarQuestion(node.quizzes, wrong, asked, Math.random);
 
 /** {1/2} 写成 1/2，用在错题说明里 */
 const plain = (text: string) => text.replace(/\{([^{}/]*)\/([^{}/]*)\}/g, '$1/$2').replace(/\s*\n\s*/g, '，');
@@ -17,7 +21,7 @@ export function describeWrong(question: Question, chosen: Option): WrongAnswer {
 }
 
 /** 做完了：学习记录、错题、任务一次存好 */
-export const submitQuiz = (quiz: { kid: string; node: string; total: number; wrong: WrongAnswer[] }): Promise<QuizOutcome> =>
+export const submitQuiz = (quiz: { kid: string; node: string; total: number; right: number; wrong: WrongAnswer[] }): Promise<QuizOutcome> =>
   act((ctx, family) => finishQuiz(ctx, family, quiz));
 
 /** 中途退出：做错的照记 */

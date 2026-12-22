@@ -42,12 +42,12 @@ export function describeStar(star: StarState, { canQuiz, pass, mistakes }: StarC
   const errors = mistakes > 0 ? `，有 ${mistakes} 道错题还没订正` : '';
   switch (star.state) {
     case 'unlearned':
-      return `还没学到这里${errors}`;
+      return `还没学${errors}`;
     case 'ready':
       if (!canQuiz) return `学过了，还没点亮${errors}`;
-      return `学过了，${pass === 'one' ? '做题最多错 1 道就能点亮它' : '题目全做对就能点亮它'}${errors}`;
+      return `学过了，${pass === 'one' ? '做题最多错 1 道就能点亮它' : '题目都做对就能点亮它'}${errors}`;
     case 'lit':
-      return `亮着，大约还能亮 ${star.daysLeft} 天${errors}`;
+      return `学会了！大约还能亮 ${star.daysLeft} 天${errors}`;
     case 'dim':
       return `变暗了 ${star.daysOver} 天，复习一下让它重新亮起来${errors}`;
   }

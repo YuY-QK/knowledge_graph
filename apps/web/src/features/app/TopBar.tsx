@@ -1,4 +1,6 @@
 import type { Kid } from '@kg/core';
+import { Icon } from '../../ui/index.ts';
+import { Logo } from './Logo.tsx';
 
 interface Props {
   kids: Kid[];
@@ -12,14 +14,20 @@ interface Props {
 export function TopBar({ kids, current, onPick, onParent }: Props) {
   return (
     <header class="topbar">
-      <h1>知识星图</h1>
+      <h1>
+        <Logo />
+      </h1>
       <nav class="who" aria-label="使用者">
         {kids.map((kid) => (
           <button type="button" key={kid.id} aria-pressed={kid.id === current} onClick={() => onPick(kid.id)}>
+            <i aria-hidden="true">{[...kid.name][0]}</i>
             {kid.name}
           </button>
         ))}
         <button type="button" aria-pressed={current === null} onClick={onParent}>
+          <i aria-hidden="true">
+            <Icon name="lock" />
+          </i>
           家长
         </button>
       </nav>

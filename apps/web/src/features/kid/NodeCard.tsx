@@ -1,7 +1,7 @@
-import type { Family, Graph, GraphNode, Kid, KidView } from '@kg/core';
+import { bookOrder, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { Button, Figure, NodeChip, RichText } from '../../ui/index.ts';
+import { Button, Figure, Icon, NodeChip, RichText } from '../../ui/index.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
@@ -15,6 +15,10 @@ interface Props {
   family: Family;
   graph: Graph;
   view: KidView;
+  /** 星图上画着的知识点；前置和后续只列这些 */
+  shown: readonly string[];
+  /** 同一册里下一颗要点亮的 */
+  next: GraphNode | undefined;
   node: GraphNode;
   showRoots: boolean;
   dispatch: Dispatch;
@@ -23,20 +27,21 @@ interface Props {
   rootActions?: (node: string) => ComponentChildren;
 }
 
-export function NodeCard({ kid, family, graph, view, node, showRoots, dispatch, actions, rootActions }: Props) {
+export function NodeCard({ kid, family, graph, view, shown, next, node, showRoots, dispatch, actions, rootActions }: Props) {
   const star = view.star(node.id);
   const status = describeStar(star, { canQuiz: hasQuiz(node), pass: family.rules.pass, mistakes: view.openMistakes(node.id) });
   const mistakes = family.mistakes.filter((m) => m.kid === kid.id && m.node === node.id && m.fixedAt === null).reverse();
   const open = (id: string) => dispatch({ type: 'openNode', node: id });
-  const before = node.requires.filter((id) => view.visible.includes(id));
-  const after = view.visible.filter((id) => graph.byId.get(id)!.requires.includes(node.id));
+  const before = node.requires.filter((id) => shown.includes(id));
+  const after = shown.filter((id) => graph.byId.get(id)!.requires.includes(node.id));
   const heading = useRef<HTMLHeadingElement>(null);
 
   // 从卡片里跳到别的知识点时，回到卡片开头
   useEffect(() => {
     heading.current!.closest('.panel')?.scrollTo(0, 0);
-    return stopSpeaking;
-  }, []);
+    // 点亮以后也回到开头，看得到状态变了
+  }, [star.state]);
+  useEffect(() => stopSpeaking, []);
 
   const readAloud = () =>
     speak([node.title, status, node.summary, node.example && `例子：${node.example}`, ...node.keyPoints].filter(Boolean).join('。'));
@@ -53,6 +58,29 @@ export function NodeCard({ kid, family, graph, view, node, showRoots, dispatch, 
       </section>
     );
 
+  /** 一直贴在面板底部：这一刻最该做的事 */
+  const main = () => {
+    const quiz = (label: string, variant: 'star' | 'soft') => (
+      <Button variant={variant} wide onClick={() => startQuiz(dispatch, kid, family, node)}>
+        {label}
+      </Button>
+    );
+    if (!hasQuiz(node)) return star.state === 'unlearned' ? <p>这里还没有题目。学会了，请家长来标记。</p> : null;
+    if (star.state === 'unlearned') return quiz('我学会了，来点亮', 'star');
+    if (star.state === 'ready') return quiz('做题，点亮它', 'star');
+    if (star.state === 'dim') return quiz('做题，重新点亮', 'star');
+    return (
+      <>
+        {next && (
+          <Button variant="star" wide onClick={() => dispatch({ type: 'openNode', node: next.id, book: bookOrder(next.book) })}>
+            下一颗：{next.title}
+          </Button>
+        )}
+        {quiz('再练一次', 'soft')}
+      </>
+    );
+  };
+
   return (
     <article class="node-card">
       <Button variant="text" onClick={() => dispatch({ type: 'goHome' })}>
@@ -63,6 +91,7 @@ export function NodeCard({ kid, family, graph, view, node, showRoots, dispatch, 
       <p class={`status ${star.state}`}>{status}</p>
       {actions === undefined && kid.grade <= 2 && speechSupported() && (
         <Button variant="soft" onClick={readAloud}>
+          <Icon name="sound" />
           听一听
         </Button>
       )}
@@ -107,24 +136,16 @@ export function NodeCard({ kid, family, graph, view, node, showRoots, dispatch, 
           </ul>
         </section>
       )}
-      <div class="actions">
-        {actions ??
-          (star.state === 'unlearned' ? (
-            <p>还没学到这里。等学到了，再来点亮它。</p>
-          ) : (
-            <>
-              {hasQuiz(node) && (
-                <Button variant="star" wide onClick={() => startQuiz(dispatch, kid, family, node)}>
-                  做题
-                </Button>
-              )}
-              <Button variant="soft" wide aria-expanded={showRoots} onClick={() => dispatch({ type: 'toggleRoots', node: node.id })}>
-                {showRoots ? '收起根源' : '找找根源'}
-              </Button>
-            </>
-          ))}
-      </div>
+      {actions === undefined && star.state !== 'unlearned' && (
+        <div class="actions">
+          <Button variant="soft" wide aria-expanded={showRoots} onClick={() => dispatch({ type: 'toggleRoots', node: node.id })}>
+            {showRoots ? '收起根源' : '找找根源'}
+          </Button>
+        </div>
+      )}
+      {actions !== undefined && <div class="actions">{actions}</div>}
       {showRoots && <Roots node={node.id} graph={graph} view={view} onOpen={open} {...(rootActions && { actions: rootActions })} />}
+      {actions === undefined && <div class="actions main">{main()}</div>}
     </article>
   );
 }

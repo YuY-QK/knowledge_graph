@@ -52,7 +52,7 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
       <h3>待复习清单</h3>
       {review.length === 0 ? (
         <p class="muted">
-          {learned ? '都亮着，暂时不用复习。' : '还没有学过的知识点。先到“孩子”里点“学到哪了”，勾一下学过的。'}
+          {learned ? '都亮着，暂时不用复习。' : '还没有学过的知识点。可以到“孩子”里点“学到哪了”，选一下学到哪里；孩子学会了也能自己点亮。'}
         </p>
       ) : (
         <div>

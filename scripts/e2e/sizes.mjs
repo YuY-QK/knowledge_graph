@@ -57,6 +57,9 @@ async function walk(page, look) {
   await look('做题');
   await answer(page, false);
   await look('答错');
+  await nextButton(page).click();
+  await look('补一道');
+  await answer(page, false);
   for (let i = 0; i < 2; i++) {
     await nextButton(page).click();
     await answer(page);
@@ -71,7 +74,8 @@ async function walk(page, look) {
   }
   await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
   await look('通过');
-  await button(dialog(page), '完成').click();
+  await button(dialog(page), '下一颗：10以内数的认识').click();
+  await look('孩子的卡片');
   await enterParent(page);
 }
 

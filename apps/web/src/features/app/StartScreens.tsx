@@ -1,11 +1,16 @@
 // 进入星图之前的几种画面：正在打开、读不了数据、还没有孩子
 import type { ComponentChildren } from 'preact';
 import { Button, Notice } from '../../ui/index.ts';
+import { Sky } from '../map/Sky.tsx';
+import { Logo } from './Logo.tsx';
 
 function Start({ children }: { children: ComponentChildren }) {
   return (
     <main class="start">
-      <h1>知识星图</h1>
+      <Sky />
+      <h1>
+        <Logo />
+      </h1>
       {children}
     </main>
   );
@@ -37,7 +42,7 @@ export const Failed = () => (
 
 export const Welcome = ({ banner, onAdd }: { banner: ComponentChildren; onAdd: () => void }) => (
   <Start>
-    <p>先添加一个孩子，就能看到他的星图了。</p>
+    <p>先添加一个孩子，就能看到星图了。</p>
     {banner}
     <Button variant="star" onClick={onAdd}>
       添加孩子

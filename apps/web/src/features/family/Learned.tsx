@@ -1,6 +1,6 @@
 import { bookOrder, foldProgress, type Family, type Graph, type GraphNode, type Kid } from '@kg/core';
 import { useState } from 'preact/hooks';
-import { Button, Checkbox, Sheet } from '../../ui/index.ts';
+import { Button, Checkbox, Field, Sheet } from '../../ui/index.ts';
 import { storeLearned } from '../../usecases/family/parent.ts';
 import { kidView } from '../../usecases/family/store.ts';
 import { bookName } from '../common/describe.ts';
@@ -20,7 +20,9 @@ interface Props {
 export function Learned({ kid, family, graph, guess, onSaved, onClose }: Props) {
   const events = family.events.filter((event) => event.kid === kid.id);
   const progress = foldProgress(events);
-  const nodes = kidView(kid).visible.map((id) => graph.byId.get(id)!);
+  // 更低年级的也都列出来，不然那几册看着像没学完
+  const visible = new Set(kidView(kid).visible);
+  const nodes = graph.nodes.filter((node) => visible.has(node.id) || node.book.grade < kid.grade);
   const was = (id: string) => progress.get(id)?.learned ?? false;
   const [ticked, setTicked] = useState(() => {
     const fill = guess || events.length === 0;
@@ -40,13 +42,37 @@ export function Learned({ kid, family, graph, guess, onSaved, onClose }: Props) 
     setTicked(next);
   };
 
+  /** 学到这一颗：它和前面的都勾上，后面的只留下本来就学过的 */
+  const upTo = (id: string) => {
+    const end = nodes.findIndex((node) => node.id === id);
+    setTicked(new Set(nodes.filter((node, i) => i <= end || was(node.id)).map((node) => node.id)));
+  };
+
   const submit = async () => {
     if (await save.run(async () => changes.size > 0 && (await storeLearned(kid, changes)))) onSaved();
   };
 
   return (
     <Sheet title={`${kid.name}学到哪了`} closeOnBackdrop={changes.size === 0} onClose={onClose}>
-      <p class="pin-hint">把学过的勾上。没勾的在星图上是虚线圈，等学到了再来勾。</p>
+      <Field label="现在学到哪了？选一个，它和前面的就都勾上了">
+        {(control) => (
+          <select {...control} onChange={(event) => upTo(event.currentTarget.value)}>
+            <option value="" disabled selected>
+              点这里选
+            </option>
+            {[...books].map(([order, list]) => (
+              <optgroup key={order} label={bookName(list[0]!.book)}>
+                {list.map((node) => (
+                  <option key={node.id} value={node.id}>
+                    {node.title}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        )}
+      </Field>
+      <p class="pin-hint">也可以一个个勾。不勾也没关系：孩子学会了，可以自己点亮。</p>
       {[...books].map(([order, list]) => {
         const ids = list.map((node) => node.id);
         const name = bookName(list[0]!.book);

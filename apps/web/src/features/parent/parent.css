@@ -6,4 +6,5 @@
 .parent .card .row { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .parent .card ~ .note, .parent .card .note { margin-top: var(--s2); }
 .parent > .btn.wide { margin-top: var(--s3); }
+.parent .small-link { margin-top: var(--s3); color: var(--muted); }
 .parent .opts + .note, .parent .muted + .note { margin-top: var(--s3); }

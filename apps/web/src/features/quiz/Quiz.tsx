@@ -1,8 +1,8 @@
-import type { Family, Graph, Kid, QuizOutcome, WrongAnswer } from '@kg/core';
+import type { Family, Graph, Kid, Question, QuizOutcome, WrongAnswer } from '@kg/core';
 import type { QuizSet } from '@kg/templates';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Button, Choices, Dots, Figure, Notice, RichText, Sheet } from '../../ui/index.ts';
-import { describeWrong, leaveQuiz, submitQuiz } from '../../usecases/family/quiz.ts';
+import { Button, Choices, Dots, Figure, Icon, Notice, RichText, Sheet, type SlotResult } from '../../ui/index.ts';
+import { createSimilar, describeWrong, leaveQuiz, submitQuiz } from '../../usecases/family/quiz.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
 import { SaveFailed } from '../common/useSave.tsx';
@@ -30,9 +30,16 @@ type Phase =
 export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Props) {
   const node = graph.byId.get(id)!;
   const [set, setSet] = useState(first);
+  /** 第几题；做错后补的那道还算原来那一题 */
   const [index, setIndex] = useState(0);
+  /** 正在做的补题 */
+  const [retry, setRetry] = useState<Question | null>(null);
+  /** 做错后要补的题，点“再来一道”才换上 */
+  const [similar, setSimilar] = useState<Question | null>(null);
+  /** 这次出过的补题 */
+  const [extra, setExtra] = useState<Question[]>([]);
   const [picked, setPicked] = useState<number | null>(null);
-  const [results, setResults] = useState<boolean[]>([]);
+  const [results, setResults] = useState<SlotResult[]>([]);
   const [wrong, setWrong] = useState<WrongAnswer[]>([]);
   const [phase, setPhase] = useState<Phase>({ type: 'asking' });
   const answered = useRef(false);
@@ -41,14 +48,15 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
   const after = useRef<HTMLDivElement>(null);
 
   const total = set.questions.length;
-  const current = set.questions[index];
+  const current = retry ?? set.questions[index];
+  const right = results.filter((result) => result !== 'wrong').length;
   const young = kid.grade <= 2;
   const bad = broken(set);
   const done = !bad && results.length === total;
   const close = () => dispatch({ type: 'closeOverlay' });
 
   useEffect(() => stopSpeaking, []);
-  useEffect(() => question.current?.focus({ preventScroll: true }), [set, index]);
+  useEffect(() => question.current?.focus({ preventScroll: true }), [set, index, retry]);
   useEffect(() => {
     if (picked !== null) after.current?.querySelector('button')?.focus();
   }, [picked]);
@@ -61,11 +69,11 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
     try {
       const quiz = { kid: kid.id, node: id, wrong };
       if (done) {
-        const outcome = await submitQuiz({ ...quiz, total });
+        const outcome = await submitQuiz({ ...quiz, total, right });
         if (outcome.passed) dispatch({ type: 'justLit', node: id });
         if (closing) return close();
         setPhase({ type: 'result', outcome });
-        if (autoRead(kid)) speak(outcome.passed ? `太棒了，${node.title}亮起来了` : `答对了${total - wrong.length}道，再来一次吧`);
+        if (autoRead(kid)) speak(outcome.passed ? `太棒了，${node.title}亮起来了` : `答对了${right}道，再来一次吧`);
       } else {
         await leaveQuiz(quiz);
         close();
@@ -88,15 +96,35 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
     answered.current = true;
     const option = current!.options[choice]!;
     setPicked(choice);
-    setResults([...results, option.correct]);
-    if (!option.correct) setWrong([...wrong, describeWrong(current!, option)]);
+    if (retry) {
+      if (option.correct) {
+        setResults(results.with(index, 'fixed'));
+        // 刚才做错的那一次就是最后一条
+        setWrong(wrong.with(-1, { ...wrong.at(-1)!, fixed: true }));
+      }
+    } else setResults([...results, option.correct ? 'right' : 'wrong']);
+    if (!option.correct) {
+      setWrong([...wrong, describeWrong(current!, option)]);
+      // 每题只补一次；补的还是做错，就下次再来
+      if (!retry) setSimilar(createSimilar(node, current!, [...set.questions, ...extra]) ?? null);
+    }
     if (autoRead(kid)) speak(option.correct ? '答对了' : `正确答案是 ${current!.options.find((o) => o.correct)!.value}`);
   };
 
   const next = () => {
+    if (similar) {
+      answered.current = false;
+      setExtra([...extra, similar]);
+      setRetry(similar);
+      setSimilar(null);
+      setPicked(null);
+      if (autoRead(kid)) speak(`再来一道同类的。${similar.prompt}`);
+      return;
+    }
     if (index + 1 >= total) return void save(false);
     answered.current = false;
     setIndex(index + 1);
+    setRetry(null);
     setPicked(null);
     if (autoRead(kid)) speak(set.questions[index + 1]!.prompt);
   };
@@ -105,15 +133,18 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
     answered.current = false;
     setSet(newQuiz(kid, family, node));
     setIndex(0);
+    setRetry(null);
+    setSimilar(null);
+    setExtra([]);
     setPicked(null);
     setResults([]);
     setWrong([]);
     setPhase({ type: 'asking' });
   };
 
-  const openRoot = (root: string) => {
+  const open = (node: string, book?: number) => {
     close();
-    dispatch({ type: 'openNode', node: root });
+    dispatch({ type: 'openNode', node, ...(book !== undefined && { book }) });
   };
 
   const chosen = picked === null ? undefined : current?.options[picked];
@@ -130,10 +161,15 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
           graph={graph}
           node={node}
           total={total}
-          right={total - wrong.length}
+          right={right}
+          mistakes={wrong.length}
           passed={phase.outcome.passed}
           onAgain={again}
-          onOpen={openRoot}
+          onOpen={open}
+          onBook={(book) => {
+            close();
+            dispatch({ type: 'pickBook', book });
+          }}
           onClose={close}
         />
       ) : phase.type === 'failed' && phase.closing ? (
@@ -149,20 +185,22 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
       ) : (
         <div class="quiz">
           <Dots total={total} results={results} current={index} />
+          {retry && <p class="retry">再来一道同类的，做对就补回来了</p>}
           <p class="question" tabIndex={-1} ref={question}>
             <RichText text={current!.prompt} />
           </p>
           {young && speechSupported() && (
             <Button variant="soft" onClick={() => speak(current!.prompt)}>
+              <Icon name="sound" />
               再听一遍
             </Button>
           )}
           {current!.visual && <Figure spec={current!.visual} />}
-          <Choices key={index} options={current!.options} picked={picked} onPick={pick} />
+          <Choices key={`${index}/${retry ? 'retry' : ''}`} options={current!.options} picked={picked} onPick={pick} />
           <div aria-live="polite">
             {chosen &&
               (chosen.correct ? (
-                <Notice tone="good" title="答对了！" />
+                <Notice tone="good" title={retry ? '补对了！' : '答对了！'} />
               ) : (
                 <Notice tone="bad">
                   <b>
@@ -176,7 +214,7 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
           {picked !== null && (
             <div class="quiz-buttons" ref={after}>
               <Button wide disabled={phase.type === 'saving'} onClick={next}>
-                {phase.type === 'failed' ? '再试一次' : index + 1 < total ? '下一题' : '看结果'}
+                {phase.type === 'failed' ? '再试一次' : similar ? '再来一道同类的' : index + 1 < total ? '下一题' : '看结果'}
               </Button>
             </div>
           )}

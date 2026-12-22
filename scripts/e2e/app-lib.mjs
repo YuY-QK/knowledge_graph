@@ -127,12 +127,24 @@ export async function answer(page, right = true) {
   return correct;
 }
 
-export const nextButton = (page) => dialog(page).getByRole('button', { name: /^(下一题|看结果)$/ });
+export const nextButton = (page) => dialog(page).getByRole('button', { name: /^(下一题|看结果|再来一道同类的)$/ });
+/** 卡片底部的做题按钮，四种状态的说法不一样 */
+export const quizButton = (page) =>
+  panel(page).getByRole('button', { name: /^(我学会了，来点亮|做题，点亮它|做题，重新点亮|再练一次)$/ });
+export const backToMap = (page) => button(dialog(page), '回星图看看');
 
-/** 答完全部题并看结果；wrong 是要故意答错的题号 */
+/** 这一题做错，补的那道也做错，停在补题的结果上 */
+export async function missTwice(page) {
+  await answer(page, false);
+  await button(dialog(page), '再来一道同类的').click();
+  await answer(page, false);
+}
+
+/** 答完全部题并看结果；wrong 是要故意答错的题号，补的那道也答错 */
 export async function finishQuiz(page, wrong = []) {
   for (let i = 0; i < 3; i++) {
-    await answer(page, !wrong.includes(i));
+    if (wrong.includes(i)) await missTwice(page);
+    else await answer(page);
     await nextButton(page).click();
   }
 }

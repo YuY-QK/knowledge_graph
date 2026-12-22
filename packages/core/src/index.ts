@@ -13,6 +13,7 @@ export {
   type QuizOutcome,
   type WrongAnswer,
 } from './actions.ts';
+export { bookList, currentBook, nextBook, nextStar, type BookProgress } from './books.ts';
 export { applyChange, type Change, type LocalRecord } from './changes.ts';
 export {
   currentTasks,
@@ -33,6 +34,7 @@ export type { Book, MistakeMeaning, NodeDoc, NodePatch, QuizSpec, VisualSpec } f
 export { ancestors, bookOrder, buildGraph, requireProblem, type Graph, type GraphIssue, type GraphNode } from './graph.ts';
 export {
   createKidView,
+  mapNodes,
   scopeGrade,
   type KidView,
   type KidViewInput,

@@ -72,7 +72,7 @@ describe('任务', () => {
     expect(d.family().tasks).toHaveLength(2);
     expect(currentTasks(d.family(), d.kid, () => true)).toHaveLength(1);
     expect(cancelTask(d.family(), task)).toHaveLength(2);
-    d.write(finishQuiz(d.ctx(2000), d.family(), { ...pick(d.kid), total: 3, wrong: [] }).changes);
+    d.write(finishQuiz(d.ctx(2000), d.family(), { ...pick(d.kid), total: 3, right: 3, wrong: [] }).changes);
     expect(d.family().tasks.every((t) => t.doneAt === 2000)).toBe(true);
     expect(currentTasks(d.family(), d.kid, () => true)).toHaveLength(1);
     expect(currentTasks(d.family(), d.kid, () => false)).toHaveLength(0);
@@ -84,18 +84,41 @@ describe('做题', () => {
     const d = device();
     d.write(markLearned(d.ctx(1), { id: d.kid, grade: 1 }, [{ node: 'add9', nodeGrade: 1, learned: true }]));
     d.write(assignTask(d.ctx(), d.family(), { ...pick(d.kid), kind: 'quiz' }));
-    const bad = finishQuiz(d.ctx(2000), d.family(), { ...pick(d.kid), total: 3, wrong: [{ text: '9 + 5 选了 13', root: 'split10' }] });
+    const bad = finishQuiz(d.ctx(2000), d.family(), { ...pick(d.kid), total: 3, right: 2, wrong: [{ text: '9 + 5 选了 13', root: 'split10' }] });
     expect(bad).toMatchObject({ passed: false, allRight: false });
     d.write(bad.changes);
     expect(d.family().mistakes).toMatchObject([{ source: 'quiz', root: 'split10', fixedAt: null }]);
     expect(d.family().tasks[0]!.doneAt).toBe(2000);
     expect(foldProgress(d.family().events).get('add9')).toMatchObject({ learned: true, level: 0 });
 
-    const good = finishQuiz(d.ctx(3000), d.family(), { ...pick(d.kid), total: 3, wrong: [] });
+    const good = finishQuiz(d.ctx(3000), d.family(), { ...pick(d.kid), total: 3, right: 3, wrong: [] });
     expect(good).toMatchObject({ passed: true, allRight: true });
     d.write(good.changes);
     expect(d.family().mistakes[0]!.fixedAt).toBe(3000);
     expect(foldProgress(d.family().events).get('add9')).toMatchObject({ level: 1 });
+  });
+  it('做错的当场补对一道，也点亮；错题照记并算订正，旧错题不动', () => {
+    const d = device();
+    d.write(abandonQuiz(d.ctx(), { ...pick(d.kid), wrong: [{ text: '旧' }] }));
+    const result = finishQuiz(d.ctx(2000), d.family(), { ...pick(d.kid), total: 3, right: 3, wrong: [{ text: '新', fixed: true }] });
+    expect(result).toMatchObject({ passed: true, allRight: false });
+    d.write(result.changes);
+    expect(d.family().mistakes.map((m) => [m.text, m.fixedAt])).toEqual([['旧', null], ['新', 2000]]);
+    expect(foldProgress(d.family().events).get('add9')).toMatchObject({ learned: true, level: 1 });
+  });
+  it('没学的也能做：通过直接点亮，没通过就算学过', () => {
+    const lit = device();
+    lit.write(finishQuiz(lit.ctx(), lit.family(), { ...pick(lit.kid), total: 3, right: 3, wrong: [] }).changes);
+    expect(foldProgress(lit.family().events).get('add9')).toMatchObject({ learned: true, level: 1 });
+    const ready = device();
+    ready.write(finishQuiz(ready.ctx(), ready.family(), { ...pick(ready.kid), total: 3, right: 2, wrong: [{ text: 'x' }] }).changes);
+    expect(foldProgress(ready.family().events).get('add9')).toMatchObject({ learned: true, level: 0 });
+  });
+  it('点亮过的没通过，等级不变', () => {
+    const d = device();
+    d.write(finishQuiz(d.ctx(), d.family(), { ...pick(d.kid), total: 3, right: 3, wrong: [] }).changes);
+    d.write(finishQuiz(d.ctx(2000), d.family(), { ...pick(d.kid), total: 3, right: 1, wrong: [{ text: 'x' }, { text: 'y' }] }).changes);
+    expect(foldProgress(d.family().events).get('add9')).toMatchObject({ learned: true, level: 1 });
   });
   it('中途退出只记做错的题，不算完成', () => {
     const d = device();
@@ -109,7 +132,7 @@ describe('做题', () => {
     const d = device();
     d.write([{ type: 'rule', id: 'pass', kid: null, fields: { value: 'one' } }]);
     d.write(abandonQuiz(d.ctx(), { ...pick(d.kid), wrong: [{ text: '旧' }] }));
-    const result = finishQuiz(d.ctx(), d.family(), { ...pick(d.kid), total: 3, wrong: [{ text: '新' }] });
+    const result = finishQuiz(d.ctx(), d.family(), { ...pick(d.kid), total: 3, right: 2, wrong: [{ text: '新' }] });
     expect(result).toMatchObject({ passed: true, allRight: false });
     d.write(result.changes);
     expect(d.family().mistakes.filter((m) => m.fixedAt === null)).toHaveLength(2);

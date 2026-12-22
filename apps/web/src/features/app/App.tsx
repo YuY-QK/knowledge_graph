@@ -1,4 +1,4 @@
-import { layoutStarMap, type Family, type Graph, type Kid } from '@kg/core';
+import { bookList, bookOrder, currentBook, layoutStarMap, mapNodes, nextStar, type Family, type Graph, type Kid } from '@kg/core';
 import { useEffect, useMemo, useReducer, useState } from 'preact/hooks';
 import { kidView } from '../../usecases/family/store.ts';
 import { KidHome } from '../kid/KidHome.tsx';
@@ -91,9 +91,12 @@ interface MainProps {
 
 function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
   const view = kidView(kid);
-  const layout = useMemo(() => layoutStarMap(graph, view.visible), [graph, view.visible.join()]);
+  const books = bookList(graph, view);
+  const book = books.find(({ order }) => order === state.book) ?? currentBook(books, graph, kid.grade);
+  const shown = mapNodes(graph, view.visible, book.order);
+  const layout = useMemo(() => layoutStarMap(graph, shown), [graph, shown.join()]);
   // 换了孩子后，上一个孩子看着的知识点可能不在这张星图上
-  const selected = state.panel.view === 'node' && view.visible.includes(state.panel.node) ? state.panel.node : null;
+  const selected = state.panel.view === 'node' && shown.includes(state.panel.node) ? state.panel.node : null;
   const paths = selected !== null && state.rootsOf === selected ? view.roots(selected).map((root) => root.path) : [];
 
   const parent = state.user?.role === 'parent' ? state.user : null;
@@ -106,6 +109,8 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
       family={family}
       graph={graph}
       view={view}
+      shown={shown}
+      next={nextStar(books.find(({ order }) => order === bookOrder(node.book))!, view)}
       node={node}
       showRoots={showRoots}
       dispatch={dispatch}
@@ -125,6 +130,11 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
           layout={layout}
           graph={graph}
           view={view}
+          shown={shown}
+          books={books}
+          book={book}
+          next={nextStar(book, view)?.id}
+          picked={state.book !== null}
           family={family}
           selected={selected}
           paths={paths}
@@ -138,7 +148,7 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
         {parent ? (
           <ParentPanel kid={kid} family={family} graph={graph} view={view} tab={parent.tab} dispatch={dispatch} card={card} />
         ) : (
-          (card ?? <KidHome key={kid.id} kid={kid} family={family} graph={graph} view={view} dispatch={dispatch} />)
+          (card ?? <KidHome key={kid.id} kid={kid} family={family} graph={graph} view={view} books={books} book={book} dispatch={dispatch} />)
         )}
       </section>
     </main>

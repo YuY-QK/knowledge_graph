@@ -63,7 +63,7 @@ const transform = (page) => page.locator('[data-map-view]').getAttribute('transf
 /** 星星的圆心不在画面里的那些 */
 const outside = (page) =>
   page.evaluate(() => {
-    const map = document.querySelector('.star-map svg').getBoundingClientRect();
+    const map = document.querySelector('.star-map .stars').getBoundingClientRect();
     return [...document.querySelectorAll('.nd')]
       .filter((node) => {
         const box = node.querySelector('.core').getBoundingClientRect();
@@ -104,7 +104,7 @@ async function flows(page, expect, size) {
   expect((await scale(page)) > fitted, '放大按钮没有放大');
   await page.getByRole('button', { name: '缩小' }).click();
   expect(Math.abs((await scale(page)) - fitted) < 0.01, '缩小按钮没有缩回来');
-  for (let i = 0; i < 12; i++) await page.getByRole('button', { name: '放大' }).click();
+  for (let i = 0; i < 16; i++) await page.getByRole('button', { name: '放大' }).click();
   expect((await scale(page)) === 2.5, '最多放大到 2.5 倍');
   for (let i = 0; i < 20; i++) await page.getByRole('button', { name: '缩小' }).click();
   expect((await scale(page)) === Math.min(0.3, fitted), `最少缩到 0.3 倍或全图：${await scale(page)}`);
@@ -114,7 +114,9 @@ async function flows(page, expect, size) {
   await clickStar(page, 'fdiff');
   expect((await heading(page)) === '异分母分数加减法', `点星星没有打开卡片：${await heading(page)}`);
   expect((await panel.getByText('这里有 2 道错题').count()) === 1, '卡片上应该列出错题');
-  expect((await panel.getByRole('button', { name: '做题', exact: true }).count()) === 1, '应该有“做题”按钮');
+  const start = panel.getByRole('button', { name: '做题，点亮它' });
+  const [button, area] = [await start.boundingBox(), await panel.boundingBox()];
+  expect(button.y >= area.y && button.y + button.height <= Math.min(size.height, area.y + area.height) + 0.5, '做题按钮应该不用滚动就看得见');
   for (const problem of await page.evaluate(inspect)) expect(false, `知识卡片${problem}`);
   await panel.getByRole('button', { name: '通分，变暗' }).click();
   expect((await heading(page)) === '通分', '点前置没有跳过去');
@@ -137,9 +139,22 @@ async function flows(page, expect, size) {
   await panel.getByRole('button', { name: '找找根源' }).click();
   expect((await panel.getByText('前面的知识都亮着，问题可能就在这个知识点本身').count()) === 1, '没有根源时的说明不对');
   await clickStar(page, 'fmix');
-  expect((await panel.getByText('还没学到这里。等学到了').count()) === 1, '没学的只能看');
+  expect((await panel.getByRole('button', { name: '我学会了，来点亮' }).count()) === 1, '没学的也能自己点亮');
   await panel.getByRole('button', { name: '‹ 返回' }).click();
   expect((await heading(page)).startsWith('大宝'), '返回后应该回到首页');
+
+  // 换一册看，不用改年级
+  const books = page.getByRole('group', { name: '看哪一册' });
+  const book = (name) => books.getByRole('button', { name: new RegExp(`^${name}，`) });
+  expect((await book('五年级下册').getAttribute('aria-pressed')) === 'true', '打开时应该在看五年级下册');
+  expect(await book('五年级上册').isDisabled(), '没有内容的册不能点');
+  await book('一年级上册').click();
+  expect((await book('一年级上册').getAttribute('aria-pressed')) === 'true', '没有换到一年级上册');
+  expect((await star(page, 'add9').count()) === 1, '换到一年级上册，应该看得到 9加几');
+  expect((await panel.getByText('学会了 3 颗，还差 4 颗').count()) === 1, '首页应该写这一册学了多少');
+  expect(!(await outside(page)).includes('teens'), '换册后应该对准这一册里下一颗要点亮的');
+  await who.getByRole('button', { name: '大宝' }).click();
+  await page.getByRole('button', { name: '全图' }).click();
 
   // 键盘打开
   await star(page, 'lcm').focus();
@@ -149,9 +164,9 @@ async function flows(page, expect, size) {
   // 拖动不误开；滚轮缩放
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: '放大' }).click();
   await star(page, 'lcm').focus();
-  const map = await page.locator('.star-map svg').boundingBox();
+  const map = await page.locator('.star-map .stars').boundingBox();
   const target = await page.evaluate(() => {
-    const map = document.querySelector('.star-map svg');
+    const map = document.querySelector('.star-map .stars');
     for (const node of map.querySelectorAll('.nd:not([aria-current])')) {
       const box = node.querySelector('.core').getBoundingClientRect();
       const x = box.x + box.width / 2;
@@ -239,7 +254,7 @@ async function fingers(page, expect) {
   expect((await heading(page)) === '通分', '手指点星星没有打开卡片');
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: '放大' }).click();
   const session = await page.context().newCDPSession(page);
-  const box = await page.locator('.star-map svg').boundingBox();
+  const box = await page.locator('.star-map .stars').boundingBox();
   const touch = (type, dy) =>
     session.send('Input.dispatchTouchEvent', {
       type,
@@ -259,7 +274,7 @@ async function fingers(page, expect) {
 /** 双指张开要放大 */
 async function pinch(page, expect) {
   const session = await page.context().newCDPSession(page);
-  const box = await page.locator('.star-map svg').boundingBox();
+  const box = await page.locator('.star-map .stars').boundingBox();
   const at = (spread) => [
     { x: box.x + box.width / 2 - spread, y: box.y + box.height / 2, id: 1 },
     { x: box.x + box.width / 2 + spread, y: box.y + box.height / 2, id: 2 },
