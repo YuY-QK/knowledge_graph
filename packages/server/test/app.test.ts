@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createApp, type AppDeps } from '../src/index.ts';
 
 // health 和 404 不碰任何存储
-const app = createApp({} as AppDeps);
+const app = createApp({ config: { get: () => undefined } } as unknown as AppDeps);
 
 describe('createApp', () => {
   it('health 返回 ok', async () => {

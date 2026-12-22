@@ -16,6 +16,7 @@ export function createLocalHandler({ dataDir, webDir, env }: LocalOptions) {
     records,
     backups: new FolderBackupStore(join(dataDir, 'backups')),
     config: { get: (name) => env[name] },
+    now: () => Date.now(),
   });
   const web = serveDirectory(webDir);
   return {

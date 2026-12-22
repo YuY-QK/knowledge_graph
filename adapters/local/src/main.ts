@@ -6,7 +6,7 @@ const fromRepo = (path: string) => fileURLToPath(new URL(`../../../${path}`, imp
 
 const handler = createLocalHandler({
   dataDir: process.env['DATA_DIR'] ?? fromRepo('.data'),
-  webDir: fromRepo('apps/web/dist'),
+  webDir: process.env['WEB_DIR'] ?? fromRepo('apps/web/dist'),
   env: process.env,
 });
 

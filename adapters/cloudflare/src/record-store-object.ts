@@ -18,6 +18,7 @@ export class RecordStoreObject extends DurableObject<Env> implements RecordStore
     sql.exec("INSERT OR IGNORE INTO meta (key, value) VALUES ('seq', '0'), ('epoch', ?)", crypto.randomUUID());
     this.app = createApp({
       records: this,
+      now: () => Date.now(),
       backups: backupStoreClient(env.BACKUPS),
       config: {
         get: (name) => {
