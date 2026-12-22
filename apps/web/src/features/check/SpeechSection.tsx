@@ -1,6 +1,7 @@
 import { Button, Notice, OptionGroup } from '../../ui/index.ts';
 import { speechVerdict, type Results } from '../../usecases/check/results.ts';
 import { speak, speechSupported, type Voice } from '../../usecases/check/speech.ts';
+import { LOCAL_ONLY } from '../../usecases/check/device.ts';
 import { Section } from './Section.tsx';
 
 const SENTENCES = [
@@ -16,7 +17,7 @@ interface Props {
 
 export function SpeechSection({ results, voices, update }: Props) {
   return (
-    <Section title="4. 朗读" verdict={speechVerdict(results)}>
+    <Section title={`${LOCAL_ONLY ? 3 : 4}. 朗读`} verdict={speechVerdict(results)}>
       <p>先把音量调大。点“朗读”，然后告诉我们听没听到。</p>
       {!speechSupported() && <Notice tone="bad">这个浏览器不支持朗读</Notice>}
       {SENTENCES.map(({ key, text }) => (

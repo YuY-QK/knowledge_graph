@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Field, Notice } from '../../ui/index.ts';
-import { copyText, isStandalone, requestPersist } from '../../usecases/check/device.ts';
+import { copyText, isStandalone, LOCAL_ONLY, requestPersist } from '../../usecases/check/device.ts';
 import { listNotes, startCheck, type Note } from '../../usecases/check/notes.ts';
 import { buildReport, daysSince, formatDate } from '../../usecases/check/report.ts';
 import { loadResults, pingVerdict, saveResults, serverVerdict, type Results, type Timed } from '../../usecases/check/results.ts';
@@ -97,7 +97,7 @@ export function CheckPage() {
 
   return (
     <main class="check-page">
-      <a class="btn text" href="/">
+      <a class="btn text" href="#/">
         返回首页
       </a>
       <h1>设备测试</h1>
@@ -117,7 +117,7 @@ export function CheckPage() {
         <p>从主屏幕图标打开：{standalone ? '是' : '不是'}</p>
         {!standalone && (
           <Notice title="请先加到主屏幕">
-            用 Safari 打开这个网址，点“分享”按钮（方框加向上的箭头），选“添加到主屏幕”，点“添加”。然后回到主屏幕，从“知识星图”图标打开，点“设备测试”。测试码要在那里重新输入一次。
+            用 Safari 打开这个网址，点“分享”按钮（方框加向上的箭头），选“添加到主屏幕”，点“添加”。然后回到主屏幕，从“知识星图”图标打开，点“设备测试”。{!LOCAL_ONLY && '测试码要在那里重新输入一次。'}
           </Notice>
         )}
         <p>
@@ -130,7 +130,7 @@ export function CheckPage() {
         </p>
       </Section>
 
-      <Section title="2. 测试码" verdict={pingVerdict(results)}>
+      {!LOCAL_ONLY && (<Section title="2. 测试码" verdict={pingVerdict(results)}>
         <Field label={hasCode ? '已经存好了。要换一个就在这里填' : '测试码'} {...(codeError && { error: codeError })}>
           {(control) => (
             <input
@@ -162,23 +162,23 @@ export function CheckPage() {
               ? `能连上，5 次往返中位 ${results.ping.medianMs} 毫秒`
               : (results.ping?.error ?? '还没连过')}
         </p>
-      </Section>
+      </Section>)}
 
       <OfflineSection notes={notes} reload={reload} codeVersion={codeVersion} />
 
       <SpeechSection results={results} voices={voices} update={update} />
 
-      <Section title="5. 服务器测试" verdict={serverVerdict(results)}>
+      {!LOCAL_ONLY && (<Section title="5. 服务器测试" verdict={serverVerdict(results)}>
         <p>要联网，先存好测试码。大约几秒钟。</p>
         <Button onClick={() => void testServer()} disabled={busy !== null || !hasCode}>
           开始测试
         </Button>
         <p>密码计算：{describe(results.hash)}</p>
         <p>写 1000 条再读回：{describe(results.bulk)}</p>
-      </Section>
+      </Section>)}
 
       <section>
-        <h2>6. 发回结果</h2>
+        <h2>{LOCAL_ONLY ? 4 : 6}. 发回结果</h2>
         <Field label="iPadOS 版本（在 设置 → 通用 → 关于本机 里看）">
           {(control) => (
             <input

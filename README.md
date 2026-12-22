@@ -1,6 +1,6 @@
 # 知识星图
 
-给自家孩子用的数学知识地图。现在有代码框架、离线外壳、基础组件，以及一个临时的设备测试页 `/check`。
+给自家孩子用的数学知识地图。现在有代码框架、离线外壳、基础组件，以及一个临时的设备测试页 `#/check`。
 
 需要 Node.js 22.13 以上（推荐 24）。
 
@@ -10,6 +10,7 @@ npm run dev              # 开发：http://localhost:5173，组件样式页在 /
 npm run build            # 构建网页
 npm start                # 本机版（先构建）：http://127.0.0.1:8787
 npm run dev:cloudflare   # 构建后用 wrangler 在本机模拟 Cloudflare：http://localhost:8787，不用登录
+npm run build:preview -- <目录>   # 构建放在 GitHub Pages 子目录的预览版
 npm run check            # 类型、分层和色号、测试、构建
 npm run e2e              # 页面检查，需要环境里已装好 playwright 和 Chromium
 ```

@@ -14,6 +14,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "vite build apps/web",
+    "build:preview": "KG_BASE=/knowledge_graph/app/ VITE_LOCAL_ONLY=1 vite build apps/web --emptyOutDir --outDir",
     "start": "npm run start --workspace @kg/adapter-local",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "node scripts/check-boundaries.mjs",

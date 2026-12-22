@@ -7,11 +7,13 @@ import type { Plugin } from 'vite';
 export function precache(): Plugin {
   let root = '';
   let outDir = '';
+  let base = '/';
   return {
     name: 'kg-precache',
     apply: 'build',
     configResolved(config) {
       root = config.root;
+      base = config.base;
       outDir = resolve(config.root, config.build.outDir);
     },
     writeBundle() {
@@ -24,12 +26,13 @@ export function precache(): Plugin {
       // KG_BUILD_ID 只给页面检查用：内容不变也能构建出一个新版本
       const hash = createHash('sha256').update(template).update(process.env['KG_BUILD_ID'] ?? '');
       for (const file of files) hash.update(file).update(readFileSync(join(outDir, file)));
-      // 首页按 / 缓存：有的托管会把 /index.html 重定向，重定向过的响应不能用于页面跳转
-      const urls = files.map((file) => (file === 'index.html' ? '/' : `/${file}`));
+      // 首页按目录缓存：有的托管会把 /index.html 重定向，重定向过的响应不能用于页面跳转
+      const urls = files.map((file) => (file === 'index.html' ? base : base + file));
       writeFileSync(
         join(outDir, 'sw.js'),
         template
           .replace("'__VERSION__'", JSON.stringify(hash.digest('hex').slice(0, 16)))
+          .replace("'__BASE__'", JSON.stringify(base))
           .replace('__FILES__', JSON.stringify(urls)),
       );
     },

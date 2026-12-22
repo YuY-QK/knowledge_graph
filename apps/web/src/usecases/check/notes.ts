@@ -1,5 +1,6 @@
 import { callCheck, CheckError } from '../../data/check/api.ts';
 import * as db from '../../data/check/db.ts';
+import { LOCAL_ONLY } from './device.ts';
 import { loadCode } from './server.ts';
 import type { Verdict } from './results.ts';
 
@@ -111,5 +112,6 @@ export function offlineSteps(notes: db.Note[]) {
 }
 
 export function offlineVerdict(notes: db.Note[]): Verdict {
-  return offlineSteps(notes).uploaded ? 'pass' : 'untested';
+  const steps = offlineSteps(notes);
+  return (LOCAL_ONLY ? steps.reread : steps.uploaded) ? 'pass' : 'untested';
 }

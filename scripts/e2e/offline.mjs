@@ -48,7 +48,7 @@ await report('离线检查', async (add) => {
   try {
     server = await start();
     let page = await launch(false);
-    await page.goto(`${base}/check`);
+    await page.goto(`${base}/#/check`);
     await page.getByText('离线外壳：已就绪').waitFor();
     await enterCode(page);
     for (const problem of await page.evaluate(inspect)) add(`/check ${problem}`);
@@ -65,7 +65,7 @@ await report('离线检查', async (add) => {
     await context.close();
 
     page = await launch(true);
-    await page.goto(`${base}/check`);
+    await page.goto(`${base}/#/check`);
     await notes(page).nth(2).waitFor();
     expect((await notes(page).count()) === 3, '重开后应该还是三条');
     await page.getByText('重新打开后还在：✓ 做到了').waitFor();
@@ -86,7 +86,7 @@ await report('离线检查', async (add) => {
     other = await chromium.launch();
     const second = await other.newPage({ viewport: { width: 390, height: 800 } });
     watch(second);
-    await second.goto(`${base}/check`);
+    await second.goto(`${base}/#/check`);
     await enterCode(second);
     await notes(second).nth(2).waitFor();
     expect((await notes(second).count()) === 3, '另一台设备应该看到三条');

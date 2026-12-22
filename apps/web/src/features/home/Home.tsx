@@ -14,7 +14,7 @@ export function Home() {
           <Button onClick={acceptUpdate}>现在更新</Button>
         </Notice>
       )}
-      <Button variant="star" onClick={() => location.assign('/check')}>
+      <Button variant="star" onClick={() => (location.hash = '#/check')}>
         设备测试
       </Button>
     </main>

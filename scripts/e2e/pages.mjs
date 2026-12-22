@@ -49,7 +49,7 @@ await report('页面检查', async (add) => {
     );
     browser = await chromium.launch();
     for (const viewport of sizes) {
-      for (const path of ['/', '/styleguide', '/check']) {
+      for (const path of ['/', '/styleguide', '/#/check']) {
         const page = await browser.newPage({ viewport });
         page.setDefaultTimeout(10_000);
         const where = `${path} ${viewport.width}x${viewport.height}`;

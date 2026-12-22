@@ -30,7 +30,7 @@ export function registerShell(): void {
     else changed();
   });
   void container
-    .register('/sw.js', { updateViaCache: 'none' })
+    .register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: 'none' })
     .then((registration) => {
       const look = () => {
         // 第一次安装时还没有旧版本接管页面，不算更新

@@ -15,7 +15,7 @@
 
 ## 计划
 
-1. 用户按 `deploy/CLOUDFLARE.md` 开通测试环境，在 iPad 上实测并发回结果。
+1. 用户在 iPad 上打开预览版（GitHub Pages 的 `/knowledge_graph/app/`），测离线和朗读并发回结果。Cloudflare 推迟到 M3 再开通。
 2. 离线通过后进入 M1；不通过要重新考虑 ADR 001。
 
 ## 待办

@@ -1,3 +1,6 @@
+/** 预览版没有服务器，只测这台设备 */
+export const LOCAL_ONLY = import.meta.env['VITE_LOCAL_ONLY'] === '1';
+
 export function isStandalone(): boolean {
   const legacy = (navigator as Navigator & { standalone?: boolean }).standalone === true;
   return legacy || matchMedia('(display-mode: standalone)').matches;

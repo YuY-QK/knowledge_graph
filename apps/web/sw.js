@@ -1,6 +1,8 @@
 // 离线外壳。构建时由 precache.config.ts 填入版本号和文件清单，生成 dist/sw.js
 const VERSION = '__VERSION__';
 const FILES = __FILES__;
+// 应用所在的目录，首页按它缓存
+const BASE = '__BASE__';
 // 只清理自己这个前缀的缓存
 const PREFIX = 'kg-shell-';
 const CACHE = PREFIX + VERSION;
@@ -31,7 +33,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
   const listed = FILES.includes(url.pathname);
   // 页面跳转一律给缓存里的首页，保证页面和脚本是同一个版本
-  if (request.mode === 'navigate') event.respondWith(cached(listed ? url.pathname : '/', request));
+  if (request.mode === 'navigate') event.respondWith(cached(listed ? url.pathname : BASE, request));
   else if (listed) event.respondWith(cached(url.pathname, request));
 });
 
@@ -47,7 +49,7 @@ async function precache() {
       const response = await fetch(path, { cache: 'reload' });
       // 单页应用设置下，缺的文件也会返回首页；存进去就坏了，让安装失败
       const isPage = response.headers.get('content-type')?.startsWith('text/html');
-      if (!response.ok || response.redirected || (path !== '/' && isPage)) throw new Error(`precache ${path}`);
+      if (!response.ok || response.redirected || (path !== BASE && isPage)) throw new Error(`precache ${path}`);
       await cache.put(path, response);
     }),
   );
