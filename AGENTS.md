@@ -15,6 +15,7 @@
 - 颜色、字号、组件清单：`docs/UI_DESIGN_SYSTEM_v1.0.md`；样式参考 `docs/UI_COMPONENTS_v1.0.html`
 - 技术方案、数据结构、流程图、接口：`docs/TECH_DESIGN_v1.0.md`
 - 已批准的技术决策：`docs/ADR_*.md`
+- 题型和插图清单、分批计划：`docs/QUESTION_TYPES_v1.0.md`
 - 里程碑、模型分配、风险：`docs/DEVELOPMENT_PLAN_v1.0.md`
 - 分层、命名和不变量：`docs/AI_RULES.md`
 - 交互和文案参考：`docs/MVP_PROTOTYPE_v0.3.html`（只参考规则和文案，代码不照搬）
