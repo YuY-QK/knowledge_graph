@@ -288,7 +288,7 @@ audio{width:100%;margin-top:8px}
 </head>
 <body>
 <header>
-  <div class="brand"><h1>知识星图</h1><span class="sub">原型 v0.3 · 内容是示例</span></div>
+  <div class="brand"><h1>知识星图</h1><span class="sub">原型 v0.3.1 · 内容是示例</span></div>
   <span id="ptime" hidden></span>
   <nav class="who" id="who" aria-label="切换使用者"></nav>
 </header>
@@ -404,7 +404,7 @@ const CORE = [
   { id: 'add876', t: '8、7、6加几', g: '一上', p: ['add9'], one: '8 差 2 凑成十，7 差 3 凑成十，6 差 4 凑成十。', ex: '8 + 5：把 5 分成 2 和 3，8 + 2 = 10，10 + 3 = 13。', keys: ['先想它差几凑成十', '把另一个数拆开，补给它', '再算 10 加剩下的'], pic: () => frames(8, 5, true) },
   { id: 'add5432', t: '5、4、3、2加几', g: '一上', p: ['add876'], one: '小数加大数，可以交换位置，想成大数加小数来算。', ex: '4 + 9，可以想 9 + 4 = 13。', keys: ['交换两个加数的位置，和不变', '大数加小数，用凑十法更好算'], pic: () => frames(9, 4, true) },
   { id: 'mult', t: '乘法口诀', g: '二上', p: ['add10'], one: '几个相同的数相加，可以用乘法；背熟乘法口诀，算得更快。', ex: '3 + 3 + 3 + 3 = 3 × 4 = 12，口诀“三四十二”。', keys: ['几个几相加，可以写成乘法', '乘法口诀从 1 × 1 到 9 × 9', '交换两个乘数的位置，积不变'], pic: () => groups(4, 3) },
-  { id: 'share', t: '平均分', g: '二下', p: ['mult'], one: '每份分得同样多，叫平均分。', ex: '12 个桃平均分给 3 只小猴，每只分 4 个，因为 3 × 4 = 12。', keys: ['每份一样多，才叫平均分', '求每份是多少，用除法', '可以用乘法口诀求商'], pic: () => groups(3, 4) },
+  { id: 'share', t: '平均分', g: '二上', p: ['mult'], one: '每份分得同样多，叫平均分。', ex: '12 个桃平均分给 3 只小猴，每只分 4 个，因为 3 × 4 = 12。', keys: ['每份一样多，才叫平均分', '求每份是多少，用除法', '可以用乘法口诀求商'], pic: () => groups(3, 4) },
   { id: 'frac3', t: '分数的初步认识', g: '三上', p: ['share'], one: '把一个东西平均分成几份，其中的一份或几份，可以用分数表示。', ex: '一个蛋糕平均切成 4 块，吃了 1 块，就是吃了它的 {1/4}。', keys: ['一定要平均分', '分母表示平均分成几份，分子表示取了几份', '分母相同时，分子大的分数大'], pic: () => pie(4, 1) },
   { id: 'fadd3', t: '简单的分数加减法', g: '三上', p: ['frac3'], one: '分母相同的分数相加减，分母不变，只把分子相加减。', ex: '{1/5} + {2/5} = {3/5}', keys: ['分母相同，分母不变', '只把分子相加或相减', '1 可以看作 {5/5} 这样的分数'], pic: () => bars([{ n: 5, k: 1, k2: 2, l: '{1/5} + {2/5}' }]) },
   { id: 'factor', t: '因数和倍数', g: '五下', p: ['mult'], one: '如果 a × b = c，那么 a 和 b 都是 c 的因数，c 是 a 和 b 的倍数。', ex: '2 × 6 = 12，所以 2 和 6 是 12 的因数，12 是 2 和 6 的倍数。', keys: ['因数和倍数是互相依存的，不能单独说“12 是倍数”', '一个数的因数个数有限，倍数个数无限', '一个数最小的倍数是它本身'], pic: null },
@@ -496,7 +496,7 @@ const GEN = {
   common() {
     const [b, d] = pick([[4, 6], [6, 8], [4, 10], [6, 9], [8, 12], [3, 4], [2, 5], [6, 10], [9, 12]]), L = lcm(b, d);
     if (Math.random() < .5) {
-      const a = ri(1, b - 1), c = ri(1, d - 1);
+      const low = m => { let x; do x = ri(1, m - 1); while (gcd(x, m) > 1); return x; }, a = low(b), c = low(d); // 用最简分数，“最小的公分母”才没有歧义
       return mk(`把 ${frRaw(a, b)} 和 ${frRaw(c, d)} 通分，最小的公分母是（ ）`, '', L, [L !== b * d ? W(b * d, `${b} × ${d} 也能作公分母，但不是最小的`, 'lcm') : null, W(b + d, '公分母要是两个分母的公倍数', 'lcm'), W(gcd(b, d), '这是最大公因数，公分母要用最小公倍数', 'lcm')], near(L, 2));
     }
     const a = ri(1, b - 1), k = L / b;
@@ -652,6 +652,15 @@ function idb() {
 }
 async function putMedia(id, blob) { MEM.set(id, blob); try { const d = await idb(); await new Promise((res, rej) => { const tx = d.transaction('m', 'readwrite'); tx.objectStore('m').put(blob, id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch (e) { } }
 async function getMedia(id) { if (MEM.has(id)) return MEM.get(id); try { const d = await idb(); return await new Promise((res, rej) => { const r = d.transaction('m').objectStore('m').get(id); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); } catch (e) { return null; } }
+/* 记录删掉以后，它的照片和录音也要一起删；时间快进时不动真的数据 */
+const mediaIds = (...ss) => ss.flatMap(s => s ? [...s.exp.map(e => e.audio), ...s.mis.map(m => m.photo), ...s.notes.map(n => n.photo)].filter(Boolean) : []);
+const realS = () => SIM.real ? JSON.parse(SIM.real) : null;
+async function dropMedia(was) {
+  if (SIM.on) return;
+  const keep = new Set(mediaIds(S)), ids = [...new Set(was)].filter(id => !keep.has(id)); if (!ids.length) return;
+  for (const id of ids) { MEM.delete(id); if (URLS.has(id)) { URL.revokeObjectURL(URLS.get(id)); URLS.delete(id); } }
+  try { const d = await idb(), st = d.transaction('m', 'readwrite').objectStore('m'); ids.forEach(id => st.delete(id)); } catch (e) { }
+}
 async function mediaUrl(id) {
   if (URLS.has(id)) return URLS.get(id);
   const b = await getMedia(id); if (!b) return null;
@@ -734,7 +743,7 @@ function statusText(s, id) {
   const e = s.err ? `，有 ${s.err} 道错题还没订正` : '';
   return { fog: '还没学到这里', new: canQuiz(id) ? S.rule.pass === 'one' ? '学过了，做题最多错 1 道就能点亮它' : '学过了，题目全做对就能点亮它' : '学过了，讲明白就能点亮它', lit: `亮着，大约还能亮 ${s.left} 天`, dim: `变暗了 ${s.over} 天，复习一下让它重新亮起来` }[s.st] + e;
 }
-function levelUp(kid, id) { const p = progOf(kid)[id] || { level: 0 }; if (stat(kid, id).st !== 'lit') UI.grow = { id, until: 0 }; progOf(kid)[id] = { learned: true, level: Math.min(5, (p.level || 0) + 1), last: now() }; }
+function levelUp(kid, id) { const p = progOf(kid)[id] || { level: 0 }; if (stat(kid, id).st !== 'lit') UI.grow = { id, until: 0 }; const again = p.level && dayStart(p.last) === dayStart(now()); /* 同一天反复做，只算一档 */ progOf(kid)[id] = { learned: true, level: again ? p.level : Math.min(5, (p.level || 0) + 1), last: now() }; }
 function setLearn(kid, id, on, level = 0) { progOf(kid)[id] = { learned: on, level: on ? level : 0, last: now() }; }
 /* 年级决定显示哪一部分：本年级的知识点、它们的全部前置、紧接着的下一步，
    再加上已经学过或有错题的，以及家长新建的（不超过孩子的年级） */
@@ -862,7 +871,7 @@ function kidHome(kid) {
   const taskRow = t => `<div class="task${t.done ? ' done' : ''}"><span class="tag ${t.type}">${t.type === 'quiz' ? '做题' : '讲一讲'}</span><b>${byId[t.node].t}</b>${t.done ? '<span class="okt">完成了</span>' : `<button class="btn" data-act="start" data-id="${esc(t.id)}">开始</button>`}</div>`;
   return `<h2>${nm(kid)}，${tasks.length ? (left ? `今天还有 ${left} 个任务` : '今天的任务都做完啦') : '今天没有任务'}</h2>
     ${isYoung(kid) ? `<button class="btn ghost say" data-act="sayhome">${ICON.spk} 听一听</button>` : ''}
-    ${tasks.map(taskRow).join('') || `<p class="muted">${c.lit + c.new + c.dim ? '家长还没有布置任务。可以点星图上的星星，自己看看。' : '星图还是空的。请家长到“孩子”里勾一下你学过哪些。'}</p>`}
+    ${tasks.map(taskRow).join('') || `<p class="muted">${c.lit + c.new + c.dim ? '家长还没有布置任务。可以点星图上的星星，自己看看。' : '星图还是空的。请家长到“设置”里勾一下你学过哪些。'}</p>`}
     ${fb.map(e => `<div class="fbk${e.st === 'redo' ? ' redo' : ''}">家长听了你讲的「${byId[e.node].t}」：${e.st === 'pass' ? '讲明白了，星星点亮了！' : '还要再练练，再讲一次吧。'}</div>`).join('')}
     <h3>我的星图</h3>
     <div class="seg">${['lit', 'new', 'dim', 'fog'].map(k => c[k] ? `<i class="k-${k}" style="flex:${c[k]}"></i>` : '').join('')}</div>
@@ -882,7 +891,7 @@ function todo(kid) {
     ${tasks.map(t => `<div class="task${t.done ? ' done' : ''}"><span class="tag ${t.type}">${t.type === 'quiz' ? '做题' : '讲一讲'}</span><b>${byId[t.node].t}</b>${t.done ? '<span class="okt">完成了</span>' : `<button class="btn ghost" data-act="untask" data-id="${esc(t.id)}">撤回</button>`}</div>`).join('') || '<p class="muted">还没有布置。从下面的清单里挑几个吧。</p>'}
     <h3>待复习清单</h3>
     <p class="muted">按“变暗了多久、有没有错题、是不是错题的根源”排好了，挑几个布置就行。</p>
-    ${rl.map(x => `<div class="card2"><div class="h"><b><button class="lnk" data-act="open" data-id="${x.id}">${byId[x.id].t}</button></b></div><span class="why2">${x.why.join(' · ')}</span><div class="acts">${assignBtns(kid, x.id)}</div></div>`).join('') || `<p class="muted">${visible(kid).some(id => stat(kid, id).st !== 'fog') ? '都亮着，暂时不用复习。' : '还没有学过的知识点。先到“孩子”里勾一下学到哪了。'}</p>`}`;
+    ${rl.map(x => `<div class="card2"><div class="h"><b><button class="lnk" data-act="open" data-id="${x.id}">${byId[x.id].t}</button></b></div><span class="why2">${x.why.join(' · ')}</span><div class="acts">${assignBtns(kid, x.id)}</div></div>`).join('') || `<p class="muted">${visible(kid).some(id => stat(kid, id).st !== 'fog') ? '都亮着，暂时不用复习。' : '还没有学过的知识点。先到“设置 → 数据设置”里，勾一下孩子学到哪了。'}</p>`}`;
 }
 function errsTab(kid) {
   const opts = visible(kid).filter(id => stat(kid, id).st !== 'fog');
@@ -893,7 +902,7 @@ function errsTab(kid) {
       <label for="mf-src">从哪里来</label><select id="mf-src"><option value="hw">作业</option><option value="exam">试卷</option><option value="note">家长手记</option></select>
       <label for="mf-text">简单记一下（可以不写）</label><textarea id="mf-text" rows="2" placeholder="比如：5/6 + 1/4 写成了 6/10"></textarea>
       <label for="mf-photo">拍照或选照片（可以不拍）</label><input type="file" id="mf-photo" accept="image/*">
-      <button class="btn" data-act="saveMis">记下来，找找根源</button></div>` : '<p class="muted">还没有学过的知识点。先到“孩子”里勾一下学到哪了，再来记错题。</p>'}
+      <button class="btn" data-act="saveMis">记下来，找找根源</button></div>` : '<p class="muted">还没有学过的知识点。先到“设置 → 数据设置”里，勾一下孩子学到哪了，再来记错题。</p>'}
     ${UI.lastMis && UI.lastMis.kid === kid ? `<p><b>刚记下「${byId[UI.lastMis.node].t}」的错题。</b></p>${rootList(kid, UI.lastMis.node, true)}` : ''}
     <h3>错题记录</h3>
     ${list.map(m => `<div class="card2${m.done ? ' done' : ''}"><div class="h"><b>${byId[m.node].t}</b><span class="src">${SRC[m.src]}</span><span class="muted">${agoText(m.at)}</span></div>
@@ -963,7 +972,7 @@ function setData() {
     <h3>学习规则</h3>
     ${optRow('rule', 'qn', '每次做几道题', [['3', '3 道'], ['5', '5 道'], ['8', '8 道']])}
     ${optRow('rule', 'pass', '怎样算点亮', [['all', '全对'], ['one', '最多错 1 道']], '做错的题都会记成错题。以后全对一次，这个知识点的错题就算订正了。')}
-    ${optRow('rule', 'pace', '多久变暗', [['fast', '快一点'], ['std', '标准'], ['slow', '慢一点']], `点亮后依次能亮 ${iv} 天，每复习成功一次就往后走一档。改了以后，已经点亮的星星也会按新的天数算。`)}
+    ${optRow('rule', 'pace', '多久变暗', [['fast', '快一点'], ['std', '标准'], ['slow', '慢一点']], `点亮后依次能亮 ${iv} 天，每复习成功一次就往后走一档，同一天反复做只算一次。改了以后，已经点亮的星星也会按新的天数算。`)}
     <h3>清理数据</h3>
     <button class="btn ghost" data-act="reset">${UI.arm === 'reset' ? (S.demo ? '再点一次，确定重置' : '再点一次，孩子、学习记录、图谱改动和学习规则都会清空') : S.demo ? '重置示例数据' : '清空全部数据，重新开始'}</button>
     <p class="muted">系统设置和家长密码会保留。</p>`;
@@ -1177,9 +1186,12 @@ function renderQuiz() {
     ${fb}</div>`;
   const nb = ov.querySelector(pk != null ? '[data-act=next]' : '.ch'); if (nb) nb.focus({ preventScroll: true });
 }
+function recordWrong() {
+  for (const w of Q.wrong) S.mis.push({ id: uid(), kid: Q.kid, node: Q.id, src: 'quiz', text: `${plain(w.it.q)}　选了 ${plain(w.o.v)}，正确答案是 ${plain(w.it.ans)}`, at: now(), done: false, root: w.o.root || null });
+}
 function finishQuiz() {
   const { kid, id } = Q, all = Q.res.every(Boolean), pass = passOk(Q.res.filter(Boolean).length, Q.items.length);
-  for (const w of Q.wrong) S.mis.push({ id: uid(), kid, node: id, src: 'quiz', text: `${plain(w.it.q)}　选了 ${plain(w.o.v)}，正确答案是 ${plain(w.it.ans)}`, at: now(), done: false, root: w.o.root || null });
+  recordWrong();
   if (pass) levelUp(kid, id);
   if (all) { for (const m of S.mis) if (m.kid === kid && m.node === id && !m.done) { m.done = true; m.fixedAt = now(); } }
   markTask(kid, id, 'quiz'); save();
@@ -1397,13 +1409,14 @@ async function noteSave() {
 /* ========== 弹层 ========== */
 function openOv() { ov.hidden = false; }
 function closeOv() {
+  if (Q && !Q.done && Q.wrong.length) { recordWrong(); save(); } // 中途关掉，做错的也记下来
   const rec = E && E.rec; if (LINK && LINK.to) { LINK = null; UI.big = false; }
   ov.hidden = true; ov.innerHTML = ''; Q = E = P = K = N = null;
   if (rec) { try { rec.stop(); } catch (e) { } }
   try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { }
   render();
 }
-ov.addEventListener('click', e => { if (e.target === ov && !(K || N || LINK)) closeOv(); });
+ov.addEventListener('click', e => { if (e.target === ov && !(K || N || LINK || (E && !E.sent) || (Q && !Q.done))) closeOv(); }); // 做到一半、讲到一半，点到外面不关
 addEventListener('keydown', e => {
   if (P && !e.metaKey && !e.ctrlKey) { if (/^\d$/.test(e.key)) return pinKey(e.key); if (e.key === 'Backspace') { P.val = P.val.slice(0, -1); return renderPin(); } }
   if (e.key === 'Escape') { if (!ov.hidden) closeOv(); else if (LINK) { LINK = null; UI.big = false; render(); } }
@@ -1416,7 +1429,7 @@ async function saveMistake() {
   S.mis.push({ id: uid(), kid, node, src, text, photo, at: now(), done: false });
   UI.lastMis = { kid, node }; UI.mfNode = node; save(); render();
 }
-function endSim() { const { mode: m, last, sys } = S; S = { ...JSON.parse(SIM.real), mode: m, last, sys }; SIM.on = false; SIM.off = 0; SIM.real = null; UI.lastMis = null; rebuild(); save(); }
+function endSim() { const { mode: m, last, sys } = S, was = mediaIds(S); S = { ...JSON.parse(SIM.real), mode: m, last, sys }; SIM.on = false; SIM.off = 0; SIM.real = null; UI.lastMis = null; rebuild(); save(); dropMedia(was); }
 const armed = (key, go) => { if (UI.arm === key) { UI.arm = null; go(); return true; } UI.arm = key; render(); return false; };
 function act(a, id, el) {
   const kid = ctxKid();
@@ -1465,7 +1478,7 @@ function act(a, id, el) {
     case 'pindel': if (P) { P.val = P.val.slice(0, -1); renderPin(); } break;
     case 'pinskip': enterParent(); break;
     case 'pinforgot': if (P) { P.forgot = true; renderPin(); } break;
-    case 'pinreset': S = { ...seed(), sys: S.sys, mode: 'big', last: 'big' }; LS.set(TRY, ''); rebuild(); save(); closeOv(); initView(); break;
+    case 'pinreset': { const was = mediaIds(S, realS()); S = { ...seed(), sys: S.sys, mode: 'big', last: 'big' }; SIM.on = false; SIM.off = 0; SIM.real = null; LS.set(TRY, ''); rebuild(); save(); dropMedia(was); } closeOv(); initView(); break;
     case 'pinset': P = { step: 'set', change: true, val: '', first: '', msg: '' }; openOv(); renderPin(); break;
     // 孩子
     case 'kidnew': K = { step: 'edit', id: null, name: '', grade: 1, msg: '' }; openOv(); renderKid(); break;
@@ -1474,8 +1487,8 @@ function act(a, id, el) {
     case 'kidticks': UI.pkid = id; render(); initView(); kidTicks(id, false); break;
     case 'tickall': { const b = K.bands[+id], all = b.ids.every(x => K.ticks.has(x)); b.ids.forEach(x => all ? K.ticks.delete(x) : K.ticks.add(x)); renderKid(); break; }
     case 'ticksave': ticksSave(); break;
-    case 'kiddel': if (armed('kid:' + id, () => kidDel(id))) { save(); render(); initView(); } break;
-    case 'startreal': startReal(id === 'clean'); save(); render(); initView(); if (!S.lock) act('pinset'); break;
+    case 'kiddel': if (armed('kid:' + id, () => { const was = mediaIds(S); kidDel(id); dropMedia(was); })) { save(); render(); initView(); } break;
+    case 'startreal': { const was = mediaIds(S); startReal(id === 'clean'); dropMedia(was); } save(); render(); initView(); if (!S.lock) act('pinset'); break;
     // 编辑图谱
     case 'editmode': setEdit(!UI.edit); break;
     case 'editoff': setEdit(false); break;
@@ -1497,10 +1510,10 @@ function act(a, id, el) {
     case 'noteadd': N = { node: id, kid: mode() === 'parent' ? null : mode(), text: '', msg: '' }; openOv(); renderNote(); break;
     case 'notesave': noteSave(); break;
     case 'xshare': { const x = S[el.dataset.k].find(y => y.id === id); if (x) x.kid = null; save(); render(); break; }
-    case 'xdel': if (armed('x:' + id, () => { const k = el.dataset.k; S[k] = S[k].filter(y => y.id !== id); })) { save(); render(); } break;
+    case 'xdel': if (armed('x:' + id, () => { const k = el.dataset.k; const was = mediaIds(S); S[k] = S[k].filter(y => y.id !== id); dropMedia(was); })) { save(); render(); } break;
     // 其他
     case 'time': if (id === '0') { if (SIM.on) endSim(); } else { if (!SIM.on) { SIM.real = JSON.stringify(S); SIM.on = true; } SIM.off += Number(id); } render(); break;
-    case 'reset': if (armed('reset', () => { const { lock, sys } = S; S = { ...seed(), lock, sys, mode: 'parent', last: 'big' }; SIM.on = false; SIM.off = 0; rebuild(); })) { UI.pkid = 'big'; UI.sel = null; UI.lastMis = null; UI.checks = {}; save(); render(); initView(); } break;
+    case 'reset': if (armed('reset', () => { const { lock, sys } = S, was = mediaIds(S, realS()); S = { ...seed(), lock, sys, mode: 'parent', last: 'big' }; SIM.on = false; SIM.off = 0; SIM.real = null; rebuild(); dropMedia(was); })) { UI.pkid = 'big'; UI.sel = null; UI.lastMis = null; UI.checks = {}; save(); render(); initView(); } break;
     case 'big': UI.big = !UI.big; renderHeader(); initView(); break;
     case 'zin': zoomAt(1.25, svg.clientWidth / 2, svg.clientHeight / 2); break;
     case 'zout': zoomAt(.8, svg.clientWidth / 2, svg.clientHeight / 2); break;
