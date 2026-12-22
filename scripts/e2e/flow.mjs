@@ -1,0 +1,244 @@
+// 从空库开始完整走一遍：第一次使用、家长布置、孩子做题、断网重开、第二个孩子
+import { join } from 'node:path';
+import { chromium, report } from './lib.mjs';
+import {
+  answer, answerText, appServer, button, dialog, enterParent, fillKid, finishQuiz, nextButton, panel, PIN, prepare,
+  saveLearned, tab, typePin, user, viewKid,
+} from './app-lib.mjs';
+
+const viewport = { width: 1180, height: 820 };
+const NODE = '10以内的加减法';
+
+const heading = (page) => panel(page).locator('h2').first().innerText();
+const star = (page, id) => page.locator(`[data-node="${id}"]`);
+const spoken = (page) => page.evaluate(() => window.spoken);
+const active = (page) => page.evaluate(() => document.activeElement?.textContent ?? '');
+
+async function setup(page, expect) {
+  await button(page, '添加孩子').click();
+  await dialog(page).getByRole('heading', { name: '设置家长密码' }).waitFor();
+  await typePin(page, PIN);
+  await dialog(page).getByRole('heading', { name: '再输一次' }).waitFor();
+  await typePin(page, '1111');
+  await dialog(page).getByText('两次不一样，重新设一个').waitFor();
+  // 实体键盘也能输
+  await dialog(page).getByRole('status', { name: '已输入 0 位' }).waitFor();
+  await page.keyboard.type('25');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('580');
+  await dialog(page).getByRole('heading', { name: '再输一次' }).waitFor();
+  await typePin(page, PIN);
+  await dialog(page).getByRole('heading', { name: '添加孩子' }).waitFor();
+
+  // 中途退出：密码已经设过，直接到孩子资料
+  await page.reload();
+  await button(page, '添加孩子').click();
+  await dialog(page).getByRole('heading', { name: '添加孩子' }).waitFor();
+  await button(dialog(page), '下一步：学到哪了').click();
+  await dialog(page).getByText('先写个昵称吧').waitFor();
+  await dialog(page).getByLabel('昵称（最多 8 个字）').fill('一二三四五六七八九');
+  await button(dialog(page), '下一步：学到哪了').click();
+  await dialog(page).getByText('昵称最多 8 个字').waitFor();
+  await page.mouse.click(5, 5);
+  expect(await dialog(page).isVisible(), '有没存的输入时，点外面不应该关');
+  await fillKid(page, '小宝', 1);
+  expect((await dialog(page).getByRole('checkbox', { checked: true }).count()) === 0, '一年级没有更低年级，不应该预先勾上');
+  await saveLearned(page, ['10以内数的认识', '数的分与合', NODE]);
+
+  expect((await heading(page)) === '小宝，今天没有任务', `存完应该到孩子首页：${await heading(page)}`);
+  expect((await user(page, '小宝').getAttribute('aria-pressed')) === 'true', '应该是孩子身份，不是家长');
+  for (const id of ['count10', 'split10', 'add10']) {
+    expect((await star(page, id).getAttribute('class')).includes('ready'), `${id} 应该待点亮`);
+  }
+}
+
+async function assignByParent(page, expect) {
+  await user(page, '家长').click();
+  await typePin(page, '1357');
+  await dialog(page).getByText('密码不对').waitFor();
+  await typePin(page, PIN);
+  await tab(page, '待办').waitFor();
+  expect((await user(page, '家长').getAttribute('aria-pressed')) === 'true', '顶栏应该标出家长');
+  expect((await user(page, '小宝').getAttribute('aria-pressed')) === 'false', '家长模式时孩子不应该还是选中的');
+  expect(!(await page.evaluate(() => document.documentElement.classList.contains('young'))), '家长模式不用大字');
+
+  // 布置、撤回、再布置
+  await button(panel(page), `布置做题：${NODE}`).click();
+  await button(panel(page), `已布置：${NODE}`).waitFor();
+  expect(await button(panel(page), `已布置：${NODE}`).isDisabled(), '布置过的按钮应该不能再点');
+  await button(panel(page), `撤回：${NODE}`).click();
+  await button(panel(page), `布置做题：${NODE}`).click();
+  await button(panel(page), `撤回：${NODE}`).waitFor();
+  expect((await panel(page).getByRole('button', { name: /^撤回/ }).count()) === 1, '任务应该只有一个');
+
+  // 家长的知识卡片
+  await button(panel(page), '数的分与合').click();
+  expect((await heading(page)) === '数的分与合', '从清单点名字没有打开卡片');
+  expect((await button(panel(page), '做题').count()) === 0, '家长不能做题');
+  expect((await panel(page).getByRole('button', { name: '听一听' }).count()) === 0, '家长的卡片不需要“听一听”');
+  await button(panel(page), '标记没学').click();
+  await button(panel(page), '标记学过').waitFor();
+  expect((await star(page, 'split10').getAttribute('class')).includes('unlearned'), '标记没学后星图没有变');
+  await button(panel(page), '标记学过').click();
+  await button(panel(page), '标记没学').waitFor();
+  await button(panel(page), '找根源').click();
+  await panel(page).getByRole('list', { name: '可能的根源' }).getByRole('button', { name: /^布置做题/ }).first().waitFor();
+  await tab(page, '待办').click();
+  await button(panel(page), `撤回：${NODE}`).waitFor();
+}
+
+async function firstQuiz(page, expect) {
+  await user(page, '小宝').click();
+  expect((await heading(page)) === '小宝，还有 1 个任务', `布置后首页不对：${await heading(page)}`);
+  await page.evaluate(() => (window.spoken = []));
+  await button(panel(page), '开始').click();
+  await dialog(page).locator('.question').waitFor();
+  expect((await spoken(page)).length === 1, `一年级打开做题应该读第一题：${await spoken(page)}`);
+  await button(dialog(page), '再听一遍').click();
+  expect((await spoken(page)).length === 2, '“再听一遍”没有读');
+  await page.mouse.click(5, 5);
+  expect(await dialog(page).isVisible(), '做题时点外面不应该关');
+
+  // 第一题故意错
+  const right = await answer(page, false);
+  await dialog(page).getByText(`正确答案是 ${right}`).waitFor();
+  expect((await dialog(page).getByText('✗ 你选的').count()) === 1, '选错的要有叉号');
+  expect((await dialog(page).getByText('✓ 正确答案').count()) === 1, '要标出正确答案');
+  expect((await dialog(page).getByRole('group', { name: '选项' }).locator('button:enabled').count()) === 0, '选了以后不能改');
+  expect((await active(page)) === '下一题', `焦点应该在“下一题”：${await active(page)}`);
+  expect((await spoken(page)).at(-1) === `正确答案是 ${right}`, '答完应该读出对错');
+  await nextButton(page).click();
+  expect((await spoken(page)).length === 4, '下一题应该自动读');
+  await answer(page);
+  await nextButton(page).click();
+  await answer(page);
+  await nextButton(page).click();
+
+  await dialog(page).getByRole('heading', { name: '答对了 2 道' }).waitFor();
+  await dialog(page).getByText('做错的 1 道题已经记下来了').waitFor();
+  const roots = dialog(page).getByRole('list', { name: '可能的根源' });
+  expect((await roots.getByRole('listitem').count()) >= 1, '没通过应该列出根源');
+  expect((await star(page, 'add10').locator('.badge').textContent()) === '1', '错题数应该是 1');
+
+  await button(dialog(page), '再做一次').click();
+  await dialog(page).locator('.question').waitFor();
+  await finishQuiz(page);
+  await dialog(page).getByRole('heading', { name: `「${NODE}」亮起来了！` }).waitFor();
+  await dialog(page).getByText('3 道全对。大约能亮 2 天。').waitFor();
+  await button(dialog(page), '完成').click();
+  expect((await star(page, 'add10').getAttribute('class')).includes('lit'), '星星应该点亮');
+  expect((await star(page, 'add10').locator('.badge').count()) === 0, '全对后错题应该订正');
+  expect((await panel(page).getByText('✓ 完成了').count()) === 1, '任务应该完成');
+  expect((await heading(page)) === '小宝，今天的任务都做完啦', `首页标题不对：${await heading(page)}`);
+}
+
+async function rootJump(page, expect) {
+  // 中途关掉：做错的照记
+  await star(page, 'add10').locator('.core').click();
+  await button(panel(page), '做题').click();
+  await answer(page, false);
+  await button(dialog(page), '关闭').click();
+  await dialog(page).waitFor({ state: 'detached' });
+  await panel(page).getByText('这里有 1 道错题').waitFor();
+  // 从结果页点根源跳过去
+  await button(panel(page), '做题').click();
+  await finishQuiz(page, [1]);
+  const first = dialog(page).getByRole('list', { name: '可能的根源' }).getByRole('button').first();
+  const name = (await first.getAttribute('aria-label')).split('，')[0];
+  await first.click();
+  await dialog(page).waitFor({ state: 'detached' });
+  expect((await heading(page)) === name, `点根源没有跳过去：${await heading(page)}`);
+}
+
+async function secondKid(page, expect) {
+  await enterParent(page);
+  await tab(page, '孩子').click();
+  await button(panel(page), '添加孩子').click();
+  await fillKid(page, '大宝', 5);
+  expect((await dialog(page).getByLabel('平均分', { exact: true }).isChecked()) === true, '低年级的应该默认勾上');
+  expect((await dialog(page).getByLabel('通分', { exact: true }).isChecked()) === false, '本年级的不应该默认勾上');
+  await button(dialog(page), '五年级下册全选').click();
+  await button(dialog(page), '五年级下册全不选').click();
+  await saveLearned(page);
+  await tab(page, '孩子').waitFor();
+  const card = (name) => panel(page).locator('.card', { has: page.getByRole('heading', { name, exact: true }) }).locator('p');
+  await card('大宝').waitFor();
+  expect((await card('大宝').innerText()).includes('五年级 · 亮着'), '五年级孩子的卡片不对');
+  expect((await card('小宝').innerText()).includes('亮着 1 · 待点亮 2'), `小宝的进度变了：${await card('小宝').innerText()}`);
+  await viewKid(page, '大宝');
+  expect((await star(page, 'common').count()) === 1, '看大宝时应该是他的星图');
+  await viewKid(page, '小宝');
+  expect((await star(page, 'common').count()) === 0, '看小宝时不应该有五年级的知识点');
+  await tab(page, '孩子').waitFor();
+
+  // 改年级后原来的进度保留，低年级的先勾上
+  await button(panel(page), '改昵称和年级：小宝').click();
+  await dialog(page).getByLabel('年级').selectOption('2');
+  await button(dialog(page), '存好').click();
+  await dialog(page).getByRole('heading', { name: '小宝学到哪了' }).waitFor();
+  expect(await dialog(page).getByLabel(NODE, { exact: true }).isChecked(), '原来学过的应该还勾着');
+  await button(dialog(page), '关闭').click();
+  await button(panel(page), '改昵称和年级：小宝').click();
+  await dialog(page).getByLabel('年级').selectOption('1');
+  await button(dialog(page), '存好').click();
+  await dialog(page).getByRole('heading', { name: '小宝学到哪了' }).waitFor();
+  await button(dialog(page), '关闭').click();
+
+  // 设置：关掉自动读题
+  await button(panel(page).getByRole('group', { name: '一、二年级自动读题' }), '关').click();
+  await panel(page).getByText('数据只存在这台设备上').waitFor();
+  await user(page, '大宝').click();
+  expect((await heading(page)) === '大宝，今天没有任务', '大宝不应该有小宝的任务');
+  await user(page, '小宝').click();
+  await page.evaluate(() => (window.spoken = []));
+  await star(page, 'add10').locator('.core').click();
+  await button(panel(page), '做题').click();
+  await dialog(page).locator('.question').waitFor();
+  expect((await spoken(page)).length === 0, '关掉自动读题后不应该读');
+  await button(dialog(page), '关闭').click();
+}
+
+await report('完整流程检查', async (add) => {
+  const app = await appServer('flow');
+  const expect = (ok, what) => ok || add(what);
+  let context;
+  const launch = async (offline) => {
+    context = await chromium.launchPersistentContext(join(app.temp, 'profile'), { viewport, offline });
+    const page = context.pages()[0] ?? (await context.newPage());
+    await prepare(page, add);
+    await page.goto(app.base);
+    return page;
+  };
+  try {
+    let page = await launch(false);
+    await setup(page, expect);
+    await assignByParent(page, expect);
+    await firstQuiz(page, expect);
+    await rootJump(page, expect);
+
+    // 断网、停服务器、关掉浏览器再打开
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await enterParent(page);
+    await button(panel(page), `布置做题：${NODE}`).click();
+    await button(panel(page), `撤回：${NODE}`).waitFor();
+    await user(page, '小宝').click();
+    await context.close();
+    await app.stop();
+    page = await launch(true);
+    await page.locator('.panel h2').waitFor();
+    expect((await heading(page)) === '小宝，还有 1 个任务', `断网重开后数据不对：${await heading(page)}`);
+    await button(panel(page), '开始').click();
+    await answerText(page);
+    await finishQuiz(page);
+    await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
+    await button(dialog(page), '完成').click();
+    expect((await star(page, 'add10').getAttribute('class')).includes('lit'), '断网做题后应该点亮');
+
+    await app.restart();
+    await context.setOffline(false);
+    await secondKid(page, expect);
+  } finally {
+    await context?.close();
+    await app.remove();
+  }
+});

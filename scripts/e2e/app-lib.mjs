@@ -1,0 +1,120 @@
+// 家长流程和做题流程共用的步骤。全部通过界面操作，不往库里塞数据
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { freePort, startServer } from './lib.mjs';
+
+export const PIN = '2580';
+
+/** 起一个用临时目录的本机版服务 */
+export async function appServer(tag) {
+  const temp = mkdtempSync(join(tmpdir(), `kg-${tag}-`));
+  const port = await freePort();
+  const base = `http://localhost:${port}`;
+  const start = () => startServer('npm', ['start', '--silent'], { PORT: String(port), DATA_DIR: join(temp, 'data') }, `${base}/api/health`);
+  let server = await start();
+  return {
+    base,
+    temp,
+    stop: () => server.stop(),
+    restart: async () => (server = await start()),
+    remove: async () => {
+      await server.stop();
+      rmSync(temp, { recursive: true, force: true });
+    },
+  };
+}
+
+/** 页面报错要记下来；能让写记录失败；朗读记到 window.spoken */
+export async function prepare(page, add) {
+  page.setDefaultTimeout(10_000);
+  page.on('pageerror', (error) => add(`页面报错 ${error.message}`));
+  page.on('console', (message) => message.type() === 'error' && add(`控制台报错 ${message.text()}`));
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = put.apply(this, args);
+      if (window.failWrites && this.name === 'records') this.transaction.abort();
+      return request;
+    };
+    window.spoken = [];
+    if ('speechSynthesis' in window) speechSynthesis.speak = (utterance) => window.spoken.push(utterance.text);
+  });
+}
+
+export const failWrites = (page, on) => page.evaluate((value) => (window.failWrites = value), on);
+
+export const dialog = (page) => page.locator('dialog[open]');
+export const panel = (page) => page.getByRole('region', { name: '内容' });
+export const who = (page) => page.getByRole('navigation', { name: '使用者' });
+export const user = (page, name) => who(page).getByRole('button', { name, exact: true });
+export const tab = (page, name) => panel(page).getByRole('tab', { name, exact: true });
+export const viewKid = (page, name) =>
+  panel(page).getByRole('group', { name: '看哪个孩子' }).getByRole('button', { name, exact: true }).click();
+export const button = (scope, name) => scope.getByRole('button', { name, exact: true });
+
+export async function typePin(page, pin) {
+  // 上一组算完才收下一组
+  await dialog(page).getByRole('status', { name: '已输入 0 位' }).waitFor();
+  for (const digit of pin) await button(dialog(page), digit).click();
+}
+
+/** 进家长模式 */
+export async function enterParent(page, pin = PIN) {
+  await user(page, '家长').click();
+  await typePin(page, pin);
+  await panel(page).getByRole('tab', { name: '待办' }).waitFor();
+}
+
+export async function fillKid(page, name, grade) {
+  await dialog(page).getByLabel('昵称（最多 8 个字）').fill(name);
+  await dialog(page).getByLabel('年级').selectOption(String(grade));
+  await button(dialog(page), '下一步：学到哪了').click();
+  await dialog(page).getByRole('heading', { name: `${name}学到哪了` }).waitFor();
+}
+
+export async function saveLearned(page, ticks = []) {
+  for (const title of ticks) await dialog(page).getByLabel(title, { exact: true }).check();
+  await button(dialog(page), '存好').click();
+  await dialog(page).waitFor({ state: 'detached' });
+}
+
+/** 第一次使用：设密码、添加孩子、勾学到哪了 */
+export async function firstRun(page, { name, grade, ticks }) {
+  await button(page, '添加孩子').click();
+  await typePin(page, PIN);
+  await dialog(page).getByRole('heading', { name: '再输一次' }).waitFor();
+  await typePin(page, PIN);
+  await fillKid(page, name, grade);
+  await saveLearned(page, ticks);
+}
+
+/** 从题干算出正确答案（只认两个数的算式） */
+export async function answerText(page) {
+  const prompt = await dialog(page).locator('.question').innerText();
+  const found = /(\d+)\s*([+−×])\s*(\d+)/.exec(prompt);
+  if (!found) throw new Error(`题干不是算式，测试算不出答案：${prompt}`);
+  const [, a, op, b] = found;
+  return String({ '+': Number(a) + Number(b), '−': a - b, '×': a * b }[op]);
+}
+
+/** 答当前这一题。right 为 false 时故意选错，返回正确答案 */
+export async function answer(page, right = true) {
+  const correct = await answerText(page);
+  const options = dialog(page).getByRole('group', { name: '选项' }).getByRole('button');
+  const texts = await options.allInnerTexts();
+  const index = texts.findIndex((text) => (text.trim() === correct) === right);
+  if (index < 0) throw new Error(`选项里找不到要选的：${texts.join('、')}，正确答案 ${correct}`);
+  await options.nth(index).click();
+  return correct;
+}
+
+export const nextButton = (page) => dialog(page).getByRole('button', { name: /^(下一题|看结果)$/ });
+
+/** 答完全部题并看结果；wrong 是要故意答错的题号 */
+export async function finishQuiz(page, wrong = []) {
+  for (let i = 0; i < 3; i++) {
+    await answer(page, !wrong.includes(i));
+    await nextButton(page).click();
+  }
+}
