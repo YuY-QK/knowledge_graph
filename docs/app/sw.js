@@ -1,6 +1,6 @@
 // 离线外壳。构建时由 precache.config.ts 填入版本号和文件清单，生成 dist/sw.js
-const VERSION = "a6cd4772c20abfc0";
-const FILES = ["/knowledge_graph/app/apple-touch-icon.png","/knowledge_graph/app/assets/figures-DBAKpxYb.js","/knowledge_graph/app/assets/index-mCqsnR7p.js","/knowledge_graph/app/assets/index-pAhGFKzD.css","/knowledge_graph/app/assets/pages-BucLJFzW.js","/knowledge_graph/app/icon-192.png","/knowledge_graph/app/icon-512.png","/knowledge_graph/app/icon.svg","/knowledge_graph/app/","/knowledge_graph/app/licenses.txt","/knowledge_graph/app/manifest.webmanifest"];
+const VERSION = "aea32b47b3190362";
+const FILES = ["/knowledge_graph/app/apple-touch-icon.png","/knowledge_graph/app/assets/figures-DBAKpxYb.js","/knowledge_graph/app/assets/index-CE7qmcFr.js","/knowledge_graph/app/assets/index-nGwhdDjM.css","/knowledge_graph/app/assets/pages-BucLJFzW.js","/knowledge_graph/app/icon-192.png","/knowledge_graph/app/icon-512.png","/knowledge_graph/app/icon.svg","/knowledge_graph/app/","/knowledge_graph/app/licenses.txt","/knowledge_graph/app/manifest.webmanifest"];
 // 应用所在的目录，首页按它缓存
 const BASE = "/knowledge_graph/app/";
 // 只清理自己这个前缀的缓存
