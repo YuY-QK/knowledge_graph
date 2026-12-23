@@ -1,0 +1,19 @@
+.quiz .turn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); margin: 0 0 var(--s3); }
+.quiz .turn b { font-size: var(--f4); }
+.quiz .turn span { color: var(--muted); font-size: var(--f1); }
+.placement h3 { margin: var(--s5) 0 var(--s2); font-size: var(--f3); }
+.placement > p { margin: 0 0 var(--s3); }
+.placement .muted { color: var(--muted); }
+.placement .sums { display: grid; gap: var(--s2); margin: 0 0 var(--s3); padding: 0; list-style: none; }
+.placement .sums li { display: flex; align-items: flex-start; gap: var(--s2); }
+.placement .card h4 .btn { justify-content: flex-start; margin-left: calc(-1 * var(--s2)); text-align: left; }
+.placement .card p { font-size: var(--f2); }
+.placement .card .asked { display: block; color: var(--ink); }
+.placement .card .row { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.placement .card .btn.soft { background: var(--paper); }
+.placement details { margin-top: var(--s3); }
+.placement summary { min-height: var(--tap); align-content: center; color: var(--primary); font-weight: 700; cursor: pointer; }
+.placement details p { margin: 0 0 var(--s2); }
+.placement .buttons { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
+.sheet-foot .stack { display: grid; gap: var(--s2); }
+.sheet-foot > p { margin: 0 0 var(--s2); }

@@ -1,4 +1,4 @@
-import { currentTasks, type Family, type Graph, type Kid, type KidView, type Task } from '@kg/core';
+import { bookName, currentTasks, lastPlacement, openPlacement, type Family, type Graph, type Kid, type KidView, type Task } from '@kg/core';
 import { Button, Card, Notice, TaskRow } from '../../ui/index.ts';
 import { cancel } from '../../usecases/family/parent.ts';
 import { isToday } from '../../usecases/family/store.ts';
@@ -37,6 +37,9 @@ function Row({ task, title }: { task: Task; title: string }) {
 export function Todo({ kid, family, graph, view, dispatch }: Props) {
   const titleOf = (id: string) => graph.byId.get(id)!.title;
   const tasks = currentTasks(family, kid.id, isToday).filter((task) => graph.byId.get(task.node)?.hidden === false);
+  const placement = openPlacement(family, kid.id);
+  const placed = lastPlacement(family, kid.id);
+  const toPlacement = () => dispatch({ type: 'openOverlay', overlay: { type: 'placement', kid: kid.id } });
   const all = view.reviewList();
   const review = all.slice(0, MAX_REVIEW);
   const learned = view.visible.some((id) => view.star(id).state !== 'unlearned');
@@ -51,12 +54,24 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
           </Button>
         </Notice>
       )}
+      {!placement && placed?.appliedAt === null && (
+        <Notice tone="good" title={`${kid.name}的摸底做完了`}>
+          <Button onClick={toPlacement}>看结果，更新星星</Button>
+        </Notice>
+      )}
       <Reviews kid={kid.id} family={family} graph={graph} dispatch={dispatch} />
-      <h3>今天布置的任务（{tasks.length}）</h3>
-      {tasks.length === 0 ? (
+      <h3>今天布置的任务（{tasks.length + (placement ? 1 : 0)}）</h3>
+      {tasks.length === 0 && !placement ? (
         <p class="muted">还没有布置。</p>
       ) : (
         <div>
+          {placement && (
+            <TaskRow kind="placement" title={`从${bookName(placement.book)}考起${placement.answers.length > 0 ? `，做了 ${placement.answers.length} 道` : ''}`} done={false}>
+              <Button variant="text" onClick={toPlacement}>
+                查看
+              </Button>
+            </TaskRow>
+          )}
           {tasks.map((task) => (
             <Row key={task.id} task={task} title={titleOf(task.node)} />
           ))}
@@ -65,7 +80,7 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
       <h3>待复习清单</h3>
       {review.length === 0 ? (
         <p class="muted">
-          {learned ? '都亮着，暂时不用复习。' : '还没有学过的知识点。可以到“孩子”里点“学到哪了”，选一下学到哪里；孩子学会了也能自己点亮。'}
+          {learned ? '都亮着，暂时不用复习。' : '还没有学过的知识点。可以到“孩子”里点“学到哪了”，选一下学到哪里，拿不准就点“摸底”；孩子学会了也能自己点亮。'}
         </p>
       ) : (
         <div>

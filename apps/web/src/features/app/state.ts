@@ -1,5 +1,5 @@
 // 界面状态：谁在用、面板显示什么、弹层开着哪个。业务数据不放这里，都从 usecases 读
-import type { Book } from '@kg/core';
+import type { Book, Question } from '@kg/core';
 import type { QuizSet } from '@kg/templates';
 
 export type ParentTab = 'todo' | 'mistakes' | 'content' | 'kids' | 'settings';
@@ -25,6 +25,10 @@ export type Overlay =
   | { type: 'explain'; kid: string; node: string }
   /** 动手看看：打开一个互动页面 */
   | { type: 'lab'; lab: string }
+  /** 家长布置摸底、看结果 */
+  | { type: 'placement'; kid: string }
+  /** 孩子做摸底。first 是打开弹层的那次点按里出好的题 */
+  | { type: 'placementQuiz'; kid: string; placement: string; first: { node: string; question: Question } | null }
   | { type: 'import' }
   /** 不带 node 是新建；book 是先选好的那一册 */
   | { type: 'editNode'; node?: string; book: Book }

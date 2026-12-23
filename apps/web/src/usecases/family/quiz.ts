@@ -11,8 +11,8 @@ export const createQuiz = (node: GraphNode, count: number): QuizSet =>
 export const createSimilar = (node: GraphNode, wrong: Question, asked: readonly Question[]): Question | undefined =>
   similarQuestion({ quizzes: node.quizzes, own: node.questions, templates: node.templates }, wrong, asked, Math.random);
 
-/** {1/2} 写成 1/2，用在错题说明里 */
-const plain = (text: string) => text.replace(/\{([^{}/]*)\/([^{}/]*)\}/g, '$1/$2').replace(/\s*\n\s*/g, '，');
+/** {1/2} 写成 1/2，用在错题和摸底的说明里 */
+export const plain = (text: string) => text.replace(/\{([^{}/]*)\/([^{}/]*)\}/g, '$1/$2').replace(/\s*\n\s*/g, '，');
 
 export function describeWrong(question: Question, chosen: Option): WrongAnswer {
   const answer = question.options.find((option) => option.correct)!;

@@ -1,6 +1,6 @@
 import { bookList, bookOrder, nextBook, nextStar, type Graph, type GraphNode, type Kid, type PassRule } from '@kg/core';
 import { useEffect, useRef } from 'preact/hooks';
-import { Button, starPath } from '../../ui/index.ts';
+import { BigStar, Button } from '../../ui/index.ts';
 import { kidView } from '../../usecases/family/store.ts';
 import { bookName } from '../common/describe.ts';
 import { Roots } from '../kid/Roots.tsx';
@@ -22,24 +22,6 @@ interface Props {
   /** 换一册看 */
   onBook: (book: number) => void;
   onClose: () => void;
-}
-
-const STAR = starPath(80);
-
-function BigStar() {
-  return (
-    <svg class="big-star" viewBox="-130 -112 260 224" aria-hidden="true">
-      <defs>
-        <radialGradient id="big-halo">
-          <stop offset="30%" stop-color="var(--star)" stop-opacity={0.85} />
-          <stop offset="100%" stop-color="var(--star)" stop-opacity={0} />
-        </radialGradient>
-      </defs>
-      <circle class="glow" r={112} />
-      <circle class="wave" r={70} />
-      <path d={STAR} />
-    </svg>
-  );
 }
 
 export function Result({ kid, rule, graph, node, total, right, mistakes, passed, onAgain, onOpen, onBook, onClose }: Props) {

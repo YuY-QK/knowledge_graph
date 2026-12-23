@@ -7,7 +7,7 @@ import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
 import { SaveFailed } from '../common/useSave.tsx';
 import { Result } from './Result.tsx';
-import { autoRead, broken, newQuiz } from './start.ts';
+import { autoRead, broken, newQuiz, showDot } from './start.ts';
 import './quiz.css';
 
 interface Props {
@@ -159,7 +159,6 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
   };
 
   const turn = `${index}/${retry ? 'retry' : ''}`;
-  const texts = current ? [current.prompt, ...current.options.map((option) => option.value)].join(' ') : '';
   const hint = chosen?.hint ?? current?.hint;
   return (
     <Sheet title={`做题 · ${node.title}`} closeOnBackdrop={false} onClose={requestClose}>
@@ -210,8 +209,7 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
           )}
           {current!.visual && <Figure spec={current!.visual} />}
           {current!.fill ? (
-            // 一、二年级没学小数，题里没有小数时不放小数点
-            <FillIn key={turn} pieces={answerPieces(current!)} dot={!young || /\d\.\d/.test(texts)} minus={current!.signed === true} result={chosen && chosen.correct} onFill={fill} />
+            <FillIn key={turn} pieces={answerPieces(current!)} dot={showDot(kid, current!)} minus={current!.signed === true} result={chosen && chosen.correct} onFill={fill} />
           ) : (
             <Choices key={turn} options={current!.options} picked={chosen && current!.options.indexOf(chosen)} onPick={(choice) => answer(current!.options[choice]!)} />
           )}

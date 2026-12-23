@@ -1,3 +1,4 @@
+export { BigStar } from './BigStar.tsx';
 export { Button, type ButtonProps } from './Button.tsx';
 export { Checkbox } from './Checkbox.tsx';
 export { Field, type FieldControl } from './Field.tsx';

@@ -32,6 +32,9 @@ export function Kids({ family, graph, dispatch }: { family: Family; graph: Graph
                 <Button variant="soft" aria-label={`学到哪了：${kid.name}`} onClick={() => open({ type: 'learned', kid: kid.id, guess: false })}>
                   学到哪了
                 </Button>
+                <Button variant="soft" aria-label={`摸底：${kid.name}`} onClick={() => open({ type: 'placement', kid: kid.id })}>
+                  摸底
+                </Button>
                 {family.kids.length > 1 && (
                   <Button variant="soft" aria-label={`删除：${kid.name}`} onClick={() => open({ type: 'erase', kid: kid.id })}>
                     删除

@@ -44,6 +44,7 @@ export function Styleguide() {
       <div class="row">
         <Tag>做题</Tag>
         <Tag tone="explain">讲一讲</Tag>
+        <Tag tone="placement">摸底</Tag>
         <Tag tone="off">未启用</Tag>
         <Mark>2</Mark>
         <Mark tone="explain">讲</Mark>
@@ -102,6 +103,9 @@ export function Styleguide() {
         <Button>开始</Button>
       </TaskRow>
       <TaskRow kind="explain" title="真分数和假分数" done />
+      <TaskRow kind="placement" title="做几道题，看看你会多少" done={false}>
+        <Button>开始</Button>
+      </TaskRow>
 
       <h2>做题选项和进度点</h2>
       <Dots total={4} results={['right', 'fixed', 'wrong']} current={3} />
@@ -112,6 +116,8 @@ export function Styleguide() {
       />
       <Button variant="text" onClick={() => setPicked(null)}>重新选</Button>
       <Choices options={['是真分数，也是最简分数', '是假分数'].map((value, i) => ({ value, correct: i === 0 }))} picked={1} onPick={() => {}} />
+      <p>摸底时不说对错，选了还能改：</p>
+      <Choices options={['12', '14'].map((value, i) => ({ value, correct: i === 0 }))} picked={1} quiet onPick={() => {}} />
 
       <h2>标签页</h2>
       <Tabs label="家长页面" value={tab} onChange={setTab} tabs={[{ value: 'todo', label: '待办' }, { value: 'kids', label: '孩子' }]} />

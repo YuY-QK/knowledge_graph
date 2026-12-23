@@ -1,4 +1,4 @@
-import { ownTemplate, type Family, type Graph } from '@kg/core';
+import { bookOrder, ownTemplate, type Family, type Graph } from '@kg/core';
 import { ImportSheet } from '../content/ImportSheet.tsx';
 import { ManyNodes } from '../content/ManyNodes.tsx';
 import { NodeEditor } from '../content/NodeEditor.tsx';
@@ -13,6 +13,8 @@ import { LabSheet } from '../lab/LabSheet.tsx';
 import { RestoreSheet } from '../parent/Backup.tsx';
 import { ConnectSheet, NoteSheet } from '../parent/Connect.tsx';
 import { EraseSheet } from '../parent/Erase.tsx';
+import { PlacementQuiz } from '../placement/PlacementQuiz.tsx';
+import { PlacementSheet } from '../placement/PlacementSheet.tsx';
 import { Quiz } from '../quiz/Quiz.tsx';
 import { addQuiz } from '../../usecases/content/edit.ts';
 import { findLab } from '../../usecases/content/labs.ts';
@@ -86,11 +88,37 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
           graph={graph}
           guess={overlay.guess}
           onClose={leave}
+          onPlacement={() => dispatch({ type: 'openOverlay', overlay: { type: 'placement', kid: kid.id } })}
           onSaved={() => {
             dispatch({ type: 'viewKid', kid: kid.id });
             leave();
           }}
         />
+      ) : null;
+    }
+    case 'placement': {
+      const kid = kidOf(overlay.kid);
+      return kid ? (
+        <PlacementSheet
+          key={`placement/${kid.id}`}
+          kid={kid}
+          family={family}
+          graph={graph}
+          // 第一次使用时从“学到哪了”过来，还没有人在用
+          onClose={() => (user ? close() : enterKid(kid.id))}
+          onOpen={(node) => {
+            close();
+            dispatch({ type: 'viewKid', kid: kid.id });
+            dispatch({ type: 'openNode', node: node.id, book: bookOrder(node.book) });
+          }}
+        />
+      ) : null;
+    }
+    case 'placementQuiz': {
+      const kid = kidOf(overlay.kid);
+      const placement = family.placements.find((one) => one.id === overlay.placement);
+      return kid && placement ? (
+        <PlacementQuiz key={`placementQuiz/${placement.id}`} kid={kid} graph={graph} placement={placement} first={overlay.first} onClose={close} />
       ) : null;
     }
     case 'lab': {

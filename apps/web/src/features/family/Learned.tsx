@@ -14,10 +14,12 @@ interface Props {
   /** 新添加或刚改过年级：没有记录的知识点，比他年级低的先勾上 */
   guess: boolean;
   onSaved: () => void;
+  /** 拿不准，改成让孩子做题摸底 */
+  onPlacement: () => void;
   onClose: () => void;
 }
 
-export function Learned({ kid, family, graph, guess, onSaved, onClose }: Props) {
+export function Learned({ kid, family, graph, guess, onSaved, onPlacement, onClose }: Props) {
   const events = family.events.filter((event) => event.kid === kid.id);
   const progress = foldProgress(events);
   // 更低年级的也都列出来，不然那几册看着像没学完
@@ -73,6 +75,12 @@ export function Learned({ kid, family, graph, guess, onSaved, onClose }: Props) 
         )}
       </Field>
       <p class="pin-hint">也可以一个个勾。不勾也没关系：孩子学会了，可以自己点亮。</p>
+      <p class="pin-hint">
+        拿不准？
+        <Button variant="soft" onClick={onPlacement}>
+          先不勾，让孩子做题摸底
+        </Button>
+      </p>
       {[...books].map(([order, list]) => {
         const ids = list.map((node) => node.id);
         const name = bookName(list[0]!.book);

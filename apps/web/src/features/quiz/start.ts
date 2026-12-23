@@ -1,4 +1,4 @@
-import type { Family, GraphNode, Kid } from '@kg/core';
+import type { Family, GraphNode, Kid, Question } from '@kg/core';
 import type { QuizSet } from '@kg/templates';
 import { createQuiz } from '../../usecases/family/quiz.ts';
 import { speak } from '../../usecases/speech.ts';
@@ -9,6 +9,10 @@ import { settings } from '../common/settings.ts';
 export const broken = (set: QuizSet): boolean => set.problems.length > 0 || set.questions.length === 0;
 
 export const autoRead = (kid: Kid): boolean => kid.grade <= 2 && settings().autoRead;
+
+/** 数字键盘要不要小数点：一、二年级没学小数，题里没有小数时不放 */
+export const showDot = (kid: Kid, question: Question): boolean =>
+  kid.grade > 2 || /\d\.\d/.test([question.prompt, ...question.options.map((option) => option.value)].join(' '));
 
 export const newQuiz = (kid: Kid, family: Family, node: GraphNode): QuizSet => {
   const set = createQuiz(node, family.rules.quizCount);

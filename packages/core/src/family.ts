@@ -58,6 +58,34 @@ export interface Explanation {
   review: { result: ExplainResult; checks: PointCheck[]; at: number } | null;
 }
 
+/** 摸底时答的一道题。题目和答案的原文一起存，以后改了内容，结果仍看得懂 */
+export interface PlacementAnswer {
+  node: string;
+  prompt: string;
+  /** 选了或填了什么；说“不会”时是空的 */
+  given: string;
+  answer: string;
+  result: 'right' | 'wrong' | 'skip';
+  /** 自己填的，不会是猜对的 */
+  sure: boolean;
+  /** 这个知识点没有别的题可换了 */
+  final: boolean;
+}
+
+/** 一次摸底：从 book 这一册考起，往前找没学牢的 */
+export interface Placement {
+  id: string;
+  kid: string;
+  book: Book;
+  at: number;
+  /** 一共最多几道题 */
+  limit: number;
+  answers: PlacementAnswer[];
+  doneAt: number | null;
+  /** 家长看过结果、更新了星星的时间 */
+  appliedAt: number | null;
+}
+
 /** similar 容易弄混；uses 用得上；other 有别的关系 */
 export type LinkKind = 'similar' | 'uses' | 'other';
 
@@ -99,6 +127,7 @@ export interface Family {
   tasks: Task[];
   mistakes: Mistake[];
   explanations: Explanation[];
+  placements: Placement[];
   /** 家长对知识点的改动 */
   patches: NodePatch[];
   questions: QuestionDoc[];
@@ -189,6 +218,12 @@ function readTemplateBody(fields: Fields): TemplateBody {
       };
 }
 
+const readAnswer = (item: Json): PlacementAnswer | undefined => {
+  if (!record(item) || !['node', 'prompt', 'given', 'answer'].every((key) => typeof item[key] === 'string')) return undefined;
+  if (!['right', 'wrong', 'skip'].includes(item['result'] as string)) return undefined;
+  return { ...(item as unknown as PlacementAnswer), sure: item['sure'] === true, final: item['final'] === true };
+};
+
 /** 每个字段都可以没有；null 表示又改回了预置的 */
 function readPatch(id: string, f: Fields): NodePatch {
   const fields: NodePatch['fields'] = {};
@@ -223,7 +258,7 @@ function readChecks({ checks }: Fields): PointCheck[] {
 /** 把记录整理成全家数据。孩子已经不在的记录不算 */
 export function readFamily(records: Iterable<LocalRecord>): Family {
   const family: Family = {
-    kids: [], events: [], tasks: [], mistakes: [], explanations: [], patches: [], questions: [], templates: [], links: [], notes: [],
+    kids: [], events: [], tasks: [], mistakes: [], explanations: [], placements: [], patches: [], questions: [], templates: [], links: [], notes: [],
     rules: { ...DEFAULT_RULES }, lock: null, unreadable: 0,
   };
   const live = [...records].filter((record) => !record.deleted);
@@ -265,6 +300,13 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
       review: result === null ? null : { result, checks: readChecks(f), at: num(f, 'reviewedAt') },
     });
   });
+  read('placement', (id, kid, f) => {
+    if (!known.has(kid)) return;
+    family.placements.push({
+      id, kid, book: { grade: num(f, 'grade'), term: num(f, 'term') === 1 ? 1 : 2 }, at: num(f, 'at'), limit: num(f, 'limit'),
+      answers: list(f, 'answers', readAnswer), doneAt: optional(f, 'doneAt', num), appliedAt: optional(f, 'appliedAt', num),
+    });
+  });
   read('node', (id, _, f) => family.patches.push(readPatch(id, f)));
   read('question', (id, _, f) => {
     const hint = optional(f, 'hint', text);
@@ -289,7 +331,7 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
   });
   read('lock', (_, __, f) => (family.lock = { salt: text(f, 'salt'), hash: text(f, 'hash') }));
   const byTime = (a: { at: number; id: string }, b: { at: number; id: string }) => a.at - b.at || (a.id < b.id ? -1 : 1);
-  for (const list of [family.tasks, family.mistakes, family.explanations, family.notes]) list.sort(byTime);
+  for (const list of [family.tasks, family.mistakes, family.explanations, family.placements, family.notes]) list.sort(byTime);
   return family;
 }
 

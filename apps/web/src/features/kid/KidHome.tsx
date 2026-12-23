@@ -1,5 +1,5 @@
 import {
-  bookOrder, currentTasks, nextBook, nextStar, recentReviews, scopeGrade, type BookProgress, type Explanation, type Family, type Graph, type GraphNode, type Kid, type KidView,
+  bookOrder, currentTasks, nextBook, nextStar, openPlacement, recentReviews, scopeGrade, type BookProgress, type Explanation, type Family, type Graph, type GraphNode, type Kid, type KidView,
 } from '@kg/core';
 import { useEffect } from 'preact/hooks';
 import { Button, Icon, Mark, Notice, STATE_LABEL, StateIcon, TaskRow, type StateName } from '../../ui/index.ts';
@@ -10,6 +10,7 @@ import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
 import { bookName, gradeName, waitingLabel } from '../common/describe.ts';
 import { startExplain } from '../explain/start.ts';
+import { startPlacementQuiz } from '../placement/start.ts';
 import { startQuiz } from '../quiz/start.ts';
 import './kid.css';
 
@@ -49,8 +50,9 @@ function mostFaded(graph: Graph, view: KidView): GraphNode | undefined {
 
 export function KidHome({ kid, family, graph, view, books, book, dispatch }: Props) {
   const tasks = currentTasks(family, kid.id, isToday).filter((task) => graph.byId.get(task.node)?.hidden === false);
-  const left = tasks.filter((task) => task.doneAt === null).length;
-  const headline = tasks.length === 0 ? (book.finished ? '真棒' : '来点亮星星吧') : left > 0 ? `还有 ${left} 个任务` : '今天的任务都做完啦';
+  const placement = openPlacement(family, kid.id);
+  const left = tasks.filter((task) => task.doneAt === null).length + (placement ? 1 : 0);
+  const headline = tasks.length === 0 && !placement ? (book.finished ? '真棒' : '来点亮星星吧') : left > 0 ? `还有 ${left} 个任务` : '今天的任务都做完啦';
   const faded = mostFaded(graph, view);
   const next = nextStar(book, view);
   const later = book.finished ? nextBook(books, book) : undefined;
@@ -68,6 +70,7 @@ export function KidHome({ kid, family, graph, view, books, book, dispatch }: Pro
     const list = tasks
       .filter((task) => task.doneAt === null)
       .map((task) => `${task.kind === 'quiz' ? '做题' : '讲一讲'}，${graph.byId.get(task.node)!.title}。`);
+    if (placement) list.unshift('摸底，做几道题，看看你会多少。');
     list.push(...reviews.map((one) => reviewText(one, titleOf(one.node))));
     if (left === 0 && faded) list.push(`${faded.title}变暗了，来复习一下。`);
     if (left === 0 && next) list.push(`下一颗星是${next.title}。`);
@@ -104,8 +107,13 @@ export function KidHome({ kid, family, graph, view, books, book, dispatch }: Pro
           听一听
         </Button>
       )}
-      {tasks.length > 0 && (
+      {(tasks.length > 0 || placement) && (
         <div>
+          {placement && (
+            <TaskRow kind="placement" title="做几道题，看看你会多少" done={false}>
+              <Button onClick={() => startPlacementQuiz(dispatch, kid, graph, placement)}>{placement.answers.length > 0 ? '接着做' : '开始'}</Button>
+            </TaskRow>
+          )}
           {tasks.map((task) => (
             <TaskRow key={task.id} kind={task.kind} title={graph.byId.get(task.node)!.title} done={task.doneAt !== null}>
               <Button
