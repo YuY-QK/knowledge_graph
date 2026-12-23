@@ -1,7 +1,7 @@
-import type { GraphNode, TemplateDoc } from '@kg/core';
-import { findTemplate, isVaried, ownProblem } from '@kg/templates';
+import type { GivenQuestion, GraphNode, TemplateDoc } from '@kg/core';
+import { findTemplate, generateQuestions, isVaried, ownProblem } from '@kg/templates';
 import { useMemo, useRef, useState } from 'preact/hooks';
-import { Button, Card, ConfirmButton, Notice, RichText, Sheet } from '../../ui/index.ts';
+import { Button, Card, ConfirmButton, Figure, Notice, RichText, Sheet } from '../../ui/index.ts';
 import { dropQuestion, storeQuizzes, useGivenQuestion } from '../../usecases/content/edit.ts';
 import { createQuiz } from '../../usecases/family/quiz.ts';
 import { Drawing } from '../common/Drawing.tsx';
@@ -126,26 +126,15 @@ function List({ node, go }: { node: GraphNode; go: (view: View) => void }) {
         <details>
           <summary>自带的题（{node.given.length}）</summary>
           <p>不能改，不想要的可以不用。</p>
-          {given.map((question) => {
-            const used = !node.dropped?.includes(question.id);
-            return (
-              <Card key={question.id} title={<RichText text={question.prompt} />}>
-                {question.figure && <Drawing id={question.figure} />}
-                <p>
-                  答案：
-                  <RichText text={question.answer} />
-                </p>
-                <Button
-                  variant="soft"
-                  aria-label={`${used ? '不用这道' : '放回来'}：${question.prompt}`}
-                  disabled={save.busy}
-                  onClick={() => void save.run(() => useGivenQuestion(node.id, question.id, !used))}
-                >
-                  {used ? '不用这道' : '放回来'}
-                </Button>
-              </Card>
-            );
-          })}
+          {given.map((question) => (
+            <Given
+              key={question.id}
+              question={question}
+              used={!node.dropped?.includes(question.id)}
+              busy={save.busy}
+              onUse={(use) => void save.run(() => useGivenQuestion(node.id, question.id, use))}
+            />
+          ))}
         </details>
       )}
       {save.error}
@@ -160,5 +149,29 @@ function List({ node, go }: { node: GraphNode; go: (view: View) => void }) {
       {set.problems.length > 0 && <Notice tone="bad">{set.problems.join('；')}</Notice>}
       {set.questions.length > 0 ? <Samples questions={set.questions} /> : <p class="muted">还没有题。有了题，孩子才能做题点亮它。</p>}
     </div>
+  );
+}
+
+/** 一道自带的题。每次换数的，给家长看其中一道 */
+function Given({ question, used, busy, onUse }: { question: GivenQuestion; used: boolean; busy: boolean; onUse: (use: boolean) => void }) {
+  const changing = isVaried(question);
+  const { prompt, answer, visual } = useMemo(() => {
+    const [one] = changing ? generateQuestions({ quizzes: [], own: [question], count: 1, random: () => 0.5 }).questions : [];
+    return one ? { ...one, answer: one.options.find(({ correct }) => correct)!.value } : { ...question, visual: undefined };
+  }, [question]);
+  const action = used ? '不用这道' : '放回来';
+  return (
+    <Card title={<RichText text={prompt} />}>
+      {visual && <Figure spec={visual} />}
+      {question.figure && <Drawing id={question.figure} />}
+      <p>
+        答案：
+        <RichText text={answer} />
+        {changing && '　每次换数'}
+      </p>
+      <Button variant="soft" aria-label={`${action}：${prompt}`} disabled={busy} onClick={() => onUse(!used)}>
+        {action}
+      </Button>
+    </Card>
   );
 }

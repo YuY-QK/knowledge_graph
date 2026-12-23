@@ -71,9 +71,31 @@ export interface OwnQuestion {
   figures?: string[];
 }
 
+/** 数会变的自带的题，比自己写的多几项：题里的图、分情况的答案、得数写成最简分数 */
+export interface VariedQuestion extends OwnQuestion {
+  visual?: VisualSpec;
+  cases?: AnswerCase[];
+  lowest?: boolean;
+  /** 原题留着，这一道另外加 */
+  extra?: boolean;
+}
+
 /** 一道自带的题 */
-export interface GivenQuestion extends OwnQuestion {
+export interface GivenQuestion extends Omit<VariedQuestion, 'extra'> {
   id: string;
+  /** 换成会变的数以前，原来的写法 */
+  was?: { prompt: string; answer: string };
+}
+
+/** 自带的题里能换数的，换成每次都变的写法；编号不变，另外加的编号后面带 v */
+export function withVaried(questions: readonly GivenQuestion[], varied: Readonly<Record<string, VariedQuestion>>): GivenQuestion[] {
+  return questions.flatMap((question): GivenQuestion[] => {
+    const found = varied[question.id];
+    if (!found) return [question];
+    const { extra, ...rest } = found;
+    const { id, prompt, answer } = question;
+    return extra ? [question, { ...rest, id: `${id}v` }] : [{ ...rest, id, was: { prompt, answer } }];
+  });
 }
 
 /** 存着的一道自己出的题 */

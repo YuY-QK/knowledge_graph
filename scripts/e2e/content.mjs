@@ -34,6 +34,13 @@ async function run(page, app, expect) {
   const before = await titles(page);
   expect(before.length === 297, `内容页应该列出 297 个预置知识点，实际 ${before.length}`);
 
+  // 自带的题：每次换数的给一道样子，不把 [a] 这样的写法露出来
+  await button(row('连加和连减'), '题目：连加和连减').click();
+  await dialog(page).getByText('自带的题（3）').click();
+  const given = await dialog(page).locator('details').innerText();
+  expect(given.includes('每次换数') && !/[[\]]/.test(given), `自带的题应该显示换好数的样子：${given.slice(0, 200)}`);
+  await button(dialog(page), '关闭').click();
+
   // 下载模板，直接导回来：例子不会被当成内容
   await excel(page).click();
   await button(panel(page), '导入表格').click();

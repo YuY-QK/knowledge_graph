@@ -59,9 +59,9 @@ export {
 } from './family.ts';
 export { labelWidth, layoutStarMap, type Point, type StarMapLayout } from './layout.ts';
 export {
-  ownTemplate,
+  ownTemplate, withVaried,
   type AnswerCase, type Book, type GivenQuestion, type MistakeMeaning, type NodeDoc, type NodePatch, type OwnQuestion, type QuestionDoc, type QuizSpec,
-  type TemplateBody, type TemplateDoc, type TemplateInput, type TemplateNumber, type VisualSpec,
+  type TemplateBody, type TemplateDoc, type TemplateInput, type TemplateNumber, type VariedQuestion, type VisualSpec,
 } from './content.ts';
 export { ancestors, bookOrder, buildGraph, requireProblem, settle, type Graph, type GraphIssue, type GraphNode } from './graph.ts';
 export {

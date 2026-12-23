@@ -97,6 +97,18 @@ describe('自己出的题', () => {
     [{ prompt: '题', answer: '1', wrong: ['2', '2 '] }, '重复'],
   ])('%j 说明哪里不对', (item, message) => expect(ownProblem(item)).toContain(message));
 
+  it('自带的变数题：题里的图、分情况的答案、最简分数都用得上', () => {
+    const clock = { prompt: '几时？', answer: '[h] 时', wrong: [], vars: 'h=1~12', visual: { type: 'clock', hour: 'h', minute: 0 } };
+    const compare = { prompt: '[a] 和 [b]', answer: '前面大', wrong: ['一样大'], cases: [{ when: 'a<b', answer: '后面大' }], vars: 'a=1~9；b=1~9；a!=b' };
+    const half = { prompt: '[a] 里取 1 份', answer: '[1/a]', wrong: [], vars: 'a=3~3', lowest: true };
+    for (const question of ask({ quizzes: [], own: [clock, compare, half], count: 6 })) {
+      const right = question.options.find(({ correct }) => correct)!.value;
+      const [a, b] = question.prompt.split(' 和 ').map(Number);
+      if (question.visual) expect(right).toBe(`${question.visual.hour} 时`);
+      else expect(right).toBe(b === undefined || Number.isNaN(b) ? '{1/3}' : a! > b ? '前面大' : '后面大');
+    }
+  });
+
   it('题干要求最简分数时，没约分的写法可以作错误答案', () => {
     expect(ownProblem({ prompt: '化成最简分数', answer: '{1/2}', wrong: ['{2/4}'] })).toBeNull();
   });

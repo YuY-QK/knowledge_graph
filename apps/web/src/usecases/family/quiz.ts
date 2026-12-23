@@ -9,7 +9,7 @@ export const quizSources = (node: GraphNode): QuizSources => ({ quizzes: node.qu
 
 /** 一次做几道：题目固定、又不够数的，有几道做几道 */
 export const quizSize = (node: GraphNode, count: number): number =>
-  node.quizzes.length > 0 || node.questions.some(isVaried) ? count : Math.min(count, node.questions.length + node.given.length);
+  node.quizzes.length > 0 || [...node.questions, ...node.given].some(isVaried) ? count : Math.min(count, node.questions.length + node.given.length);
 
 export const createQuiz = (node: GraphNode, count: number): QuizSet =>
   generateQuestions({ ...quizSources(node), count, random: Math.random });

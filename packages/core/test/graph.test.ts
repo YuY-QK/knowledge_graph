@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ancestors, buildGraph, readFamily, requireProblem, settle, type NodeDoc } from '../src/index.ts';
+import { ancestors, buildGraph, readFamily, requireProblem, settle, withVaried, type NodeDoc } from '../src/index.ts';
 
 const node = (id: string, requires: string[] = [], grade = 1): NodeDoc => ({
   id, title: id, book: { grade, term: 1 }, requires, summary: '原文', example: '', keyPoints: [], quizzes: [],
@@ -88,6 +88,14 @@ describe('以前自己加的，就是自带的那个知识点', () => {
     const own = { id: 'q', node: 'one', prompt: '1 + 2 = ？', answer: '3', wrong: [], order: 0 };
     expect(buildGraph(preset, [], [own]).byId.get('one')!.given.map(({ id }) => id)).toEqual(['q1']);
     expect(buildGraph(preset, [{ id: 'one', fields: { dropped: ['q1'] } }]).byId.get('one')!.given.map(({ id }) => id)).toEqual(['q2']);
+  });
+  it('自带的题能换数的换成变数的写法：编号不变；要留着原题的另外加一道', () => {
+    const list = [{ id: 'q1', prompt: '1 + 2 = ？', answer: '3', wrong: [], fill: true }, { id: 'q2', prompt: '图里有几个？', answer: '4', wrong: [], figure: 'f' }, { id: 'q3', prompt: '哪个是圆？', answer: '球', wrong: [] }];
+    const changing = { answer: '[a]', wrong: [], vars: 'a=1~9' };
+    expect(withVaried(list, { q1: { ...changing, prompt: '1 + [a-1] = ？' }, q2: { ...changing, prompt: '一排 [a] 个', extra: true } })).toEqual([
+      { ...changing, id: 'q1', prompt: '1 + [a-1] = ？', was: { prompt: '1 + 2 = ？', answer: '3' } },
+      list[1], { ...changing, id: 'q2v', prompt: '一排 [a] 个' }, list[2],
+    ]);
   });
   it('自带的知识点后来去掉了，对它的改动不会变成一个没名字的知识点', () => {
     expect(buildGraph(preset, [{ id: 'gone', fields: { summary: '改过' } }]).nodes).toHaveLength(2);

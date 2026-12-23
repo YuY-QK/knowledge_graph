@@ -2,11 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
-import { checkContent, checkLabs, seeded } from './check-content.mjs';
+import { checkContent, checkLabs } from './check-content.mjs';
+import { seeded } from './seeded.mjs';
+import { answerFor, applyMarks, fitsOriginal } from './vary-check.mjs';
+import { deriveFormulas } from './vary-question.mjs';
 import { verifyQuestion } from './verify-question.mjs';
 
 const content = (name) => JSON.parse(readFileSync(new URL(`../packages/content/${name}.json`, import.meta.url), 'utf8'));
-const [nodes, questions, figures] = ['nodes', 'questions', 'figures'].map(content);
+const [nodes, questions, figures, varied] = ['nodes', 'questions', 'figures', 'varied'].map(content);
 
 /** 一项参数的边界值 */
 function edges(spec) {
@@ -118,12 +121,14 @@ it('整数计算里和进位、配图有关的组合', () => {
 
 describe('内容检查和独立验算', () => {
   const changed = (id, change) => {
-    const [copy, own, drawn] = structuredClone([nodes, questions, figures]);
-    change(copy.find((n) => n.id === id), own, drawn);
-    return checkContent(copy, own, drawn).join('\n');
+    const [copy, own, drawn, made] = structuredClone([nodes, questions, figures, varied]);
+    change(copy.find((n) => n.id === id), own, drawn, made);
+    // 换数的题逐道验算很慢，只看这次改过的
+    const touched = Object.fromEntries(Object.entries(made).filter(([key, one]) => JSON.stringify(one) !== JSON.stringify(varied[key])));
+    return checkContent(copy, own, drawn, touched).join('\n');
   };
 
-  it('自带的内容没有问题', () => expect(checkContent(nodes, questions, figures)).toEqual([]));
+  it('自带的内容没有问题', () => expect(checkContent(nodes, questions, figures, varied)).toEqual([]), 30_000);
 
   it('操作台的目录：重名、没填全、少了文件、页面里没有都查得出', () => {
     const lab = (id, title, part = 'lab') => ({ id, title, book: { grade: 1, term: 1 }, parts: [{ id: part, title: `${title}的操作台` }] });
@@ -154,6 +159,10 @@ describe('内容检查和独立验算', () => {
     ['add9', (n, own, drawn) => (drawn.more = '<svg viewBox="0 0 1 1"></svg>'), '没有用到'],
     ['add9', (n, own, drawn) => (drawn[Object.keys(drawn)[0]] = '<svg viewBox="0 0 1 1"><script>1</script></svg>'), '图 '],
     ['lcm', (n) => (n.quizzes[0].mistakes['gave-gcd'].confusedWith = 'nothing'), '不存在或是自己'],
+    ['p012', (n, own, drawn, made) => (made.gone = made['p012-1']), '找不到原题'],
+    ['p012', (n, own, drawn, made) => (made['p012-1'].hint = '[a] − [b] = [a+b]。'), '解析里的算式不对'],
+    ['p012', (n, own, drawn, made) => (made['p012-1'].vars = 'a=5~6；b=1；c=1'), '只变得出 2 道'],
+    ['p012', (n, own, drawn, made) => (made['p012-1'].vars = 'a=1~2；b=3~4；c=5'), '一道题也出不了'],
   ])('%s 改坏以后能查出来', (id, change, message) => expect(changed(id, change)).toContain(message));
 
   const question = (prompt, values, right) => ({ prompt, options: values.map((value) => ({ value, correct: value === right })) });
@@ -177,5 +186,31 @@ describe('内容检查和独立验算', () => {
 
   it('要求最简分数时，没约分的写法可以作错误选项', () => {
     expect(verifyQuestion(question('{1/6} + {2/6} = （ ）\n结果写成最简分数', ['{3/6}', '{1/2}', '{5/6}', '{1/6}'], '{1/2}'))).toBeNull();
+  });
+});
+
+describe('固定的题变成换数的题', () => {
+  const own = (prompt, answer, hint) => ({ id: 'x', prompt, answer, wrong: [], hint });
+
+  it('照解析里的算式推出答案；推不出来、不用换的都说清楚', () => {
+    const made = deriveFormulas(own('9 个苹果，吃了 2 个，又买来 5 个。现在有几个？', '12', '9 − 2 = 7，7 + 5 = 12。'));
+    expect(made).toMatchObject({ prompt: '[a] 个苹果，吃了 [b] 个，又买来 [c] 个。现在有几个？', answer: '[(a-b)+c]', hint: '[a] − [b] = [a-b]，[a-b] + [c] = [(a-b)+c]。' });
+    expect(deriveFormulas(own('6 个苹果和 3 个梨，哪一样贵？', '20', '不好说。')).problem).toBeTruthy();
+    expect(deriveFormulas(own('下面哪个是圆？', '球', '')).same).toBe(true);
+  });
+
+  it('照顺序写明每个数怎么算；个数对不上就说', () => {
+    const question = own('把 {3/4} 升平均倒进 2 个杯子。每杯多少升？', '{3/8}', '{3/4} ÷ 2 = {3/8}。');
+    expect(applyMarks(question, 'a:b c | a/(b*c) | a:b c a:b*c')).toEqual({ prompt: '把 {[a]/[b]} 升平均倒进 [c] 个杯子。每杯多少升？', answer: '[a/(b*c)]', hint: '{[a]/[b]} ÷ [c] = {[a]/[b*c]}。' });
+    expect(applyMarks(question, 'a | a | a').problem).toMatch('prompt 里有 2 个');
+  });
+
+  it('代回原来的数认得出；换了数以后算得出答案', () => {
+    const made = { ...varied['p012-1'] };
+    const original = questions.p012.find(({ id }) => id === 'p012-1');
+    expect(fitsOriginal(original, made)).toBe(true);
+    expect(fitsOriginal({ ...original, answer: '100' }, made)).toBe(false);
+    expect(answerFor({ ...made, prompt: '[a] 减 [b] 再减 [c]' }, '9 减 1 再减 6')).toBe('2');
+    expect(answerFor(made, '别的题')).toBeUndefined();
   });
 });

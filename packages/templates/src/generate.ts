@@ -1,18 +1,18 @@
-import type { OwnQuestion, Question, QuizSpec, Random, TemplateDoc } from '@kg/core';
+import type { Question, QuizSpec, Random, TemplateDoc } from '@kg/core';
 import { findTemplate } from './custom.ts';
 import { validate } from './draw.ts';
 import { asFill } from './fill.ts';
 import { valueKey } from './fraction.ts';
 import { isVaried, ownQuestion, writingProblem } from './own.ts';
 import { shuffle } from './random.ts';
-import { prepareVaried } from './varied.ts';
+import { prepareVaried, type VariedInput } from './varied.ts';
 
 /** 一个知识点能用的题 */
 export interface QuizSources {
   /** 模板出的题：自带的或自己做的 */
   quizzes: readonly QuizSpec[];
-  /** 自己出的题，固定的和变数的都在里面 */
-  own?: readonly OwnQuestion[];
+  /** 自己出的题和自带的题，固定的和变数的都在里面 */
+  own?: readonly VariedInput[];
   /** quizzes 里用到的、家长自己做的模板 */
   templates?: readonly TemplateDoc[];
 }

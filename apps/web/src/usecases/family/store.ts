@@ -1,9 +1,10 @@
 import {
-  buildGraph, createKidView, foldProgress, readFamily, settle,
-  type ActionContext, type Change, type Family, type Graph, type GivenQuestion, type Kid, type KidView, type LocalRecord, type NodeDoc,
+  buildGraph, createKidView, foldProgress, readFamily, settle, withVaried,
+  type ActionContext, type Change, type Family, type Graph, type GivenQuestion, type Kid, type KidView, type LocalRecord, type NodeDoc, type VariedQuestion,
 } from '@kg/core';
 import nodes from '@kg/content/nodes.json';
 import questions from '@kg/content/questions.json';
+import varied from '@kg/content/varied.json';
 import { getMeta, loadRecords, onOtherWindowChange, putRecords, setMeta, writeChanges } from '../../data/family/db.ts';
 
 export type FamilyState =
@@ -16,8 +17,10 @@ let state: FamilyState = { status: 'loading' };
 let records = new Map<string, LocalRecord>();
 let device = '';
 const listeners = new Set<() => void>();
-/** 自带的知识点，练习题放在里面 */
-export const PRESET = (nodes as NodeDoc[]).map((node): NodeDoc => ({ ...node, given: (questions as Record<string, GivenQuestion[]>)[node.id] ?? [] }));
+/** 自带的知识点，练习题放在里面，能换数的每次换数 */
+export const PRESET = (nodes as NodeDoc[]).map((node): NodeDoc => ({
+  ...node, given: withVaried((questions as Record<string, GivenQuestion[]>)[node.id] ?? [], varied as Record<string, VariedQuestion>),
+}));
 let graph = buildGraph(PRESET, []);
 
 const keyOf = ({ type, id }: { type: string; id: string }) => `${type}/${id}`;

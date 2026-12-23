@@ -11,7 +11,10 @@ import { BadWorkbook, readWorkbook, writeWorkbook, type Sheet } from '../src/use
 const doc = (id: string, title: string, requires: string[] = [], book: NodeDoc['book'] = { grade: 1, term: 1 }): NodeDoc => ({
   id, title, book, requires, summary: '原文', example: '例', keyPoints: ['一'], quizzes: [],
 });
-const preset = [doc('add9', '9加几'), doc('add5', '5、4、3、2加几', ['add9']), doc('tens', '两位数加一位数', ['add9'], { grade: 1, term: 2 })];
+const preset = [doc('add9', '9加几'), doc('add5', '5、4、3、2加几', ['add9']), {
+  ...doc('tens', '两位数加一位数', ['add9'], { grade: 1, term: 2 }),
+  given: [{ id: 'g', prompt: '[a] + 3 = ？', answer: '[a+3]', wrong: [], vars: 'a=11~16', was: { prompt: '12 + 3 = ？', answer: '15' } }],
+}];
 
 /** 一台设备：导入以后写进记录，再读出来 */
 function device() {
@@ -99,6 +102,11 @@ describe('导入', () => {
     const node = d.read().graph.nodes.find(({ title }) => title === '乘法的意义')!;
     expect(node).toMatchObject({ summary: '新的说明', example: '3 + 3 = 2 × 3', requires: ['add9', 'add5'], book: { grade: 2, term: 1 } });
     expect(node.questions[0]!.answer).toBe('5×3');
+  });
+
+  it('自带的题里有的不再加，换成每次换数的也认得出原来的写法', () => {
+    const plan = device().plan([questions(['两位数加一位数', '12 + 3 = ？', '15'], ['', '[a] + 3 = ？', '[a+3]', '', '', '', '', 'a=11~16'], ['', '12 + 4 = ？', '16'])]);
+    expect(plan).toMatchObject({ questions: { added: 1, same: 2 }, errors: [] });
   });
 
   it('撤销以后和导入前一样，之后还能再导入', () => {

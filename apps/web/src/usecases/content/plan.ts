@@ -241,8 +241,8 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
     const fields = (question: OwnQuestion): Record<string, Json> => ({
       prompt: question.prompt, answer: question.answer, wrong: question.wrong, hint: question.hint ?? null, vars: question.vars ?? null, fill: question.fill ? true : null,
     });
-    // 自带的题里已经有了的，不用再加
-    const has = graph.byId.get(node)?.given.some(({ prompt, answer }) => prompt === own.prompt && answer === own.answer) || graph.byId.get(node)?.example.startsWith(`${own.prompt}\n答案：${own.answer}`);
+    // 自带的题里已经有了的，不用再加；换成每次换数的，按原来的写法比
+    const has = graph.byId.get(node)?.given.some(({ prompt, answer, was }) => [{ prompt, answer }, was].some((one) => one?.prompt === own.prompt && one.answer === own.answer)) || graph.byId.get(node)?.example.startsWith(`${own.prompt}\n答案：${own.answer}`);
     if (!before && has) {
       plan.questions.same += 1;
       continue;

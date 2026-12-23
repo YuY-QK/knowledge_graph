@@ -2,6 +2,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { answerFor } from '../vary-check.mjs';
 import { freePort, startServer } from './lib.mjs';
 
 export const PIN = '2580';
@@ -110,17 +111,19 @@ export async function firstRun(page, { name, grade, ticks }) {
 }
 
 const squeeze = (text) => text.replace(/\s+/g, '');
-const GIVEN = new Map(
-  Object.values(JSON.parse(readFileSync(new URL('../../packages/content/questions.json', import.meta.url), 'utf8')))
-    .flat()
-    .map(({ prompt, answer }) => [squeeze(prompt), answer]),
-);
+const content = (name) => JSON.parse(readFileSync(new URL(`../../packages/content/${name}.json`, import.meta.url), 'utf8'));
+const GIVEN = new Map(Object.values(content('questions')).flat().map(({ prompt, answer }) => [squeeze(prompt), answer]));
+const VARIED = Object.values(content('varied')).filter(({ cases }) => !cases).map((made) => ({ ...made, prompt: squeeze(made.prompt) }));
 
-/** 正确答案：自带的题查得到，模板出的从题干算（只认两个数的算式） */
+/** 正确答案：自带的题查得到，换了数的照它的写法算，模板出的从题干算（只认两个数的算式） */
 export async function answerText(page) {
   const prompt = await dialog(page).locator('.question').innerText();
   const given = GIVEN.get(squeeze(prompt));
   if (given !== undefined) return given;
+  for (const made of VARIED) {
+    const right = answerFor(made, squeeze(prompt));
+    if (right !== undefined) return right;
+  }
   const found = /(\d+)\s*([+−×])\s*(\d+)/.exec(prompt);
   if (!found) throw new Error(`题干不是算式，测试算不出答案：${prompt}`);
   const [, a, op, b] = found;

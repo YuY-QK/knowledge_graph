@@ -1,28 +1,19 @@
 // 检查自带的知识点：填写完整、前置合理、都有题，写好的题和图没有问题，题型和插图参数正确，
-// 并且每个题型随机出 200 道，用独立的算法验算答案。
+// 并且每个题型随机出 200 道，用独立的算法验算答案；换数的题也随机出很多道，解析里的算式另外算一遍。
 // 直接引用 TypeScript 源码，Node 22 要带 --experimental-strip-types 运行。
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { ancestors, buildGraph } from '../packages/core/src/index.ts';
+import { ancestors, buildGraph, withVaried } from '../packages/core/src/index.ts';
 import { ownProblem, quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
 import { figureProblem } from './clean-figure.mjs';
+import { seeded } from './seeded.mjs';
+import { variedProblem } from './vary-check.mjs';
 import { verifyQuestion } from './verify-question.mjs';
 
 const ROUNDS = 200;
 const json = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 const LABS = json('packages/content/labs.json');
 const LAB_IDS = new Set(LABS.flatMap(({ id, parts }) => parts.map((part) => `${id}/${part.id}`)));
-
-/** 固定种子的随机数（mulberry32），出错时能重现 */
-export function seeded(seed) {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(state ^ (state >>> 15), state | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 const text = (value) => typeof value === 'string' && value.trim() !== '';
 
@@ -70,8 +61,17 @@ function givenProblems(nodes, questions, figures) {
   return problems;
 }
 
-/** 返回问题列表，空的表示通过 */
-export function checkContent(nodes, questions = {}, figures = {}) {
+/** 换数的题：原题都在，数怎么换都写得对 */
+function variedProblems(questions, varied) {
+  const byId = new Map(Object.values(questions).flat().map((question) => [question.id, question]));
+  return Object.entries(varied).flatMap(([id, made]) => {
+    const problem = byId.has(id) ? variedProblem(byId.get(id), made) : '换数的题找不到原题';
+    return problem ? [`${id}：${problem}`] : [];
+  });
+}
+
+/** 返回问题列表，空的表示通过。varied 是 questions 里能换数的那些 */
+export function checkContent(nodes, questions = {}, figures = {}, varied = {}) {
   const problems = [];
   for (const node of nodes) {
     for (const key of fieldProblems(node)) problems.push(`${node.id}：${key} 没填或格式不对`);
@@ -83,7 +83,9 @@ export function checkContent(nodes, questions = {}, figures = {}) {
     if (ids.has(id)) problems.push(`${id}：编号重复`);
     ids.add(id);
   }
-  problems.push(...givenProblems(nodes, questions, figures));
+  problems.push(...givenProblems(nodes, questions, figures), ...variedProblems(questions, varied));
+  const all = Object.fromEntries(Object.entries(questions).map(([id, list]) => [id, withVaried(list, varied)]));
+  if (new Set(Object.values(all).flat().map(({ id }) => id)).size !== Object.values(all).flat().length) problems.push('另外加的换数题，编号和别的题重复');
   const graph = buildGraph(nodes, []);
   const why = { missing: '不存在', later: '比自己学得晚', cycle: '绕成了圈' };
   for (const issue of graph.issues) problems.push(`${issue.node}：前置 ${issue.requires} ${why[issue.kind]}`);
@@ -151,12 +153,13 @@ function drawable({ type, ...params }) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const nodes = json('packages/content/nodes.json');
   const questions = json('packages/content/questions.json');
+  const varied = json('packages/content/varied.json');
   const page = (id) => {
     const file = new URL(`../apps/web/labs/pages/${id}.html`, import.meta.url);
     return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
   };
-  const problems = [...checkContent(nodes, questions, json('packages/content/figures.json')), ...checkLabs(LABS, page)];
+  const problems = [...checkContent(nodes, questions, json('packages/content/figures.json'), varied), ...checkLabs(LABS, page)];
   for (const problem of problems) console.error(problem);
-  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，${LAB_IDS.size} 个操作台`);
+  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，${LAB_IDS.size} 个操作台`);
   process.exitCode = problems.length ? 1 : 0;
 }
