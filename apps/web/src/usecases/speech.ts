@@ -5,6 +5,8 @@ export const speakable = (text: string): string =>
   text
     .replace(/\{([^{}/]*)\/([^{}/]*)\}/g, (_, top: string, bottom: string) => `${bottom}分之${top === '?' ? '几' : top}`)
     .replace(/（\s*）/g, '几')
+    // 前面没有数的“−”是负号
+    .replace(/(^|[^\s\d)）a-z])(\s*)−(?=\d)/g, '$1$2负')
     .replace(/\+/g, '加')
     .replace(/−/g, '减')
     .replace(/×/g, '乘')

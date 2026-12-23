@@ -1,3 +1,4 @@
+import { answerable } from '../fill.ts';
 import type { QuizTemplate } from '../types.ts';
 import { algebra } from './algebra.ts';
 import { area } from './area.ts';
@@ -50,4 +51,4 @@ const all: QuizTemplate[] = [
 ];
 
 /** 按编号查题型 */
-export const quizTemplates: ReadonlyMap<string, QuizTemplate> = new Map(all.map((t) => [t.id, t]));
+export const quizTemplates: ReadonlyMap<string, QuizTemplate> = new Map(all.map((t) => [t.id, answerable(t)]));

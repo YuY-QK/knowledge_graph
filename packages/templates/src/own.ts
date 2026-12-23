@@ -1,4 +1,5 @@
 import type { OwnQuestion, Question, Random } from '@kg/core';
+import { fillProblem } from './fill.ts';
 import { valueKey } from './fraction.ts';
 import { shuffle } from './random.ts';
 import { prepareVaried } from './varied.ts';
@@ -25,7 +26,8 @@ export function writingProblem(own: OwnQuestion): string | null {
   const lowest = prompt.includes('最简');
   const key = (value: string) => (lowest ? value.trim() : valueKey(value));
   if (new Set([answer, ...wrong].map(key)).size !== wrong.length + 1) return '答案不能重复，相等的两种写法也算重复';
-  if (isVaried(own)) return null;
+  const unfillable = own.fill ? fillProblem(prompt, answer) : null;
+  if (unfillable || isVaried(own)) return unfillable;
   if (/[[【][^\]】]*[a-zA-Z][^\]】]*[\]】]/.test(prompt + answer)) return '用了 [a] 这样会变的数，要在“数字范围”里写它的范围，如 a=2~9';
   if (wrong.length === 0 && !autoWrongs(answer, () => 0.5)) return '请写 1 到 3 个错误答案。只有答案里有数字，或者是对、错这样的，才能自动配';
   return null;
@@ -37,9 +39,9 @@ export function ownQuestion(own: OwnQuestion, random: Random): Question {
   const hint = own.hint?.trim();
   const options = [
     { value: own.answer.trim(), correct: true },
-    ...wrong.map((value) => ({ value: value.trim(), correct: false, ...(hint && { hint }) })),
+    ...wrong.map((value) => ({ value: value.trim(), correct: false })),
   ];
-  return { prompt: own.prompt.trim(), options: shuffle(random, options) };
+  return { prompt: own.prompt.trim(), options: shuffle(random, options), ...(hint && { hint }) };
 }
 
 /** 反过来：编辑和导出时写成 1/2，好认。换回去会不一样的，保留原样 */

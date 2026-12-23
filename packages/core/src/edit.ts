@@ -96,10 +96,10 @@ export function deleteNode(graph: Graph, family: Family, id: string): Change[] {
 
 /** 题目写得对不对，由调用的地方先用 ownProblem 检查 */
 export function saveQuestion({ newId }: ActionContext, node: GraphNode, input: OwnQuestion & { id?: string }): Change[] {
-  const { id, prompt, answer, wrong, hint, vars } = input;
+  const { id, prompt, answer, wrong, hint, vars, fill } = input;
   const fields: Record<string, Json> = {
     node: node.id, prompt: prompt.trim(), answer: answer.trim(), wrong: wrong.map((value) => value.trim()),
-    hint: hint?.trim() || null, vars: vars?.trim() || null,
+    hint: hint?.trim() || null, vars: vars?.trim() || null, fill: fill === true,
   };
   if (id === undefined) fields['order'] = Math.max(-1, ...node.questions.map((question) => question.order)) + 1;
   return [{ type: 'question', id: id ?? newId(), kid: null, fields }];

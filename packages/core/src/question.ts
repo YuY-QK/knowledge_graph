@@ -11,11 +11,20 @@ export interface Option {
   meaning?: MistakeMeaning;
 }
 
-/** 一道选择题。文字里的 {1/2} 表示竖着的分数，{?/12} 表示分子待填 */
+/** 一道题。文字里的 {1/2} 表示竖着的分数，{?/12} 表示分子待填 */
 export interface Question {
   prompt: string;
   visual?: VisualSpec;
+  /** 让孩子自己填时也有选项，不给孩子看，用来认出常见的错 */
   options: Option[];
+  /** 答错时的提示，选项自己写了的先用选项的 */
+  hint?: string;
+  /** 孩子自己填答案，不从选项里选 */
+  fill?: true;
+  /** 得数可能是负数 */
+  signed?: true;
+  /** 分数要约成最简 */
+  lowest?: true;
   /** 来自知识点的第几个自动题型，或第几道自己出的题 */
   source?: { quiz: number } | { own: number };
 }

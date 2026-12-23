@@ -1,6 +1,7 @@
 import type { OwnQuestion, Question, QuizSpec, Random, TemplateDoc } from '@kg/core';
 import { findTemplate } from './custom.ts';
 import { validate } from './draw.ts';
+import { asFill } from './fill.ts';
 import { valueKey } from './fraction.ts';
 import { isVaried, ownQuestion, writingProblem } from './own.ts';
 import { shuffle } from './random.ts';
@@ -66,10 +67,11 @@ export function generateQuestions({ quizzes, own = [], templates = [], count, ra
     const bad = (message: string) => void problems.push(`自己出的题“${item.prompt.trim()}”：${message}`);
     const problem = writingProblem(item);
     if (problem) return bad(problem);
-    if (!isVaried(item)) return void fixed.push({ ...ownQuestion(item, random), source: { own: index } });
+    const finish = (question: Question): Question => ({ ...(item.fill ? asFill(question) : question), source: { own: index } });
+    if (!isVaried(item)) return void fixed.push(finish(ownQuestion(item, random)));
     const varied = prepareVaried(item);
     if (!varied.ok) return bad(varied.message);
-    sources.push(() => ({ ...varied.make(random), source: { own: index } }));
+    sources.push(() => finish(varied.make(random)));
   });
   const fresh = fixed.filter((question) => !asked.has(identity(question)));
   const room = sources.length ? Math.min(ownMixed ?? Math.max(1, Math.floor(count / 2)), count) : count;

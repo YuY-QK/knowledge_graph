@@ -54,6 +54,8 @@ export interface OwnQuestion {
   hint?: string;
   /** 数字范围，如“a=2~9；b=2~9；a>b”。有它就是变数题：文字里 [a+b] 这样的方括号每次换成新的数 */
   vars?: string;
+  /** 孩子自己填答案，不给选项 */
+  fill?: boolean;
 }
 
 /** 存着的一道自己出的题 */
@@ -76,11 +78,31 @@ export interface TemplateNumber {
   places: number;
 }
 
+/** 分情况的答案：符合 when（写法和 rules 一样）时答 answer */
+export interface AnswerCase {
+  when: string;
+  answer: string;
+}
+
+/** 有会变的数的模板都有的几项 */
+interface Changing {
+  numbers: TemplateNumber[];
+  /** 几个数还要满足的条件 */
+  rules: string;
+  visual: VisualSpec | null;
+  /** 孩子自己填答案，不给选项 */
+  fill: boolean;
+  /** 答案里算出来的数不是整数时，写成最简分数 */
+  lowest: boolean;
+  /** 可以出现负数 */
+  negative: boolean;
+}
+
 export type TemplateBody =
-  /** 写一道题，数字每次都变；可以配图，图上的数也能写算式 */
-  | { kind: 'number'; numbers: TemplateNumber[]; rules: string; prompt: string; answer: string; wrong: string[]; hint: string; visual: VisualSpec | null }
+  /** 写一道题，数字每次都变；可以配图，图上的数也能写算式。cases 从上往下看，都不符合时答 answer，answer 空着就不出这样的题 */
+  | ({ kind: 'number'; prompt: string; answer: string; cases: AnswerCase[]; wrong: string[]; hint: string } & Changing)
   /** 写一个公式，每个量都能考；unit 是等号左边那个量的单位 */
-  | { kind: 'formula'; formula: string; unit: string; numbers: TemplateNumber[]; rules: string; visual: VisualSpec | null }
+  | ({ kind: 'formula'; formula: string; unit: string } & Changing)
   /** 两栏对照表。ask 里的 [左]、back 里的 [右] 换成表里的内容；back 空着就不反过来问 */
   | { kind: 'pairs'; pairs: { left: string; right: string }[]; ask: string; back: string };
 

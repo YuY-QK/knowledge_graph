@@ -1,7 +1,7 @@
 // 变数题：题目里写 [a]、[a+b]，每次换一组数
-import type { Json, OwnQuestion, Question, Random, VisualSpec } from '@kg/core';
+import type { AnswerCase, Json, OwnQuestion, Question, Random, VisualSpec } from '@kg/core';
 import { drawVisual } from './draw.ts';
-import { FormulaError, halfWidth, parseFormula, readNumber, writeNumber, type Formula, type Value, type Values } from './formula.ts';
+import { FormulaError, halfWidth, parseFormula, readNumber, writeFraction, writeNumber, type Formula, type Value, type Values } from './formula.ts';
 import { valueKey } from './fraction.ts';
 import { int, pick, shuffle } from './random.ts';
 import { visualTemplates } from './visual/index.ts';
@@ -43,12 +43,12 @@ const TESTS: Record<string, (a: Value, b: Value) => boolean> = {
 };
 
 function readCondition(text: string, names: Set<string>): Condition {
-  const multiple = /^(.+)是(.+)的倍数$/.exec(text);
+  const multiple = /^([^不]+)(不?)是(.+)的倍数$/.exec(text);
   if (multiple) {
-    const [a, b] = [parseFormula(multiple[1]!, names), parseFormula(multiple[2]!, names)];
+    const [a, b] = [parseFormula(multiple[1]!, names), parseFormula(multiple[3]!, names)];
     return (values) => {
       const [x, y] = [a(values), b(values)];
-      return x !== null && y !== null && y.n !== 0 && (x.n * y.d) % (x.d * y.n) === 0;
+      return x !== null && y !== null && y.n !== 0 && ((x.n * y.d) % (x.d * y.n) === 0) === !multiple[2];
     };
   }
   const found = /^(.+?)(>=|<=|!=|>|<|=)(.+)$/.exec(text);
@@ -61,12 +61,14 @@ function readCondition(text: string, names: Set<string>): Condition {
   };
 }
 
+const readConditions = (text: string, names: Set<string>) => split(halfWidth(text)).map((part) => readCondition(part, names));
+
 function readVars(vars: string): { ranges: Range[]; conditions: Condition[] } {
   const ranges: Range[] = [];
   const conditions: Condition[] = [];
   const used = new Set<string>();
   for (const part of split(vars.split('\n').map(halfWidth).join('\n'))) {
-    const range = /^([a-z])[=:](\d+(?:\.\d+)?)(?:(?:~|-|到|至)(\d+(?:\.\d+)?))?$/.exec(part);
+    const range = /^([a-z])[=:](-?\d+(?:\.\d+)?)(?:(?:~|-|到|至)(-?\d+(?:\.\d+)?))?$/.exec(part);
     if (!range) {
       conditions.push(readCondition(part, used));
       continue;
@@ -89,13 +91,40 @@ function requireRanges(names: ReadonlySet<string>, ranges: readonly Range[]): vo
   if (missing.length) throw new FormulaError(`“数字范围”里没有写 ${missing.join('、')} 的范围`);
 }
 
-/** 文字里的 [算式] 换成得数，其余照原样。算不出、是负数、除不尽时返回 null */
+/** 得数怎么写 */
+interface Style {
+  /** 可以是负数 */
+  signed?: boolean;
+  /** 写成最简分数：always 不是整数就写，needed 除不尽才写 */
+  fraction?: 'always' | 'needed' | undefined;
+  /** 出不了题时，记下是因为什么 */
+  why?: Set<Trouble>;
+}
+
+/** 得数写不出来的原因。模板里勾一下就行，表格里写的题没有地方勾 */
+type Trouble = '负' | '除不尽';
+const TROUBLES: Record<Trouble, { template: string; plain: string }> = {
+  负: { template: '得数是负数，要勾上“可以出现负数”', plain: '得数是负数，请换个范围，或者改成做一个模板' },
+  除不尽: { template: '得数除不尽，可以勾上“得数写成最简分数”', plain: '得数除不尽，请换个范围，或者改成做一个模板' },
+};
+
+/** 文字里的 [算式] 换成得数，其余照原样。算不出、不许是负数却是负数、写不出来时返回 null */
 type Fill = (values: Values) => string | null;
 
-function readText(text: string, names: Set<string>): Fill {
-  const parts: (string | Formula)[] = text
-    .replace(/【/g, '[')
-    .replace(/】/g, ']')
+/** 分数的负号写在分数线前面；加减乘除后面的负数加括号 */
+const tidySigns = (text: string): string =>
+  text
+    .replace(/\{(−?)(\d+(?:\.\d+)?)\/(−?)(\d+(?:\.\d+)?)\}/g, (_, a: string, top: string, b: string, bottom: string) => `${a === b ? '' : '−'}{${top}/${bottom}}`)
+    .replace(/([+＋\-－−×÷*·]\s*)(−(?:\d+(?:\.\d+)?|\{\d+\/\d+\}))/g, '$1($2)')
+    .replace(/(−\d+(?:\.\d+)?)(?=[²³])/g, '($1)');
+
+export function readText(source: string, names: Set<string>, { signed = false, fraction, why }: Style = {}): Fill {
+  const text = source.replace(/【/g, '[').replace(/】/g, ']');
+  // 要约分时，上下两格合成一个算式一起算
+  const whole = fraction === 'always'
+    ? text.replace(/\{(\[[^[\]]*\]|\d+)\/(\[[^[\]]*\]|\d+)\}/g, (_, top: string, bottom: string) => `[${[top, bottom].map((part) => `(${part.replace(/[[\]]/g, '')})`).join('/')}]`)
+    : text;
+  const parts: (string | Formula)[] = whole
     .split(/\[([^[\]]*)\]/)
     .map((part, i) => (i % 2 ? parseFormula(part, names) : part));
   return (values) => {
@@ -106,10 +135,18 @@ function readText(text: string, names: Set<string>): Fill {
         continue;
       }
       const found = part(values);
-      const written = found && found.n >= 0 ? writeNumber(found) : null;
-      if (written === null) return null;
+      if (found && found.n < 0 && !signed) {
+        why?.add('负');
+        return null;
+      }
+      const written = found && ((fraction === 'always' ? null : writeNumber(found)) ?? (fraction ? writeFraction(found) : null));
+      if (!written) {
+        if (found) why?.add('除不尽');
+        return null;
+      }
       result += written;
     }
+    if (signed) result = tidySigns(result);
     // 分数的分母不能是 0
     return /\/0\}/.test(result) ? null : result;
   };
@@ -146,27 +183,45 @@ export const bare = (text: string) => !/[[【]/.test(text) && /^[\da-z+\-*/().²
 
 export type Varied = { ok: true; make: (random: Random) => Question } | { ok: false; message: string };
 
+/** 模板比自己写的变数题多出来的几项 */
+export interface VariedInput extends OwnQuestion {
+  visual?: VisualSpec | null;
+  /** 分情况的答案，从上往下看；都不符合时用 answer，answer 空着就不出 */
+  cases?: readonly AnswerCase[];
+  lowest?: boolean;
+  negative?: boolean;
+}
+
 /** 检查一道变数题，能出题就返回出题的函数 */
-export function prepareVaried(own: OwnQuestion & { visual?: VisualSpec | null }): Varied {
+export function prepareVaried(own: VariedInput): Varied {
   try {
     const { ranges, conditions } = readVars(own.vars ?? '');
-    for (const text of [own.answer, ...own.wrong]) if (bare(text)) throw new FormulaError(`“${text.trim()}”要放进方括号里才会算，写成 [${text.trim()}]`);
+    const { cases = [], lowest = false } = own;
+    const signed = own.negative || ranges.some(({ min }) => min < 0);
+    const why = new Set<Trouble>();
+    const place = own.negative === undefined ? 'plain' : 'template';
+    for (const text of [own.answer, ...own.wrong, ...cases.map((one) => one.answer)]) if (bare(text)) throw new FormulaError(`“${text.trim()}”要放进方括号里才会算，写成 [${text.trim()}]`);
     const names = new Set<string>();
-    const prompt = readText(own.prompt.trim(), names);
+    const prompt = readText(own.prompt.trim(), names, { signed, why, fraction: lowest ? 'needed' : undefined });
     const visual = own.visual ? readVisual(own.visual, names) : null;
     if (names.size === 0) throw new FormulaError('写了数字范围，题目里就要用上，比如把 9 写成 [a]');
-    const answer = readText(own.answer.trim(), names);
-    const wrong = own.wrong.map((text) => readText(text.trim(), names));
-    const hint = readText(own.hint?.trim() ?? '', names);
+    const style: Style = { signed, fraction: lowest ? 'always' : undefined };
+    const answers = [
+      ...cases.map(({ when, answer }) => ({ when: readConditions(when, names), write: readText(answer.trim(), names, { ...style, why }) })),
+      { when: [], write: own.answer.trim() ? readText(own.answer.trim(), names, { ...style, why }) : () => null },
+    ];
+    const wrong = own.wrong.map((text) => readText(text.trim(), names, style));
+    const hint = readText(own.hint?.trim() ?? '', names, style);
     requireRanges(names, ranges);
 
     let undrawn = '';
     const attempt = (values: Values) => {
       if (!conditions.every((test) => test(values))) return null;
-      const [question, right] = [prompt(values), answer(values)];
+      const at = answers.findIndex(({ when }) => when.every((test) => test(values)));
+      const [question, right] = [prompt(values), answers[at]!.write(values)];
       if (question === null || right === null) return null;
       const picture = visual?.(values);
-      if (typeof picture !== 'string') return { question, right, values, picture };
+      if (typeof picture !== 'string') return { question, right, at, values, picture };
       undrawn = picture;
       return null;
     };
@@ -190,27 +245,32 @@ export function prepareVaried(own: OwnQuestion & { visual?: VisualSpec | null })
       if (one) found.push(one);
     }
     if (found.length === 0 && undrawn) throw new FormulaError(`图画不出来：${undrawn}`);
-    if (found.length === 0) throw new FormulaError('这些范围里一道题也出不了：得数要能写成整数或有限小数，不能是负数，还要符合条件');
+    if (found.length === 0) throw new FormulaError(`这些范围里一道题也出不了：${[...why].map((one) => TROUBLES[one][place]).join('；') || '没有符合条件的数'}`);
 
+    // 每种情况出的一样多，“相等”这样少见的也常考到
+    const groups = answers.map((_, at) => found.filter((one) => one.at === at)).filter((group) => group.length > 0);
     const draw = (random: Random): Attempt => {
+      const group = groups.length > 1 ? pick(random, groups) : found;
       if (step > 1) {
         for (let i = 0; i < 200; i++) {
           const one = attempt(nth(int(random, 0, total - 1)));
-          if (one) return one;
+          if (one && (group === found || one.at === group[0]!.at)) return one;
         }
       }
-      return pick(random, found);
+      return pick(random, group);
     };
-    const wrongsOf = ({ right, values }: Attempt, random: Random): string[] => {
+    const wrongsOf = ({ right, at, values }: Attempt, random: Random): string[] => {
       const taken = new Set([valueKey(right)]);
-      const given = wrong.map((fill) => fill(values)).filter((text): text is string => text !== null && !taken.has(valueKey(text)) && Boolean(taken.add(valueKey(text))));
-      const more = given.length < 3 ? (autoWrongs(right, random) ?? []) : [];
+      // 别的情况的答案就是最像的错误答案
+      const others = answers.filter((_, i) => i !== at).map(({ write }) => write);
+      const given = [...wrong, ...others].map((fill) => fill(values)).filter((text): text is string => text !== null && !taken.has(valueKey(text)) && Boolean(taken.add(valueKey(text))));
+      const more = given.length < 3 ? (autoWrongs(right, random, signed) ?? []) : [];
       return [...given, ...more.filter((text) => !taken.has(valueKey(text)))].slice(0, 3);
     };
     // 均匀地试一些：错误答案每次都要配得出来
     const every = Math.ceil(found.length / 60);
     const sample = found.find((one, i) => i % every === 0 && wrongsOf(one, () => 0.5).length === 0);
-    if (sample) throw new FormulaError(`答案是“${sample.right}”时配不出错误答案，请自己写 1 到 3 个`);
+    if (sample) throw new FormulaError(`答案是“${sample.right}”时配不出错误答案，${cases.length ? '再加一种情况' : '请自己写 1 到 3 个'}`);
     return {
       ok: true,
       make(random) {
@@ -218,9 +278,12 @@ export function prepareVaried(own: OwnQuestion & { visual?: VisualSpec | null })
         const tip = hint(one.values);
         const options = [
           { value: one.right, correct: true },
-          ...wrongsOf(one, random).map((text) => ({ value: text, correct: false, ...(tip && { hint: tip }) })),
+          ...wrongsOf(one, random).map((text) => ({ value: text, correct: false })),
         ];
-        return { prompt: one.question, ...(one.picture && { visual: one.picture }), options: shuffle(random, options) };
+        return {
+          prompt: one.question, ...(one.picture && { visual: one.picture }), options: shuffle(random, options),
+          ...(tip && { hint: tip }), ...(signed && { signed }), ...(lowest && { lowest }),
+        };
       },
     };
   } catch (error) {

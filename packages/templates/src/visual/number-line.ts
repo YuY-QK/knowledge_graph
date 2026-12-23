@@ -15,7 +15,7 @@ export const numberLine: VisualTemplate = {
   check: (params) => (num(params, 'mark') <= num(params, 'count') ? null : '箭头不能指到数轴外面'),
   draw(params) {
     const [start, step, count, mark] = ['start', 'step', 'count', 'mark'].map((key) => num(params, key)) as [number, number, number, number];
-    const labels = Array.from({ length: count + 1 }, (_, i) => String(start + i * step));
+    const labels = Array.from({ length: count + 1 }, (_, i) => String(start + i * step).replace('-', '−'));
     // 数越长，格子越宽，免得挤在一起
     const gap = Math.max(26, Math.max(...labels.map((text) => text.length)) * 10 + 8);
     const left = gap / 2 + 8;

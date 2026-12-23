@@ -40,7 +40,7 @@ const smaller: Apply = (a, b) => (a.n * b.d >= b.n * a.d ? b : a);
 /** 能用的函数，都是两个数 */
 export const FUNCTIONS: Record<string, Apply> = {
   商: whole((a, b) => (b ? Math.floor(a / b) : null)),
-  余: whole((a, b) => (b ? a % b : null)),
+  余: whole((a, b) => (b ? a - b * Math.floor(a / b) : null)),
   最大公因数: whole((a, b) => gcd(a, b)),
   最小公倍数: whole((a, b) => (a && b ? lcm(a, b) : null)),
   较大: bigger,
@@ -132,10 +132,13 @@ export function parseFormula(source: string, names: Set<string> = new Set()): Fo
 /** 写成整数或小数；除不尽、超过 4 位小数的写不出来 */
 export function writeNumber({ n, d }: Value): string | null {
   for (let places = 0, scale = 1; places <= 4; places++, scale *= 10) {
-    if ((n * scale) % d === 0) return ((n * scale) / d / scale).toFixed(places);
+    if ((n * scale) % d === 0) return ((n * scale) / d / scale).toFixed(places).replace('-', '−');
   }
   return null;
 }
+
+/** 写成整数或最简分数 */
+export const writeFraction = ({ n, d }: Value): string => `${n < 0 ? '−' : ''}${d === 1 ? Math.abs(n) : `{${Math.abs(n)}/${d}}`}`;
 
 /** 用文字写的公式，如“路程 = 速度 × 时间” */
 export interface Equation {

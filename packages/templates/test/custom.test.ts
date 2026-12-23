@@ -5,8 +5,9 @@ import { seeded } from './support.ts';
 
 const n = (letter: string, min: number, max: number, label = '', unit = '', places = 0): TemplateNumber => ({ letter, label, unit, min, max, places });
 type Part<K> = Partial<Extract<TemplateBody, { kind: K }>>;
-const number = (part: Part<'number'>): TemplateBody => ({ kind: 'number', numbers: [], rules: '', prompt: '', answer: '', wrong: [], hint: '', visual: null, ...part });
-const formula = (part: Part<'formula'>): TemplateBody => ({ kind: 'formula', formula: '', unit: '', numbers: [], rules: '', visual: null, ...part });
+const plain = { numbers: [], rules: '', visual: null, fill: false, lowest: false, negative: false };
+const number = (part: Part<'number'>): TemplateBody => ({ kind: 'number', prompt: '', answer: '', cases: [], wrong: [], hint: '', ...plain, ...part });
+const formula = (part: Part<'formula'>): TemplateBody => ({ kind: 'formula', formula: '', unit: '', ...plain, ...part });
 const doc = (body: TemplateBody): TemplateDoc => ({ id: 't', order: 0, name: '试试', body, card: { summary: '', keyPoints: [] } });
 
 /** 出很多道。params 是知识点自己换的范围 */
@@ -16,11 +17,11 @@ function many(body: TemplateBody, params: Record<string, Json> = {}, count = 60)
   return Array.from({ length: count }, (_, seed) => {
     const { questions, problems } = generateQuestions({ quizzes: [{ template: 'own:t', params }], templates: [template], count: 1, random: seeded(seed) });
     expect(problems).toEqual([]);
-    const { prompt, options, visual } = questions[0]!;
+    const { prompt, options, visual, fill } = questions[0]!;
     const right = options.filter((option) => option.correct);
     expect(right).toHaveLength(1);
     expect(new Set(options.map((option) => option.value)).size).toBe(options.length);
-    return { prompt, right: right[0]!.value, options, visual, numbers: [...prompt.matchAll(/\d+(?:\.\d+)?/g)].map((match) => Number(match[0])) };
+    return { prompt, right: right[0]!.value, options, visual, fill, wrong: options.filter((option) => !option.correct).map((option) => option.value), numbers: [...prompt.matchAll(/−?\d+(?:\.\d+)?/g)].map((match) => Number(match[0].replace('−', '-'))) };
   });
 }
 const problem = (body: TemplateBody) => templateProblem(doc(body));
@@ -52,8 +53,145 @@ describe('数字类模板', () => {
   });
 
   it('用到的字母按先后列出来，图上写的也算', () => {
-    const { prompt, answer, wrong, hint } = number({ prompt: '[b] 和 [a]', answer: '[a+c]' }) as Extract<TemplateBody, { kind: 'number' }>;
-    expect(usedLetters({ prompt, answer, wrong, hint, visual: { type: 'fraction-circle', parts: 'd', shaded: 1 } })).toEqual(['b', 'a', 'c', 'd']);
+    const body = number({ prompt: '[b] 和 [a]', answer: '[a+c]', cases: [{ when: 'e>a', answer: '大' }], visual: { type: 'fraction-circle', parts: 'd', shaded: 1 } });
+    expect(usedLetters(body as Extract<TemplateBody, { kind: 'number' }>)).toEqual(['b', 'a', 'c', 'd', 'e']);
+  });
+});
+
+describe('分情况的答案', () => {
+  const [a, b] = [n('a', 10, 99), n('b', 10, 99)];
+  const compare = number({ prompt: '[a] ○ [b]，○ 里填什么？', cases: [{ when: 'a>b', answer: '>' }, { when: 'a<b', answer: '<' }], answer: '=', numbers: [a, b] });
+
+  it('按条件给答案，每种情况都常考到，别的情况作错误答案', () => {
+    const count: Record<string, number> = { '>': 0, '<': 0, '=': 0 };
+    for (const { numbers, right, wrong } of many(compare, {}, 150)) {
+      const [x = 0, y = 0] = numbers;
+      expect(right).toBe(x > y ? '>' : x < y ? '<' : '=');
+      expect([...wrong, right].toSorted()).toEqual(['<', '=', '>']);
+      count[right]! += 1;
+    }
+    for (const times of Object.values(count)) expect(times).toBeGreaterThan(25);
+  });
+
+  it('其他情况空着就不出；数很多时也一样', () => {
+    const { answer: _, ...rest } = compare as Extract<TemplateBody, { kind: 'number' }>;
+    const big = number({ ...rest, answer: '', numbers: [n('a', 100, 9999), n('b', 100, 9999)] });
+    for (const { numbers, right } of many(big, {}, 80)) expect(right).toBe(numbers[0]! > numbers[1]! ? '>' : '<');
+  });
+
+  it('条件可以写倍数、不是倍数和余数；答案可以是算式', () => {
+    const odd = number({ prompt: '[a] 是奇数还是偶数？', cases: [{ when: 'a不是2的倍数', answer: '奇数' }], answer: '偶数', numbers: [a] });
+    for (const { numbers, right, wrong } of many(odd)) expect([right, ...wrong]).toEqual(numbers[0]! % 2 ? ['奇数', '偶数'] : ['偶数', '奇数']);
+    const fare = number({ prompt: '3 千米以内 10 元，超过的每千米 2 元，坐 [a] 千米要几元？', cases: [{ when: 'a<=3', answer: '10' }], answer: '[10+(a-3)*2]', numbers: [n('a', 1, 9)] });
+    for (const { prompt, right } of many(fare)) {
+      const far = Number(/坐 (\d+)/.exec(prompt)![1]);
+      expect(Number(right)).toBe(far <= 3 ? 10 : 10 + (far - 3) * 2);
+    }
+  });
+
+  it.each([
+    [{ cases: [{ when: 'a>b', answer: '' }] }, '第 1 种情况还没写完'],
+    [{ cases: [{ when: '大一点', answer: '>' }] }, '看不懂“大一点”'],
+    [{ cases: [{ when: 'a>b', answer: '多' }], answer: '' }, '再加一种情况'],
+    [{ prompt: '' }, '请写题目'],
+  ])('没写好时说明原因 %#', (part, message) => expect(problem({ ...compare, ...part } as TemplateBody)).toContain(message));
+});
+
+describe('写成最简分数', () => {
+  const [a, b, c, d] = [n('a', 1, 9), n('b', 2, 9), n('c', 1, 9), n('d', 2, 9)];
+  const read = (text: string) => {
+    const [top, bottom] = /^\{(\d+)\/(\d+)\}$/.exec(text)?.slice(1).map(Number) ?? [Number(text), 1];
+    return { top: top!, bottom: bottom! };
+  };
+  const common = (x: number, y: number): number => (y ? common(y, x % y) : x);
+
+  it('直接写 a/b+c/d 就行，得数约好，是整数时写整数', () => {
+    const asked = many(number({ prompt: '{[a]/[b]} + {[c]/[d]} = ？', answer: '[a/b+c/d]', numbers: [a, b, c, d], lowest: true }), {}, 200);
+    for (const { right, numbers } of asked) {
+      const { top, bottom } = read(right);
+      const [p = 0, q = 0, r = 0, s = 0] = numbers;
+      expect(top * q * s).toBe(bottom * (p * s + r * q));
+      expect(common(top, bottom)).toBe(1);
+      expect(right).not.toMatch(/\/1\}/);
+    }
+    expect(asked.some(({ right }) => !right.includes('/'))).toBe(true);
+    // 题目里的分数不动，不然就不用约了
+    expect(asked.some(({ numbers }) => common(numbers[0]!, numbers[1]!) > 1)).toBe(true);
+  });
+
+  it('上下两格分开写的也约；公式里除不尽的也能出', () => {
+    for (const { right, numbers } of many(number({ prompt: '把 {[a]/[b]} 约分', answer: '{[a]/[b]}', numbers: [a, b], rules: 'a<b', lowest: true }))) {
+      const { top, bottom } = read(right);
+      expect([top * numbers[1]!, common(top, bottom)]).toEqual([bottom * numbers[0]!, 1]);
+    }
+    const speed = formula({ formula: '速度 = 路程 ÷ 时间', numbers: [n('a', 1, 6, '路程'), n('b', 7, 7, '时间')], lowest: true });
+    const asked = many(speed);
+    expect(asked.some(({ right }) => right.endsWith('/7}'))).toBe(true);
+    expect(asked.some(({ prompt }) => /速度是 \{\d\/7\}/.test(prompt))).toBe(true);
+    // 题目里除得尽的还写小数，不然小数化分数就不用算了
+    for (const { prompt, right } of many(number({ prompt: '把 [a/10] 化成分数', answer: '[a/10]', numbers: [a], lowest: true }))) expect([/把 0\.\d 化/.test(prompt), right.startsWith('{')]).toEqual([true, true]);
+    expect(problem({ ...speed, lowest: false } as TemplateBody)).toContain('写成最简分数');
+  });
+
+  it('没有会变的数时也约', () => {
+    expect(many(number({ prompt: '一半是几分之几？', answer: '{2/4}', lowest: true }), {}, 1)[0]!.right).toBe('{1/2}');
+  });
+});
+
+describe('负数', () => {
+  const [a, b] = [n('a', 1, 9), n('b', 1, 9)];
+  const minus = number({ prompt: '[a] − [b] = ？', answer: '[a-b]', numbers: [a, b] });
+
+  it('没勾时不出负数，勾上才出；有一个错误答案是正负号弄反的', () => {
+    for (const { right } of many(minus)) expect(Number(right)).toBeGreaterThanOrEqual(0);
+    const asked = many({ ...minus, negative: true } as TemplateBody, {}, 120);
+    for (const { right, numbers, wrong } of asked) {
+      expect(Number(right.replace('−', '-'))).toBe(numbers[0]! - numbers[1]!);
+      if (right !== '0') expect(wrong).toContain(right.startsWith('−') ? right.slice(1) : `−${right}`);
+      expect(wrong).not.toContain('−0');
+    }
+    expect(asked.filter(({ right }) => right.startsWith('−')).length).toBeGreaterThan(20);
+    expect(problem({ ...minus, rules: 'a<b' } as TemplateBody)).toContain('可以出现负数');
+  });
+
+  it('题目里的负数在加减乘除后面加括号，范围能填负数，知识点也能换成负的范围', () => {
+    const add = number({ prompt: '[a] + [b] = ？', answer: '[a+b]', numbers: [n('a', -9, 9), n('b', -9, 9)], negative: true });
+    const asked = many(add, { b: [-5, -1] }, 80);
+    for (const { prompt, right, numbers } of asked) {
+      expect(prompt).toMatch(/^−?\d \+ \(−\d\) = ？$/);
+      expect(numbers[0]! + numbers[1]!).toBe(Number(right.replace('−', '-')));
+    }
+    expect(asked.some(({ prompt }) => prompt.startsWith('−'))).toBe(true);
+  });
+
+  it('负的分数，负号写在前面；数轴上也能有负数', () => {
+    const asked = many(number({ prompt: '[a] ÷ [b] = ？', answer: '[a/b]', numbers: [n('a', -9, -1), n('b', 2, 9)], negative: true, lowest: true }));
+    for (const { right } of asked) expect(right).toMatch(/^−(\d|\{\d\/\d\})$/);
+    const line = number({ prompt: '箭头指着几？', answer: '[a+b]', numbers: [n('a', -8, -2), n('b', 1, 9)], negative: true, visual: { type: 'number-line', start: 'a', mark: 'b' } });
+    for (const { right, visual } of many(line)) expect(Number(right.replace('−', '-'))).toBe(Number(visual!['start']) + Number(visual!['mark']));
+  });
+});
+
+describe('自己填答案', () => {
+  const sum = number({ prompt: '[a] + [b] = ？', answer: '[a+b]个', numbers: [n('a', 2, 9), n('b', 2, 9)] });
+
+  it('模板定好默认怎么答，知识点可以换', () => {
+    expect(many(sum, {}, 3).every(({ fill }) => fill)).toBe(false);
+    expect(many(sum, { answer: 'fill' }, 3).every(({ fill }) => fill)).toBe(true);
+    const filled = { ...sum, fill: true } as TemplateBody;
+    expect(many(filled, {}, 3).every(({ fill }) => fill)).toBe(true);
+    expect(many(filled, { answer: 'pick' }, 3).some(({ fill }) => fill)).toBe(false);
+    expect(many(formula({ ...(distance as object), fill: true }), {}, 3).every(({ fill }) => fill)).toBe(true);
+  });
+
+  it.each([
+    [{ answer: '对' }, '没有数'],
+    [{ prompt: '下面哪个数是 [a] + [b]？' }, '下面哪'],
+    [{ answer: '[a]、[b]、[a+b]、[a*b]、[b+1]' }, '最多 4 个'],
+  ])('填不了时说明原因，也不给知识点选 %#', (part, message) => {
+    expect(problem({ ...sum, ...part, fill: true } as TemplateBody)).toContain(message);
+    const made = compileTemplate(doc({ ...sum, ...part } as TemplateBody));
+    expect(made.ok && made.template.params.map(({ key }) => key)).toEqual(['a', 'b']);
   });
 });
 

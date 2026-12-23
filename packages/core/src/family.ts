@@ -1,5 +1,5 @@
 import type { LocalRecord } from './changes.ts';
-import type { Book, NodePatch, QuestionDoc, QuizSpec, TemplateBody, TemplateDoc, TemplateNumber, VisualSpec } from './content.ts';
+import type { AnswerCase, Book, NodePatch, QuestionDoc, QuizSpec, TemplateBody, TemplateDoc, TemplateNumber, VisualSpec } from './content.ts';
 import type { LearningEvent, Pace, PassRule } from './progress.ts';
 import type { Json } from './records.ts';
 
@@ -174,10 +174,19 @@ function readTemplateBody(fields: Fields): TemplateBody {
     const pairs = list(f, 'pairs', (item) => (record(item) && typeof item['left'] === 'string' && typeof item['right'] === 'string' ? { left: item['left'], right: item['right'] } : undefined));
     return { kind, pairs, ask: text(f, 'ask'), back: text(f, 'back') };
   }
-  const shared = { numbers: list(f, 'numbers', readNumber), rules: text(f, 'rules'), visual: optional(f, 'visual', readVisual) };
+  // 后加的几项，早先存的模板里没有
+  const shared = {
+    numbers: list(f, 'numbers', readNumber), rules: text(f, 'rules'), visual: optional(f, 'visual', readVisual),
+    fill: f['fill'] === true, lowest: f['lowest'] === true, negative: f['negative'] === true,
+  };
+  const readCase = (item: Json): AnswerCase | undefined =>
+    record(item) && typeof item['when'] === 'string' && typeof item['answer'] === 'string' ? { when: item['when'], answer: item['answer'] } : undefined;
   return kind === 'formula'
     ? { kind, formula: text(f, 'formula'), unit: text(f, 'unit'), ...shared }
-    : { kind, prompt: text(f, 'prompt'), answer: text(f, 'answer'), wrong: strings(f, 'wrong'), hint: text(f, 'hint'), ...shared };
+    : {
+        kind, prompt: text(f, 'prompt'), answer: text(f, 'answer'), cases: f['cases'] === undefined ? [] : list(f, 'cases', readCase),
+        wrong: strings(f, 'wrong'), hint: text(f, 'hint'), ...shared,
+      };
 }
 
 /** 每个字段都可以没有；null 表示又改回了预置的 */
@@ -261,7 +270,7 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
     const vars = optional(f, 'vars', text);
     family.questions.push({
       id, node: text(f, 'node'), prompt: text(f, 'prompt'), answer: text(f, 'answer'), wrong: strings(f, 'wrong'), order: num(f, 'order'),
-      ...(hint && { hint }), ...(vars && { vars }),
+      ...(hint && { hint }), ...(vars && { vars }), ...(f['fill'] === true && { fill: true }),
     });
   });
   read('template', (id, _, f) =>

@@ -15,15 +15,41 @@ const paste = (target, text) =>
     input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
   }, text);
 
-async function start(page, kind, name) {
+/** example 不写就用这一类的第一个例子 */
+async function start(page, kind, name, example = '') {
   await button(panel(page), '新建模板').click();
-  await dialog(page).locator('.kinds button').filter({ has: page.getByText(kind, { exact: true }) }).click();
+  await dialog(page).locator('.kinds section').filter({ has: page.getByRole('heading', { name: kind, exact: true }) }).getByRole('button').filter({ hasText: example }).first().click();
   await heading(page, `新建模板 · ${kind}`);
   await field(page, '模板名字（最多 16 个字）').fill(name);
 }
 const store = (page) => button(dialog(page), '存好').click();
+const choose = (page, group, name) => button(dialog(page).getByRole('group', { name: group, exact: true }), name).click();
+/** 存好模板，用它新建一个知识点 */
+async function storeAndUse(page, title) {
+  await store(page);
+  await dialog(page).getByRole('heading', { name: /^用模板/ }).waitFor();
+  await field(page, '名字（最多 16 个字）').fill(title);
+  await store(page);
+  await dialog(page).getByText('已经用到').waitFor();
+  await button(dialog(page), '关闭').first().click();
+}
+/** 在星图上打开知识点，开始做题。星图缩得小时，第一次点是放大 */
+async function startQuiz(page, title) {
+  const star = page.locator('.star-map .nd').filter({ hasText: title }).locator('.core');
+  const card = panel(page).getByRole('heading', { name: title, exact: true });
+  await star.click();
+  await card.waitFor({ timeout: 1500 }).catch(() => star.click());
+  await card.waitFor();
+  await quizButton(page).click();
+  await dialog(page).locator('.question').waitFor();
+}
+const blank = (page, at = 0) => dialog(page).locator('.blanks button').nth(at);
+const keys = async (page, text) => {
+  for (const key of text) await button(dialog(page), key === '−' ? '负号' : key).click();
+};
+const common = (a, b) => (b ? common(b, a % b) : a);
 
-async function run(page, app, expect) {
+async function run(page, app, expect, add) {
   await page.goto(app.base);
   await firstRun(page, { name: '小宝', grade: 1, ticks: [] });
   await enterParent(page);
@@ -38,7 +64,7 @@ async function run(page, app, expect) {
     else await field(page, '题目').pressSequentially(text);
   }
   expect(await field(page, '题目').inputValue() === '[a] + [b] + [c]', `插入会变的数不对：${await field(page, '题目').inputValue()}`);
-  await field(page, '正确答案').fill('[a+b+c]');
+  await field(page, '答案怎么写').fill('[a+b+c]');
   await field(page, '[c]：从').fill('');
   await store(page);
   await dialog(page).locator('.sheet-foot').getByText('给模板起个名字吧').waitFor();
@@ -110,7 +136,7 @@ async function run(page, app, expect) {
   expect(await field(page, '几时').inputValue() === 'a', '换图以后，会变的数应该还用着');
   await field(page, '几分').selectOption({ label: '不变' });
   await field(page, '题目').fill('钟面上是几时？');
-  await field(page, '正确答案').fill('[a]时');
+  await field(page, '答案怎么写').fill('[a]时');
   await field(page, '错误答案 1').fill('');
   await field(page, '还要满足的条件（可以不写）').fill('');
   await field(page, '[a]：从').fill('1');
@@ -202,14 +228,64 @@ async function run(page, app, expect) {
   await dialog(page).getByText('自己写的题（3）').waitFor();
   await button(dialog(page), '关闭').click();
 
+  // 四样：分情况、最简分数、负数、自己填。例子点开就能用，也能自己从头设
+  await layer(page, '模板（6）').click();
+  await start(page, '数字', '大还是小', '比大小');
+  for (const text of await samples(page)) {
+    const [, a, b, right] = /(\d+) ○ (\d+)[^✓]*✓\s*([<>=])/.exec(text);
+    expect(right === (Number(a) > Number(b) ? '>' : a === b ? '=' : '<'), `分情况的答案不对：${text}`);
+  }
+  await field(page, '第 1 行：答什么').fill('');
+  await dialog(page).getByText('第 1 种情况还没写完').waitFor();
+  await field(page, '第 1 行：答什么').fill('大于');
+  await field(page, '第 2 行：答什么').fill('小于');
+  await field(page, '其他时候答什么（空着就不出这样的题）').fill('');
+  expect((await samples(page)).every((text) => /✓\s*(大于|小于)/.test(text) && /✗\s*(大于|小于)/.test(text)), '别的情况的答案应该当错误答案');
+  await choose(page, '孩子怎么答', '自己填答案');
+  await dialog(page).locator('aside').getByText('里没有数，孩子没法自己填').waitFor();
+  await choose(page, '孩子怎么答', '从选项里选');
+  await store(page);
+  await heading(page, '用模板 · 大还是小');
+  await button(dialog(page), '关闭').first().click();
+
+  await start(page, '数字', '加分数');
+  await field(page, '题目').fill('[a]/[b] + [a]/[b] = ？');
+  await field(page, '还要满足的条件（可以不写）').fill('a<b');
+  await field(page, '答案怎么写').fill('[a/b+a/b]');
+  await dialog(page).getByLabel('得数写成最简分数').check();
+  await choose(page, '孩子怎么答', '自己填答案');
+  expect(await field(page, '错误答案 1').count() === 0, '自己填时不用写错误答案');
+  await field(page, '[a]：从').fill('1');
+  await field(page, '[a]：到').fill('1');
+  await field(page, '[b]：从').fill('4');
+  await field(page, '[b]：到').fill('9');
+  expect((await samples(page)).every((text) => text.includes('孩子自己填')), '预览应该写明是孩子自己填');
+  await storeAndUse(page, '加分数');
+
+  await start(page, '数字', '减出负数');
+  await field(page, '题目').fill('[a] − [b] = ？');
+  await field(page, '答案怎么写').fill('[a-b]');
+  await field(page, '还要满足的条件（可以不写）').fill('a<b');
+  await dialog(page).locator('aside').getByText('可以出现负数').waitFor();
+  await field(page, '[a]：从').fill('-3');
+  await dialog(page).locator('aside').getByText('[a] 填了负数').waitFor();
+  await dialog(page).getByLabel('可以出现负数').check();
+  await choose(page, '孩子怎么答', '自己填答案');
+  expect((await samples(page)).every((text) => /✓\s*−\d/.test(text)), `得数应该都是负数：${(await samples(page)).join('；')}`);
+  await storeAndUse(page, '减出负数');
+  await layer(page, '模板（9）').waitFor();
+
   // 重新打开还在；删掉模板，用到它的知识点不再出它的题
   await page.reload();
   await enterParent(page);
   await tab(page, '内容').click();
-  await layer(page, '模板（6）').click();
+  await layer(page, '模板（9）').click();
   await button(panel(page), '删除模板：三个数相加').click();
   await button(panel(page), '再点一次，3 个知识点不再出这种题').click();
-  await layer(page, '模板（5）').waitFor();
+  await layer(page, '模板（8）').waitFor();
+  await button(panel(page), '改模板：减出负数').click();
+  expect(await field(page, '[a]：从').inputValue() === '-3' && (await dialog(page).getByLabel('可以出现负数').isChecked()), '模板再打开时，负数的设置应该还在');
+  await button(dialog(page), '关闭').click();
   await layer(page, '知识点').click();
   await button(row, '题目：连加').click();
   await dialog(page).getByText('模板出的题（1）').waitFor();
@@ -231,6 +307,66 @@ async function run(page, app, expect) {
     await nextButton(page).click();
   }
   await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
+  await button(dialog(page), '回星图看看').click();
+
+  // 自己填分数：没约分的先提醒，不算错；约好了才算对
+  await startQuiz(page, '加分数');
+  expect(await dialog(page).getByRole('group', { name: '选项' }).count() === 0, '自己填时不应该有选项');
+  expect(await button(dialog(page), '小数点').count() === 0 && (await button(dialog(page), '负号').count()) === 0, '用不到的键不应该出现');
+  let nudged = false;
+  for (let i = 0; i < 3; i++) {
+    const bottom = Number((await dialog(page).locator('.question .fr').first().innerText()).match(/\d+/g)[1]);
+    const by = common(2, bottom);
+    await keys(page, '2');
+    await button(dialog(page), '下一格').click();
+    await keys(page, String(bottom));
+    await button(dialog(page), '填好了').click();
+    if (by > 1) {
+      nudged = true;
+      await dialog(page).getByText('大小对了，还要约成最简分数').waitFor();
+      expect(await nextButton(page).count() === 0, '提醒约分时还不算答完');
+      await button(dialog(page), '删掉一个字').click();
+      await keys(page, String(bottom / by));
+      await blank(page).click();
+      await button(dialog(page), '删掉一个字').click();
+      await keys(page, String(2 / by));
+      await button(dialog(page), '填好了').click();
+    }
+    await dialog(page).getByText('答对了！').waitFor();
+    await nextButton(page).click();
+  }
+  await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
+  await button(dialog(page), '回星图看看').click();
+  if (!nudged) add('这次没碰到要约分的题，没查到约分提醒');
+
+  // 负数：漏了负号算错，说出正确答案；接着键盘也能填
+  await startQuiz(page, '减出负数');
+  const difference = async () => {
+    const [a, b] = (await dialog(page).locator('.question').innerText()).match(/^(−?\d+) − (\d+)/).slice(1).map((text) => Number(text.replace('−', '-')));
+    return Math.abs(a - b);
+  };
+  const missed = await difference();
+  await keys(page, String(missed));
+  await button(dialog(page), '填好了').click();
+  await dialog(page).getByText(`正确答案是 −${missed}`).waitFor();
+  await button(dialog(page), '再来一道同类的').click();
+  for (let i = 0; i < 3; i++) {
+    const right = await difference();
+    if (i === 0) {
+      await page.keyboard.type(`-${right}`);
+      await page.keyboard.press('Enter');
+    } else {
+      await keys(page, `−${right}`);
+      await button(dialog(page), '填好了').click();
+    }
+    await dialog(page).getByText(/^(答对了！|补对了！)$/).waitFor();
+    await nextButton(page).click();
+  }
+  await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
+  await button(dialog(page), '回星图看看').click();
+  await enterParent(page);
+  await tab(page, '错题').click();
+  await panel(page).getByText(`填了 ${missed}，正确答案是 −${missed}`).waitFor();
 }
 
 await report('模板检查', async (add) => {
@@ -240,7 +376,7 @@ await report('模板检查', async (add) => {
     browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1180, height: 820 } });
     await prepare(page, add);
-    await run(page, app, (ok, what) => ok || add(what));
+    await run(page, app, (ok, what) => ok || add(what), add);
   } finally {
     await browser?.close();
     await app.remove();

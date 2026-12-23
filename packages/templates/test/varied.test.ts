@@ -85,6 +85,12 @@ describe('变数题', () => {
     ['[a] 是', '形状', 'a=1~3', '错误答案'],
   ])('%s｜%s｜%s：说明哪里不对', (prompt, answer, vars, message) => expect(ownProblem(own(prompt, answer, vars))).toContain(message));
 
+  it('表格里写的题没有勾选框，出不了时让人换范围，不提勾选', () => {
+    const own = (answer: string, vars: string) => ownProblem({ prompt: '[a]和[b]', answer, wrong: [], vars });
+    expect(own('[a-b]', 'a=1~3；b=5~9')).toBe('这些范围里一道题也出不了：得数是负数，请换个范围，或者改成做一个模板');
+    expect(own('[a÷b]', 'a=1；b=3')).toContain('得数除不尽，请换个范围');
+  });
+
   it('一组题里不重复；做错了补的是同一道题换数', () => {
     const item = own('[a] + [b]', '[a+b]', 'a=2~9；b=2~9');
     const other = own('[a] × [b]', '[a*b]', 'a=2~9；b=2~9');

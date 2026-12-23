@@ -108,6 +108,23 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .pad button { min-height: max(56px, var(--tap)); border: 0; border-radius: var(--r2); background: var(--soft); font-size: var(--f5); font-weight: 700; cursor: pointer; touch-action: manipulation; }
 .pad button:disabled { background: var(--line); color: var(--muted); cursor: default; }
 
+/* 自己填答案 */
+.blanks { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s2); margin-bottom: var(--s3); font-size: var(--f6); font-weight: 800; }
+.blanks .rich { white-space: pre-wrap; }
+.blanks button { min-width: 96px; min-height: 60px; padding: 0 var(--s3); border: 3px solid var(--field-line); border-radius: var(--r2); background: var(--paper); color: var(--ink); font-size: var(--f6); font-weight: 800; cursor: pointer; }
+.blanks .on { border-color: var(--primary); background: var(--soft); }
+.blanks .over { display: grid; gap: var(--s1); }
+.blanks .over button:first-child { position: relative; margin-bottom: 7px; }
+.blanks .over button:first-child::after { content: ''; position: absolute; left: -6px; right: -6px; bottom: -11px; border-top: 3px solid var(--ink); }
+.blanks.right button { background: var(--star); border-color: var(--star-line); color: var(--star-ink); }
+.blanks.wrong button { background: var(--danger-soft); border-color: var(--danger); }
+.blanks i { font-size: var(--f2); font-style: normal; }
+.blanks.wrong i { color: var(--danger); }
+.fill .note { max-width: 420px; margin: 0 auto var(--s3); text-align: center; }
+.keys { display: grid; grid-template-columns: 3fr 1fr; gap: var(--s2); max-width: 420px; margin: 0 auto; }
+.keys .side { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(4, minmax(0, 1fr)); }
+.keys .ok { grid-row: span 3; background: var(--primary); color: var(--on-primary); font-size: var(--f4); }
+
 .tabs { display: flex; border-bottom: 2px solid var(--line); }
 .tabs button { flex: 1; min-height: var(--tap); margin-bottom: -2px; border: 0; border-bottom: 3px solid transparent; background: none; font-size: var(--f2); font-weight: 700; cursor: pointer; }
 .tabs [aria-selected="true"] { border-color: var(--primary); color: var(--primary); }

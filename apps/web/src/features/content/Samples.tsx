@@ -12,7 +12,8 @@ export function Samples({ questions }: { questions: readonly Question[] }) {
           </p>
           {question.visual && <Figure spec={question.visual} />}
           <ul>
-            {[...question.options].sort((a, b) => Number(b.correct) - Number(a.correct)).map((option, n) => (
+            {question.fill && <li>孩子自己填：</li>}
+            {[...question.options].filter((option) => option.correct || !question.fill).sort((a, b) => Number(b.correct) - Number(a.correct)).map((option, n) => (
               <li key={n} class={option.correct ? 'right' : ''}>
                 {option.correct ? '✓ ' : '✗ '}
                 <RichText text={option.value} />

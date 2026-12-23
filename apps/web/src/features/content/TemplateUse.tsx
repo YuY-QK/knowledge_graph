@@ -106,7 +106,7 @@ export function TemplateUse({ family, graph, template: id, book: first, onClose,
             <section class="step">
               <h3>
                 <i aria-hidden="true">2</i>
-                这里用的范围
+                在这里怎么出题
               </h3>
               <ParamFields specs={specs} params={params} onChange={setParams} />
             </section>

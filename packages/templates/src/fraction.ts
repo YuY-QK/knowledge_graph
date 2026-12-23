@@ -11,17 +11,14 @@ export function reduced(n: number, d: number): string {
   return d / g === 1 ? String(n / g) : raw(n / g, d / g);
 }
 
-/** 选项的值：整数、小数和分数按大小比较（2/4、0.5、0.50 相同），其他文字按原文比较 */
+/** 选项的值：整数、小数和分数按大小比较（2/4、0.5、0.50 相同），其他文字按原文比较。负号写成 − 或 - 都行 */
 export function valueKey(text: string): string {
   const value = text.trim();
-  const fraction = /^\{(\d+)\/(\d+)\}$/.exec(value);
-  const number = /^(-?\d+)(?:\.(\d+))?$/.exec(value);
-  const [n, d] = fraction
-    ? [Number(fraction[1]), Number(fraction[2])]
-    : number
-      ? [Number(number[1] + (number[2] ?? '')), 10 ** (number[2]?.length ?? 0)]
-      : [0, 0];
+  const found = /^([−-]?)(?:(\d+)(?:\.(\d+))?|\{(\d+)\/(\d+)\})$/.exec(value);
+  if (!found) return value;
+  const [, minus, whole = '', part = '', top, bottom] = found;
+  const [n, d] = top === undefined ? [Number(whole + part), 10 ** part.length] : [Number(top), Number(bottom)];
   if (!d) return value;
   const g = gcd(n, d) || 1;
-  return `${n / g}/${d / g}`;
+  return `${minus && n ? '-' : ''}${n / g}/${d / g}`;
 }

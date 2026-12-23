@@ -98,18 +98,18 @@ async function contents(page, look) {
   await templates(page, look);
 }
 
-/** 模板：四类都打开编辑，每种图都看一遍 */
+/** 模板：每个例子都打开编辑，每种图都看一遍 */
 async function templates(page, look) {
   await panel(page).getByRole('button', { name: /^模板/ }).click();
   await look('模板页');
-  for (const kind of ['数字', '公式', '图形', '对照']) {
+  for (const kind of ['加减乘除', '比大小', '分数计算', '正负数', '两个数相乘', '看图求面积', '认钟面', '看左边选右边']) {
     await button(panel(page), '新建模板').click();
     await look('新建模板');
-    await dialog(page).locator('.kinds button').filter({ has: page.getByText(kind, { exact: true }) }).click();
+    await dialog(page).locator('.kinds button').filter({ hasText: kind }).click();
     for (const one of await dialog(page).locator('summary').all()) await one.click();
-    await dialog(page).getByLabel('模板名字（最多 16 个字）').fill(`${LONG.slice(2)}${kind}`);
+    await dialog(page).getByLabel('模板名字（最多 16 个字）').fill(`${LONG.slice(6)}${kind.slice(-6)}`);
     await look(`模板：${kind}`);
-    if (kind === '图形') {
+    if (kind === '看图求面积') {
       const figures = dialog(page).locator('.figure-list button');
       await button(dialog(page), '换一种图').click();
       await look('选图');
@@ -123,7 +123,7 @@ async function templates(page, look) {
     await button(dialog(page), '存好').click();
     await dialog(page).getByRole('heading', { name: /^用模板/ }).waitFor();
     await look(`用模板：${kind}`);
-    await dialog(page).getByLabel('名字（最多 16 个字）').fill(`${LONG.slice(3)}用${kind.slice(0, 1)}`);
+    await dialog(page).getByLabel('名字（最多 16 个字）').fill(`${LONG.slice(6)}用${kind.slice(0, 5)}`);
     await button(dialog(page), '存好').click();
     await dialog(page).getByText('已经用到').waitFor();
     await look(`用好模板：${kind}`);
@@ -269,6 +269,33 @@ async function walk(page, look) {
   await button(panel(page), '开始').click();
   await look('再讲一次');
   await button(dialog(page), '关闭').click();
+
+  // 自带的题型改成自己填答案
+  const other = '10以内数的认识';
+  await enterParent(page);
+  await tab(page, '内容').click();
+  await panel(page).getByRole('button', { name: /^知识点/ }).first().click();
+  const row = panel(page).getByRole('button', { name: `题目：${other}`, exact: true });
+  if (!(await row.isVisible())) await panel(page).locator('summary').filter({ hasText: '一年级上册' }).click();
+  await row.click();
+  await dialog(page).getByRole('button', { name: /^改范围/ }).first().click();
+  await dialog(page).getByLabel(/^孩子怎么答/).selectOption({ label: '自己填答案' });
+  await look('改在这里怎么出题');
+  await button(dialog(page), '存好').click();
+  await dialog(page).getByText('孩子自己填').first().waitFor();
+  await button(dialog(page), '关闭').click();
+  await tab(page, '待办').click();
+  await button(panel(page), `布置做题：${other}`).click();
+  await button(panel(page), `撤回：${other}`).first().waitFor();
+  await user(page, '一二三四五六七八').click();
+  await button(panel(page), '开始').last().click();
+  await dialog(page).getByRole('group', { name: '把答案填在空格里' }).waitFor();
+  await look('自己填');
+  for (const key of '99999') await button(dialog(page), key).click();
+  await look('自己填了很长的数');
+  await button(dialog(page), '填好了').click();
+  await button(dialog(page), '再来一道同类的').waitFor();
+  await look('自己填错了');
 }
 
 await report('各尺寸检查', async (add) => {

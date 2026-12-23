@@ -16,7 +16,7 @@ const plain = (text: string) => text.replace(/\{([^{}/]*)\/([^{}/]*)\}/g, '$1/$2
 
 export function describeWrong(question: Question, chosen: Option): WrongAnswer {
   const answer = question.options.find((option) => option.correct)!;
-  const text = `${plain(question.prompt)}　选了 ${plain(chosen.value)}，正确答案是 ${plain(answer.value)}`;
+  const text = `${plain(question.prompt)}　${question.fill ? '填了' : '选了'} ${plain(chosen.value)}，正确答案是 ${plain(answer.value)}`;
   return chosen.meaning?.root === undefined ? { text } : { text, root: chosen.meaning.root };
 }
 

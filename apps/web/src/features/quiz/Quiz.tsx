@@ -1,7 +1,7 @@
-import type { Family, Graph, Kid, Question, QuizOutcome, WrongAnswer } from '@kg/core';
-import type { QuizSet } from '@kg/templates';
+import type { Family, Graph, Kid, Option, Question, QuizOutcome, WrongAnswer } from '@kg/core';
+import { answerPieces, judgeFill, type QuizSet } from '@kg/templates';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Button, Choices, Dots, Figure, Icon, Notice, RichText, Sheet, type SlotResult } from '../../ui/index.ts';
+import { Button, Choices, Dots, Figure, FillIn, Icon, Notice, RichText, Sheet, type SlotResult } from '../../ui/index.ts';
 import { createSimilar, describeWrong, leaveQuiz, submitQuiz } from '../../usecases/family/quiz.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
@@ -38,7 +38,8 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
   const [similar, setSimilar] = useState<Question | null>(null);
   /** 这次出过的补题 */
   const [extra, setExtra] = useState<Question[]>([]);
-  const [picked, setPicked] = useState<number | null>(null);
+  /** 选了或填了什么；没答是 null */
+  const [chosen, setChosen] = useState<Option | null>(null);
   const [results, setResults] = useState<SlotResult[]>([]);
   const [wrong, setWrong] = useState<WrongAnswer[]>([]);
   const [phase, setPhase] = useState<Phase>({ type: 'asking' });
@@ -58,8 +59,8 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
   useEffect(() => stopSpeaking, []);
   useEffect(() => question.current?.focus({ preventScroll: true }), [set, index, retry]);
   useEffect(() => {
-    if (picked !== null) after.current?.querySelector('button')?.focus();
-  }, [picked]);
+    if (chosen) after.current?.querySelector('button')?.focus();
+  }, [chosen]);
 
   /** 做完了存整次；中途关掉只记做错的。存失败时答案都留着，可以再存 */
   const save = async (closing: boolean) => {
@@ -91,11 +92,10 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
     void save(true);
   };
 
-  const pick = (choice: number) => {
+  const answer = (option: Option) => {
     if (answered.current || saving.current) return;
     answered.current = true;
-    const option = current!.options[choice]!;
-    setPicked(choice);
+    setChosen(option);
     if (retry) {
       if (option.correct) {
         setResults(results.with(index, 'fixed'));
@@ -111,13 +111,24 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
     if (autoRead(kid)) speak(option.correct ? '答对了' : `正确答案是 ${current!.options.find((o) => o.correct)!.value}`);
   };
 
+  /** 自己填的：大小对、写法还差一点的先不算答，说一句让孩子改 */
+  const fill = (typed: string[]): string | null => {
+    const judged = judgeFill(current!, typed);
+    if ('option' in judged) {
+      answer(judged.option);
+      return null;
+    }
+    if (autoRead(kid)) speak(judged.again);
+    return judged.again;
+  };
+
   const next = () => {
     if (similar) {
       answered.current = false;
       setExtra([...extra, similar]);
       setRetry(similar);
       setSimilar(null);
-      setPicked(null);
+      setChosen(null);
       if (autoRead(kid)) speak(`再来一道同类的。${similar.prompt}`);
       return;
     }
@@ -125,7 +136,7 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
     answered.current = false;
     setIndex(index + 1);
     setRetry(null);
-    setPicked(null);
+    setChosen(null);
     if (autoRead(kid)) speak(set.questions[index + 1]!.prompt);
   };
 
@@ -136,7 +147,7 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
     setRetry(null);
     setSimilar(null);
     setExtra([]);
-    setPicked(null);
+    setChosen(null);
     setResults([]);
     setWrong([]);
     setPhase({ type: 'asking' });
@@ -147,7 +158,9 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
     dispatch({ type: 'openNode', node, ...(book !== undefined && { book }) });
   };
 
-  const chosen = picked === null ? undefined : current?.options[picked];
+  const turn = `${index}/${retry ? 'retry' : ''}`;
+  const texts = current ? [current.prompt, ...current.options.map((option) => option.value)].join(' ') : '';
+  const hint = chosen?.hint ?? current?.hint;
   return (
     <Sheet title={`做题 · ${node.title}`} closeOnBackdrop={false} onClose={requestClose}>
       {bad ? (
@@ -196,7 +209,12 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
             </Button>
           )}
           {current!.visual && <Figure spec={current!.visual} />}
-          <Choices key={`${index}/${retry ? 'retry' : ''}`} options={current!.options} picked={picked} onPick={pick} />
+          {current!.fill ? (
+            // 一、二年级没学小数，题里没有小数时不放小数点
+            <FillIn key={turn} pieces={answerPieces(current!)} dot={!young || /\d\.\d/.test(texts)} minus={current!.signed === true} result={chosen && chosen.correct} onFill={fill} />
+          ) : (
+            <Choices key={turn} options={current!.options} picked={chosen && current!.options.indexOf(chosen)} onPick={(choice) => answer(current!.options[choice]!)} />
+          )}
           <div aria-live="polite">
             {chosen &&
               (chosen.correct ? (
@@ -206,12 +224,12 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
                   <b>
                     正确答案是 <RichText text={current!.options.find((o) => o.correct)!.value} />
                   </b>
-                  {chosen.hint && <RichText text={chosen.hint} />}
+                  {hint && <RichText text={hint} />}
                 </Notice>
               ))}
           </div>
           {phase.type === 'failed' && <SaveFailed />}
-          {picked !== null && (
+          {chosen && (
             <div class="quiz-buttons" ref={after}>
               <Button wide disabled={phase.type === 'saving'} onClick={next}>
                 {phase.type === 'failed' ? '再试一次' : similar ? '再来一道同类的' : index + 1 < total ? '下一题' : '看结果'}

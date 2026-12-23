@@ -1,15 +1,15 @@
 import { MAX_TITLE, templateNameProblem, templateUsers, type Family, type Graph } from '@kg/core';
 import { formulaNames } from '@kg/templates';
 import type { ComponentChildren } from 'preact';
-import { useMemo, useRef, useState } from 'preact/hooks';
-import { Button, Field, Notice, Sheet } from '../../ui/index.ts';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { Button, Checkbox, Field, Notice, OptionGroup, Sheet } from '../../ui/index.ts';
 import { storeTemplate } from '../../usecases/content/edit.ts';
 import { Restored, useDraft, useLeave } from '../common/useDraft.tsx';
 import { useSave } from '../common/useSave.tsx';
 import { EntryTable } from './EntryTable.tsx';
 import { FigureField } from './FigureField.tsx';
 import { Samples } from './Samples.tsx';
-import { askLabels, CATEGORIES, nextLetter, promptLetter, readDraft, rowsOf, sampleQuestions, STARTERS, toDraft, withRow, type Category, type NumberRow, type TemplateDraft } from './templateDraft.ts';
+import { askLabels, CATEGORIES, nextLetter, promptLetter, readDraft, rowsOf, sampleQuestions, STARTERS, toDraft, withRow, type Category, type NumberRow, type Starter, type TemplateDraft } from './templateDraft.ts';
 import './content.css';
 
 interface Props {
@@ -25,39 +25,45 @@ interface Props {
   onSaved: (id: string) => void;
 }
 
-/** 新建或修改模板：先选哪一类，再填；旁边一直看得到出来的题 */
+/** 新建或修改模板：先选一个例子，照着改；旁边一直看得到出来的题 */
 export function TemplateEditor({ family, graph, id, copy, node, onClose, onSaved }: Props) {
   const [source] = useState(() => family.templates.find((one) => one.id === (id ?? copy)));
-  const [category, setCategory] = useState<Category | null>(null);
+  const [starter, setStarter] = useState<Starter | null>(null);
 
-  if (!source && !category) {
+  if (!source && !starter) {
     return (
       <Sheet title="新建模板" onClose={onClose}>
-        <p class="lead">想出哪一类题？先选一类，里面有写好的例子，照着改就行。</p>
+        <p class="lead">找一个和你想出的题最像的例子，点进去照着改。</p>
         <div class="kinds">
           {CATEGORIES.map((one) => (
-            <button type="button" key={one.value} onClick={() => setCategory(one.value)}>
-              <b>{one.name}</b>
-              <span>{one.about}</span>
-              <small>例：{one.example}</small>
-            </button>
+            <section key={one.value}>
+              <h3>{one.name}</h3>
+              <p>{one.about}</p>
+              {STARTERS.filter(({ draft }) => draft.category === one.value).map((item) => (
+                <button type="button" key={item.id} onClick={() => setStarter(item)}>
+                  <b>{item.name}</b>
+                  <span>{item.sample}</span>
+                </button>
+              ))}
+            </section>
           ))}
         </div>
       </Sheet>
     );
   }
-  const start = source ? { ...toDraft(source), ...(id === undefined && { name: '' }) } : STARTERS[category!];
+  const start = source ? { ...toDraft(source), ...(id === undefined && { name: '' }) } : starter!.draft;
+  const key = id ?? copy ?? starter!.id;
   return (
     <Form
-      key={id ?? copy ?? category}
-      draftKey={`template/${id ?? copy ?? category}${id ? '' : '/new'}`}
+      key={key}
+      draftKey={`template/${key}${id ? '' : '/new'}`}
       title={id ? `改模板 · ${source!.name}` : `新建模板 · ${CATEGORIES.find(({ value }) => value === start.category)!.name}`}
       start={start}
       users={id ? templateUsers(graph, id).length : 0}
       nameProblem={(name) => templateNameProblem(family, name, id)}
       id={id}
       node={node}
-      onBack={source ? undefined : () => setCategory(null)}
+      onBack={source ? undefined : () => setStarter(null)}
       onClose={onClose}
       onSaved={onSaved}
     />
@@ -73,7 +79,7 @@ interface FormProps {
   nameProblem: (name: string) => string | null;
   id: string | undefined;
   node: string | undefined;
-  /** 回去重选一类 */
+  /** 回去重选一个例子 */
   onBack: (() => void) | undefined;
   onClose: () => void;
   onSaved: (id: string) => void;
@@ -84,6 +90,14 @@ function Form({ draftKey, title, start, users, nameProblem, id, node, onBack, on
   const [tried, setTried] = useState(false);
   const [round, setRound] = useState(0);
   const prompt = useRef<HTMLTextAreaElement>(null);
+  /** 刚插入了会变的数，光标要放到它后面 */
+  const caret = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (caret.current === null) return;
+    prompt.current?.focus();
+    prompt.current?.setSelectionRange(caret.current, caret.current);
+    caret.current = null;
+  });
   const save = useSave();
   const { value } = draft;
   const rows = rowsOf(value);
@@ -120,15 +134,17 @@ function Form({ draftKey, title, start, users, nameProblem, id, node, onBack, on
     const box = prompt.current;
     const [from, to] = [box?.selectionStart ?? value.prompt.length, box?.selectionEnd ?? value.prompt.length];
     const mark = `[${promptLetter(value)}]`;
+    caret.current = from + mark.length;
     change({ prompt: value.prompt.slice(0, from) + mark + value.prompt.slice(to) });
-    // 等新内容显示出来，光标放到后面接着打
-    requestAnimationFrame(() => {
-      box?.focus();
-      box?.setSelectionRange(from + mark.length, from + mark.length);
-    });
   };
   const letters = rows.map((one) => ({ letter: one.letter, name: one.label || `[${one.letter}]` }));
-  const numbers = <Numbers rows={rows} named={value.category === 'formula'} onChange={(row) => change({ numbers: withRow(value, row) })} />;
+  const numbers = (
+    <>
+      <Numbers rows={rows} named={value.category === 'formula'} signed={value.negative} onChange={(row) => change({ numbers: withRow(value, row) })} />
+      {rows.length > 0 && <Checkbox label="可以出现负数" checked={value.negative} onChange={(negative) => change({ negative })} />}
+      {rows.length > 0 && value.negative && <p class="muted">上面可以填负数，如 -9；得数也会有负数。</p>}
+    </>
+  );
   const rules = rows.length > 0 && text('还要满足的条件（可以不写）', 'rules', value.category === 'formula' ? `如：${rows.map((one) => one.label).slice(0, 2).join('>')}${rows.length < 2 ? '>2' : ''}` : '如：a>b；a+b>10；a是b的倍数');
   const question = (
     <>
@@ -143,17 +159,47 @@ function Form({ draftKey, title, start, users, nameProblem, id, node, onBack, on
       </div>
     </>
   );
+  const how = (
+    <div class="choose">
+      <span aria-hidden="true">孩子怎么答</span>
+      <OptionGroup label="孩子怎么答" value={value.fill ? 'fill' : 'pick'} onChange={(one) => change({ fill: one === 'fill' })} options={[{ value: 'pick', label: '从选项里选' }, { value: 'fill', label: '自己填答案' }]} />
+    </div>
+  );
+  const lowest = (
+    <>
+      <Checkbox label="得数写成最简分数" checked={value.lowest} onChange={(on) => change({ lowest: on })} />
+      {value.lowest && <p class="muted">会自动约分，得数是整数时写整数。{value.category === 'formula' ? '除不尽的也能出。' : '直接写算式就行，如 [a/b+c/d]。'}</p>}
+    </>
+  );
   const answers = (
     <>
-      {text('正确答案', 'answer', '如：[a+b] 或 [a+b]个')}
-      <div class="three">
-        {value.wrong.map((one, i) => (
-          <Field key={i} label={`错误答案 ${i + 1}`}>
-            {(control) => <input {...control} type="text" autocomplete="off" value={one} onInput={(event) => change({ wrong: value.wrong.with(i, event.currentTarget.value) as TemplateDraft['wrong'] })} />}
-          </Field>
-        ))}
+      {how}
+      <div class="choose">
+        <span aria-hidden="true">正确答案</span>
+        <OptionGroup label="正确答案" value={value.byCase ? 'cases' : 'one'} onChange={(one) => change({ byCase: one === 'cases' })} options={[{ value: 'one', label: '一种写法' }, { value: 'cases', label: '分情况' }]} />
       </div>
-      <p class="muted">要算的写在方括号里，如 [a+b]、[a*b]、[(a+b)÷2]，外面的字照样显示。错误答案可以空着，会自动配。</p>
+      {value.byCase ? (
+        <>
+          <EntryTable label="分情况的答案" columns={[{ key: 'when', label: '什么时候，如 a>b' }, { key: 'answer', label: '答什么' }]} rows={value.cases} onChange={(cases) => change({ cases })} />
+          {text('其他时候答什么（空着就不出这样的题）', 'answer')}
+        </>
+      ) : (
+        text('答案怎么写', 'answer', '如：[a+b] 或 [a+b]个')
+      )}
+      <p class="muted">要算的写在方括号里，如 [a+b]、[a*b]、[(a+b)÷2]，外面的字照样显示。{value.byCase && '条件里直接写字母，如 a>b、a是2的倍数、余(a,3)=1。'}</p>
+      {lowest}
+      {!value.fill && !value.byCase && (
+        <>
+          <div class="three">
+            {value.wrong.map((one, i) => (
+              <Field key={i} label={`错误答案 ${i + 1}`}>
+                {(control) => <input {...control} type="text" autocomplete="off" value={one} onInput={(event) => change({ wrong: value.wrong.with(i, event.currentTarget.value) as TemplateDraft['wrong'] })} />}
+              </Field>
+            ))}
+          </div>
+          <p class="muted">错误答案可以空着，会自动配。</p>
+        </>
+      )}
       {text('答错时的提示（可以不写）', 'hint')}
     </>
   );
@@ -180,6 +226,7 @@ function Form({ draftKey, title, start, users, nameProblem, id, node, onBack, on
           {rules}
         </>
       )],
+      ['答案', <>{how}{lowest}</>],
       ['配图（可以不要）', (
         <details open={value.visual !== null}>
           <summary>{value.visual ? '图上的数' : '加一张图'}</summary>
@@ -251,7 +298,7 @@ function Form({ draftKey, title, start, users, nameProblem, id, node, onBack, on
             </Button>
             {onBack && (
               <Button variant="soft" onClick={onBack}>
-                换一类
+                换个例子
               </Button>
             )}
           </div>
@@ -262,7 +309,7 @@ function Form({ draftKey, title, start, users, nameProblem, id, node, onBack, on
 }
 
 /** 每个会变的数一行：从几到几 */
-function Numbers({ rows, named, onChange }: { rows: NumberRow[]; named: boolean; onChange: (row: NumberRow) => void }) {
+function Numbers({ rows, named, signed, onChange }: { rows: NumberRow[]; named: boolean; signed: boolean; onChange: (row: NumberRow) => void }) {
   if (rows.length === 0) return <p class="muted">{named ? '写好公式，这里会列出每个量。' : '题目里还没有会变的数，每次出的都一样。'}</p>;
   return (
     <ul class={named ? 'numbers named' : 'numbers'}>
@@ -274,7 +321,8 @@ function Numbers({ rows, named, onChange }: { rows: NumberRow[]; named: boolean;
             <input
               type="text"
               autocomplete="off"
-              inputMode={key === 'unit' ? 'text' : 'decimal'}
+              // 手机的数字键盘上没有负号
+              inputMode={key === 'unit' || signed ? 'text' : 'decimal'}
               aria-label={`${name}：${label}`}
               value={row[key]}
               onInput={(event) => onChange({ ...row, [key]: event.currentTarget.value })}

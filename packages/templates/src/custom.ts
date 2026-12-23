@@ -1,14 +1,15 @@
 // 家长自己做的模板：把存着的资料变成和自带题型一样的东西，出题、换范围、检查都走同一条路
-import type { OwnQuestion, Question, Random, TemplateBody, TemplateDoc, TemplateInput, TemplateNumber, VisualSpec } from '@kg/core';
+import type { Question, Random, TemplateBody, TemplateDoc, TemplateInput, TemplateNumber, VisualSpec } from '@kg/core';
 import { validate } from './draw.ts';
 import { FormulaError, halfWidth, readEquation } from './formula.ts';
+import { answerable, fillProblem } from './fill.ts';
 import { valueKey } from './fraction.ts';
 import { ownQuestion, writingProblem } from './own.ts';
 import { list, range } from './params.ts';
 import { quizTemplates } from './quiz/index.ts';
 import { pick, shuffle } from './random.ts';
 import type { Params, ParamSpec, QuizTemplate } from './types.ts';
-import { bare, prepareVaried, readVisual } from './varied.ts';
+import { bare, prepareVaried, readText, readVisual, type VariedInput } from './varied.ts';
 import { visualTemplates } from './visual/index.ts';
 
 /** 一种问法。numbers 是换过范围的数 */
@@ -30,8 +31,9 @@ const inVisual = (visual: VisualSpec | null) => {
 };
 
 /** 题目里用到的字母，按出现的先后。边写边列出要填范围的数 */
-export function usedLetters({ prompt, answer, wrong, hint, visual }: Pick<Extract<TemplateBody, { kind: 'number' }>, 'prompt' | 'answer' | 'wrong' | 'hint' | 'visual'>): string[] {
-  return [...letters([inBrackets([prompt, answer, ...wrong, hint].join(' ')), inVisual(visual)].join(' '))];
+export function usedLetters({ prompt, answer, cases, wrong, hint, visual }: Pick<Extract<TemplateBody, { kind: 'number' }>, 'prompt' | 'answer' | 'cases' | 'wrong' | 'hint' | 'visual'>): string[] {
+  const written = [prompt, ...cases.map((one) => one.answer), answer, ...wrong, hint].join(' ');
+  return [...letters([inBrackets(written), inVisual(visual), ...cases.map(({ when }) => when)].join(' '))];
 }
 
 /** 公式里的几个量；还没写对时说明原因 */
@@ -54,8 +56,8 @@ function guard<T>(run: () => T): T | { ok: false; message: string } {
 const vars = (numbers: readonly TemplateNumber[], rules: string) =>
   [...numbers.map(({ letter, min, max, places }) => `${letter}=${min.toFixed(places)}~${max.toFixed(places)}`), rules.trim()].filter(Boolean).join('；');
 
-function varied(own: OwnQuestion, visual: VisualSpec | null) {
-  const made = prepareVaried({ ...own, visual });
+function varied(own: VariedInput) {
+  const made = prepareVaried(own);
   if (!made.ok) throw new FormulaError(made.message);
   return made.make;
 }
@@ -64,21 +66,31 @@ function numberAsks(body: Extract<TemplateBody, { kind: 'number' }>): Ask[] {
   const known = body.numbers.map(({ letter }) => letter);
   // 只写了算式、忘了方括号的，替他加上
   const wrap = (text: string) => (bare(text) && [...letters(text)].every((letter) => known.includes(letter)) ? `[${text.trim()}]` : text);
+  const cases = body.cases.map(({ when, answer }) => ({ when, answer: wrap(answer) }));
   const prepare = (numbers: readonly TemplateNumber[]) => {
-    const own: OwnQuestion = {
-      prompt: body.prompt, answer: wrap(body.answer), wrong: body.wrong.map(wrap),
+    const { lowest, negative, visual: picture } = body;
+    const own: VariedInput = {
+      prompt: body.prompt, answer: wrap(body.answer), wrong: body.wrong.map(wrap), cases, lowest, negative, visual: picture,
       ...(body.hint && { hint: body.hint }), ...(numbers.length && { vars: vars(numbers, body.rules) }),
     };
+    if (cases.length) {
+      if (!own.prompt.trim()) throw new FormulaError('请写题目');
+      const half = cases.findIndex(({ when, answer }) => !when.trim() || !answer.trim());
+      if (half >= 0) throw new FormulaError(`第 ${half + 1} 种情况还没写完`);
+      if (!numbers.length) throw new FormulaError('分情况的答案，题目里要有会变的数，比如写成 [a]');
+    }
     if (numbers.length && !letters(`${inBrackets(own.prompt)} ${inVisual(body.visual)}`).size) {
       throw new FormulaError(`${body.visual ? '题目和图上' : '题目里'}还没有会变的数，孩子算不出答案。把题目里的数写成 [${numbers[0]!.letter}]${body.visual ? '，或者让图上的数每次都变' : ''}`);
     }
-    const problem = writingProblem(own);
+    const problem = cases.length ? null : writingProblem(own);
     if (problem) throw new FormulaError(problem);
-    if (numbers.length) return varied(own, body.visual);
-    if (!body.visual) return (random: Random) => ownQuestion(own, random);
+    if (numbers.length) return varied(own);
+    if (lowest) own.answer = readText(own.answer, new Set(), { fraction: 'always', signed: true })(new Map()) ?? own.answer;
+    const fixed = (random: Random): Question => ({ ...ownQuestion(own, random), ...(lowest && { lowest }) });
+    if (!body.visual) return fixed;
     const visual = readVisual(body.visual, new Set())(new Map());
     if (typeof visual === 'string') throw new FormulaError(`图画不出来：${visual}`);
-    return (random: Random) => ({ ...ownQuestion(own, random), visual });
+    return (random: Random) => ({ ...fixed(random), visual });
   };
   return [{ key: 'ask', label: '', prepare }];
 }
@@ -86,6 +98,7 @@ function numberAsks(body: Extract<TemplateBody, { kind: 'number' }>): Ask[] {
 const canParse = (formula: string) => guard(() => (prepareVaried({ prompt: '[x]', answer: `[${formula}]`, wrong: [], vars: 'x=1' }), true)) === true;
 
 function formulaAsks(body: Extract<TemplateBody, { kind: 'formula' }>): Ask[] {
+  const { lowest, negative } = body;
   const equation = readEquation(body.formula);
   const numberOf = (name: string) => {
     const found = body.numbers.find(({ label }) => label === name);
@@ -110,7 +123,7 @@ function formulaAsks(body: Extract<TemplateBody, { kind: 'formula' }>): Ask[] {
     .map((text) => `[${text}]`);
   const forward: Ask = {
     key: 'result', label: `求${equation.result}`,
-    prepare: (numbers) => varied({ prompt: [...numbers.map(given), ask(equation.result, body.unit)].join('，'), answer: `[${right}]`, wrong: slips, hint, vars: vars(numbers, rules) }, body.visual),
+    prepare: (numbers) => varied({ prompt: [...numbers.map(given), ask(equation.result, body.unit)].join('，'), answer: `[${right}]`, wrong: slips, hint, vars: vars(numbers, rules), lowest, negative, visual: body.visual }),
   };
   // 反过来求：这个量只出现一次、没有取余这类算法，得数才只有一个。乘 0 这样换个数得数不变的，用条件排除
   const back = all.filter(({ letter }) => right.split(letter).length === 2 && !/[\u4e00-\u9fff]/.test(right)).map((one): Ask => ({
@@ -120,7 +133,7 @@ function formulaAsks(body: Extract<TemplateBody, { kind: 'formula' }>): Ask[] {
       const rule = `${right.replace(one.letter, `(${one.letter}+1)`)}!=${right}`;
       const prompt = [say(equation.result, `[${right}]`, body.unit), ...others.map(given), ask(one.label, one.unit)].join('，');
       // 反过来求时不配图，免得把答案画出来
-      return varied({ prompt, answer: `[${one.letter}]`, wrong: [], hint, vars: vars(numbers, [rule, rules.trim()].filter(Boolean).join('；')) }, null);
+      return varied({ prompt, answer: `[${one.letter}]`, wrong: [], hint, vars: vars(numbers, [rule, rules.trim()].filter(Boolean).join('；')), lowest, negative });
     },
   }));
   return [forward, ...back];
@@ -161,7 +174,7 @@ function compile(doc: TemplateDoc): QuizTemplate {
   const asks = body.kind === 'number' ? numberAsks(body) : body.kind === 'formula' ? formulaAsks(body) : pairAsks(body);
   const numbers = body.kind === 'pairs' ? [] : body.kind === 'formula' ? readEquation(body.formula).names.map((name) => body.numbers.find(({ label }) => label === name)!) : body.numbers;
   const params: ParamSpec[] = numbers.map((one) => ({
-    key: one.letter, kind: 'range', min: 0, max: MAX, places: one.places, default: [one.min, one.max],
+    key: one.letter, kind: 'range', min: body.kind !== 'pairs' && (body.negative || one.min < 0) ? -MAX : 0, max: MAX, places: one.places, default: [one.min, one.max],
     label: one.label ? `${one.label}${one.unit && `（${one.unit}）`}` : `[${one.letter}]`,
   }));
   if (asks.length > 1) params.push({ key: 'ask', label: '问什么', kind: 'multi', options: asks.map(({ key, label }) => ({ value: key, label })), default: asks.map(({ key }) => key) });
@@ -180,7 +193,7 @@ function compile(doc: TemplateDoc): QuizTemplate {
     }
     return found;
   };
-  return {
+  const template: QuizTemplate = {
     id: doc.id, name: doc.name, description: '', params, mistakes: [],
     // 改过模板以后，知识点上可能还记着已经没有的数和问法
     tidy(given) {
@@ -197,6 +210,11 @@ function compile(doc: TemplateDoc): QuizTemplate {
     },
     generate: (given, random) => pick(random, prepare(given))(random),
   };
+  if (body.kind === 'pairs') return template;
+  // 答案里没有数的，不给“自己填”这一项
+  const unfillable = body.kind === 'formula' ? null : [...body.cases.map(({ answer }) => answer), body.answer].map((answer) => (answer.trim() ? fillProblem(body.prompt, bare(answer) ? `[${answer}]` : answer) : null)).find(Boolean);
+  if (unfillable && body.fill) throw new FormulaError(unfillable);
+  return unfillable ? template : answerable(template, { start: body.fill });
 }
 
 export type Compiled = { ok: true; template: QuizTemplate } | { ok: false; message: string };

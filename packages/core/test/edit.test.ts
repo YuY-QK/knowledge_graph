@@ -97,6 +97,9 @@ describe('改知识点', () => {
     const [first] = d.read().graph.byId.get('a')!.questions;
     d.act((ctx, _, graph) => saveQuestion(ctx, graph.byId.get('a')!, { ...first!, prompt: '一改' }));
     expect(d.read().graph.byId.get('a')!.questions.map(({ prompt, answer }) => prompt + answer)).toEqual(['一改1', '二1']);
+    expect(d.read().family.questions.some((question) => question.fill)).toBe(false);
+    d.act((ctx, _, graph) => saveQuestion(ctx, graph.byId.get('a')!, { prompt: '三', answer: '3', wrong: [], fill: true }));
+    expect(d.read().family.questions.at(-1)!.fill).toBe(true);
     d.act((_, __, graph) => saveQuizzes(graph.byId.get('a')!, [{ template: 't', params: {} }]));
     expect(d.read().graph.byId.get('a')!.changed).toBe(true);
     d.act((_, __, graph) => saveQuizzes(graph.byId.get('a')!, []));
@@ -199,7 +202,7 @@ describe('删除和合并', () => {
 describe('自己做的模板', () => {
   const template = (name: string): TemplateInput => ({
     name, card: { summary: '说明', keyPoints: ['一'] },
-    body: { kind: 'number', numbers: [{ letter: 'a', label: '', unit: '', min: 1, max: 9, places: 0 }], rules: '', prompt: '[a]', answer: '[a]', wrong: [], hint: '', visual: null },
+    body: { kind: 'number', numbers: [{ letter: 'a', label: '', unit: '', min: 1, max: 9, places: 0 }], rules: '', prompt: '[a]', answer: '[a]', cases: [{ when: 'a>5', answer: '大' }], wrong: [], hint: '', visual: null, fill: false, lowest: true, negative: false },
   });
 
   it('存了读得回来，按先后排；知识点只带用到的那几个', () => {
@@ -234,6 +237,13 @@ describe('自己做的模板', () => {
     const { family, graph } = d.read();
     expect(family.templates).toEqual([]);
     expect(['a', 'b'].map((node) => graph.byId.get(node)!.quizzes)).toEqual([[other], [other]]);
+  });
+
+  it('早先存的模板没有后加的几项，照样能用', () => {
+    const d = device();
+    const { cases: _, fill: __, lowest: ___, negative: ____, ...old } = template('老的').body as Extract<TemplateInput['body'], { kind: 'number' }>;
+    d.act(() => [{ type: 'template', id: 'x', kid: null, fields: { name: '老的', order: 0, summary: '', keyPoints: [], body: old } } as unknown as Change]);
+    expect(d.read().family.templates[0]!.body).toEqual({ ...old, cases: [], fill: false, lowest: false, negative: false });
   });
 
   it('读不懂的模板不影响别的', () => {

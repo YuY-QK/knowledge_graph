@@ -57,7 +57,7 @@ export function QuizForm({ node, templates, index, onNew, onDone }: Props) {
 
   return (
     <form class="edit" onSubmit={submit}>
-      <h3>{old ? '改这里用的范围' : '用一个模板'}</h3>
+      <h3>{old ? '改在这里怎么出题' : '用一个模板'}</h3>
       {draft.restored && <Restored />}
       <TemplateSelect templates={templates} value={id} onChange={(next) => draft.set({ template: next, params: defaults(specsOf(next)) })} />
       {!id && (

@@ -14,6 +14,7 @@ export { RichText, splitFractions, readFraction, type TextPart } from './RichTex
 export { TaskRow } from './TaskRow.tsx';
 export { Card } from './Card.tsx';
 export { Choices } from './Choices.tsx';
+export { FillIn } from './FillIn.tsx';
 export { Dots, type SlotResult } from './Dots.tsx';
 export { starPath } from './star.ts';
 export { PinPad } from './PinPad.tsx';
