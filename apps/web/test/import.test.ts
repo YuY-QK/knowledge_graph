@@ -4,6 +4,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { hideExtra, planImport } from '../src/usecases/content/plan.ts';
 import { blankTemplate, exportContent, NODE_COLUMNS, QUESTION_COLUMNS } from '../src/usecases/content/template.ts';
+import { planUndo } from '../src/usecases/content/undo.ts';
 import { BadWorkbook, readWorkbook, writeWorkbook, type Sheet } from '../src/usecases/content/xlsx.ts';
 
 const doc = (id: string, title: string, requires: string[] = [], book: NodeDoc['book'] = { grade: 1, term: 1 }): NodeDoc => ({
@@ -33,7 +34,7 @@ function device() {
     write(found.changes);
     return found;
   };
-  return { write, read, plan, run, titles: () => read().graph.nodes.map((node) => node.title) };
+  return { write, read, plan, run, now: () => at, records: () => records.values(), titles: () => read().graph.nodes.map((node) => node.title) };
 }
 
 const sheet = (name: string, columns: Record<string, string>, rows: string[][]): Sheet => ({ name, rows: [Object.values(columns), ...rows], dates: new Set() });
@@ -131,6 +132,39 @@ describe('导入', () => {
     expect(d.titles()).toEqual(['9加几', '5、4、3、2加几', '两位数加一位数']);
   });
 
+  it('隔了几天再撤销：后来改过、用过的留着，别的都去掉', () => {
+    const d = device();
+    const before = d.titles();
+    const { undo } = d.run([
+      nodes(['甲', '一上'], ['乙', '一上', '甲'], ['丙', '一上'], ['丁', '一上'], ['戊', '一上'], ['9加几', '一上', '', '改过的说明']),
+      questions(['甲', '甲的题', '1', '2'], ['乙', '乙的题', '1', '2'], ['丙', '丙的题', '1', '2'], ['丁', '丁的题', '1', '2']),
+    ]);
+    const at = d.now();
+    const id = (title: string) => d.read().graph.nodes.find((node) => node.title === title)!.id;
+    expect(planUndo(undo, at, d.records())).toEqual({ changes: undo, kept: { nodes: 0, questions: 0 } });
+
+    // 孩子做过乙（乙要先会甲），家长改过丁的题，戊后来自己删掉了
+    d.write([
+      { type: 'event', id: 'e1', kid: 'k', fields: { kind: 'learned', node: id('乙'), at: 5 } },
+      { type: 'question', id: d.read().graph.byId.get(id('丁'))!.questions[0]!.id, kid: null, fields: { hint: '想一想' } },
+      { type: 'node', id: id('戊'), kid: null, deleted: true },
+    ]);
+    const later = planUndo(undo, at, d.records());
+    expect(later.kept).toEqual({ nodes: 3, questions: 3 });
+    d.write(later.changes);
+    expect(d.titles().sort()).toEqual([...before, '甲', '乙', '丁'].sort());
+    expect(d.read().graph.nodes.find((node) => node.title === '9加几')!.summary).not.toBe('改过的说明');
+    expect(d.read().graph.issues).toEqual([]);
+  });
+
+  it('换到别的册的，不算没写到，不会被藏起来', () => {
+    const d = device();
+    const plan = d.plan([nodes(['5、4、3、2加几', '一上', '9加几'], ['9加几', '一上'], ['两位数加一位数', '二上'], ['别的', '一下'])]);
+    expect(plan).toMatchObject({ extra: [], errors: [], warnings: [] });
+    d.write(hideExtra(plan).changes);
+    expect(d.titles()).toEqual(['9加几', '5、4、3、2加几', '别的', '两位数加一位数']);
+  });
+
   it('有错的行说得出第几行、为什么，别的行照样导入', () => {
     const d = device();
     const plan = d.run([
@@ -153,6 +187,38 @@ describe('导入', () => {
     expect(said).toHaveLength(3);
     for (const why of ['“没有的”找不到', '比它还晚学', '绕成了圈']) expect(said).toContainEqual(expect.stringContaining(why));
     expect(d.read().graph.issues).toEqual([]);
+  });
+
+  it('动手看看：认名字，空着不改，写不用就去掉；认不出的提醒', () => {
+    const d = device();
+    const lab = () => d.read().graph.byId.get('add9')!.lab;
+    const row = (name: string) => [nodes(['9加几', '一上', '', '', '', '', name])];
+    const plan = d.run(row('凑十法:20以内进位加法'));
+    expect([plan.nodes.updated, lab()]).toEqual([1, 'carry-add']);
+    expect(d.plan(row('')).changes).toEqual([]);
+    expect(d.plan(row('没有的'))).toMatchObject({ changes: [], errors: [], warnings: [{ row: 2, message: expect.stringContaining('没有的') }] });
+    d.write(plan.undo);
+    expect(lab()).toBeUndefined();
+    expect(d.plan(row('不用')).changes).toEqual([]);
+    d.run(row('认识钟表'));
+    d.run(row('不用'));
+    expect([lab() ?? '', d.read().graph.byId.get('add9')!.changed]).toEqual(['', false]);
+    expect(d.run([nodes(['新的', '一上', '', '', '', '', '不用'])]).nodes.added).toBe(1);
+  });
+
+  it('孩子怎么答：能写自己填；已经有的题空着就不改；填不了的说清楚', () => {
+    const d = device();
+    const fill = () => d.read().graph.byId.get('add9')!.questions.map((question) => question.fill === true);
+    const row = (way: string, answer = '14') => [questions(['9加几', '9 + 5 = ？', answer, '', '', '', '', '', way])];
+    const plan = d.run(row('自己填'));
+    expect([plan.questions.added, fill()]).toEqual([1, [true]]);
+    expect(d.plan(row('')).changes).toEqual([]);
+    d.run(row('从选项里选'));
+    expect(fill()).toEqual([false]);
+    d.write(d.run(row('自己填')).undo);
+    expect(fill()).toEqual([false]);
+    expect(d.plan(row('随便')).errors[0]!.message).toContain('自己填');
+    expect(d.plan([questions(['9加几', '哪个大', '左边', '右边', '', '', '', '', '自己填'])]).errors[0]!.message).toContain('没有数');
   });
 
   it('藏起来的，文档里写到就放回来', () => {

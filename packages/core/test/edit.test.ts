@@ -53,6 +53,27 @@ describe('改知识点', () => {
     expect(d.read().graph.byId.get('a')!.title).toBe('再改');
   });
 
+  it('动手看看用哪个页面：不写就不动，空的表示不用，能改回原来的', () => {
+    const lab = [{ ...doc('a'), lab: 'clock' }, doc('b', ['a'])];
+    const graph = (fields: Record<string, string> = {}) => buildGraph(lab, [{ id: 'a', fields }]);
+    const save = (from: Graph, id: string, change: Partial<NodeInput>) =>
+      saveNode({ now: 1, day: '2026-12-22', newId: () => 'n' }, from, { id, doc: input(from, id, change) }).changes.map((change) => 'fields' in change && change.fields);
+    expect(save(graph(), 'a', {})).toEqual([]);
+    expect(save(graph(), 'a', { lab: 'clock' })).toEqual([]);
+    expect(save(graph(), 'a', { lab: '' })).toEqual([{ lab: '' }]);
+    expect(save(graph({ lab: '' }), 'a', { lab: 'clock' })).toEqual([{ lab: null }]);
+    expect(save(graph(), 'b', { lab: '' })).toEqual([]);
+    expect(save(graph(), 'b', { lab: 'money' })).toEqual([{ lab: 'money' }]);
+
+    const d = device();
+    const { id } = d.act((ctx, _, now) => saveNode(ctx, now, { doc: { ...input(now, 'a'), title: '新的', lab: '' } }));
+    expect(d.records.get(`node/${id}`)!.fields).not.toHaveProperty('lab');
+    d.act((ctx, _, now) => saveNode(ctx, now, { id, doc: input(now, id, { lab: 'money' }) }));
+    expect(d.read().graph.byId.get(id)!.lab).toBe('money');
+    d.act(() => restoreNode('a'));
+    expect(d.read().family.patches.find((patch) => patch.id === 'a')).toEqual({ id: 'a', hidden: false, fields: {} });
+  });
+
   it('新建的排在最后；藏起来后前置接到上一层', () => {
     const d = device();
     const { id } = d.act((ctx, _, graph) => saveNode(ctx, graph, { doc: { ...input(graph, 'a'), title: ' 新的 ', requires: ['b'] } }));

@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="五年级观察物体三互动课件：根据前视、侧视、上视搭建立体，并探索多种可能。"><title>观察物体（三）｜看得见的数学</title><link rel="stylesheet" href="../assets/ordinary-lesson.css"><link rel="stylesheet" href="../assets/ordinary-upper-models.css"></head><body><div class="lesson-shell"><a class="back-link" href="../目录.html">← 返回目录</a><header class="lesson-hero reveal"><div><p class="lesson-kicker">五年级下册 · 观察物体（三）</p><h1>根据三视图，把立体<em>搭回来</em></h1><p class="lesson-lead">前视看每列最高层，侧视看每行最高层，上视看哪些位置有方块。同一组视图有时不止一种搭法。</p></div><div class="lesson-stamp">前 · 侧 · 上<br>搭成立体</div></header><main>
+<section class="lesson-section reveal" aria-labelledby="cube-builder-title"><div class="section-heading"><div class="section-number">01</div><div><h2 id="cube-builder-title">先看立体怎样搭，再从前面、右面和上面观察</h2><p>点击高度表增减方块，拖动立体旋转观察；三个标准方向与方格图严格对应。</p></div></div><div class="lab-grid"><aside class="lab-controls"><h3>三视图搭建立体</h3><p>右侧6个数字代表6摞积木。点击数字改变高度，也可以拖动中间的立体换方向看。</p><button class="control-action" id="clearCubeBuild" type="button">清空重搭</button><div class="control-note">方向约定：高度表第一行是后排、第二行是前排；右视图从左到右表示前排、后排；上视图上方是后排。</div></aside><div class="lab-stage"><div class="stage-topline"><span>3列×2行立体搭建区</span><b id="cubeBuildStage">积木总数 7</b></div><div class="stage-canvas cube-lab-canvas" data-direct-manipulation="three-view-cube-builder"><div class="three-view-workbench"><div class="cube-scene-panel"><div class="cube-scene-toolbar" aria-label="立体观察方式"><div class="cube-tool-group" aria-label="查看层数"><button type="button" class="active" data-cube-layer="0">完整立体</button><button type="button" data-cube-layer="1">第1层</button><button type="button" data-cube-layer="2">第2层</button><button type="button" data-cube-layer="3">第3层</button></div><div class="cube-tool-group" aria-label="观察方向"><button type="button" class="active" data-cube-view="corner">斜着看</button><button type="button" data-cube-view="front">前面</button><button type="button" data-cube-view="side">右面</button><button type="button" data-cube-view="top">上面</button></div></div><canvas id="ordinaryCubeCanvas" class="ordinary-cube-canvas" aria-label="可拖动旋转的积木立体模型"></canvas><span class="cube-drag-hint">拖动旋转 · 滚轮缩放</span></div><div class="cube-readout"><div class="height-table-heading"><div><b>屋顶高度表</b><span>第一行后排 · 第二行前排</span></div><strong id="layerSummary">每层：4 / 2 / 1</strong></div><div class="height-grid" id="heightGrid"></div><div class="projection-board"><div><b>前视图</b><div class="projection-row projection-silhouette" id="frontProjection"></div></div><div><b>右视图</b><div class="projection-row projection-silhouette" id="sideProjection"></div></div><div><b>上视图</b><div class="projection-row projection-top" id="topProjection"></div></div></div></div></div></div><div class="stat-strip"><div><span>前视最高</span><b id="frontMax">3</b></div><div><span>上视方格</span><b id="topCount">4</b></div><div><span>积木总数</span><b id="cubeTotal">7</b></div></div><div class="stage-message" id="cubeBuildMessage">立体、高度表和三视图正在表示同一个物体。</div></div></div></section>
+<section class="lesson-section reveal" aria-labelledby="ambiguity-title"><div class="section-heading"><div class="section-number">02</div><div><h2 id="ambiguity-title">同一组前视和上视，可能搭出不止一种立体</h2><p>被遮挡位置的高度无法完全确定，需要把所有满足视图的可能都考虑进去。</p></div></div><div class="lab-grid"><aside class="lab-controls"><h3>多种搭法比较</h3><p>直接点击右侧三种搭法，比较积木数量。</p><div class="control-note">视图限制轮廓，却不一定告诉每个被遮挡位置的准确高度。</div></aside><div class="lab-stage"><div class="stage-topline"><span>相同前视[2,1]、上视4格</span><b id="ambiguityStage">等待选择</b></div><div class="stage-canvas" data-direct-manipulation="view-ambiguity-cases"><div class="ambiguity-builds" id="ambiguityBuilds"><button class="model-card" type="button" data-build="A,2-1-1-1,5">搭法A<strong>2 / 1 / 1 / 1</strong></button><button class="model-card" type="button" data-build="B,1-1-2-1,5">搭法B<strong>1 / 1 / 2 / 1</strong></button><button class="model-card" type="button" data-build="C,2-1-2-1,6">搭法C<strong>2 / 1 / 2 / 1</strong></button></div></div><div class="stat-strip"><div><span>前视</span><b>[2,1]</b></div><div><span>上视</span><b>4格</b></div><div><span>积木数</span><b id="ambiguityCubes">—</b></div></div><div class="stage-message" id="ambiguityMessage">轮廓相同，内部高度仍可能不同。</div></div></div></section>
+<section class="lesson-section reveal" aria-labelledby="quiz-title" data-quiz><div class="section-heading"><div class="section-number">03</div><div><h2 id="quiz-title">三关：先说方向，再读轮廓</h2><p>被遮挡的方块不重复计入投影。</p></div></div><div class="challenge-grid">
+<article class="challenge-card" data-answer="3" data-explain="前视三列高度是1、3、2，最高是3。"><span class="challenge-level">LEVEL 1 · 前视</span><h3>三列高度1、3、2，前视最高一列是几层？</h3><p>取列高。</p><div class="answer-row"><input inputmode="numeric" placeholder="填写层数"><button class="check-answer" type="button">判断</button></div><div class="answer-feedback"></div><button class="hint-toggle" type="button">给一点提示</button><div class="challenge-hint">比较1、3、2。</div></article>
+<article class="challenge-card" data-answer="4" data-explain="上视只看非零地面位置，共4格。"><span class="challenge-level">LEVEL 2 · 上视</span><h3>有4个地面位置放了方块，上视能看到几格？</h3><p>高度不影响占地格数。</p><div class="answer-row"><input inputmode="numeric" placeholder="填写格数"><button class="check-answer" type="button">判断</button></div><div class="answer-feedback"></div><button class="hint-toggle" type="button">给一点提示</button><div class="challenge-hint">每摞只占一个地面格。</div></article>
+<article class="challenge-card" data-answer="不唯一|不止一种|多种" data-explain="视图可能无法确定被遮挡位置的高度，因此搭法不唯一。"><span class="challenge-level">LEVEL 3 · 判断唯一性</span><h3>只给前视和上视，立体搭法一定唯一吗？</h3><p>填写“不唯一”。</p><div class="answer-row"><input placeholder="填写结论"><button class="check-answer" type="button">判断</button></div><div class="answer-feedback"></div><button class="hint-toggle" type="button">给一点提示</button><div class="challenge-hint">想想被遮挡的高度。</div></article>
+</div><div class="score-bar"><strong>本页得分：<b data-score>0</b> / 3</strong><span data-score-text></span><button class="reset-quiz" type="button">重新作答</button></div></section></main><footer class="lesson-footer"><span><b>一句话记住：</b>前侧看最高，上面看占位，视图不一定确定唯一立体。</span><span>五年级下册 · 观察物体（三）</span></footer></div>
+<script src="../assets/ordinary-lesson.js"></script><script>(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const canvas=$("ordinaryCubeCanvas"),ctx=canvas.getContext("2d");
+let heights=[1,3,2,0,1,0],shownLayer=0;
+const camera={yaw:-.72,pitch:.62,zoom:1,dragging:false,x:0,y:0};
+const viewAngles={corner:[-.72,.62],front:[0,.001],side:[Math.PI/2,.001],top:[0,1.569]};
+
+function project(point,width,height,scale){
+  const cosY=Math.cos(camera.yaw),sinY=Math.sin(camera.yaw),cosP=Math.cos(camera.pitch),sinP=Math.sin(camera.pitch);
+  const x=point[0]*cosY-point[1]*sinY;
+  const y=point[0]*sinY+point[1]*cosY;
+  return {x:width/2+x*scale,y:height*.61-(point[2]*cosP-y*sinP)*scale,depth:y*cosP+point[2]*sinP};
+}
+
+function cubeFaces(x,y,z,width,height,scale){
+  const p=[[x,y,z],[x+1,y,z],[x+1,y+1,z],[x,y+1,z],[x,y,z+1],[x+1,y,z+1],[x+1,y+1,z+1],[x,y+1,z+1]].map(point=>project(point,width,height,scale));
+  return [
+    {points:[p[0],p[3],p[2],p[1]],tone:"bottom"},
+    {points:[p[4],p[5],p[6],p[7]],tone:"top"},
+    {points:[p[0],p[1],p[5],p[4]],tone:"front"},
+    {points:[p[3],p[7],p[6],p[2]],tone:"back"},
+    {points:[p[0],p[4],p[7],p[3]],tone:"left"},
+    {points:[p[1],p[2],p[6],p[5]],tone:"right"}
+  ].map(face=>({...face,depth:face.points.reduce((sum,point)=>sum+point.depth,0)/4,layer:z}));
+}
+
+function faceColour(layer,tone){
+  const palettes=[{top:"#d8e9ef",front:"#a9c8d5",back:"#91b3c2",left:"#b9d4df",right:"#86aebe",bottom:"#91b3c2"},{top:"#b9d9c4",front:"#79aa8d",back:"#639378",left:"#91bea0",right:"#5d8b73",bottom:"#639378"},{top:"#f1cf88",front:"#d9ad5d",back:"#be9145",left:"#e4bd70",right:"#b8843a",bottom:"#be9145"}];
+  return palettes[Math.min(layer,2)][tone];
+}
+
+function renderCubeScene(){
+  const rect=canvas.getBoundingClientRect(),ratio=Math.min(window.devicePixelRatio||1,2),width=Math.max(320,rect.width),height=Math.max(300,rect.height);
+  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
+  const scale=Math.min(width/5.4,height/4.8)*camera.zoom;
+  const offsetX=-1.5,offsetY=-1;
+  ctx.save();ctx.translate(0,0);
+  for(let row=0;row<2;row++)for(let col=0;col<3;col++){
+    const corners=[[col+offsetX,row+offsetY,0],[col+1+offsetX,row+offsetY,0],[col+1+offsetX,row+1+offsetY,0],[col+offsetX,row+1+offsetY,0]].map(point=>project(point,width,height,scale));
+    ctx.beginPath();corners.forEach((point,index)=>(index?ctx.lineTo(point.x,point.y):ctx.moveTo(point.x,point.y)));ctx.closePath();ctx.fillStyle=(row+col)%2?"#f6efdf":"#fffaf0";ctx.fill();ctx.strokeStyle="#cdbd9a";ctx.lineWidth=1.5;ctx.stroke();
+  }
+  const faces=[];
+  heights.forEach((stack,index)=>{const col=index%3,row=Math.floor(index/3);for(let z=0;z<stack;z++){if(shownLayer&&z!==shownLayer-1)continue;faces.push(...cubeFaces(col+offsetX,row+offsetY,z,width,height,scale));}});
+  faces.sort((a,b)=>a.depth-b.depth);
+  faces.forEach(face=>{ctx.beginPath();face.points.forEach((point,index)=>(index?ctx.lineTo(point.x,point.y):ctx.moveTo(point.x,point.y)));ctx.closePath();ctx.fillStyle=faceColour(face.layer,face.tone);ctx.fill();ctx.strokeStyle="#20384a";ctx.lineWidth=1.7;ctx.lineJoin="round";ctx.stroke();});
+  ctx.restore();
+  if(!faces.length){ctx.fillStyle="#687b86";ctx.font="700 15px system-ui";ctx.textAlign="center";ctx.fillText(shownLayer?`第${shownLayer}层还没有方块`:"点击右侧高度表开始搭积木",width/2,height*.58);}
+}
+
+function silhouette(values){
+  return values.map(value=>`<span class="projection-stack" aria-label="${value}层">${[3,2,1].map(level=>`<i class="${value>=level?"filled":""}"></i>`).join("")}</span>`).join("");
+}
+
+function render(){
+  const front=[0,1,2].map(col=>Math.max(heights[col],heights[col+3]));
+  const side=[Math.max(...heights.slice(3,6)),Math.max(...heights.slice(0,3))];
+  const top=heights.map(value=>value>0),layerCounts=[1,2,3].map(level=>heights.filter(value=>value>=level).length),total=heights.reduce((a,b)=>a+b,0);
+  $("heightGrid").innerHTML=heights.map((value,i)=>`<button type="button" data-height-cell="${i}" aria-label="第${Math.floor(i/3)+1}行第${i%3+1}列，高${value}层"><span>${value}</span><i style="height:${value/3*100}%"></i></button>`).join("");
+  $("frontProjection").innerHTML=silhouette(front);
+  $("sideProjection").innerHTML=silhouette(side);
+  $("topProjection").innerHTML=top.map(value=>`<i class="${value?"filled":""}"></i>`).join("");
+  $("frontMax").textContent=Math.max(0,...front);$("topCount").textContent=top.filter(Boolean).length;$("cubeTotal").textContent=total;$("cubeBuildStage").textContent=`积木总数 ${total}`;
+  $("layerSummary").textContent=`每层：${layerCounts.join(" / ")}`;
+  renderCubeScene();
+}
+
+$("heightGrid").addEventListener("click",event=>{const button=event.target.closest("[data-height-cell]");if(!button)return;const i=Number(button.dataset.heightCell);heights[i]=(heights[i]+1)%4;render();$("cubeBuildMessage").textContent="这一摞的高度变了：立体、三视图和每层块数已同步更新。"});
+$("clearCubeBuild").addEventListener("click",()=>{heights=[0,0,0,0,0,0];shownLayer=0;document.querySelectorAll("[data-cube-layer]").forEach(button=>button.classList.toggle("active",button.dataset.cubeLayer==="0"));render();$("cubeBuildMessage").textContent="已经清空。点击高度表，从地面开始重新搭。"});
+document.querySelectorAll("[data-cube-layer]").forEach(button=>button.addEventListener("click",()=>{shownLayer=Number(button.dataset.cubeLayer);document.querySelectorAll("[data-cube-layer]").forEach(item=>item.classList.toggle("active",item===button));renderCubeScene();$("cubeBuildMessage").textContent=shownLayer?`现在只看第${shownLayer}层：这一层有${heights.filter(value=>value>=shownLayer).length}块。`:`现在查看完整立体，共${heights.reduce((a,b)=>a+b,0)}块。`;}));
+document.querySelectorAll("[data-cube-view]").forEach(button=>button.addEventListener("click",()=>{const[yaw,pitch]=viewAngles[button.dataset.cubeView];camera.yaw=yaw;camera.pitch=pitch;document.querySelectorAll("[data-cube-view]").forEach(item=>item.classList.toggle("active",item===button));renderCubeScene();$("cubeBuildMessage").textContent=`已切换到${button.textContent}，也可以继续拖动立体。`;}));
+canvas.addEventListener("pointerdown",event=>{camera.dragging=true;camera.x=event.clientX;camera.y=event.clientY;canvas.setPointerCapture(event.pointerId);canvas.classList.add("dragging")});
+canvas.addEventListener("pointermove",event=>{if(!camera.dragging)return;camera.yaw+=(event.clientX-camera.x)*.012;camera.pitch=Math.max(.12,Math.min(1.48,camera.pitch-(event.clientY-camera.y)*.009));camera.x=event.clientX;camera.y=event.clientY;document.querySelectorAll("[data-cube-view]").forEach(item=>item.classList.remove("active"));renderCubeScene()});
+canvas.addEventListener("pointerup",event=>{camera.dragging=false;canvas.releasePointerCapture(event.pointerId);canvas.classList.remove("dragging");$("cubeBuildMessage").textContent="方向已经转动。试着把眼前轮廓和前视、侧视对应起来。"});
+canvas.addEventListener("wheel",event=>{event.preventDefault();camera.zoom=Math.max(.72,Math.min(1.35,camera.zoom+(event.deltaY<0?.08:-.08)));renderCubeScene()},{passive:false});
+new ResizeObserver(renderCubeScene).observe(canvas);
+$("ambiguityBuilds").addEventListener("click",event=>{const button=event.target.closest("[data-build]");if(!button)return;const[name,,count]=button.dataset.build.split(",");document.querySelectorAll("[data-build]").forEach(item=>item.classList.toggle("active",item===button));$("ambiguityStage").textContent=`搭法${name}`;$("ambiguityCubes").textContent=count;$("ambiguityMessage").textContent=`搭法${name}仍满足相同前视和上视，但用了${count}块。`});
+render();
+})();</script><script src="侧边目录.js"></script></body></html>

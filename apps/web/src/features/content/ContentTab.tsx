@@ -1,12 +1,14 @@
 import { bookName, bookOrder, type Family, type Graph, type GraphNode, type Kid } from '@kg/core';
-import { useState } from 'preact/hooks';
-import { Button, Notice, OptionGroup, Tag } from '../../ui/index.ts';
+import { useEffect, useState } from 'preact/hooks';
+import { Button, ConfirmButton, Notice, OptionGroup, Tag } from '../../ui/index.ts';
 import { setHidden } from '../../usecases/content/edit.ts';
-import { lastImport, saveContent, undoImport } from '../../usecases/content/import.ts';
+import { lastImport, saveContent, savedImport, undoImport, type LastImport } from '../../usecases/content/import.ts';
+import { amountText, type Amount } from '../../usecases/content/undo.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
 import type { Dispatch } from '../app/state.ts';
 import { useSave } from '../common/useSave.tsx';
 import { TemplateList } from './TemplateList.tsx';
+import { Undone } from './Undone.tsx';
 import './content.css';
 
 export type ContentPart = 'nodes' | 'templates';
@@ -42,8 +44,17 @@ export function ContentTab({ kid, family, graph, part, onPart, dispatch }: Props
 /** 内容 · 知识点：录入和管理知识点、题目 */
 function NodeList({ kid, graph, dispatch }: { kid: Kid; graph: Graph; dispatch: Dispatch }) {
   const save = useSave();
-  const [undone, setUndone] = useState(false);
+  const [undone, setUndone] = useState<Amount | null>(null);
   const recent = lastImport();
+  const [older, setOlder] = useState<LastImport | null>(null);
+  useEffect(() => {
+    if (!recent) savedImport().then(setOlder, () => {});
+  }, []);
+  const undo = () =>
+    void save.run(async () => {
+      setUndone(await undoImport());
+      setOlder(null);
+    });
   const hidden = [...graph.byId.values()].filter((node) => node.hidden);
   const books = new Map<number, GraphNode[]>();
   for (const node of graph.nodes) books.set(bookOrder(node.book), [...(books.get(bookOrder(node.book)) ?? []), node]);
@@ -59,11 +70,11 @@ function NodeList({ kid, graph, dispatch }: { kid: Kid; graph: Graph; dispatch: 
         </Button>
       </div>
       {save.error}
-      {undone && <Notice tone="good">已经撤销，和录入前一样了。</Notice>}
+      {undone && <Undone kept={undone} />}
       {recent && (
         <Notice>
-          刚才录入了 {[recent.nodes > 0 && `${recent.nodes} 个知识点`, recent.questions > 0 && `${recent.questions} 道题`].filter(Boolean).join('、')}。
-          <Button variant="text" disabled={save.busy} onClick={() => void save.run(undoImport).then(setUndone)}>
+          刚才录入了 {amountText(recent)}。
+          <Button variant="text" disabled={save.busy} onClick={undo}>
             撤销这次录入
           </Button>
         </Notice>
@@ -124,6 +135,16 @@ function NodeList({ kid, graph, dispatch }: { kid: Kid; graph: Graph; dispatch: 
             导出现在的内容
           </Button>
         </div>
+        {!recent && older && (
+          <>
+            <p class="muted">
+              {new Date(older.at).getMonth() + 1} 月 {new Date(older.at).getDate()} 日录入了 {amountText(older) || '一些改动'}。撤销时，后来改过、用过的会留着。
+            </p>
+            <ConfirmButton confirm="再点一次，撤销上次录入" disabled={save.busy} onConfirm={undo}>
+              撤销上次录入
+            </ConfirmButton>
+          </>
+        )}
       </details>
     </>
   );

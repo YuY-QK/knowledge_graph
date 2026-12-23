@@ -32,6 +32,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 .sheet { width: min(640px, calc(100vw - 2 * var(--s3))); max-width: none; max-height: calc(100dvh - 2 * var(--s3)); padding: 0; border: 0; border-radius: var(--r3); background: var(--paper); color: var(--ink); box-shadow: var(--shadow); overflow: auto; overscroll-behavior: contain; }
 .sheet.wide { width: min(1000px, calc(100vw - 2 * var(--s3))); }
+.sheet.full { width: min(1240px, calc(100vw - 2 * var(--s2))); height: calc(100dvh - 2 * var(--s2)); max-height: none; overflow: hidden; }
+.sheet.full[open] { display: flex; flex-direction: column; }
+.sheet.full .sheet-bar { padding: var(--s2) var(--s2) var(--s2) var(--s4); }
+.sheet.full .sheet-body { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 0; }
+.sheet.full .note { margin: var(--s4); }
 .sheet::backdrop { background: var(--backdrop); }
 /* 内容长了在里面滚动，标题和关闭按钮留在顶上 */
 .sheet-bar { position: sticky; top: 0; display: flex; align-items: center; gap: var(--s3); padding: var(--s4) var(--s4) var(--s3); background: var(--paper); }

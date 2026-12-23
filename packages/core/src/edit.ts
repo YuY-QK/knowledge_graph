@@ -8,9 +8,9 @@ import type { Json } from './records.ts';
 
 export const MAX_TITLE = 16;
 
-/** 家长能改的字段 */
-export type NodeInput = Pick<NodeDoc, 'title' | 'book' | 'requires' | 'summary' | 'example' | 'keyPoints' | 'quizzes'>;
-const FIELDS = ['title', 'book', 'requires', 'summary', 'example', 'keyPoints', 'quizzes'] as const;
+/** 家长能改的字段。不写 lab 就是不动它，空的表示不用 */
+export type NodeInput = Pick<NodeDoc, 'title' | 'book' | 'requires' | 'summary' | 'example' | 'keyPoints' | 'quizzes' | 'lab'>;
+const FIELDS = ['title', 'book', 'requires', 'summary', 'example', 'keyPoints', 'quizzes', 'lab'] as const;
 
 export const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
@@ -54,9 +54,10 @@ export function saveNode({ newId }: ActionContext, graph: Graph, input: { id?: s
   const id = input.id ?? newId();
   const fields: Record<string, Json> = before ? {} : { order: lastOrder(graph) };
   for (const key of FIELDS) {
-    const old = key === 'requires' ? before?.declaredRequires : before?.[key];
-    if (before && same(doc[key], old)) continue;
-    fields[key] = before?.original && same(doc[key], before.original[key]) ? null : (doc[key] as unknown as Json);
+    const value = doc[key];
+    const old = key === 'requires' ? before?.declaredRequires : key === 'lab' ? (before?.lab ?? '') : before?.[key];
+    if (value === undefined || same(value, old)) continue;
+    fields[key] = before?.original && same(value, before.original[key] ?? '') ? null : (value as unknown as Json);
   }
   return { id, changes: Object.keys(fields).length ? [{ type: 'node', id, kid: null, fields }] : [] };
 }

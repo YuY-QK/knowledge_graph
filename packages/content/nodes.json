@@ -15,6 +15,7 @@
       "数越往后越大"
     ],
     "visual": { "type": "dots", "count": 3 },
+    "lab": "num-6to10",
     "quizzes": [
       {
         "template": "count-objects",
@@ -39,6 +40,7 @@
       "分与合是算加减法、凑十的基础"
     ],
     "visual": { "type": "dots", "count": 3, "second": 7 },
+    "lab": "num-1to5",
     "quizzes": [
       {
         "template": "compose",
@@ -63,6 +65,7 @@
       "可以想分与合：7 可以分成 4 和 3"
     ],
     "visual": { "type": "dots", "count": 4, "second": 3 },
+    "lab": "num-6to10",
     "quizzes": [
       {
         "template": "integer-arithmetic",
@@ -92,6 +95,7 @@
       "20 是 2 个十"
     ],
     "visual": { "type": "tens-and-ones", "ones": 4 },
+    "lab": "num-11to20",
     "quizzes": [
       {
         "template": "compose",
@@ -119,6 +123,7 @@
       "凑成十以后，10 加几就是十几"
     ],
     "visual": { "type": "ten-frame", "a": 9, "b": 5, "makeTen": true },
+    "lab": "carry-add",
     "quizzes": [
       {
         "template": "integer-arithmetic",
@@ -147,6 +152,7 @@
       "再算 10 加剩下的"
     ],
     "visual": { "type": "ten-frame", "a": 8, "b": 5, "makeTen": true },
+    "lab": "carry-add",
     "quizzes": [
       {
         "template": "integer-arithmetic",
@@ -174,6 +180,7 @@
       "大数加小数，用凑十法更好算"
     ],
     "visual": { "type": "ten-frame", "a": 9, "b": 4, "makeTen": true },
+    "lab": "carry-add",
     "quizzes": [
       {
         "template": "integer-arithmetic",
@@ -199,6 +206,7 @@
       "两个一样的三角形，可以拼成一个平行四边形"
     ],
     "visual": { "type": "shape-set", "triangle": 1, "circle": 1, "rectangle": 1 },
+    "lab": "shapes-2",
     "quizzes": [
       {
         "template": "classify",
@@ -228,6 +236,7 @@
       "十几减 9，得数比个位上的数大 1"
     ],
     "visual": { "type": "ten-frame", "a": 9, "b": 4, "makeTen": true },
+    "lab": "sub-borrow",
     "quizzes": [
       {
         "template": "integer-arithmetic",
@@ -257,6 +266,7 @@
       "想加法也能算：8 加几等于 12？"
     ],
     "visual": { "type": "ten-frame", "a": 8, "b": 4, "makeTen": true },
+    "lab": "sub-borrow",
     "quizzes": [
       {
         "template": "integer-arithmetic",
@@ -286,6 +296,7 @@
       "20 以内的退位减法要算得又对又快"
     ],
     "visual": { "type": "ten-frame", "a": 7, "b": 5, "makeTen": true },
+    "lab": "sub-borrow",
     "quizzes": [
       {
         "template": "integer-arithmetic",
@@ -314,6 +325,7 @@
       "读数、写数都从最左边的那一位开始"
     ],
     "visual": { "type": "tens-and-ones", "tens": 3, "ones": 5 },
+    "lab": "num-100",
     "quizzes": [
       {
         "template": "place-value",
@@ -345,6 +357,7 @@
       "59 的后面是 60，99 的后面是 100",
       "100 比所有的两位数都大"
     ],
+    "lab": "num-100",
     "quizzes": [
       {
         "template": "compare",
@@ -377,6 +390,7 @@
       "找回的钱 = 付的钱 − 要付的钱"
     ],
     "visual": { "type": "money", "yuan5": 1, "yuan1": 2 },
+    "lab": "money",
     "quizzes": [
       {
         "template": "money",
@@ -410,6 +424,7 @@
       "想 3 + 2 = 5，就知道 30 + 20 = 50"
     ],
     "visual": { "type": "tens-and-ones", "tens": 5, "ones": 0 },
+    "lab": "addsub-100",
     "quizzes": [
       {
         "template": "integer-arithmetic",
@@ -445,6 +460,7 @@
       "加整十数，加在十位上",
       "个位满十，十位要多 1"
     ],
+    "lab": "addsub-100",
     "quizzes": [
       {
         "template": "integer-arithmetic",
@@ -484,6 +500,7 @@
       "减整十数，从十位减",
       "个位不够减，从十位退 1 当 10"
     ],
+    "lab": "addsub-100",
     "quizzes": [
       {
         "template": "integer-arithmetic",
@@ -522,6 +539,7 @@
       "从个位算起",
       "个位满十，向十位进 1，别忘了加上"
     ],
+    "lab": "addsub-100b",
     "quizzes": [
       {
         "template": "integer-arithmetic",
@@ -556,6 +574,7 @@
       "从个位算起",
       "退位以后，十位要少 1"
     ],
+    "lab": "addsub-100b",
     "quizzes": [
       {
         "template": "integer-arithmetic",
@@ -621,6 +640,7 @@
       "交换两个乘数的位置，积不变"
     ],
     "visual": { "type": "dots", "count": 3, "groups": 4 },
+    "lab": "mult-1",
     "quizzes": [
       {
         "template": "integer-arithmetic",
@@ -646,6 +666,7 @@
       "可以用乘法口诀求商"
     ],
     "visual": { "type": "dots", "count": 4, "groups": 3 },
+    "lab": "division-1",
     "quizzes": [
       {
         "template": "equal-sharing",
@@ -671,6 +692,7 @@
       "分母相同时，分子大的分数大"
     ],
     "visual": { "type": "fraction-circle", "parts": 4, "shaded": 1 },
+    "lab": "frac-intro",
     "quizzes": [
       {
         "template": "fraction-picture",
@@ -720,6 +742,7 @@
       "小数有几位小数，积就数出几位",
       "积末尾的 0 可以去掉：2.5 × 4 = 10.0 = 10"
     ],
+    "lab": "dec-mul",
     "quizzes": [
       {
         "template": "decimal-arithmetic",
@@ -744,6 +767,7 @@
       "位数不够，在前面用 0 补足：0.3 × 0.2 = 0.06",
       "一个数（0 除外）乘比 1 小的数，积比原来的数小"
     ],
+    "lab": "dec-mul",
     "quizzes": [
       {
         "template": "decimal-arithmetic",
@@ -823,6 +847,7 @@
       "先列后行，(3, 2) 和 (2, 3) 不是同一个位置"
     ],
     "visual": { "type": "grid", "columns": 6, "rows": 5, "column": 3, "row": 2 },
+    "lab": "position-pair",
     "quizzes": [
       {
         "template": "position",
@@ -852,6 +877,7 @@
       "除到末尾还有余数，添 0 继续除",
       "可以用乘法检验：5.6 × 4 = 22.4"
     ],
+    "lab": "dec-div",
     "quizzes": [
       {
         "template": "decimal-arithmetic",
@@ -879,6 +905,7 @@
       "被除数的位数不够，在末尾用 0 补足",
       "一个数（0 除外）除以比 1 小的数，商比原来的数大"
     ],
+    "lab": "dec-div",
     "quizzes": [
       {
         "template": "decimal-arithmetic",
@@ -955,6 +982,7 @@
       "个数越多，摸到的可能性越大",
       "可能性小，不等于不可能"
     ],
+    "lab": "probability",
     "quizzes": [
       {
         "template": "classify",
@@ -1011,6 +1039,7 @@
       "加了几就减几，乘了几就除以几",
       "算出 x 以后，代回去检验"
     ],
+    "lab": "equation",
     "quizzes": [
       {
         "template": "algebra",
@@ -1038,6 +1067,7 @@
       "先处理加减，再处理乘除",
       "有括号时，把括号里的看成一个整体"
     ],
+    "lab": "equation",
     "quizzes": [
       {
         "template": "algebra",
@@ -1066,6 +1096,7 @@
       "关键是找出相等的数量关系",
       "解完要检验，再写答句"
     ],
+    "lab": "equation",
     "quizzes": [
       {
         "template": "algebra",
@@ -1100,6 +1131,7 @@
       "不能用底乘斜着的那条边"
     ],
     "visual": { "type": "plane-shape", "shape": "parallelogram", "base": 6, "height": 4, "measured": true },
+    "lab": "polygon-area",
     "quizzes": [
       {
         "template": "area",
@@ -1128,6 +1160,7 @@
       "知道面积求高，要先把面积乘 2"
     ],
     "visual": { "type": "plane-shape", "shape": "triangle", "base": 6, "height": 4, "measured": true },
+    "lab": "polygon-area",
     "quizzes": [
       {
         "template": "area",
@@ -1159,6 +1192,7 @@
       "最后别忘了除以 2"
     ],
     "visual": { "type": "plane-shape", "shape": "trapezoid", "base": 7, "height": 4, "top": 3, "measured": true },
+    "lab": "polygon-area",
     "quizzes": [
       {
         "template": "area",
@@ -1218,6 +1252,7 @@
       "只栽一端，或者围成一圈：棵数 = 间隔数",
       "两端都不栽：棵数 = 间隔数 − 1"
     ],
+    "lab": "plant-tree",
     "quizzes": [
       {
         "template": "tree-planting",
@@ -1246,6 +1281,7 @@
       "一个数的因数个数有限，倍数个数无限",
       "一个数最小的倍数是它本身"
     ],
+    "lab": "factor-multiple",
     "quizzes": [
       {
         "template": "factor-multiple",
@@ -1325,6 +1361,7 @@
       "分数和除法的关系：a ÷ b = {a/b}（b 不是 0）"
     ],
     "visual": { "type": "dots", "count": 2, "groups": 3, "highlight": 1 },
+    "lab": "frac-meaning",
     "quizzes": [
       {
         "template": "classify",
@@ -1350,6 +1387,7 @@
       "分子是分母倍数的假分数，可以化成整数，比如 {10/5} = 2"
     ],
     "visual": { "type": "fraction-bars", "parts1": 5, "shaded1": 3, "parts2": 5, "shaded2": 5 },
+    "lab": "frac-meaning",
     "quizzes": [
       {
         "template": "classify",
@@ -1375,6 +1413,7 @@
       "0 除外"
     ],
     "visual": { "type": "fraction-bars", "parts1": 3, "shaded1": 2, "parts2": 6, "shaded2": 4 },
+    "lab": "frac-meaning",
     "quizzes": [
       {
         "template": "fraction-convert",
@@ -1401,6 +1440,7 @@
       "约分以后分数大小不变"
     ],
     "visual": { "type": "fraction-bars", "parts1": 6, "shaded1": 4, "parts2": 3, "shaded2": 2 },
+    "lab": "frac-meaning",
     "quizzes": [
       {
         "template": "fraction-convert",
@@ -1431,6 +1471,7 @@
       "通分以后分数大小不变"
     ],
     "visual": { "type": "fraction-bars", "parts1": 4, "shaded1": 1, "parts2": 12, "shaded2": 3, "parts3": 6, "shaded3": 1, "parts4": 12, "shaded4": 2 },
+    "lab": "frac-meaning",
     "quizzes": [
       {
         "template": "fraction-convert",
@@ -1463,6 +1504,7 @@
       "结果能约分的，要约成最简分数"
     ],
     "visual": { "type": "fraction-bars", "parts1": 12, "shaded1": 5, "extra1": 1, "parts2": 2, "shaded2": 1 },
+    "lab": "frac-addsub",
     "quizzes": [
       {
         "template": "fraction-arithmetic",
@@ -1494,6 +1536,7 @@
       "结果要约成最简分数"
     ],
     "visual": { "type": "fraction-bars", "parts1": 12, "shaded1": 3, "extra1": 2 },
+    "lab": "frac-addsub",
     "quizzes": [
       {
         "template": "fraction-arithmetic",
@@ -1523,6 +1566,7 @@
       "可以一次通分，再从左往右算",
       "整数的运算定律，在分数里也能用"
     ],
+    "lab": "frac-addsub",
     "quizzes": [
       {
         "template": "fraction-arithmetic",

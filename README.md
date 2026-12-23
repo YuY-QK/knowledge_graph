@@ -27,7 +27,7 @@ npm run e2e              # 页面检查，需要环境里已装好 playwright �
 | `packages/server` | 接口和 4 个存取接口的定义，两个适配器共用的契约测试 |
 | `adapters/cloudflare` | Workers + Durable Objects |
 | `adapters/local` | Node.js + SQLite |
-| `apps/web` | 网页应用 |
+| `apps/web` | 网页应用；`labs/` 是第三方互动页面（MIT），来源见其中的 `README.md` |
 | `scripts` | 开发、分层检查、页面检查脚本 |
 | `deploy` | Cloudflare 开通步骤 |
 | `docs` | 需求、设计和计划 |

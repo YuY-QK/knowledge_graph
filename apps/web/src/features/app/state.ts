@@ -23,6 +23,8 @@ export type Overlay =
   | { type: 'learned'; kid: string; guess: boolean }
   /** 孩子讲一讲 */
   | { type: 'explain'; kid: string; node: string }
+  /** 动手看看：打开一个互动页面 */
+  | { type: 'lab'; lab: string }
   | { type: 'import' }
   /** 不带 node 是新建；book 是先选好的那一册 */
   | { type: 'editNode'; node?: string; book: Book }

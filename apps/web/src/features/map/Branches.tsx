@@ -2,6 +2,8 @@ import type { Link, Point, StarMapLayout } from '@kg/core';
 
 /** 枝条两头离星星中心的距离 */
 const GAP = 23;
+/** 跨过这么多行的枝条画淡一点：知识点多了，长长的一条条会盖过近处的 */
+const FAR = 6;
 
 /** 从下面的前置连到上面的后续，经过的通道点上保持竖直，接起来是光滑的 */
 function curve(points: Point[]): string {
@@ -32,7 +34,7 @@ export function Branches({ branches, lit, path, justLit }: Props) {
       {branches.map(({ from, to, points }) => {
         const key = `${from}>${to}`;
         const grow = justLit === from || justLit === to;
-        const names = ['branch', lit(from) && lit(to) && 'on', path.has(key) && 'on-path', grow && 'grow'];
+        const names = ['branch', lit(from) && lit(to) && 'on', path.has(key) && 'on-path', points.length > FAR && 'far', grow && 'grow'];
         return <path key={key} data-branch={key} class={names.filter(Boolean).join(' ')} d={curve(points)} pathLength={grow ? 1 : undefined} />;
       })}
     </g>

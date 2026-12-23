@@ -186,8 +186,8 @@ export function checkRepo(root) {
         continue;
       }
       const path = relative(root, full).split(sep).join('/');
-      // docs/ 是设计文档，scripts/ 是开发脚本，都不参与分层
-      if (/^(docs|scripts)\//.test(path) || path === 'package-lock.json') continue;
+      // docs/ 是设计文档，scripts/ 是开发脚本，apps/web/labs/ 是第三方页面，都不参与分层
+      if (/^(docs|scripts|apps\/web\/labs)\//.test(path) || path === 'package-lock.json') continue;
       if (CODE.test(path) || /\.(css|jsonc?|toml)$/.test(path)) problems.push(...checkFile(path, readFileSync(full, 'utf8')));
     }
   };

@@ -39,6 +39,8 @@ export interface NodeDoc {
   example: string;
   keyPoints: string[];
   visual?: VisualSpec;
+  /** “动手看看”打开哪个互动页面，写它的编号；空的表示不用 */
+  lab?: string;
   quizzes: QuizSpec[];
   /** 同一册里的先后，小的在前。预置的不写，按资料里的顺序 */
   order?: number;

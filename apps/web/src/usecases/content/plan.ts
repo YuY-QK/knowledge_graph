@@ -4,7 +4,8 @@ import {
   type Change, type Family, type Graph, type GraphNode, type Json, type NodeDoc, type NodePatch, type OwnQuestion, type QuestionDoc,
 } from '@kg/core';
 import { ownProblem, tidyFractions } from '@kg/templates';
-import { NODE_COLUMNS, NODE_SHEET, QUESTION_COLUMNS, QUESTION_SHEET, SAMPLE } from './template.ts';
+import { findLabByTitle } from './labs.ts';
+import { NO_LAB, NODE_COLUMNS, NODE_SHEET, QUESTION_COLUMNS, QUESTION_SHEET, SAMPLE, WAYS } from './template.ts';
 import { BadWorkbook, type Sheet } from './xlsx.ts';
 
 export interface RowMessage {
@@ -124,6 +125,8 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
       continue;
     }
     const keyPoints = lines(row.keyPoints);
+    const lab = row.lab === NO_LAB ? '' : row.lab ? findLabByTitle(row.lab)?.id : undefined;
+    if (row.lab && lab === undefined) nodeWarning(row.row, `没有叫“${row.lab}”的互动页面，“动手看看”先不改。名字在“互动页面”表里`);
     taken.push({
       id: before?.id ?? newId(), row, before,
       fields: {
@@ -132,6 +135,7 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
         ...(row.summary && { summary: tidyFractions(row.summary) }),
         ...(row.example && { example: tidyFractions(row.example) }),
         ...(keyPoints.length && { keyPoints }),
+        ...(lab !== undefined && { lab }),
       },
     });
   }
@@ -149,12 +153,13 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
 
   // 文档里的先后就是学的先后；和现在的不一样时，这一册里文档写到的重新排
   let order = lastOrder(graph);
+  const written = new Set(taken.map(({ id }) => id));
   for (const book of new Set(taken.map(({ fields }) => bookOrder(fields.book!)))) {
     const own = taken.filter(({ fields }) => bookOrder(fields.book!) === book);
     const ids = new Set(own.map(({ id }) => id));
     const now = [...graph.byId.values()].filter((node) => ids.has(node.id)).sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity));
     if (!same(now.map(({ id }) => id), own.map(({ id }) => id))) for (const { fields } of own) fields.order = order++;
-    plan.extra.push(...graph.nodes.filter((node) => bookOrder(node.book) === book && !ids.has(node.id)));
+    plan.extra.push(...graph.nodes.filter((node) => bookOrder(node.book) === book && !written.has(node.id)));
   }
 
   // 前置太晚、绕圈的，说出来并且不写进去
@@ -178,8 +183,9 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
     const old: Record<string, Json> = {};
     for (const [key, value] of Object.entries(fields)) {
       const current = key === 'requires' ? before?.declaredRequires : before?.[key as keyof NodeDoc];
-      if (before && same(value, current)) continue;
-      changed[key] = before?.original && same(value, before.original[key as keyof NodeDoc]) ? null : (value as unknown as Json);
+      // 没有“动手看看”和写了不用是一回事
+      if (before && same(value, current ?? '')) continue;
+      changed[key] = before?.original && same(value, before.original[key as keyof NodeDoc] ?? '') ? null : (value as unknown as Json);
       old[key] = (patchOf.get(id)?.fields[key as keyof NodePatch['fields']] as Json | undefined) ?? null;
     }
     if (before?.hidden) [changed['hidden'], old['hidden']] = [false, true];
@@ -196,7 +202,8 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
   // ---- 题目 ----
   const questionRows = questionSheet ? readRows(questionSheet, QUESTION_COLUMNS, ['node', 'prompt', 'answer'], errors) : [];
   const bad = (row: number, message: string) => void errors.push({ sheet: questionSheet!.name, row, message });
-  const ready: { node: string; row: number; own: OwnQuestion }[] = [];
+  /** way：写了孩子怎么答；没写的，已经有的题不改 */
+  const ready: { node: string; row: number; own: OwnQuestion; way: boolean }[] = [];
   let lastNode = '';
   for (const row of questionRows) {
     const title = row.node || lastNode;
@@ -212,25 +219,28 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
         wrong: [row.wrong1, row.wrong2, row.wrong3].filter(Boolean).map(tidyFractions),
         ...(row.hint && { hint: tidyFractions(row.hint) }),
         ...(row.vars && { vars: row.vars }),
+        ...(row.way === WAYS.fill && { fill: true }),
       };
-      const problem = ownProblem(own);
+      const problem = row.way && !Object.values<string>(WAYS).includes(row.way) ? `“孩子怎么答”写“${WAYS.fill}”或“${WAYS.pick}”，空着就是选` : ownProblem(own);
       const twin = ready.find((one) => one.node === node && one.own.prompt === own.prompt && one.own.answer === own.answer && one.own.vars === own.vars);
       if (problem) bad(row.row, problem);
       else if (twin) bad(row.row, `和第 ${twin.row} 行是同一道题`);
-      else ready.push({ node, row: row.row, own });
+      else ready.push({ node, row: row.row, own, way: row.way !== '' });
     }
   }
   const added = new Map<string, number>();
-  for (const { node, own } of ready) {
+  for (const { node, own: written, way } of ready) {
+    let own = written;
     const current = graph.byId.get(node)?.questions ?? [];
     const alike = (list: { prompt: string }[]) => list.filter(({ prompt }) => prompt === own.prompt);
     // 题目一样、答案也一样的是同一道；两边都只有一道是这个题目时，算改了答案
     const only = alike(current).length === 1 && alike(ready.filter((one) => one.node === node).map((one) => one.own)).length === 1;
     const before = current.find(({ prompt, answer }) => prompt === own.prompt && answer === own.answer) ?? (only ? (alike(current)[0] as QuestionDoc) : undefined);
     const fields = (question: OwnQuestion): Record<string, Json> => ({
-      prompt: question.prompt, answer: question.answer, wrong: question.wrong, hint: question.hint ?? null, vars: question.vars ?? null,
+      prompt: question.prompt, answer: question.answer, wrong: question.wrong, hint: question.hint ?? null, vars: question.vars ?? null, fill: question.fill ? true : null,
     });
     if (before) {
+      if (!way && before.fill && !ownProblem({ ...own, fill: true })) own = { ...own, fill: true };
       const changedAt = same(fields(own), fields(before));
       plan.questions[changedAt ? 'same' : 'updated'] += 1;
       if (changedAt) continue;

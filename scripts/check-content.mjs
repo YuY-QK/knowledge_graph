@@ -1,13 +1,15 @@
 // 检查预置知识点资料：填写完整、前置合理、题型和插图参数正确，
 // 并且每个题型随机出 200 道，用独立的算法验算答案。
 // 直接引用 TypeScript 源码，Node 22 要带 --experimental-strip-types 运行。
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { ancestors, buildGraph } from '../packages/core/src/index.ts';
 import { quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
 import { verifyQuestion } from './verify-question.mjs';
 
 const ROUNDS = 200;
+const json = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
+const LABS = json('packages/content/labs.json');
 
 /** 固定种子的随机数（mulberry32），出错时能重现 */
 export function seeded(seed) {
@@ -58,6 +60,7 @@ export function checkContent(nodes) {
       const result = template ? validate(template, params) : { ok: false, message: `没有插图 ${type}` };
       if (!result.ok) report(`插图 ${result.message}`);
     }
+    if (node.lab !== undefined && !LABS.some(({ id }) => id === node.lab)) report(`没有互动页面 ${node.lab}`);
     const before = ancestors(graph, node.id);
     node.quizzes.forEach((quiz, index) => {
       const template = quizTemplates.get(quiz.template);
@@ -85,15 +88,26 @@ export function checkContent(nodes) {
   return problems;
 }
 
+/** 互动页面的目录：编号和名字不重复，册别对，文件都在 */
+export function checkLabs(labs, exists) {
+  const problems = [];
+  labs.forEach(({ id, title, book }, i) => {
+    if (!text(id) || !text(title) || !Number.isInteger(book?.grade) || ![1, 2].includes(book.term)) problems.push(`互动页面 ${id}：没填全`);
+    if (labs.findIndex((other) => other.id === id || other.title === title) !== i) problems.push(`互动页面 ${id}：编号或名字重复`);
+    if (!exists(id)) problems.push(`互动页面 ${id}：没有这一页的文件`);
+  });
+  return problems;
+}
+
 function drawable({ type, ...params }) {
   const template = visualTemplates.get(type);
   return Boolean(template) && validate(template, params).ok;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const nodes = JSON.parse(readFileSync(new URL('../packages/content/nodes.json', import.meta.url), 'utf8'));
-  const problems = checkContent(nodes);
+  const nodes = json('packages/content/nodes.json');
+  const problems = [...checkContent(nodes), ...checkLabs(LABS, (id) => existsSync(new URL(`../apps/web/labs/pages/${id}.html`, import.meta.url)))];
   for (const problem of problems) console.error(problem);
-  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：${nodes.length} 个知识点`);
+  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：${nodes.length} 个知识点，${LABS.length} 个互动页面`);
   process.exitCode = problems.length ? 1 : 0;
 }

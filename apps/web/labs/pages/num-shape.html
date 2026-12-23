@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="六年级数与形互动课件：奇数和与正方形、三角形数、几何级数和数形结合。"
+    />
+    <title>数与形｜看得见的数学</title>
+    <link rel="stylesheet" href="../assets/ordinary-lesson.css" />
+    <link rel="stylesheet" href="../assets/ordinary-upper-models.css" />
+  </head>
+  <body>
+    <div class="lesson-shell">
+      <a class="back-link" href="../目录.html">← 返回目录</a>
+      <header class="lesson-hero reveal">
+        <div>
+          <p class="lesson-kicker">六年级上册 · 数学广角—数与形</p>
+          <h1>看不清的数列规律，让<em>图形</em>替你说话</h1>
+          <p class="lesson-lead">
+            1、1＋3、1＋3＋5……会长成正方形；1＋2＋3……会排成三角形；1/2＋1/4＋1/8……不断填补剩余的一半。数形结合让抽象规律变得可操作。
+          </p>
+        </div>
+        <div class="lesson-stamp">形里藏数<br />数里有形</div>
+      </header>
+      <main>
+        <section class="lesson-section reveal" aria-labelledby="odd-title">
+          <div class="section-heading">
+            <div class="section-number">01</div>
+            <div>
+              <h2 id="odd-title">每加下一个奇数，正方形就长大一层</h2>
+              <p>
+                n×n扩成(n＋1)×(n＋1)，新增右边n个、上边n个和拐角1个，共2n＋1，恰好是下一个奇数。
+              </p>
+            </div>
+          </div>
+          <div class="lab-grid">
+            <aside class="lab-controls">
+              <h3>奇数层搭建器</h3>
+              <p>直接点击右侧任意方格添加下一层；点“退一层”则从外圈拆回去。</p>
+              <div class="control-tabs">
+                <button type="button" id="oddBack">退一层</button
+                ><button type="button" id="oddReset">回到1²</button>
+              </div>
+              <div class="control-note">
+                第n个奇数是2n－1，前n个奇数的和是n²：1＋3＋5＋…＋(2n－1)＝n²。
+              </div>
+            </aside>
+            <div class="lab-stage">
+              <div class="stage-topline">
+                <span>黄色是刚补上的L形</span><b id="oddStage">3×3</b>
+              </div>
+              <div
+                class="stage-canvas"
+                data-direct-manipulation="odd-square-layer-builder"
+              >
+                <div class="upper-workbench">
+                  <div class="odd-square" id="oddSquare"></div>
+                  <div class="formula-proof" id="oddFormula">
+                    1＋3＋5＝9＝3²
+                  </div>
+                </div>
+              </div>
+              <div class="stat-strip">
+                <div><span>层数n</span><b id="oddN">3</b></div>
+                <div><span>下一个奇数</span><b id="nextOdd">7</b></div>
+                <div><span>点总数</span><b id="oddTotal">9</b></div>
+              </div>
+              <div class="stage-message" id="oddMessage">
+                点方格补上7个点，正方形会长成4×4。
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="lesson-section reveal" aria-labelledby="patterns-title">
+          <div class="section-heading">
+            <div class="section-number">02</div>
+            <div>
+              <h2 id="patterns-title">三角形数和分数和，也能被图形照亮</h2>
+              <p>
+                1＋2＋…＋n排成三角形，两个相同三角形能拼成n×(n＋1)长方形，所以和是n(n＋1)÷2。
+              </p>
+            </div>
+          </div>
+          <div class="lab-grid">
+            <aside class="lab-controls">
+              <h3>两类规律</h3>
+              <p>
+                点击三角形中的一行改变层数；点击分数条逐块填入1/2、1/4、1/8、1/16。
+              </p>
+              <div class="control-note">
+                每次取剩余的一半，总和越来越接近1但有限步还不到1；前四项和是15/16，还差1/16。
+              </div>
+            </aside>
+            <div class="lab-stage">
+              <div class="stage-topline">
+                <span>直接操作点阵与分数条</span
+                ><b id="patternStage">三角形数15</b>
+              </div>
+              <div
+                class="stage-canvas"
+                data-direct-manipulation="number-shape-pattern-cases"
+              >
+                <div class="upper-workbench" id="patternWorkbench">
+                  <div class="triangle-dots" id="triangleDots"></div>
+                  <div class="fraction-pieces" id="fractionPieces"></div>
+                  <div class="formula-proof" id="patternFormula">
+                    1＋2＋3＋4＋5＝15
+                  </div>
+                </div>
+              </div>
+              <div class="stat-strip">
+                <div><span>三角形层数</span><b id="triangleN">5</b></div>
+                <div><span>三角形点数</span><b id="triangleTotal">15</b></div>
+                <div><span>分数条已填</span><b id="fractionSum">0</b></div>
+              </div>
+              <div class="stage-message" id="patternMessage">
+                形状让“配对拼长方形”和“不断补一半”一眼可见。
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="lesson-section reveal" aria-labelledby="method-title">
+          <div class="section-heading">
+            <div class="section-number">03</div>
+            <div>
+              <h2 id="method-title">数形结合不是装饰，而是一种推理方法</h2>
+              <p>
+                从数到形，可以把算式变成面积、长度、点阵或层级；从形到数，可以把新增部分、对称配对和剩余区域写成算式。25个点的正方形能从外向内拆成9＋7＋5＋3＋1，也就是前5个奇数的和。规律不仅被图验证，还能反过来用图解释为什么一定成立。
+              </p>
+            </div>
+          </div>
+          <div class="challenge-grid">
+            <article class="knowledge-card">
+              <span class="challenge-level">正方形数</span>
+              <h3>外圈是连续奇数</h3>
+              <p>每一层L形比上一层多2个点，所以新增数依次是1、3、5、7、9……</p>
+            </article>
+            <article class="knowledge-card">
+              <span class="challenge-level">三角形数</span>
+              <h3>复制翻转，拼成长方形</h3>
+              <p>
+                两个相同三角形合成n行、n＋1列，因此一个三角形只有长方形的一半。
+              </p>
+            </article>
+            <article class="knowledge-card">
+              <span class="challenge-level">几何级数</span>
+              <h3>剩余区域每次减半</h3>
+              <p>1/2＋1/4＋1/8＋…的有限和始终小于1，却会无限接近1。</p>
+            </article>
+          </div>
+        </section>
+        <section
+          class="lesson-section reveal"
+          aria-labelledby="quiz-title"
+          data-quiz
+        >
+          <div class="section-heading">
+            <div class="section-number">04</div>
+            <div>
+              <h2 id="quiz-title">三关：从图形读出数列</h2>
+              <p>先判断属于哪一种形。</p>
+            </div>
+          </div>
+          <div class="challenge-grid">
+            <article
+              class="challenge-card"
+              data-answer="25"
+              data-explain="前5个奇数和等于5²＝25。"
+            >
+              <span class="challenge-level">LEVEL 1 · 奇数和</span>
+              <h3>1＋3＋5＋7＋9等于多少？</h3>
+              <p>五层正方形。</p>
+              <div class="answer-row">
+                <input inputmode="numeric" placeholder="填写和" /><button
+                  class="check-answer"
+                  type="button"
+                >
+                  判断
+                </button>
+              </div>
+              <div class="answer-feedback"></div>
+              <button class="hint-toggle" type="button">给一点提示</button>
+              <div class="challenge-hint">5²。</div>
+            </article>
+            <article
+              class="challenge-card"
+              data-answer="21"
+              data-explain="1＋2＋3＋4＋5＋6＝6×7÷2＝21。"
+            >
+              <span class="challenge-level">LEVEL 2 · 三角形数</span>
+              <h3>前6个连续自然数的和？</h3>
+              <p>用n(n＋1)÷2。</p>
+              <div class="answer-row">
+                <input inputmode="numeric" placeholder="填写和" /><button
+                  class="check-answer"
+                  type="button"
+                >
+                  判断
+                </button>
+              </div>
+              <div class="answer-feedback"></div>
+              <button class="hint-toggle" type="button">给一点提示</button>
+              <div class="challenge-hint">6×7÷2。</div>
+            </article>
+            <article
+              class="challenge-card"
+              data-answer="7/8|八分之七"
+              data-explain="1/2＋1/4＋1/8＝4/8＋2/8＋1/8＝7/8。"
+            >
+              <span class="challenge-level">LEVEL 3 · 填补一半</span>
+              <h3>1/2＋1/4＋1/8等于多少？</h3>
+              <p>统一成八分数。</p>
+              <div class="answer-row">
+                <input placeholder="填写分数" /><button
+                  class="check-answer"
+                  type="button"
+                >
+                  判断
+                </button>
+              </div>
+              <div class="answer-feedback"></div>
+              <button class="hint-toggle" type="button">给一点提示</button>
+              <div class="challenge-hint">4/8＋2/8＋1/8。</div>
+            </article>
+          </div>
+          <div class="score-bar">
+            <strong>本页得分：<b data-score>0</b> / 3</strong
+            ><span data-score-text></span
+            ><button class="reset-quiz" type="button">重新作答</button>
+          </div>
+        </section>
+      </main>
+      <footer class="lesson-footer">
+        <span
+          ><b>一句话记住：</b
+          >把新增、配对和剩余画出来，数列公式就不再是凭空记忆。</span
+        ><span>六年级上册 · 数与形</span>
+      </footer>
+    </div>
+    <script src="../assets/ordinary-lesson.js"></script>
+    <script>
+      (() => {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+        let n = 3;
+        function renderOdd() {
+          $("oddSquare").style.setProperty("--odd-size", n);
+          $("oddSquare").innerHTML = Array.from(
+            { length: n * n },
+            (_, i) => {
+              const row = Math.floor(i / n),
+                column = i % n,
+                isLayer = row === n - 1 || column === n - 1;
+              return `<button type="button" class="odd-cell${isLayer ? " new-layer" : ""}" data-odd-cell="${i}"></button>`;
+            },
+          ).join("");
+          const odds = Array.from({ length: n }, (_, i) => 2 * i + 1);
+          $("oddStage").textContent = `${n}×${n}`;
+          $("oddN").textContent = n;
+          $("nextOdd").textContent = 2 * n + 1;
+          $("oddTotal").textContent = n * n;
+          $("oddFormula").textContent = `${odds.join("＋")}＝${n * n}＝${n}²`;
+          $("oddMessage").textContent =
+            `点方格补上${2 * n + 1}个点，正方形会长成${n + 1}×${n + 1}。`;
+        }
+        $("oddSquare").addEventListener("click", (event) => {
+          if (!event.target.closest("[data-odd-cell]")) return;
+          n = n >= 8 ? 1 : n + 1;
+          renderOdd();
+        });
+        $("oddBack").addEventListener("click", () => {
+          n = Math.max(1, n - 1);
+          renderOdd();
+        });
+        $("oddReset").addEventListener("click", () => {
+          n = 1;
+          renderOdd();
+        });
+        let triangleN = 5,
+          fractionCount = 0;
+        const fractions = ["1/2", "1/4", "1/8", "1/16"];
+        function fractionText(count) {
+          if (!count) return "0";
+          const denominator = 2 ** count;
+          return `${denominator - 1}/${denominator}`;
+        }
+        function renderPatterns() {
+          $("triangleDots").innerHTML = Array.from(
+            { length: triangleN },
+            (_, row) =>
+              `<button type="button" class="triangle-row" data-triangle-level="${row + 1}" aria-label="${row + 1}层">${Array.from({ length: row + 1 }, () => "<i></i>").join("")}</button>`,
+          ).join("");
+          $("fractionPieces").innerHTML = fractions
+            .map(
+              (f, i) =>
+                `<button type="button" class="fraction-piece${i < fractionCount ? " active" : ""}" style="flex:${8 / 2 ** i}" data-fraction-piece="${i}">${f}</button>`,
+            )
+            .join("");
+          const total = (triangleN * (triangleN + 1)) / 2;
+          $("triangleN").textContent = triangleN;
+          $("triangleTotal").textContent = total;
+          $("fractionSum").textContent = fractionText(fractionCount);
+          $("patternStage").textContent = `三角形数${total}`;
+          $("patternFormula").textContent =
+            `1＋2＋…＋${triangleN}＝${triangleN}×${triangleN + 1}÷2＝${total}`;
+        }
+        $("patternWorkbench").addEventListener("click", (event) => {
+          const row = event.target.closest("[data-triangle-level]"),
+            piece = event.target.closest("[data-fraction-piece]");
+          if (row) {
+            triangleN = Number(row.dataset.triangleLevel);
+            renderPatterns();
+          }
+          if (piece) {
+            fractionCount = Number(piece.dataset.fractionPiece) + 1;
+            renderPatterns();
+            $("patternMessage").textContent =
+              `前${fractionCount}块合计${fractionText(fractionCount)}，还差1/${2 ** fractionCount}填满整体。`;
+          }
+        });
+        renderOdd();
+        renderPatterns();
+      })();
+    </script>
+    <script src="侧边目录.js"></script>
+  </body>
+</html>

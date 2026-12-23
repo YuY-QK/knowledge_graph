@@ -2,19 +2,19 @@ import { useState } from 'preact/hooks';
 import { Button, Checkbox, Notice, Sheet } from '../../ui/index.ts';
 import { BadWorkbook, previewImport, readSheets, runImport, saveTemplate, undoImport, type ImportPlan, type Sheet as Table } from '../../usecases/content/import.ts';
 import { booksOf, type RowMessage } from '../../usecases/content/plan.ts';
+import { amountText, type Amount } from '../../usecases/content/undo.ts';
 import { useSave } from '../common/useSave.tsx';
 import { FileButton } from '../common/FileButton.tsx';
+import { Undone } from './Undone.tsx';
 import './content.css';
 
 type Step =
   | { type: 'pick'; problem?: string }
   | { type: 'preview'; name: string; sheets: Table[]; plan: ImportPlan }
   | { type: 'done'; plan: ImportPlan }
-  | { type: 'undone' };
+  | { type: 'undone'; kept: Amount };
 
 const count = ({ nodes, questions }: ImportPlan, key: 'added' | 'updated' | 'same') => ({ nodes: nodes[key], questions: questions[key] });
-const both = ({ nodes, questions }: { nodes: number; questions: number }) =>
-  [nodes > 0 && `${nodes} 个知识点`, questions > 0 && `${questions} 道题`].filter(Boolean).join('、');
 
 /** 一键导入：选文件 → 看要改什么、哪里不对 → 导入 → 不满意可以撤销 */
 export function ImportSheet({ onClose }: { onClose: () => void }) {
@@ -71,9 +71,9 @@ export function ImportSheet({ onClose }: { onClose: () => void }) {
       if (await save.run(async () => (plan = await runImport(sheets, hide)))) setStep({ type: 'done', plan: plan! });
     };
     const lines = [
-      ['新加', both(count(plan, 'added'))],
-      ['更新', both(count(plan, 'updated'))],
-      ['和现在一样，不动', both(count(plan, 'same'))],
+      ['新加', amountText(count(plan, 'added'))],
+      ['更新', amountText(count(plan, 'updated'))],
+      ['和现在一样，不动', amountText(count(plan, 'same'))],
     ].filter(([, text]) => text);
     return (
       <Sheet title="导入前看一看" closeOnBackdrop={false} onClose={onClose}>
@@ -122,13 +122,13 @@ export function ImportSheet({ onClose }: { onClose: () => void }) {
     <Sheet title="导入表格" onClose={onClose}>
       <div class="edit">
         {step.type === 'undone' ? (
-          <Notice tone="good" title="已经撤销，和导入前一样了" />
+          <Undone kept={step.kept} />
         ) : (
           <>
             <Notice tone="good" title="导入好了">
               {[
-                [both(count(step.plan, 'added')), '新加了 '],
-                [both(count(step.plan, 'updated')), '更新了 '],
+                [amountText(count(step.plan, 'added')), '新加了 '],
+                [amountText(count(step.plan, 'updated')), '更新了 '],
               ]
                 .filter(([text]) => text)
                 .map(([text, verb]) => verb! + text)
@@ -142,7 +142,7 @@ export function ImportSheet({ onClose }: { onClose: () => void }) {
         <div class="row">
           <Button onClick={onClose}>{step.type === 'done' ? '去看看' : '关掉'}</Button>
           {step.type === 'done' && (
-            <Button variant="soft" disabled={save.busy} onClick={() => void save.run(undoImport).then((ok) => ok && setStep({ type: 'undone' }))}>
+            <Button variant="soft" disabled={save.busy} onClick={() => void save.run(async () => setStep({ type: 'undone', kept: await undoImport() }))}>
               撤销这次导入
             </Button>
           )}

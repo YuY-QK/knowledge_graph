@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="一年级准备课互动课件：逐个点数、一一对应比较多少，并完成三道递进挑战。">
+  <title>数一数 · 比多少｜看得见的数学</title>
+  <link rel="stylesheet" href="../assets/ordinary-lesson.css">
+  <style>
+    .count-field{position:relative;width:min(560px,100%);height:300px;border:1px dashed var(--line);background:linear-gradient(135deg,rgba(57,125,166,.05),transparent 54%)}
+    .count-object{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border:2px solid var(--blue);border-radius:50%;background:#e8f2f6;cursor:pointer;transition:transform .18s,background .18s,color .18s;box-shadow:0 5px 0 rgba(57,125,166,.14)}
+    .count-object::before{content:"";position:absolute;inset:15px;border-radius:50%;background:var(--blue);box-shadow:-9px -7px 0 -6px white,9px -7px 0 -6px white,-9px 8px 0 -6px white,9px 8px 0 -6px white}
+    .count-object:hover{transform:translateY(-3px)}
+    .count-object.counted{background:var(--forest);border-color:var(--forest);color:white;box-shadow:none}
+    .count-object.counted::before{opacity:.28}
+    .count-object span{position:absolute;right:-5px;top:-7px;z-index:2;min-width:23px;height:23px;padding:0 5px;display:none;place-items:center;border-radius:50%;background:var(--gold);color:var(--forest);font-size:.75rem;font-weight:900}
+    .count-object.counted span{display:grid}
+    .pair-board{width:min(620px,100%);display:grid;grid-template-columns:1fr 80px 1fr;align-items:start;gap:8px}
+    .pair-column{display:grid;gap:9px}.pair-column.left{justify-items:end}.pair-column.right{justify-items:start}
+    .pair-chip{width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:white;font-weight:900;box-shadow:0 4px 0 rgba(32,56,74,.12);cursor:pointer;transition:transform .18s,opacity .18s,outline-color .18s}
+    .pair-column.left .pair-chip{background:var(--blue)}.pair-column.right .pair-chip{background:var(--accent)}
+    .pair-chip:hover{transform:translateY(-2px)}.pair-chip.selected{outline:5px solid var(--gold);transform:scale(1.12)}.pair-chip.paired{opacity:.38;box-shadow:none}.pair-chip.paired::after{content:"✓";font-size:1.1rem}
+    .pair-chip.unpaired{outline:4px solid rgba(224,183,68,.55);animation:pulse 1s ease-in-out infinite alternate}
+    .pair-lines{display:grid;gap:9px}.pair-line{height:44px;position:relative}.pair-line::before{content:"";position:absolute;left:5px;right:5px;top:21px;border-top:2px dashed var(--line)}
+    .pair-line.empty::before{border-color:transparent}
+    .compare-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+    .compare-actions button{min-height:44px;padding:8px 16px;border:1px solid var(--forest);background:white;color:var(--forest);cursor:pointer;font-weight:900}
+    .compare-actions button:hover,.compare-actions button.active{background:var(--forest);color:white}.compare-actions button:disabled{cursor:not-allowed;opacity:.38;background:white;color:var(--forest)}
+    .mini-dots{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 14px}.mini-dots i{width:18px;height:18px;border-radius:50%;background:var(--blue)}
+    .mini-dots.orange i{background:var(--accent)}
+    @keyframes pulse{to{outline-color:rgba(217,101,61,.75)}}
+    @media(max-width:520px){.count-field{height:330px}.count-object{width:48px;height:48px;margin:-24px 0 0 -24px}.pair-board{grid-template-columns:1fr 54px 1fr}}
+  </style>
+</head>
+<body>
+  <div class="lesson-shell">
+    <a class="back-link" href="../目录.html">← 返回目录</a>
+    <header class="lesson-hero reveal">
+      <div>
+        <p class="lesson-kicker">一年级上册 · 准备课</p>
+        <h1>数一个，<em>点一个</em></h1>
+        <p class="lesson-lead">数数不是只会背“一、二、三”。让每个数字和一个物体手拉手，最后说到几，一共就是几个。</p>
+      </div>
+      <div class="lesson-stamp" aria-hidden="true">逐个对应<br>不漏不重</div>
+    </header>
+
+    <main>
+      <section class="lesson-section reveal" aria-labelledby="lab-title">
+        <div class="section-heading">
+          <div class="section-number">01</div>
+          <div><h2 id="lab-title">动手点数，再一一配对</h2><p>先点完一堆圆片，再把两边逐个配成一对。数量和比较方法都在画面里。</p></div>
+        </div>
+
+        <div class="lab-grid">
+          <aside class="lab-controls">
+            <h3>点数实验台</h3>
+            <p>切换任务，改变数量，看看“总数”和“多少”怎样被看出来。</p>
+            <div class="control-tabs" aria-label="选择实验">
+              <button type="button" class="active" data-mode="count">逐个点数</button>
+              <button type="button" data-mode="compare">一一配对</button>
+            </div>
+            <div data-controls="count">
+              <div class="control-group">
+                <label class="control-label" for="countTotal">圆片数量 <output id="countTotalOut">7 个</output></label>
+                <input id="countTotal" type="range" min="3" max="10" value="7">
+              </div>
+              <button type="button" class="control-action" id="shuffleCount">换一种摆法</button>
+            </div>
+            <div data-controls="compare" hidden>
+              <div class="control-group">
+                <label class="control-label" for="leftTotal">蓝圆片 <output id="leftTotalOut">6 个</output></label>
+                <input id="leftTotal" type="range" min="2" max="9" value="6">
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="rightTotal">橙圆片 <output id="rightTotalOut">4 个</output></label>
+                <input id="rightTotal" type="range" min="2" max="9" value="4">
+              </div>
+              <button type="button" class="control-action" id="randomCompare">随机换一组</button>
+            </div>
+          </aside>
+
+          <div class="lab-stage">
+            <div class="stage-topline"><span id="stageTask">每点一个，才说下一个数</span><b id="stageLabel">还没开始</b></div>
+            <div class="stage-canvas" data-direct-manipulation="count-and-pair">
+              <div class="count-field" id="countField" aria-label="可逐个点击计数的圆片"></div>
+              <div id="compareField" hidden>
+                <div class="pair-board" id="pairBoard" aria-label="两组圆片一一配对"></div>
+                <div class="compare-actions" aria-label="判断哪边更多">
+                  <button type="button" data-compare="left">蓝色多</button>
+                  <button type="button" data-compare="same">一样多</button>
+                  <button type="button" data-compare="right">橙色多</button>
+                </div>
+              </div>
+            </div>
+            <div class="stat-strip" aria-label="实验数据">
+              <div><span id="statOneLabel">已经点数</span><b id="statOne">0</b></div>
+              <div><span id="statTwoLabel">还没有点</span><b id="statTwo">7</b></div>
+              <div><span id="statThreeLabel">一共有</span><b id="statThree">?</b></div>
+            </div>
+            <div class="stage-message" id="stageMessage" aria-live="polite">任选一个圆片开始。点过的会留下序号，不会重复数。</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section reveal" aria-labelledby="quiz-title" data-quiz>
+        <div class="section-heading">
+          <div class="section-number">02</div>
+          <div><h2 id="quiz-title">三关，把方法真的用起来</h2><p>先自己看、自己想。卡住时只打开一条提示。</p></div>
+        </div>
+        <div class="challenge-grid">
+          <article class="challenge-card" data-answer="7" data-explain="最后点到 7，一共有 7 个。">
+            <span class="challenge-level">LEVEL 1 · 逐个点数</span>
+            <h3>下面一共有几个蓝圆点？</h3>
+            <div class="mini-dots" aria-label="七个蓝圆点"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="answer-row"><input inputmode="numeric" aria-label="填写圆点数量" placeholder="填数量"><button type="button" class="check-answer">判断</button></div>
+            <div class="answer-feedback" aria-live="polite"></div>
+            <button type="button" class="hint-toggle" aria-expanded="false">给一点提示</button><div class="challenge-hint">用手指逐个点，点一个说一个数。</div>
+          </article>
+          <article class="challenge-card" data-answer="blue" data-explain="一一配对后，蓝圆点会剩下 2 个。">
+            <span class="challenge-level">LEVEL 2 · 一一配对</span>
+            <h3>蓝色 6 个，橙色 4 个，谁更多？</h3>
+            <div class="mini-dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-dots orange"><i></i><i></i><i></i><i></i></div>
+            <div class="choice-row"><button type="button" class="choice-answer" data-value="blue">蓝色</button><button type="button" class="choice-answer" data-value="same">一样多</button><button type="button" class="choice-answer" data-value="orange">橙色</button></div>
+            <div class="answer-feedback" aria-live="polite"></div>
+            <button type="button" class="hint-toggle" aria-expanded="false">给一点提示</button><div class="challenge-hint">让一个蓝圆点和一个橙圆点配成一对，看谁会剩下。</div>
+          </article>
+          <article class="challenge-card" data-answer="8" data-explain="只换了摆法，没有增加或拿走，仍然是 8 个。">
+            <span class="challenge-level">LEVEL 3 · 换序不变</span>
+            <h3>8 颗珠子排成一圈后，一共有几颗？</h3>
+            <p>原来排成一行，只是换了摆法，一颗也没增加或拿走。</p>
+            <div class="answer-row"><input inputmode="numeric" aria-label="填写珠子数量" placeholder="填数量"><button type="button" class="check-answer">判断</button></div>
+            <div class="answer-feedback" aria-live="polite"></div>
+            <button type="button" class="hint-toggle" aria-expanded="false">给一点提示</button><div class="challenge-hint">摆放顺序变了，珠子的数量有没有变？</div>
+          </article>
+        </div>
+        <div class="score-bar"><strong>本页得分：<b data-score>0</b> / 3</strong><span data-score-text>先观察，再动手作答。</span><button type="button" class="reset-quiz">重新作答</button></div>
+      </section>
+    </main>
+
+    <footer class="lesson-footer"><span><b>一句话记住：</b>数一个、点一个；比多少，就一一配对。</span><span>一年级准备课 · 数一数</span></footer>
+  </div>
+
+  <script src="../assets/ordinary-lesson.js"></script>
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const positions = [
+      [11,18],[31,14],[52,20],[75,14],[90,29],
+      [17,53],[39,47],[62,55],[83,52],[52,82]
+    ];
+    let mode = "count";
+    let counted = 0;
+    let selectedPair = null;
+    let pairedCount = 0;
+    let pairedLeft = new Set();
+    let pairedRight = new Set();
+
+    const countTotal = $("countTotal");
+    const leftTotal = $("leftTotal");
+    const rightTotal = $("rightTotal");
+    const countField = $("countField");
+    const compareField = $("compareField");
+    const stageMessage = $("stageMessage");
+
+    const shuffled = source => {
+      const copy = [...source];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    function setMessage(text, success = false) {
+      stageMessage.textContent = text;
+      stageMessage.classList.toggle("success", success);
+    }
+
+    function renderCount() {
+      counted = 0;
+      const total = Number(countTotal.value);
+      $("countTotalOut").textContent = `${total} 个`;
+      countField.innerHTML = "";
+      shuffled(positions).slice(0, total).forEach((position, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "count-object";
+        button.style.left = `${position[0]}%`;
+        button.style.top = `${position[1]}%`;
+        button.setAttribute("aria-label", `未点数的第 ${index + 1} 个圆片`);
+        button.innerHTML = "<span></span>";
+        button.addEventListener("click", () => {
+          if (button.classList.contains("counted")) {
+            setMessage("这个圆片已经数过了。找一个还没有序号的圆片。", false);
+            return;
+          }
+          counted++;
+          button.classList.add("counted");
+          button.querySelector("span").textContent = counted;
+          button.setAttribute("aria-label", `第 ${counted} 个已点数圆片`);
+          $("statOne").textContent = counted;
+          $("statTwo").textContent = total - counted;
+          $("stageLabel").textContent = `数到 ${counted}`;
+          if (counted === total) {
+            $("statThree").textContent = total;
+            setMessage(`最后数到 ${total}，所以一共有 ${total} 个。换一种摆法，总数也不会变。`, true);
+          } else {
+            setMessage(`已经点了 ${counted} 个。继续找没有序号的圆片。`, false);
+          }
+        });
+        countField.appendChild(button);
+      });
+      $("stageLabel").textContent = "还没开始";
+      $("statOne").textContent = "0";
+      $("statTwo").textContent = total;
+      $("statThree").textContent = "?";
+      setMessage("任选一个圆片开始。点过的会留下序号，不会重复数。", false);
+    }
+
+    function renderPairBoard() {
+      const left = Number(leftTotal.value);
+      const right = Number(rightTotal.value);
+      const pairs = Math.min(left, right);
+      const rows = Math.max(left, right);
+      const pairingFinished = pairedCount === pairs;
+      $("leftTotalOut").textContent = `${left} 个`;
+      $("rightTotalOut").textContent = `${right} 个`;
+      const chip = (side, i) => {
+        const used = side === "left" ? pairedLeft.has(i) : pairedRight.has(i);
+        const selected = selectedPair && selectedPair.side === side && selectedPair.index === i;
+        const extra = pairingFinished && !used;
+        return `<button type="button" class="pair-chip${used ? " paired" : ""}${selected ? " selected" : ""}${extra ? " unpaired" : ""}" data-pair-side="${side}" data-pair-index="${i}" aria-label="${side === "left" ? "蓝" : "橙"}色第 ${i + 1} 枚${used ? "，已配对" : "，未配对"}">${used ? "" : i + 1}</button>`;
+      };
+      const leftItems = Array.from({length: rows}, (_, i) => i < left ? chip("left", i) : "<span></span>").join("");
+      const rightItems = Array.from({length: rows}, (_, i) => i < right ? chip("right", i) : "<span></span>").join("");
+      const lines = Array.from({length: rows}, (_, i) => `<span class="pair-line ${i < pairedCount ? "" : "empty"}"></span>`).join("");
+      $("pairBoard").innerHTML = `<div class="pair-column left">${leftItems}</div><div class="pair-lines">${lines}</div><div class="pair-column right">${rightItems}</div>`;
+      $("stageLabel").textContent = `${pairedCount} / ${pairs} 对`;
+      $("statOne").textContent = left;
+      $("statTwo").textContent = pairedCount;
+      $("statThree").textContent = right;
+    }
+
+    function renderCompare() {
+      selectedPair = null;
+      pairedCount = 0;
+      pairedLeft = new Set();
+      pairedRight = new Set();
+      renderPairBoard();
+      document.querySelectorAll("[data-compare]").forEach(button => { button.classList.remove("active"); button.disabled = true; });
+      setMessage("直接点一枚蓝圆片，再点一枚橙圆片，把它们配成一对。", false);
+    }
+
+    function setMode(next) {
+      mode = next;
+      document.querySelectorAll("[data-mode]").forEach(button => button.classList.toggle("active", button.dataset.mode === mode));
+      document.querySelectorAll("[data-controls]").forEach(panel => panel.hidden = panel.dataset.controls !== mode);
+      countField.hidden = mode !== "count";
+      compareField.hidden = mode !== "compare";
+      if (mode === "count") {
+        $("stageTask").textContent = "每点一个，才说下一个数";
+        $("statOneLabel").textContent = "已经点数"; $("statTwoLabel").textContent = "还没有点"; $("statThreeLabel").textContent = "一共有";
+        renderCount();
+      } else {
+        $("stageTask").textContent = "在画面中逐个点蓝、橙圆片，把它们配成一对";
+        $("statOneLabel").textContent = "蓝圆片"; $("statTwoLabel").textContent = "配成几对"; $("statThreeLabel").textContent = "橙圆片";
+        renderCompare();
+      }
+    }
+
+    document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
+    countTotal.addEventListener("input", renderCount);
+    leftTotal.addEventListener("input", renderCompare);
+    rightTotal.addEventListener("input", renderCompare);
+    $("shuffleCount").addEventListener("click", renderCount);
+    $("randomCompare").addEventListener("click", () => {
+      leftTotal.value = 2 + Math.floor(Math.random() * 8);
+      rightTotal.value = 2 + Math.floor(Math.random() * 8);
+      renderCompare();
+    });
+    $("pairBoard").addEventListener("click", event => {
+      const button = event.target.closest("[data-pair-side]");
+      if (!button) return;
+      const side = button.dataset.pairSide;
+      const index = Number(button.dataset.pairIndex);
+      const used = side === "left" ? pairedLeft.has(index) : pairedRight.has(index);
+      if (used) { setMessage("这枚圆片已经有伙伴了，请选择还没有打勾的圆片。", false); return; }
+      if (!selectedPair || selectedPair.side === side) {
+        selectedPair = {side, index};
+        renderPairBoard();
+        setMessage(`已选中${side === "left" ? "蓝" : "橙"}圆片，再点另一边的一枚圆片。`, false);
+        return;
+      }
+      if (side === "left") pairedLeft.add(index); else pairedRight.add(index);
+      if (selectedPair.side === "left") pairedLeft.add(selectedPair.index); else pairedRight.add(selectedPair.index);
+      pairedCount++;
+      selectedPair = null;
+      renderPairBoard();
+      const possible = Math.min(Number(leftTotal.value), Number(rightTotal.value));
+      if (pairedCount === possible) {
+        const left = Number(leftTotal.value), right = Number(rightTotal.value);
+        const result = left === right ? "两边都没有剩下，所以一样多。" : `${left > right ? "蓝色" : "橙色"}还有圆片没有伙伴，所以${left > right ? "蓝色" : "橙色"}更多。`;
+        document.querySelectorAll("[data-compare]").forEach(button => button.disabled = false);
+        setMessage(`配完 ${pairedCount} 对。${result}`, true);
+      } else {
+        setMessage(`已经配成 ${pairedCount} 对，继续选择两边各一枚没有打勾的圆片。`, false);
+      }
+    });
+    document.querySelectorAll("[data-compare]").forEach(button => button.addEventListener("click", () => {
+      const left = Number(leftTotal.value), right = Number(rightTotal.value);
+      const answer = left === right ? "same" : left > right ? "left" : "right";
+      const ok = button.dataset.compare === answer;
+      document.querySelectorAll("[data-compare]").forEach(item => item.classList.toggle("active", item === button));
+      setMessage(ok ? `判断正确：${left === right ? "两边正好一一配完，所以一样多。" : `${left > right ? "蓝色" : "橙色"}有剩下，所以更多。`}` : "再沿着虚线一对一对看，哪边还有圆片没有伙伴？", ok);
+    }));
+
+    renderCount();
+  })();
+  </script>
+  <script src="侧边目录.js"></script>
+</body>
+</html>

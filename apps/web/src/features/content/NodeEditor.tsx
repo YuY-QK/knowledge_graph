@@ -3,10 +3,13 @@ import { plainFractions, tidyFractions } from '@kg/templates';
 import { useState } from 'preact/hooks';
 import { Button, ConfirmButton, Field, Notice, Sheet } from '../../ui/index.ts';
 import { dropNode, restoreOriginal, setHidden, storeNode } from '../../usecases/content/edit.ts';
+import { findLab } from '../../usecases/content/labs.ts';
 import { BookSelect } from '../common/BookSelect.tsx';
 import { NodeSelect } from '../common/NodeSelect.tsx';
 import { Restored, useDraft, useLeave } from '../common/useDraft.tsx';
 import { useSave } from '../common/useSave.tsx';
+import { LabSelect } from '../lab/LabSelect.tsx';
+import { LabSheet } from '../lab/LabSheet.tsx';
 import './content.css';
 
 interface Draft {
@@ -17,6 +20,7 @@ interface Draft {
   summary: string;
   example: string;
   keyPoints: string;
+  lab: string;
 }
 
 interface Props {
@@ -40,8 +44,10 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
     summary: plainFractions(node?.summary ?? ''),
     example: plainFractions(node?.example ?? ''),
     keyPoints: plainFractions(node?.keyPoints.join('\n') ?? ''),
+    lab: node?.lab ?? '',
   }));
   const [tried, setTried] = useState(false);
+  const [looking, setLooking] = useState(false);
   const save = useSave();
   const leave = () => {
     draft.forget();
@@ -59,6 +65,7 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
     example: tidyFractions(value.example),
     keyPoints: value.keyPoints.split('\n').map((line) => tidyFractions(line.trim())).filter(Boolean),
     quizzes: node?.quizzes ?? [],
+    lab: value.lab,
   };
   const badTitle = titleProblem(graph, doc.title, id);
   const badPlace = placeProblem(graph, id, doc);
@@ -80,68 +87,78 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
       {(control) => <textarea {...control} rows={rows} value={value[key]} onInput={(event) => change({ [key]: event.currentTarget.value })} />}
     </Field>
   );
+  const lab = findLab(value.lab);
   const titleOf = (one: string) => graph.byId.get(one)?.title ?? '（已经删掉的）';
 
   return (
-    <Sheet title={node ? `编辑 · ${node.title}` : '新建知识点'} closeOnBackdrop={!draft.dirty} onClose={leaving.request}>
-      <form class="edit" onSubmit={submit}>
-        {draft.restored && <Restored />}
-        <Field label={`名字（最多 ${MAX_TITLE} 个字）`} {...((tried || value.title) && badTitle && { error: badTitle })}>
-          {(control) => <input {...control} type="text" autocomplete="off" value={value.title} onInput={(event) => change({ title: event.currentTarget.value })} />}
-        </Field>
-        <BookSelect value={value.book} onChange={(next) => change({ book: next })} />
-        <div class="field">
-          <span>要先会的知识点</span>
-          {value.requires.length > 0 && (
-            <div class="picked">
-              {value.requires.map((one) => (
-                <button type="button" key={one} aria-label={`去掉：${titleOf(one)}`} onClick={() => change({ requires: value.requires.filter((other) => other !== one) })}>
-                  {titleOf(one)}
-                  <i aria-hidden="true">×</i>
-                </button>
-              ))}
-            </div>
+    <>
+      <Sheet title={node ? `编辑 · ${node.title}` : '新建知识点'} closeOnBackdrop={!draft.dirty} onClose={leaving.request}>
+        <form class="edit" onSubmit={submit}>
+          {draft.restored && <Restored />}
+          <Field label={`名字（最多 ${MAX_TITLE} 个字）`} {...((tried || value.title) && badTitle && { error: badTitle })}>
+            {(control) => <input {...control} type="text" autocomplete="off" value={value.title} onInput={(event) => change({ title: event.currentTarget.value })} />}
+          </Field>
+          <BookSelect value={value.book} onChange={(next) => change({ book: next })} />
+          <div class="field">
+            <span>要先会的知识点</span>
+            {value.requires.length > 0 && (
+              <div class="picked">
+                {value.requires.map((one) => (
+                  <button type="button" key={one} aria-label={`去掉：${titleOf(one)}`} onClick={() => change({ requires: value.requires.filter((other) => other !== one) })}>
+                    {titleOf(one)}
+                    <i aria-hidden="true">×</i>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <NodeSelect
+            label="再加一个要先会的"
+            nodes={graph.nodes.filter((one) => one.id !== id && !value.requires.includes(one.id) && bookOrder(one.book) <= value.book)}
+            value=""
+            onChange={(one) => one && change({ requires: [...value.requires, one] })}
+          />
+          {badPlace && <Notice tone="bad">{badPlace}</Notice>}
+          {area('一句话说明', 'summary', 2)}
+          {area('例子', 'example', 3)}
+          {area('要点（一行写一条）', 'keyPoints', 4)}
+          <p class="muted">分数直接写 1/2，会显示成竖着的。</p>
+          <LabSelect value={value.lab} onChange={(next) => change({ lab: next })} />
+          {lab && (
+            <Button variant="soft" onClick={() => setLooking(true)}>
+              先打开看看
+            </Button>
           )}
-        </div>
-        <NodeSelect
-          label="再加一个要先会的"
-          nodes={graph.nodes.filter((one) => one.id !== id && !value.requires.includes(one.id) && bookOrder(one.book) <= value.book)}
-          value=""
-          onChange={(one) => one && change({ requires: [...value.requires, one] })}
-        />
-        {badPlace && <Notice tone="bad">{badPlace}</Notice>}
-        {area('一句话说明', 'summary', 2)}
-        {area('例子', 'example', 3)}
-        {area('要点（一行写一条）', 'keyPoints', 4)}
-        <p class="muted">分数直接写 1/2，会显示成竖着的。</p>
-        {node && (
-          <details>
-            <summary>藏起来、{node.custom ? '删除' : '恢复原来的内容'}</summary>
-            <p>藏起来以后孩子看不到，学习进度保留，随时可以在“内容”里放回来。</p>
-            <div class="row">
-              <Button variant="soft" disabled={save.busy} onClick={() => void run(() => setHidden(node.id, true))}>
-                藏起来
-              </Button>
-              {node.custom ? (
-                <ConfirmButton confirm="再点一次，连题目一起删除" disabled={save.busy} onConfirm={() => void run(() => dropNode(node.id))}>
-                  删除
-                </ConfirmButton>
-              ) : (
-                <ConfirmButton confirm="再点一次，改过的都不要了" disabled={!node.changed || save.busy} onConfirm={() => void run(() => restoreOriginal(node.id))}>
-                  恢复原来的内容
-                </ConfirmButton>
-              )}
-            </div>
-          </details>
-        )}
-        <div class="sheet-foot">
-          {save.error}
-          {leaving.question}
-          <Button type="submit" wide disabled={save.busy}>
-            存好
-          </Button>
-        </div>
-      </form>
-    </Sheet>
+          {node && (
+            <details>
+              <summary>藏起来、{node.custom ? '删除' : '恢复原来的内容'}</summary>
+              <p>藏起来以后孩子看不到，学习进度保留，随时可以在“内容”里放回来。</p>
+              <div class="row">
+                <Button variant="soft" disabled={save.busy} onClick={() => void run(() => setHidden(node.id, true))}>
+                  藏起来
+                </Button>
+                {node.custom ? (
+                  <ConfirmButton confirm="再点一次，连题目一起删除" disabled={save.busy} onConfirm={() => void run(() => dropNode(node.id))}>
+                    删除
+                  </ConfirmButton>
+                ) : (
+                  <ConfirmButton confirm="再点一次，改过的都不要了" disabled={!node.changed || save.busy} onConfirm={() => void run(() => restoreOriginal(node.id))}>
+                    恢复原来的内容
+                  </ConfirmButton>
+                )}
+              </div>
+            </details>
+          )}
+          <div class="sheet-foot">
+            {save.error}
+            {leaving.question}
+            <Button type="submit" wide disabled={save.busy}>
+              存好
+            </Button>
+          </div>
+        </form>
+      </Sheet>
+      {looking && lab && <LabSheet lab={lab} onClose={() => setLooking(false)} />}
+    </>
   );
 }

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="一年级11到20各数互动课件：把10根小棒捆成一捆，理解十几由一个十和几个一组成。">
+  <title>11到20各数的认识｜看得见的数学</title>
+  <link rel="stylesheet" href="../assets/ordinary-lesson.css">
+  <style>
+    .number-stepper{display:grid;grid-template-columns:44px 1fr 44px;gap:7px;margin-top:10px}.number-stepper button{min-height:44px;border:1px solid rgba(255,255,255,.32);background:transparent;color:white;font-size:1.25rem;font-weight:900;cursor:pointer}.number-stepper button:hover{background:var(--gold);color:var(--forest)}
+    .preset-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.preset-row button{min-height:42px;border:1px solid rgba(255,255,255,.28);background:transparent;color:white;cursor:pointer;font-weight:900}.preset-row button.active,.preset-row button:hover{background:var(--gold);border-color:var(--gold);color:var(--forest)}
+    .sticks-board{width:min(650px,100%);display:grid;gap:22px}.stick-lane{min-height:126px;padding:18px;border:1px dashed var(--line);background:#fbf4e6}.lane-title{display:flex;justify-content:space-between;margin-bottom:15px;color:var(--ink-soft);font-size:.78rem;font-weight:900}.lane-title b{color:var(--accent)}
+    .stick-row{min-height:70px;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}.bundle{position:relative;width:86px;height:74px;display:flex;justify-content:center;gap:3px;padding:7px 8px;border:3px solid #c63f2f;border-radius:5px;background:#fff7df;box-shadow:0 6px 0 rgba(139,96,56,.15)}.bundle::before,.bundle::after{content:"";position:absolute;left:-4px;right:-4px;height:5px;background:#c63f2f;border-radius:4px}.bundle::before{top:18px}.bundle::after{bottom:18px}.stick{width:5px;height:58px;border-radius:3px;background:linear-gradient(90deg,#d89c43,#f1c770,#c7802d);box-shadow:1px 0 0 rgba(100,62,22,.24)}.loose-stick{width:12px;height:68px;padding:0;border:0;border-radius:4px;background:linear-gradient(90deg,#4883a5,#7bb0ca,#326b8b);box-shadow:2px 3px 0 rgba(32,56,74,.14);transform:rotate(var(--tilt,0deg));cursor:pointer;transition:transform .16s,opacity .16s}.loose-stick:hover{transform:rotate(var(--tilt,0deg)) translateY(-5px);opacity:.72}.loose-stick:disabled{cursor:not-allowed;opacity:.38}.add-stick-slot{width:34px;height:68px;border:2px dashed var(--blue);background:#eaf3f6;color:var(--blue);cursor:pointer;font-size:1.5rem;font-weight:900}.add-stick-slot:hover{background:var(--gold);color:var(--forest)}.add-stick-slot:disabled{cursor:not-allowed;opacity:.32}
+    .place-board{display:grid;grid-template-columns:1fr 1fr;width:min(520px,100%);margin-top:2px;border:1px solid var(--line);background:white}.place-column{text-align:center}.place-column+ .place-column{border-left:1px solid var(--line)}.place-name{padding:9px;background:var(--forest);color:white;font-weight:900}.place-value{padding:16px 8px;font:900 2.5rem Georgia,serif;color:var(--accent)}.place-note{padding:0 8px 13px;color:var(--ink-soft);font-size:.8rem;font-weight:800}
+    .mini-sticks{display:flex;align-items:flex-end;gap:8px;min-height:72px;margin:8px 0 14px}.mini-bundle{width:34px;height:64px;border:3px solid var(--accent);background:repeating-linear-gradient(90deg,#e7b45c 0 3px,transparent 3px 5px)}.mini-stick{width:5px;height:58px;background:var(--blue)}
+    @media(max-width:520px){.stick-lane{padding:13px}.stick-row{gap:10px}.bundle{width:78px}.loose-stick{height:58px}}
+  </style>
+</head>
+<body>
+  <div class="lesson-shell">
+    <a class="back-link" href="../目录.html">← 返回目录</a>
+    <header class="lesson-hero reveal">
+      <div>
+        <p class="lesson-kicker">一年级上册 · 11～20各数的认识</p>
+        <h1>满十根，<em>捆一捆</em></h1>
+        <p class="lesson-lead">十根散小棒捆成一捆，就是“一个十”。十几，不是一长串零散的数，而是一个十和几个一。</p>
+      </div>
+      <div class="lesson-stamp" aria-hidden="true">十位在左<br>个位在右</div>
+    </header>
+
+    <main>
+      <section class="lesson-section reveal" aria-labelledby="lab-title">
+        <div class="section-heading"><div class="section-number">01</div><div><h2 id="lab-title">改变小棒数，看十位和个位</h2><p>从 11 拨到 20。每凑满十根，散棒就捆成一捆，数位卡也跟着变化。</p></div></div>
+        <div class="lab-grid">
+          <aside class="lab-controls">
+            <h3>捆十实验台</h3>
+            <p>用加一、减一或滑杆改变小棒总数。</p>
+            <div class="control-group">
+              <label class="control-label" for="numberRange">小棒总数 <output id="numberOut">14</output></label>
+              <input id="numberRange" type="range" min="11" max="20" value="14">
+              <div class="number-stepper"><button type="button" id="minusOne" aria-label="减一">−</button><span></span><button type="button" id="plusOne" aria-label="加一">＋</button></div>
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>快速看看</span><output>典型数</output></div>
+              <div class="preset-row"><button type="button" data-number="11">11</button><button type="button" data-number="15">15</button><button type="button" data-number="20">20</button></div>
+            </div>
+            <button type="button" class="control-action" id="randomNumber">随机换一个数</button>
+          </aside>
+
+          <div class="lab-stage">
+            <div class="stage-topline"><span>点虚线棒放一根，点散棒拿走一根</span><b id="stageLabel">14＝1个十＋4个一</b></div>
+            <div class="stage-canvas" data-direct-manipulation="loose-stick-builder">
+              <div class="sticks-board">
+                <div class="stick-lane"><div class="lane-title"><span>成捆的小棒</span><b id="bundleText">1 捆</b></div><div class="stick-row" id="bundleRow"></div></div>
+                <div class="stick-lane"><div class="lane-title"><span>零散的小棒</span><b id="looseText">4 根</b></div><div class="stick-row" id="looseRow"></div></div>
+                <div class="place-board" aria-label="十位个位数位表"><div class="place-column"><div class="place-name">十位</div><div class="place-value" id="tensDigit">1</div><div class="place-note">表示几个十</div></div><div class="place-column"><div class="place-name">个位</div><div class="place-value" id="onesDigit">4</div><div class="place-note">表示几个一</div></div></div>
+              </div>
+            </div>
+            <div class="stat-strip"><div><span>一共有</span><b id="totalStat">14</b></div><div><span>几个十</span><b id="tensStat">1</b></div><div><span>几个一</span><b id="onesStat">4</b></div></div>
+            <div class="stage-message success" id="stageMessage" aria-live="polite">14 由 1 个十和 4 个一组成，读作十四。</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section reveal" aria-labelledby="quiz-title" data-quiz>
+        <div class="section-heading"><div class="section-number">02</div><div><h2 id="quiz-title">三关，把“十”和“一”对上</h2><p>看小棒、听组成、再处理最容易出错的 20。</p></div></div>
+        <div class="challenge-grid">
+          <article class="challenge-card" data-answer="4" data-explain="一捆是 1 个十，旁边还有 4 根，也就是 4 个一。">
+            <span class="challenge-level">LEVEL 1 · 看图分解</span><h3>一捆小棒和 4 根散棒，个位是几？</h3>
+            <div class="mini-sticks" aria-label="一捆小棒和四根散棒"><span class="mini-bundle"></span><i class="mini-stick"></i><i class="mini-stick"></i><i class="mini-stick"></i><i class="mini-stick"></i></div>
+            <div class="answer-row"><input inputmode="numeric" aria-label="填写个位数字" placeholder="填数字"><button type="button" class="check-answer">判断</button></div><div class="answer-feedback" aria-live="polite"></div>
+            <button type="button" class="hint-toggle" aria-expanded="false">给一点提示</button><div class="challenge-hint">先不数捆里的十根，只数旁边的散棒。</div>
+          </article>
+          <article class="challenge-card" data-answer="18" data-explain="1 个十是 10，8 个一是 8，合起来是 18。">
+            <span class="challenge-level">LEVEL 2 · 听组成写数</span><h3>1 个十和 8 个一组成多少？</h3><p>先把“一个十”写在十位，再把“八个一”写在个位。</p>
+            <div class="answer-row"><input inputmode="numeric" aria-label="填写组成的数" placeholder="填这个数"><button type="button" class="check-answer">判断</button></div><div class="answer-feedback" aria-live="polite"></div>
+            <button type="button" class="hint-toggle" aria-expanded="false">给一点提示</button><div class="challenge-hint">十位写 1，个位写 8。</div>
+          </article>
+          <article class="challenge-card" data-answer="2" data-explain="20 是 2 个十，个位没有散棒，所以个位是 0。">
+            <span class="challenge-level">LEVEL 3 · 认识二十</span><h3>20 里面有几个十？</h3><p>两捆小棒正好是 20，没有零散的小棒。</p>
+            <div class="answer-row"><input inputmode="numeric" aria-label="填写十的个数" placeholder="填几个十"><button type="button" class="check-answer">判断</button></div><div class="answer-feedback" aria-live="polite"></div>
+            <button type="button" class="hint-toggle" aria-expanded="false">给一点提示</button><div class="challenge-hint">一捆是 10，两捆就是几个十？</div>
+          </article>
+        </div>
+        <div class="score-bar"><strong>本页得分：<b data-score>0</b> / 3</strong><span data-score-text>先观察，再动手作答。</span><button type="button" class="reset-quiz">重新作答</button></div>
+      </section>
+    </main>
+    <footer class="lesson-footer"><span><b>一句话记住：</b>十几就是 1 个十和几个一。</span><span>一年级上册 · 11～20各数</span></footer>
+  </div>
+
+  <script src="../assets/ordinary-lesson.js"></script>
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const range = $("numberRange");
+    const digits = ["零","一","二","三","四","五","六","七","八","九"];
+    const readNumber = n => n === 20 ? "二十" : `十${n % 10 ? digits[n % 10] : ""}`;
+    const makeBundle = () => `<span class="bundle" aria-label="十根小棒捆成的一捆">${Array.from({length:10}, () => '<i class="stick"></i>').join("")}</span>`;
+
+    function setNumber(next) {
+      const n = Math.max(11, Math.min(20, Number(next)));
+      range.value = n;
+      const tens = Math.floor(n / 10), ones = n % 10;
+      $("numberOut").textContent = n;
+      $("bundleRow").innerHTML = Array.from({length:tens}, makeBundle).join("");
+      const loose = Array.from({length:ones}, (_, index) => `<button type="button" class="loose-stick" data-remove-stick style="--tilt:${(index % 3 - 1) * 2}deg" aria-label="拿走一根散棒" ${n === 11 ? "disabled" : ""}></button>`).join("");
+      $("looseRow").innerHTML = `${loose}<button type="button" class="add-stick-slot" id="addStick" aria-label="${n === 20 ? "拆开一捆并拿走一根" : "放入一根散棒"}">${n === 20 ? "拆" : "＋"}</button>`;
+      $("bundleText").textContent = `${tens} 捆`;
+      $("looseText").textContent = `${ones} 根`;
+      $("tensDigit").textContent = tens; $("onesDigit").textContent = ones;
+      $("totalStat").textContent = n; $("tensStat").textContent = tens; $("onesStat").textContent = ones;
+      $("stageLabel").textContent = `${n}＝${tens}个十＋${ones}个一`;
+      $("stageMessage").textContent = `${n} 由 ${tens} 个十和 ${ones} 个一组成，读作${readNumber(n)}。`;
+      document.querySelectorAll("[data-number]").forEach(button => button.classList.toggle("active", Number(button.dataset.number) === n));
+    }
+
+    range.addEventListener("input", () => setNumber(range.value));
+    $("minusOne").addEventListener("click", () => setNumber(Number(range.value) - 1));
+    $("plusOne").addEventListener("click", () => setNumber(Number(range.value) + 1));
+    $("randomNumber").addEventListener("click", () => setNumber(11 + Math.floor(Math.random() * 10)));
+    document.querySelectorAll("[data-number]").forEach(button => button.addEventListener("click", () => setNumber(button.dataset.number)));
+    $("looseRow").addEventListener("click", event => {
+      if (event.target.closest("[data-remove-stick]")) setNumber(Number(range.value) - 1);
+      else if (event.target.closest("#addStick")) setNumber(Number(range.value) === 20 ? 19 : Number(range.value) + 1);
+    });
+    setNumber(14);
+  })();
+  </script>
+  <script src="侧边目录.js"></script>
+</body>
+</html>

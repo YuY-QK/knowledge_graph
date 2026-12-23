@@ -1,8 +1,10 @@
 import type { Change } from '@kg/core';
+import { getMeta, setMeta } from '../../data/family/db.ts';
 import { saveFile } from '../files.ts';
 import { act, familyState, localDay, PRESET } from '../family/store.ts';
 import { hideExtra, planImport, type ImportPlan } from './plan.ts';
 import { blankTemplate, exportContent } from './template.ts';
+import { planUndo, type Amount } from './undo.ts';
 import { BadWorkbook, readWorkbook, type Sheet } from './xlsx.ts';
 
 export { BadWorkbook, type ImportPlan, type Sheet };
@@ -24,30 +26,39 @@ export function previewImport(sheets: Sheet[]): ImportPlan {
   return planImport(sheets, { preset: PRESET, family: state.family, graph: state.graph, newId: () => `new-${n++}` });
 }
 
-export interface LastImport {
-  nodes: number;
-  questions: number;
+export interface LastImport extends Amount {
+  at: number;
   undo: Change[];
 }
-/** 最近一次导入，关掉应用前都可以撤销 */
+const KEY = 'lastImport';
 let last: LastImport | null = null;
+/** 打开应用以后刚做的那次 */
 export const lastImport = (): LastImport | null => last;
+/** 最近一次，重新打开应用也找得回来 */
+export const savedImport = async (): Promise<LastImport | null> => last ?? (await getMeta<LastImport | null>(KEY)) ?? null;
 
 /** hide：把那几册里文档没写到的藏起来 */
 export async function runImport(sheets: Sheet[], hide: boolean): Promise<ImportPlan> {
+  let at = 0;
   const done = await act((ctx, family, graph) => {
+    at = ctx.now;
     const plan = planImport(sheets, { preset: PRESET, family, graph, newId: ctx.newId });
     return hide ? { ...plan, ...hideExtra(plan) } : plan;
   });
-  last = { nodes: done.nodes.added + done.nodes.updated, questions: done.questions.added + done.questions.updated, undo: done.undo };
+  last = { at, nodes: done.nodes.added + done.nodes.updated, questions: done.questions.added + done.questions.updated, undo: done.undo };
+  // 内容已经存好了。这一步失败只是重新打开后不能撤销，不算导入失败
+  await setMeta(KEY, last).catch(() => {});
   return done;
 }
 
-export async function undoImport(): Promise<void> {
-  if (!last) return;
-  const { undo } = last;
-  await act(() => undo);
+/** 撤销最近一次，返回留着没动的有多少 */
+export async function undoImport(): Promise<Amount> {
+  const found = await savedImport();
+  if (!found) return { nodes: 0, questions: 0 };
+  const { kept } = await act((_ctx, _family, _graph, records) => planUndo(found.undo, found.at, records));
   last = null;
+  await setMeta(KEY, null).catch(() => {});
+  return kept;
 }
 
 export const saveTemplate = () => saveFile('知识星图-录入模板.xlsx', blankTemplate(), XLSX);

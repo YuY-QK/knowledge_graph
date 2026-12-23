@@ -2,6 +2,7 @@ import { bookOrder, waitingExplanations, type Family, type Graph, type GraphNode
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { Button, ConfirmButton, Figure, Icon, NodeChip, RichText } from '../../ui/index.ts';
+import { findLab } from '../../usecases/content/labs.ts';
 import { disconnect, dropNote } from '../../usecases/family/parent.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
@@ -59,6 +60,7 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, showRoot
     const other = link.from === node.id ? link.to : link.to === node.id ? link.from : null;
     return other !== null && graph.byId.get(other)?.hidden === false ? [{ link, other }] : [];
   });
+  const lab = findLab(node.lab);
   const notes = family.notes.filter((note) => note.node === node.id);
   const editing = useSave();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -138,6 +140,12 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, showRoot
         </p>
       )}
       {node.visual && <Figure spec={node.visual} />}
+      {lab && (
+        <Button variant="soft" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'lab', lab: lab.id } })}>
+          <Icon name="hand" />
+          动手看看
+        </Button>
+      )}
       {node.example && (
         <section class="example">
           <h3>例子</h3>

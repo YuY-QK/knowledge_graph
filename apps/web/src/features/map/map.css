@@ -26,6 +26,7 @@
 [data-far] .far-hint { display: block; }
 
 .branch { fill: none; stroke: var(--edge); stroke-opacity: .45; stroke-width: 3; stroke-linecap: round; }
+.branch.far { stroke-opacity: .2; }
 .branch.on { stroke: var(--star); stroke-opacity: .75; stroke-width: 4; }
 .branch.on-path { stroke: var(--danger-line); stroke-opacity: 1; stroke-width: 4; stroke-dasharray: 8 6; }
 .branch.grow { stroke-dasharray: 1; animation: grow 1.2s ease-out both; }

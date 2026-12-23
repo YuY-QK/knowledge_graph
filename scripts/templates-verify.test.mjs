@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
-import { checkContent, seeded } from './check-content.mjs';
+import { checkContent, checkLabs, seeded } from './check-content.mjs';
 import { verifyQuestion } from './verify-question.mjs';
 
 const nodes = JSON.parse(readFileSync(new URL('../packages/content/nodes.json', import.meta.url), 'utf8'));
@@ -124,12 +124,21 @@ describe('内容检查和独立验算', () => {
 
   it('预置内容没有问题', () => expect(checkContent(nodes)).toEqual([]));
 
+  it('互动页面的目录：重名、没填全、少了文件都查得出', () => {
+    const lab = (id, title) => ({ id, title, book: { grade: 1, term: 1 } });
+    expect(checkLabs([lab('a', '甲'), lab('b', '乙')], () => true)).toEqual([]);
+    expect(checkLabs([lab('a', '甲'), lab('b', '甲'), { id: 'c', title: '丙' }], (id) => id !== 'a')).toEqual([
+      expect.stringMatching(/a：没有这一页/), expect.stringMatching(/b：编号或名字重复/), expect.stringMatching(/c：没填全/),
+    ]);
+  });
+
   it.each([
     ['add9', (n) => (n.quizzes[0].mistakes['forgot-to-split'].root = 'mult'), '不在前置链上'],
     ['add9', (n) => (n.quizzes[0].mistakes.nothing = {}), '没有错误 nothing'],
     ['add9', (n) => (n.quizzes[0].template = 'nothing'), '没有题型'],
     ['add9', (n) => (n.quizzes[0].params.a = [9, 120]), '第一个数的范围'],
     ['add9', (n) => (n.visual.type = 'nothing'), '没有插图'],
+    ['add9', (n) => (n.lab = 'nothing'), '没有互动页面'],
     ['add9', (n) => (n.requires = ['add876']), '绕成了圈'],
     ['add9', (n) => (n.requires = ['lcm']), '比自己学得晚'],
     ['add9', (n) => (n.id = 'add10'), '编号重复'],

@@ -9,11 +9,13 @@ import { Explain } from '../explain/Explain.tsx';
 import { KidProfile } from '../family/KidProfile.tsx';
 import { Learned } from '../family/Learned.tsx';
 import { PinSheet } from '../family/PinSheet.tsx';
+import { LabSheet } from '../lab/LabSheet.tsx';
 import { RestoreSheet } from '../parent/Backup.tsx';
 import { ConnectSheet, NoteSheet } from '../parent/Connect.tsx';
 import { EraseSheet } from '../parent/Erase.tsx';
 import { Quiz } from '../quiz/Quiz.tsx';
 import { addQuiz } from '../../usecases/content/edit.ts';
+import { findLab } from '../../usecases/content/labs.ts';
 import type { AppState, Dispatch } from './state.ts';
 
 interface Props {
@@ -90,6 +92,10 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
           }}
         />
       ) : null;
+    }
+    case 'lab': {
+      const lab = findLab(overlay.lab);
+      return lab ? <LabSheet key={`lab/${lab.id}`} lab={lab} onClose={close} /> : null;
     }
     case 'import':
       return <ImportSheet key="import" onClose={close} />;

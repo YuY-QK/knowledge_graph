@@ -1,6 +1,7 @@
 // 录入模板：两张要填的表和一张说明。改列名时，导入（plan.ts）跟着变
 import { ALL_BOOKS, bookName, type Graph } from '@kg/core';
 import { FUNCTIONS, plainFractions } from '@kg/templates';
+import { findLab, LABS } from './labs.ts';
 import { writeWorkbook, type SheetToWrite } from './xlsx.ts';
 
 export const NODE_SHEET = '知识点';
@@ -9,22 +10,27 @@ export const QUESTION_SHEET = '题目';
 export const SAMPLE = '（例）';
 
 export const NODE_COLUMNS = {
-  title: '名字', book: '哪一册', requires: '要先会的知识点', summary: '一句话说明', example: '例子', keyPoints: '要点',
+  title: '名字', book: '哪一册', requires: '要先会的知识点', summary: '一句话说明', example: '例子', keyPoints: '要点', lab: '动手看看',
 } as const;
 export const QUESTION_COLUMNS = {
-  node: '知识点', prompt: '题目', answer: '正确答案', wrong1: '错误答案1', wrong2: '错误答案2', wrong3: '错误答案3', hint: '答错时的提示', vars: '数字范围',
+  node: '知识点', prompt: '题目', answer: '正确答案', wrong1: '错误答案1', wrong2: '错误答案2', wrong3: '错误答案3', hint: '答错时的提示', vars: '数字范围', way: '孩子怎么答',
 } as const;
+/** “动手看看”写了它，就是不用 */
+export const NO_LAB = '不用';
+/** “孩子怎么答”这一列能写的 */
+export const WAYS = { fill: '自己填', pick: '从选项里选' } as const;
+const LAB_SHEET = '互动页面';
 
-const NODE_WIDTHS = [24, 14, 28, 40, 40, 40];
-const QUESTION_WIDTHS = [24, 46, 18, 14, 14, 14, 30, 30];
+const NODE_WIDTHS = [24, 14, 28, 40, 40, 40, 28];
+const QUESTION_WIDTHS = [24, 46, 18, 14, 14, 14, 30, 30, 14];
 
 const NODE_SAMPLES = [
-  [`${SAMPLE}两位数加一位数`, '一年级下册', '9加几', '先算个位，满十向十位进 1。', '28 + 5：8 + 5 = 13，20 + 13 = 33。', '个位和个位相加\n满十进一'],
+  [`${SAMPLE}两位数加一位数`, '一年级下册', '9加几', '先算个位，满十向十位进 1。', '28 + 5：8 + 5 = 13，20 + 13 = 33。', '个位和个位相加\n满十进一', '100以内的加法和减法（一）'],
 ];
 const QUESTION_SAMPLES = [
-  [`${SAMPLE}两位数加一位数`, '28 + 5 = ？', '33', '23', '32', '', '个位 8 + 5 满十了，别忘了进 1', ''],
-  [`${SAMPLE}两位数加一位数`, '[a] + [b] = ？', '[a+b]', '', '', '', '先看个位有没有满十', 'a=11~89；b=2~9'],
-  [`${SAMPLE}两位数加一位数`, '小明有 [a] 颗糖，吃了 [b] 颗，还剩几颗？', '[a-b]颗', '[a+b]颗', '', '', '吃掉了，要用减法', 'a=11~30；b=2~9；a>b'],
+  [`${SAMPLE}两位数加一位数`, '28 + 5 = ？', '33', '23', '32', '', '个位 8 + 5 满十了，别忘了进 1', '', ''],
+  [`${SAMPLE}两位数加一位数`, '[a] + [b] = ？', '[a+b]', '', '', '', '先看个位有没有满十', 'a=11~89；b=2~9', WAYS.fill],
+  [`${SAMPLE}两位数加一位数`, '小明有 [a] 颗糖，吃了 [b] 颗，还剩几颗？', '[a-b]颗', '[a+b]颗', '', '', '吃掉了，要用减法', 'a=11~30；b=2~9；a>b', ''],
 ];
 
 const GUIDE = [
@@ -39,11 +45,13 @@ const GUIDE = [
   ['哪一册', '如 一年级上册，也可以写 一上、5下。空着就和上一行一样。'],
   ['要先会的知识点', '写名字，有几个就用顿号或换行隔开。不知道可以先空着，以后在应用里补。'],
   ['要点', '一行写一条（按 Alt+回车 换行，Mac 上是 Option+回车），或者用分号隔开。孩子讲一讲时，家长照着它打勾。'],
+  ['动手看看', `孩子点一下就打开一个能动手操作的页面。从下拉里挑一个，全部名字在“${LAB_SHEET}”表里。没有合适的就空着；要去掉原来的，写“${NO_LAB}”。`],
   ['', ''],
   ['题目', ''],
   ['知识点', `写知识点的名字。它要在“${NODE_SHEET}”表里，或者应用里已经有。空着就和上一行一样。`],
   ['错误答案', '最多 3 个。答案里有数字，或者是 对、错、大于小于号 时，可以不填，自动配。其他的至少填 1 个。'],
   ['分数', '直接写 1/2，会显示成竖着的分数。'],
+  ['孩子怎么答', `空着就是从选项里选。写“${WAYS.fill}”，孩子用数字键盘填，不用写错误答案；答案里要有数。`],
   ['', ''],
   ['一道题变成很多道', ''],
   ['写法', '把会变的数写成方括号加字母，如 [a] + [b]，再在“数字范围”里写 a=2~9；b=2~9。每次做题都会换数。'],
@@ -65,14 +73,21 @@ function build(nodes: string[][], questions: string[][]): Uint8Array<ArrayBuffer
       name: NODE_SHEET,
       columns: columns(NODE_COLUMNS, NODE_WIDTHS, ['title', 'book']),
       rows: nodes,
-      choices: [{ column: 1, formula: `"${ALL_BOOKS.map(bookName).join(',')}"` }],
+      choices: [
+        { column: 1, formula: `"${ALL_BOOKS.map(bookName).join(',')}"` },
+        { column: 6, formula: `${LAB_SHEET}!$B$2:$B$${LABS.length + 1}` },
+      ],
     },
     {
       name: QUESTION_SHEET,
       columns: columns(QUESTION_COLUMNS, QUESTION_WIDTHS, ['node', 'prompt', 'answer']),
       rows: questions,
-      choices: [{ column: 0, formula: `${NODE_SHEET}!$A$2:$A$2000` }],
+      choices: [
+        { column: 0, formula: `${NODE_SHEET}!$A$2:$A$2000` },
+        { column: 8, formula: `"${Object.values(WAYS).join(',')}"` },
+      ],
     },
+    { name: LAB_SHEET, columns: [{ title: '哪一册', width: 14 }, { title: '名字', width: 34 }], rows: LABS.map((lab) => [bookName(lab.book), lab.title]) },
   ];
   return writeWorkbook(sheets);
 }
@@ -88,12 +103,14 @@ export function exportContent(graph: Graph): Uint8Array<ArrayBuffer> {
       bookName(node.book),
       node.requires.map(titleOf).filter(Boolean).join('\n'),
       ...[node.summary, node.example, node.keyPoints.join('\n')].map(plainFractions),
+      findLab(node.lab)?.title ?? '',
     ]),
     graph.nodes.flatMap((node) =>
-      node.questions.map(({ prompt, answer, wrong, hint, vars }) => [
+      node.questions.map(({ prompt, answer, wrong, hint, vars, fill }) => [
         node.title,
         ...[prompt, answer, wrong[0] ?? '', wrong[1] ?? '', wrong[2] ?? '', hint ?? ''].map(plainFractions),
         vars ?? '',
+        fill ? WAYS.fill : WAYS.pick,
       ])),
   );
 }

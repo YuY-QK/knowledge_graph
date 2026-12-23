@@ -39,7 +39,7 @@ async function run(page, app, expect) {
   await button(panel(page), '导入表格').click();
   const template = await download(page, () => button(dialog(page), '下载模板').click());
   expect(/模板.*\.xlsx$/.test(template.name), `模板文件名不对：${template.name}`);
-  expect((await readWorkbook(new Uint8Array(readFileSync(template.path)))).map((one) => one.name).join() === '填写说明,知识点,题目', '模板应该有三张表');
+  expect((await readWorkbook(new Uint8Array(readFileSync(template.path)))).map((one) => one.name).join() === '填写说明,知识点,题目,互动页面', '模板应该有四张表');
   await dialog(page).locator('input[type="file"]').setInputFiles(template.path);
   await dialog(page).getByText('没有能导入的内容').waitFor();
   await button(dialog(page), '关闭').click();
@@ -195,6 +195,17 @@ async function run(page, app, expect) {
     await nextButton(page).click();
   }
   await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
+
+  // 重新打开应用以后还能撤销上次导入；孩子做过的留着
+  await page.reload();
+  await enterParent(page);
+  await tab(page, '内容').click();
+  await excel(page).click();
+  await button(panel(page), '撤销上次录入').click();
+  await button(panel(page), '再点一次，撤销上次录入').click();
+  await panel(page).getByText(/后来改过、用过的 \d 个知识点、2 道题留着没动/).waitFor();
+  expect(await row('凑十歌').count() === 1, '孩子做过的知识点不应该被撤销掉');
+  expect(await button(panel(page), '撤销上次录入').count() === 0, '撤销过就不该再有这个按钮');
 }
 
 await report('录入内容检查', async (add) => {

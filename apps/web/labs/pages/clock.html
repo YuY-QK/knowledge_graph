@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="一年级认识钟表互动课件：拨动整时和半时，观察分针与时针同步变化，练习读写时间。">
+  <title>认识钟表｜看得见的数学</title>
+  <link rel="stylesheet" href="../assets/ordinary-lesson.css">
+  <style>
+    .clock-stage{width:min(620px,100%);display:grid;grid-template-columns:minmax(260px,1fr) minmax(160px,.58fr);gap:24px;align-items:center}.clock-face{width:min(390px,100%);aspect-ratio:1;display:block;filter:drop-shadow(0 12px 18px rgba(32,56,74,.13));touch-action:none;cursor:grab}.clock-face.dragging{cursor:grabbing}.clock-rim{fill:#fffaf0;stroke:var(--forest);stroke-width:9}.clock-inner{fill:none;stroke:var(--line);stroke-width:2}.clock-mark{stroke:var(--ink);stroke-width:3}.clock-mark.major{stroke-width:6}.clock-number{font:900 20px Georgia,serif;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;pointer-events:none}.clock-hand,.clock-hit{transform-origin:160px 160px;transition:transform .18s cubic-bezier(.22,1,.36,1)}.clock-hand{pointer-events:none}.hour-hand{stroke:var(--accent);stroke-width:12;stroke-linecap:round}.minute-hand{stroke:var(--blue);stroke-width:8;stroke-linecap:round}.clock-hit{stroke:transparent;stroke-width:30;stroke-linecap:round;cursor:grab}.clock-pin{fill:var(--gold);stroke:var(--forest);stroke-width:4;pointer-events:none}.direct-hint{margin:0;text-align:center;color:var(--accent);font-size:.78rem;font-weight:900;letter-spacing:.06em}
+    .time-ticket{border:1px solid var(--line);background:white}.digital-time{padding:22px 12px;background:var(--forest);color:white;text-align:center;font:900 clamp(2.3rem,6vw,4rem) Georgia,serif;letter-spacing:.05em}.time-read{padding:14px;text-align:center;color:var(--accent);font-family:"STKaiti","KaiTi",serif;font-size:1.5rem;font-weight:900}.hand-key{display:grid;gap:8px;padding:14px;border-top:1px solid var(--line)}.hand-key span{font-size:.82rem;color:var(--ink-soft);font-weight:800}.hand-key i{display:inline-block;width:22px;height:5px;margin-right:7px;vertical-align:middle;background:var(--blue)}.hand-key span+span i{height:7px;background:var(--accent)}
+    .time-stepper{display:grid;grid-template-columns:1fr 1fr;gap:7px}.time-stepper button{min-height:44px;border:1px solid rgba(255,255,255,.3);background:transparent;color:white;cursor:pointer;font-weight:900}.time-stepper button:hover{background:var(--gold);color:var(--forest)}
+    .mini-clock{position:relative;width:116px;height:116px;margin:10px auto 16px;border:5px solid var(--forest);border-radius:50%;background:#fffaf0;box-shadow:inset 0 0 0 1px var(--line)}.mini-clock::before{content:"12";position:absolute;left:50%;top:5px;transform:translateX(-50%);font:900 12px Georgia,serif}.mini-clock::after{content:"6";position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:900 12px Georgia,serif}.mini-clock .three,.mini-clock .nine{position:absolute;top:50%;transform:translateY(-50%);font:900 12px Georgia,serif}.mini-clock .three{right:7px}.mini-clock .nine{left:7px}.mini-hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:999px}.mini-hand.hour{width:6px;height:30px;margin-left:-3px;background:var(--accent);transform:rotate(var(--hour-angle))}.mini-hand.minute{width:4px;height:42px;margin-left:-2px;background:var(--blue);transform:rotate(var(--minute-angle))}.mini-pin{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--gold)}
+    @media(max-width:620px){.clock-stage{grid-template-columns:1fr}.time-ticket{width:min(330px,100%);justify-self:center}.clock-face{justify-self:center}}
+  </style>
+</head>
+<body>
+  <div class="lesson-shell">
+    <a class="back-link" href="../目录.html">← 返回目录</a>
+    <header class="lesson-hero reveal">
+      <div>
+        <p class="lesson-kicker">一年级上册 · 认识钟表</p>
+        <h1>分针看“分”，<em>时针看“时”</em></h1>
+        <p class="lesson-lead">整时，分针指向 12；半时，分针指向 6。分针走半圈时，时针也会向下一个数字走一半。</p>
+      </div>
+      <div class="lesson-stamp" aria-hidden="true">整时指12<br>半时指6</div>
+    </header>
+
+    <main>
+      <section class="lesson-section reveal" aria-labelledby="lab-title">
+        <div class="section-heading"><div class="section-number">01</div><div><h2 id="lab-title">拨半小时，看两根针一起走</h2><p>改变小时或向前拨半小时，钟面、电子时间和读法会同步变化。</p></div></div>
+        <div class="lab-grid">
+          <aside class="lab-controls">
+            <h3>拨钟实验台</h3><p>先选小时，再决定看整时还是半时。</p>
+            <div class="control-group"><label class="control-label" for="hourRange">小时 <output id="hourOut">3 时</output></label><input id="hourRange" type="range" min="1" max="12" value="3"></div>
+            <div class="control-group"><div class="control-label"><span>分钟</span><output id="minuteOut">00 分</output></div><div class="control-tabs"><button type="button" class="active" data-minute="0">整时 · 分针指12</button><button type="button" data-minute="30">半时 · 分针指6</button></div></div>
+            <div class="time-stepper"><button type="button" id="previousHalf">← 退半小时</button><button type="button" id="nextHalf">进半小时 →</button></div>
+            <button type="button" class="control-action" id="randomTime">随机换一个时间</button>
+          </aside>
+
+          <div class="lab-stage">
+            <div class="stage-topline"><span>直接拖动蓝色长针或橙色短针</span><b id="stageLabel">3:00 · 3时</b></div>
+            <div class="stage-canvas">
+              <div class="clock-stage" data-direct-manipulation="clock-hands">
+                <svg class="clock-face" viewBox="0 0 320 320" role="img" aria-labelledby="clockTitle clockDesc">
+                  <title id="clockTitle">可直接拨动的钟面</title><desc id="clockDesc">拖动蓝色长针改变分钟，拖动橙色短针改变小时。</desc>
+                  <circle class="clock-rim" cx="160" cy="160" r="145"></circle><circle class="clock-inner" cx="160" cy="160" r="132"></circle>
+                  <g id="clockMarks"></g><g id="clockNumbers"></g>
+                  <line class="clock-hit" id="hourHit" x1="160" y1="160" x2="160" y2="88"></line>
+                  <line class="clock-hit" id="minuteHit" x1="160" y1="160" x2="160" y2="48"></line>
+                  <line class="clock-hand hour-hand" id="hourHand" x1="160" y1="160" x2="160" y2="88"></line>
+                  <line class="clock-hand minute-hand" id="minuteHand" x1="160" y1="160" x2="160" y2="48"></line>
+                  <circle class="clock-pin" cx="160" cy="160" r="10"></circle>
+                </svg>
+                <p class="direct-hint">拖针拨钟 · 分针按5分钟吸附</p>
+                <div class="time-ticket"><div class="digital-time" id="digitalTime">3:00</div><div class="time-read" id="timeRead">3时</div><div class="hand-key"><span><i></i>长分针：指向 12</span><span><i></i>短时针：指向 3</span></div></div>
+              </div>
+            </div>
+            <div class="stat-strip"><div><span>分针指向</span><b id="minuteStat">12</b></div><div><span>时针位置</span><b id="hourStat">3</b></div><div><span>读作</span><b id="readStat">3时</b></div></div>
+            <div class="stage-message success" id="stageMessage" aria-live="polite">分针指 12，时针指 3，所以是 3 时。</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section reveal" aria-labelledby="quiz-title" data-quiz>
+        <div class="section-heading"><div class="section-number">02</div><div><h2 id="quiz-title">三关，长针短针都要看</h2><p>先读整时，再读半时，最后只根据两根针的位置判断。</p></div></div>
+        <div class="challenge-grid">
+          <article class="challenge-card" data-answer="3时|3:00|3：00|3" data-explain="分针指 12，时针指 3，所以是 3 时。">
+            <span class="challenge-level">LEVEL 1 · 读整时</span><h3>这个钟面是几时？</h3><div class="mini-clock" style="--hour-angle:90deg;--minute-angle:0deg"><span class="three">3</span><span class="nine">9</span><i class="mini-hand hour"></i><i class="mini-hand minute"></i><i class="mini-pin"></i></div>
+            <div class="answer-row"><input aria-label="填写整时时间" placeholder="如 3时"><button type="button" class="check-answer">判断</button></div><div class="answer-feedback" aria-live="polite"></div><button type="button" class="hint-toggle" aria-expanded="false">给一点提示</button><div class="challenge-hint">分针指向 12 时，只看时针正好指着几。</div>
+          </article>
+          <article class="challenge-card" data-answer="6时半|6:30|6：30" data-explain="分针指 6 是 30 分，时针在 6 和 7 中间，所以是 6 时半。">
+            <span class="challenge-level">LEVEL 2 · 读半时</span><h3>这个钟面是几时半？</h3><div class="mini-clock" style="--hour-angle:195deg;--minute-angle:180deg"><span class="three">3</span><span class="nine">9</span><i class="mini-hand hour"></i><i class="mini-hand minute"></i><i class="mini-pin"></i></div>
+            <div class="answer-row"><input aria-label="填写半时时间" placeholder="如 6时半"><button type="button" class="check-answer">判断</button></div><div class="answer-feedback" aria-live="polite"></div><button type="button" class="hint-toggle" aria-expanded="false">给一点提示</button><div class="challenge-hint">分针指 6，先确定是“半时”；时针刚走过 6。</div>
+          </article>
+          <article class="challenge-card" data-answer="9时半|9:30|9：30" data-explain="半时时针已经离开 9，但还没到 10，读作 9 时半。">
+            <span class="challenge-level">LEVEL 3 · 判断刚过几</span><h3>分针指6，时针在9和10中间，是几点？</h3><p>半时时针不会停在 9 上，它已经向 10 走了一半。</p>
+            <div class="answer-row"><input aria-label="填写时间" placeholder="写时间"><button type="button" class="check-answer">判断</button></div><div class="answer-feedback" aria-live="polite"></div><button type="button" class="hint-toggle" aria-expanded="false">给一点提示</button><div class="challenge-hint">分针指 6 是半时；时针刚刚走过哪个数字？</div>
+          </article>
+        </div>
+        <div class="score-bar"><strong>本页得分：<b data-score>0</b> / 3</strong><span data-score-text>先观察，再动手作答。</span><button type="button" class="reset-quiz">重新作答</button></div>
+      </section>
+    </main>
+    <footer class="lesson-footer"><span><b>一句话记住：</b>分针指 12 是整时，指 6 是半时；时针也会跟着走。</span><span>一年级上册 · 认识钟表</span></footer>
+  </div>
+
+  <script src="../assets/ordinary-lesson.js"></script>
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const hourRange = $("hourRange");
+    let hour = 3, minute = 0;
+
+    function buildClock() {
+      $("clockMarks").innerHTML = Array.from({length:60}, (_, index) => {
+        const angle = index * 6, major = index % 5 === 0;
+        return `<line class="clock-mark ${major ? "major" : ""}" x1="160" y1="${major ? 27 : 31}" x2="160" y2="${major ? 41 : 37}" transform="rotate(${angle} 160 160)"></line>`;
+      }).join("");
+      $("clockNumbers").innerHTML = Array.from({length:12}, (_, index) => {
+        const value = index + 1, angle = value * Math.PI / 6;
+        const x = 160 + Math.sin(angle) * 106, y = 160 - Math.cos(angle) * 106;
+        return `<text class="clock-number" x="${x.toFixed(2)}" y="${y.toFixed(2)}">${value}</text>`;
+      }).join("");
+    }
+
+    function readTime() { return minute === 0 ? `${hour}时` : minute === 30 ? `${hour}时半` : `${hour}时${minute}分`; }
+    function render() {
+      const digital = `${hour}:${String(minute).padStart(2, "0")}`;
+      const hourAngle = (hour % 12) * 30 + minute * .5;
+      const minuteAngle = minute * 6;
+      $("hourHand").style.transform = `rotate(${hourAngle}deg)`;
+      $("minuteHand").style.transform = `rotate(${minuteAngle}deg)`;
+      $("hourHit").style.transform = `rotate(${hourAngle}deg)`;
+      $("minuteHit").style.transform = `rotate(${minuteAngle}deg)`;
+      $("digitalTime").textContent = digital; $("timeRead").textContent = readTime();
+      $("hourOut").textContent = `${hour} 时`; $("minuteOut").textContent = `${String(minute).padStart(2, "0")} 分`;
+      $("stageLabel").textContent = `${digital} · ${readTime()}`;
+      $("minuteStat").textContent = minute === 0 ? "12" : minute / 5;
+      $("hourStat").textContent = minute === 0 ? `${hour}` : `${hour} 和 ${hour === 12 ? 1 : hour + 1} 之间`;
+      $("readStat").textContent = readTime();
+      $("stageMessage").textContent = minute === 0 ? `分针指 12，时针指 ${hour}，所以是 ${hour} 时。` : `分针指 ${minute / 5}，表示 ${minute} 分；时针也从 ${hour} 向 ${hour === 12 ? 1 : hour + 1} 移动。`;
+      document.querySelectorAll("[data-minute]").forEach(button => button.classList.toggle("active", Number(button.dataset.minute) === minute));
+      hourRange.value = hour;
+    }
+
+    function stepHalf(direction) {
+      let index = (hour % 12) * 2 + (minute === 30 ? 1 : 0);
+      index = (index + direction + 24) % 24;
+      hour = Math.floor(index / 2); if (hour === 0) hour = 12;
+      minute = index % 2 ? 30 : 0;
+      render();
+    }
+
+    buildClock();
+    const clockFace = document.querySelector(".clock-face");
+    let draggingHand = null;
+    function pointerAngle(event) {
+      const box = clockFace.getBoundingClientRect();
+      const dx = event.clientX - (box.left + box.width / 2);
+      const dy = event.clientY - (box.top + box.height / 2);
+      return (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
+    }
+    function dragHand(event) {
+      const angle = pointerAngle(event);
+      if (draggingHand === "minute") minute = (Math.round(angle / 30) * 5) % 60;
+      else { hour = Math.round(angle / 30) % 12; if (hour === 0) hour = 12; }
+      render();
+    }
+    function startDrag(hand, event) {
+      draggingHand = hand; clockFace.classList.add("dragging"); clockFace.setPointerCapture(event.pointerId);
+      dragHand(event); event.preventDefault();
+    }
+    $("minuteHit").addEventListener("pointerdown", event => startDrag("minute", event));
+    $("hourHit").addEventListener("pointerdown", event => startDrag("hour", event));
+    clockFace.addEventListener("pointermove", event => { if (draggingHand) dragHand(event); });
+    clockFace.addEventListener("pointerup", () => { draggingHand = null; clockFace.classList.remove("dragging"); });
+    clockFace.addEventListener("pointercancel", () => { draggingHand = null; clockFace.classList.remove("dragging"); });
+    hourRange.addEventListener("input", () => { hour = Number(hourRange.value); render(); });
+    document.querySelectorAll("[data-minute]").forEach(button => button.addEventListener("click", () => { minute = Number(button.dataset.minute); render(); }));
+    $("previousHalf").addEventListener("click", () => stepHalf(-1));
+    $("nextHalf").addEventListener("click", () => stepHalf(1));
+    $("randomTime").addEventListener("click", () => { hour = 1 + Math.floor(Math.random() * 12); minute = Math.random() < .5 ? 0 : 30; render(); });
+    render();
+  })();
+  </script>
+  <script src="侧边目录.js"></script>
+</body>
+</html>
