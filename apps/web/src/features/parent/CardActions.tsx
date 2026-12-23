@@ -3,7 +3,7 @@ import { Button } from '../../ui/index.ts';
 import { storeLearned } from '../../usecases/family/parent.ts';
 import type { Dispatch, Overlay } from '../app/state.ts';
 import { useSave } from '../common/useSave.tsx';
-import { AssignButton } from './AssignButton.tsx';
+import { AssignButtons } from './AssignButtons.tsx';
 
 interface Props {
   kid: Kid;
@@ -21,14 +21,15 @@ export function CardActions({ kid, family, view, node, showRoots, dispatch }: Pr
   const unlearned = view.star(node.id).state === 'unlearned';
   return (
     <>
-      <AssignButton kid={kid.id} node={node} family={family} kind="quiz" />
-      <AssignButton kid={kid.id} node={node} family={family} kind="explain" />
-      <Button variant="soft" onClick={() => dispatch({ type: 'parentTab', tab: 'mistakes', about: node.id })}>
-        记错题
-      </Button>
+      <AssignButtons kid={kid.id} node={node} family={family} />
       <Button variant="soft" aria-expanded={showRoots} onClick={() => dispatch({ type: 'toggleRoots', node: node.id })}>
         {showRoots ? '收起根源' : '找根源'}
       </Button>
+      {!unlearned && (
+        <Button variant="soft" onClick={() => dispatch({ type: 'recordMistake', node: node.id })}>
+          记错题
+        </Button>
+      )}
       <Button variant="soft" disabled={save.busy} onClick={() => void save.run(() => storeLearned(kid, new Map([[node.id, unlearned]])))}>
         {unlearned ? '标记学过' : '标记没学'}
       </Button>

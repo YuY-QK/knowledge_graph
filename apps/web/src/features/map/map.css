@@ -51,10 +51,10 @@
 @keyframes blink { from { stroke-opacity: 1; } to { stroke-opacity: .35; } }
 .nd .badge circle { fill: var(--danger); stroke: var(--sky-text); stroke-width: 2; }
 .nd .badge text { fill: var(--on-danger); font-size: 14px; font-weight: 700; text-anchor: middle; }
+.nd .badge.explain circle { fill: var(--sky-text); stroke: var(--primary); }
+.nd .badge.explain text { fill: var(--primary); font-size: 13px; }
 .nd.pop .core { animation: pop 1.1s ease-out; }
 @keyframes pop { 0% { transform: scale(.3) rotate(-40deg); } 45% { transform: scale(1.7) rotate(8deg); } 100% { transform: none; } }
 .nd .burst { fill: none; stroke: var(--star); stroke-width: 5; opacity: 0; animation: burst 1.1s ease-out .2s; }
 @keyframes burst { 0% { opacity: 1; transform: scale(.6); } 100% { opacity: 0; transform: scale(3.4); } }
 .links-on-map path { fill: none; stroke: var(--sky-hint); stroke-opacity: .7; stroke-width: 2.5; stroke-dasharray: 3 7; stroke-linecap: round; }
-.nd .badge.told circle { fill: var(--paper); stroke: var(--primary); }
-.nd .badge.told text { fill: var(--primary); font-size: 13px; }

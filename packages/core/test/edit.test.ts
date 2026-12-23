@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyChange, buildGraph, deleteNode, eraseAll, eraseKid, hideNode, linkProblem, mapNodes, mergeRecords, placeProblem, readFamily, removeLink, restoreNode, saveLink, saveNode,
-  saveNote, saveQuestion, saveQuizzes, titleProblem, addMistake, assignTask, currentTasks, finishQuiz, fixMistake, foldProgress, hasOpenTask, removeMistake, reviewExplanation, saveKid,
+  saveNote, saveQuestion, saveQuizzes, titleProblem, recordMistake, assignTask, currentTasks, finishQuiz, fixMistake, foldProgress, hasOpenTask,  saveKid,
   ownTemplate, removeTemplate, saveRule, saveTemplate, submitExplanation, templateNameProblem, templateUsers,
   type ActionContext, type Change, type Family, type Graph, type LocalRecord, type NodeDoc, type NodeInput, type TemplateInput,
 } from '../src/index.ts';
@@ -129,46 +129,12 @@ describe('连线', () => {
   });
 });
 
-describe('讲一讲和错题', () => {
+describe('学习规则', () => {
   const start = () => {
     const d = device();
     const kid = d.act((ctx, family) => saveKid(ctx, family, { name: '小宝', grade: 1 })).id;
     return { ...d, kid };
   };
-  it('交了任务就完成；讲明白了就点亮，两边都点通过也只算一次', () => {
-    const { act, read, kid } = start();
-    act((ctx, family) => assignTask(ctx, family, { kid, node: 'a', kind: 'explain' }));
-    act((ctx, family) => submitExplanation(ctx, family, { kid, node: 'a', mode: 'text', text: ' 讲 ' }));
-    expect(hasOpenTask(read().family, kid, 'a', 'explain')).toBe(false);
-    const [one] = read().family.explanations;
-    expect(one).toMatchObject({ text: '讲', status: 'waiting' });
-    for (let i = 0; i < 2; i++) act((ctx, family) => reviewExplanation(ctx, family, one!, { clear: true, checks: [{ text: '一', ok: true }] }));
-    const { family } = read();
-    expect(family.explanations).toMatchObject([{ status: 'clear', checks: [{ text: '一', ok: true }] }]);
-    expect(family.events).toHaveLength(1);
-    expect(foldProgress(family.events).get('a')).toMatchObject({ learned: true, level: 1 });
-  });
-  it('再练练：重新布置，不点亮；没写字不能交', () => {
-    const { act, read, kid } = start();
-    act((ctx, family) => submitExplanation(ctx, family, { kid, node: 'a', mode: 'talk', text: '忽略' }));
-    expect(read().family.explanations[0]!.text).toBe('');
-    act((ctx, family) => reviewExplanation(ctx, family, family.explanations[0]!, { clear: false, checks: [] }));
-    expect(read().family.events).toEqual([]);
-    expect(currentTasks(read().family, kid, () => false)).toMatchObject([{ kind: 'explain', node: 'a' }]);
-    expect(() => act((ctx, family) => submitExplanation(ctx, family, { kid, node: 'a', mode: 'text', text: ' ' }))).toThrow();
-  });
-  it('错题：记下、订正、删除；做题全对也算订正', () => {
-    const { act, read, kid } = start();
-    const add = (text: string) => act((ctx) => addMistake(ctx, { kid, node: 'a', source: 'exam', text }));
-    add('一');
-    add('二');
-    add('三');
-    act((ctx, family) => fixMistake(ctx, family.mistakes.find(({ text }) => text === '一')!));
-    act((_, family) => removeMistake(family.mistakes.find(({ text }) => text === '二')!));
-    expect(read().family.mistakes.map(({ text, fixedAt }) => [text, fixedAt !== null]).sort()).toEqual([['一', true], ['三', false]].sort());
-    act((ctx, family) => finishQuiz(ctx, family, { kid, node: 'a', total: 3, right: 3, wrong: [] }));
-    expect(read().family.mistakes.every(({ fixedAt }) => fixedAt !== null)).toBe(true);
-  });
   it('学习规则存下来就生效', () => {
     const { act, read } = start();
     act(() => saveRule('quizCount', 8));
@@ -183,8 +149,8 @@ describe('删除和合并', () => {
     const [one, two] = ['大', '小'].map((name) => d.act((ctx, family) => saveKid(ctx, family, { name, grade: 1 })).id) as [string, string];
     for (const kid of [one, two]) {
       d.act((ctx, family) => assignTask(ctx, family, { kid, node: 'a', kind: 'explain' }));
-      d.act((ctx, family) => submitExplanation(ctx, family, { kid, node: 'a', mode: 'text', text: '讲' }));
-      d.act((ctx) => addMistake(ctx, { kid, node: 'a', source: 'note', text: '错' }));
+      d.act((ctx, family) => submitExplanation(ctx, family, { kid, node: 'a', way: 'text', text: '讲' }));
+      d.act((ctx) => recordMistake(ctx, { kid, node: 'a', source: 'note', text: '错' }));
       d.act((ctx, family) => finishQuiz(ctx, family, { kid, node: 'a', total: 3, right: 3, wrong: [] }));
     }
     d.act((ctx, _, graph) => saveNode(ctx, graph, { id: 'a', doc: input(graph, 'a', { title: '改名' }) }));

@@ -26,16 +26,11 @@
 .actions p { margin: 0; color: var(--muted); }
 /* 最要紧的按钮一直看得到，不用滚到底 */
 .actions.main { position: sticky; bottom: calc(-1 * max(var(--s5), env(safe-area-inset-bottom))); margin: var(--s4) calc(-1 * var(--s4)) calc(-1 * max(var(--s5), env(safe-area-inset-bottom))); padding: var(--s3) var(--s4) max(var(--s3), env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--paper); }
-.actions.main:empty { display: none; }
+.actions .pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); }
 .node-card .roots { margin: var(--s3) 0 0; padding: 0; list-style: none; }
 .node-card .roots li { margin-bottom: var(--s2); padding: var(--s3); border-radius: var(--r2); background: var(--soft); }
 .roots p { margin: var(--s2) 0 0; }
 .roots .path { color: var(--muted); font-size: var(--f1); }
-.explain > * { margin: 0 0 var(--s3); }
-.explain ul { padding-left: 1.4em; }
-.explain .sheet-foot { margin: 0 calc(-1 * var(--s4)) calc(-1 * var(--s5)); }
-.reviews { display: grid; gap: var(--s2); margin-bottom: var(--s3); }
-.reviews .note + .note { margin: 0; }
 .node-card .notes { padding: 0; list-style: none; }
 .notes a { color: var(--primary); overflow-wrap: anywhere; }
 .notes li { margin-bottom: var(--s2); padding: var(--s3); border-radius: var(--r2); background: var(--soft); }
@@ -44,4 +39,8 @@
 .links > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
 .links p { flex-basis: 100%; margin: 0; color: var(--muted); }
 .actions.pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.actions.pairs > .row { display: contents; }
 .actions.pairs > .note { grid-column: 1 / -1; }
+.told { display: grid; gap: var(--s2); margin-top: var(--s3); }
+.told p { display: flex; align-items: center; gap: var(--s2); margin: 0; }
+.told .note + .note { margin-top: 0; }

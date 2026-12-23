@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import { Button, Checkbox, Notice, Sheet } from '../../ui/index.ts';
 import { BadBackup, compareBackup, readBackup, restoreBackup, saveBackup, type Backup } from '../../usecases/family/backup.ts';
 import type { Dispatch } from '../app/state.ts';
-import { describeTime } from '../common/describe.ts';
+import { describeWhen } from '../common/describe.ts';
 import { FileButton } from '../common/FileButton.tsx';
 import { changeSettings, settings } from '../common/settings.ts';
 import { useSave } from '../common/useSave.tsx';
@@ -48,7 +48,7 @@ export function BackupSection({ since, dispatch }: { since: number | undefined; 
   return (
     <>
       <Notice tone={backupDue(since) ? 'bad' : 'normal'}>
-        数据只存在这台设备上，设备丢了或清掉网站数据就没有了。{at ? `上次备份：${describeTime(at)}。` : '还没有下载过备份。'}建议每个月下载一次，存到网盘或电脑上。
+        数据只存在这台设备上，设备丢了或清掉网站数据就没有了。{at ? `上次备份：${describeWhen(at, Date.now())}。` : '还没有下载过备份。'}建议每个月下载一次，存到网盘或电脑上。
       </Notice>
       <div class="stack">
         <BackupButton onSaved={() => setAt(settings().backupAt)} />
@@ -90,7 +90,7 @@ export function RestoreSheet({ onClose }: { onClose: () => void }) {
         {step.type === 'preview' && (
           <>
             <p>
-              {describeTime(step.backup.at)}的备份，有 {step.backup.records.length} 条记录，
+              {describeWhen(step.backup.at, Date.now())}的备份，有 {step.backup.records.length} 条记录，
               {step.changed > 0 ? `其中 ${step.changed} 条会加进来或更新。` : '这台设备上都已经有了。'}
             </p>
             {step.deleted > 0 && (

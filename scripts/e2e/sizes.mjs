@@ -26,7 +26,7 @@ async function contents(page, look) {
   await button(panel(page), '导入表格').click();
   await look('导入：选文件');
   const [template] = await Promise.all([page.waitForEvent('download'), button(dialog(page), '下载模板').click()]);
-  // 去掉例子标记，就是一份能导入的文档；再留一行有问题的
+  // 去掉例子标记，就是一份能导入的表格；再留一行有问题的
   const sheets = await readWorkbook(new Uint8Array(readFileSync(await template.path())));
   const rows = sheets.slice(1).map(({ name, rows: [head, ...rest] }) => ({
     name,
@@ -132,16 +132,10 @@ async function templates(page, look) {
   await look('有模板的模板页');
 }
 
-/** 错题、连线、补充、设置、备份、删除 */
+/** 连线、补充、设置、备份、删除 */
 async function extras(page, look) {
-  await tab(page, '错题').click();
-  await button(panel(page), '记一道错题').click();
-  await panel(page).getByLabel('哪个知识点（学过的）').selectOption({ label: NODE });
-  await panel(page).getByLabel('错成了什么（可以不写）').fill('一'.repeat(60));
-  await button(panel(page), '记下来').click();
-  await panel(page).getByRole('region', { name: '可能的根源' }).waitFor();
-  await look('错题');
-  await button(panel(page), NODE).last().click();
+  await tab(page, '待办').click();
+  await button(panel(page), NODE).first().click();
   await button(panel(page), '连线').click();
   await dialog(page).getByLabel('和哪个知识点连').selectOption({ label: '9加几' });
   await look('连线');
@@ -151,7 +145,6 @@ async function extras(page, look) {
   await dialog(page).getByRole('textbox').fill(`https://example.com/${'a'.repeat(80)}`);
   await button(dialog(page), '存好').click();
   await panel(page).getByRole('link', { name: /example/ }).waitFor();
-  await button(panel(page), `布置讲一讲：${NODE}`).click();
   await look('有连线和补充的卡片');
   await tab(page, '设置').click();
   await look('设置');
@@ -167,22 +160,6 @@ async function extras(page, look) {
   await look('删除前输密码');
   await button(dialog(page), '关闭').click();
   await button(dialog(page), '算了').click();
-
-  await user(page, '一二三四五六七八').click();
-  await panel(page).getByRole('button', { name: '开始' }).last().click();
-  await button(dialog(page), '写下来').click();
-  await dialog(page).getByRole('textbox').fill('一'.repeat(60));
-  await look('讲一讲');
-  await button(dialog(page), '交给家长').click();
-  await button(dialog(page), '好的').click();
-  await enterParent(page);
-  await panel(page).getByText('等你评价的讲解（1）').waitFor();
-  await look('有讲解的待办');
-  await button(panel(page), `再练练，重新布置：${NODE}`).click();
-  await panel(page).getByText('等你评价的讲解').waitFor({ state: 'detached' });
-  await user(page, '一二三四五六七八').click();
-  await look('有评价的首页');
-  await enterParent(page);
 }
 
 async function walk(page, look) {
@@ -213,6 +190,18 @@ async function walk(page, look) {
   await button(panel(page), `布置做题：${NODE}`).click();
   await button(panel(page), `撤回：${NODE}`).waitFor();
   await look('有任务的待办');
+  await tab(page, '错题').click();
+  await button(panel(page), '记下来，找根源').click();
+  await panel(page).getByText('先选一个知识点').waitFor();
+  await look('错题页没选知识点');
+  await panel(page).getByLabel('哪个知识点').selectOption({ label: NODE });
+  await panel(page).getByLabel(/^错成了什么/).fill('3 + 4 写成了 8'.repeat(6));
+  await button(panel(page), '记下来，找根源').click();
+  await button(panel(page), '再记一笔').waitFor();
+  await look('记完错题');
+  await button(panel(page), `删除：${NODE}`).click();
+  await look('问要不要删错题');
+  await tab(page, '待办').click();
   await button(panel(page), NODE).first().click();
   await button(panel(page), '找根源').click();
   await look('家长的卡片');
@@ -251,7 +240,35 @@ async function walk(page, look) {
   await look('通过');
   await button(dialog(page), '下一颗：10以内数的认识').click();
   await look('孩子的卡片');
+
+  await button(panel(page), '讲一讲').click();
+  await look('讲一讲');
+  await button(dialog(page), '写下来').click();
+  await button(dialog(page), '讲完了，交给家长').click();
+  await dialog(page).getByText('先写几句，再交给家长').waitFor();
+  await look('写下来');
+  await dialog(page).getByRole('textbox').fill(`数一数有几个。${'9'.repeat(80)}\n`.repeat(8));
+  await button(dialog(page), '关闭').click();
+  await look('没交就关');
+  await button(dialog(page), '接着写').click();
+  await button(dialog(page), '讲完了，交给家长').click();
+  await button(dialog(page), '家长来了').waitFor();
+  await look('交给家长了');
+  await button(dialog(page), '等一会儿').click();
+  await look('等评价的卡片');
+  await button(panel(page), '‹ 返回').click();
+  await look('等评价的首页');
   await enterParent(page);
+  await look('等评价的待办');
+  await panel(page).getByRole('checkbox').first().check();
+  await panel(page).getByRole('button', { name: /^再练练，重新布置/ }).click();
+  await panel(page).getByText('重新布置了').waitFor();
+  await look('评价完的待办');
+  await user(page, '一二三四五六七八').click();
+  await look('有评价结果的首页');
+  await button(panel(page), '开始').click();
+  await look('再讲一次');
+  await button(dialog(page), '关闭').click();
 }
 
 await report('各尺寸检查', async (add) => {

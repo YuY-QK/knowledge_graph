@@ -5,10 +5,10 @@ import { NodeEditor } from '../content/NodeEditor.tsx';
 import { Questions } from '../content/Questions.tsx';
 import { TemplateEditor } from '../content/TemplateEditor.tsx';
 import { TemplateUse } from '../content/TemplateUse.tsx';
+import { Explain } from '../explain/Explain.tsx';
 import { KidProfile } from '../family/KidProfile.tsx';
 import { Learned } from '../family/Learned.tsx';
 import { PinSheet } from '../family/PinSheet.tsx';
-import { Explain } from '../kid/Explain.tsx';
 import { RestoreSheet } from '../parent/Backup.tsx';
 import { ConnectSheet, NoteSheet } from '../parent/Connect.tsx';
 import { EraseSheet } from '../parent/Erase.tsx';
@@ -35,6 +35,12 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
       const kid = kidOf(overlay.kid);
       return kid ? (
         <Quiz key="quiz" kid={kid} family={family} graph={graph} node={overlay.node} set={overlay.set} dispatch={dispatch} />
+      ) : null;
+    }
+    case 'explain': {
+      const kid = kidOf(overlay.kid);
+      return kid ? (
+        <Explain key={`explain/${overlay.node}`} kid={kid} family={family} graph={graph} node={overlay.node} dispatch={dispatch} />
       ) : null;
     }
     case 'pin':
@@ -84,11 +90,6 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
           }}
         />
       ) : null;
-    }
-    case 'explain': {
-      const kid = kidOf(overlay.kid);
-      const node = graph.byId.get(overlay.node);
-      return kid && node ? <Explain key="explain" kid={kid} node={node} onClose={close} /> : null;
     }
     case 'import':
       return <ImportSheet key="import" onClose={close} />;

@@ -1,21 +1,18 @@
-import { reviewExplanation, submitExplanation, type Explanation, type ExplainMode, type Family } from '@kg/core';
+import {
+  deleteExplanation, reviewExplanation, submitExplanation, waitingExplanations,
+  type Explanation, type ExplainResult, type ExplainWay, type Family, type Graph, type PointCheck,
+} from '@kg/core';
 import { act } from './store.ts';
 
-export const handIn = (input: { kid: string; node: string; mode: ExplainMode; text: string }) =>
+/** 孩子讲完，交给家长 */
+export const submitExplain = (input: { kid: string; node: string; way: ExplainWay; text: string }) =>
   act((ctx, family) => submitExplanation(ctx, family, input));
 
-export const review = (explanation: Explanation, result: { clear: boolean; checks: Explanation['checks'] }) =>
-  act((ctx, family) => reviewExplanation(ctx, family, explanation, result));
+export const reviewExplain = (id: string, review: { result: ExplainResult; checks: PointCheck[] }) =>
+  act((ctx, family) => reviewExplanation(ctx, family, id, review));
 
-/** 这个孩子等家长评价的讲解；传了知识点就只看那一个 */
-export const waitingExplanations = (family: Family, kid: string, node?: string): Explanation[] =>
-  family.explanations.filter((one) => one.kid === kid && one.status === 'waiting' && (node === undefined || one.node === node));
+export const removeExplain = (id: string) => act((_, family) => deleteExplanation(family, id));
 
-const RECENT_MS = 3 * 86_400_000;
-
-/** 最近 3 天的评价结果，新的在前，最多 2 条 */
-export const recentReviews = (family: Family, kid: string): Explanation[] =>
-  family.explanations
-    .filter((one) => one.kid === kid && one.reviewedAt !== null && Date.now() - one.reviewedAt < RECENT_MS)
-    .sort((a, b) => b.reviewedAt! - a.reviewedAt!)
-    .slice(0, 2);
+/** 等家长评价的；停用了的知识点不算 */
+export const waitingFor = (family: Family, graph: Graph, kid: string): Explanation[] =>
+  waitingExplanations(family, kid).filter((one) => graph.byId.get(one.node)?.hidden === false);

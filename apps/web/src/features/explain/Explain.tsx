@@ -1,0 +1,168 @@
+import { explainProblem, lastReview, type ExplainWay, type Family, type Graph, type Kid } from '@kg/core';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Button, Field, Icon, Notice, OptionGroup, RichText, Sheet } from '../../ui/index.ts';
+import { submitExplain } from '../../usecases/family/explain.ts';
+import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
+import type { Dispatch } from '../app/state.ts';
+import { useSave } from '../common/useSave.tsx';
+import { autoRead } from '../quiz/start.ts';
+import { EXPLAIN_IDEAS, explainAloud, explainPrompt } from './start.ts';
+import './explain.css';
+
+const MAX_TEXT = 2000;
+
+interface Props {
+  kid: Kid;
+  family: Family;
+  graph: Graph;
+  node: string;
+  dispatch: Dispatch;
+}
+
+/** 讲一讲：当面讲给家长听，或者写下来，交给家长评价 */
+export function Explain({ kid, family, graph, node: id, dispatch }: Props) {
+  const node = graph.byId.get(id)!;
+  const young = kid.grade <= 2;
+  const [way, setWay] = useState<ExplainWay>(young ? 'talk' : 'text');
+  const [text, setText] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  const [step, setStep] = useState<'telling' | 'leaving' | 'sent'>('telling');
+  const save = useSave();
+  // 打开时定下来：交了以后数据会变
+  const [missed] = useState(() => {
+    const checks = lastReview(family, kid.id, id)?.review;
+    // 家长一条都没勾，说明没用勾选，不能当成都没讲到
+    return checks?.result === 'again' && checks.checks.some(({ ok }) => ok) ? checks.checks.filter(({ ok }) => !ok) : [];
+  });
+  const heading = useRef<HTMLHeadingElement>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => stopSpeaking, []);
+  useEffect(() => heading.current?.focus(), [step]);
+
+  const close = () => dispatch({ type: 'closeOverlay' });
+  const written = way === 'text' && text.trim() !== '';
+  const requestClose = () => {
+    if (save.busy) return;
+    if (step === 'telling' && written) return setStep('leaving');
+    close();
+  };
+
+  const submit = async () => {
+    const found = explainProblem(way, text);
+    setProblem(found);
+    if (found) return area.current?.focus();
+    stopSpeaking();
+    const done = `讲好了，${way === 'talk' ? '去请家长来听吧' : '请家长来看吧'}。`;
+    if (await save.run(() => submitExplain({ kid: kid.id, node: id, way, text }))) {
+      setStep('sent');
+      if (autoRead(kid)) speak(done);
+    }
+  };
+
+  const sent = (
+    <div class="explain-end">
+      <h3 tabIndex={-1} ref={heading}>
+        {way === 'talk' ? '去请家长来听吧！' : '写好了，请家长来看吧！'}
+      </h3>
+      <p>
+        {way === 'talk' ? '讲给家长听，' : ''}讲明白了，「{node.title}」就会亮起来。
+      </p>
+      <div class="explain-buttons">
+        <Button variant="star" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'pin', then: 'parent' } })}>
+          <Icon name="lock" />
+          家长来了
+        </Button>
+        <Button variant="soft" onClick={close}>
+          等一会儿
+        </Button>
+      </div>
+      <p class="hint">
+        等一会儿也没关系：家长点上面的“家长”，{way === 'talk' ? '就能开始听' : '就能看到'}。
+      </p>
+    </div>
+  );
+
+  const leaving = (
+    <div class="explain-end">
+      <h3 tabIndex={-1} ref={heading}>
+        写的还没交，要关掉吗？
+      </h3>
+      <p>关掉以后，写的字就没有了。</p>
+      <div class="explain-buttons">
+        <Button onClick={() => setStep('telling')}>接着写</Button>
+        <Button variant="soft" onClick={close}>
+          不要了，关掉
+        </Button>
+      </div>
+    </div>
+  );
+
+  const telling = (
+    <div class="explain">
+      <h3 tabIndex={-1} ref={heading}>
+        {explainPrompt(kid, node)}
+      </h3>
+      {young && speechSupported() && (
+        <Button variant="soft" onClick={() => speak(explainAloud(kid, node))}>
+          <Icon name="sound" />
+          听一听
+        </Button>
+      )}
+      <ul class="ideas" aria-label="可以说说">
+        {EXPLAIN_IDEAS.map((idea) => (
+          <li key={idea}>{idea}</li>
+        ))}
+      </ul>
+      {missed.length > 0 && (
+        <Notice title="上次这几点还没讲到，这次加上吧">
+          <ul class="missed">
+            {missed.map((point) => (
+              <li key={point.text}>
+                <RichText text={point.text} />
+              </li>
+            ))}
+          </ul>
+        </Notice>
+      )}
+      <OptionGroup
+        label="怎么讲"
+        value={way}
+        onChange={setWay}
+        options={[
+          { value: 'talk', label: '当面讲给家长听' },
+          { value: 'text', label: '写下来' },
+        ]}
+      />
+      {way === 'text' && (
+        <Field label="打字、粘贴，或者请家长帮你打。点键盘上的麦克风，说的话能变成字" {...(problem && { error: problem })}>
+          {(control) => (
+            <textarea
+              {...control}
+              ref={area}
+              rows={6}
+              maxLength={MAX_TEXT}
+              value={text}
+              onInput={(event) => {
+                setText(event.currentTarget.value);
+                setProblem(null);
+              }}
+            />
+          )}
+        </Field>
+      )}
+      <div class="sheet-foot">
+        {save.error}
+        <Button variant="star" wide disabled={save.busy} onClick={() => void submit()}>
+          {way === 'talk' ? '准备好了，请家长来听' : '讲完了，交给家长'}
+        </Button>
+      </div>
+    </div>
+  );
+
+  return (
+    <Sheet title={`讲一讲 · ${node.title}`} closeOnBackdrop={false} onClose={requestClose}>
+      {step === 'sent' ? sent : step === 'leaving' ? leaving : telling}
+    </Sheet>
+  );
+}

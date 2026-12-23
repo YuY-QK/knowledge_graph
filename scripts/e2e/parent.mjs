@@ -1,4 +1,4 @@
-// 讲一讲和评价、记错题、连线和补充、学习规则、备份和恢复、删除孩子、清空
+// 连线和补充、学习规则、备份和恢复、删除孩子、清空
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, report } from './lib.mjs';
@@ -11,65 +11,17 @@ const star = (page, id) => page.locator(`[data-node="${id}"]`);
 const label = (page, id) => star(page, id).getAttribute('aria-label');
 const openCard = (page, id) => star(page, id).locator('.core').click();
 
-async function explaining(page, expect) {
+/** 讲明白了，点亮这颗星。讲一讲和错题的细节在 explain 里查 */
+async function lightUp(page, expect) {
+  await user(page, '小宝').click();
   await openCard(page, 'add10');
-  await button(panel(page), `布置讲一讲：${NODE}`).click();
-  await user(page, '小宝').click();
-  await button(panel(page), '开始').click();
-  // 一年级默认当面讲；写下来的话，不写不能交，写到一半关掉要问
-  await button(dialog(page), '我讲完了').waitFor();
-  await button(dialog(page), '写下来').click();
-  expect(await button(dialog(page), '交给家长').isDisabled(), '没写字不应该能交');
-  await dialog(page).getByRole('textbox').fill('合起来就用加法');
-  await button(dialog(page), '关闭').click();
-  await button(dialog(page), '接着写').click();
-  expect(await dialog(page).getByRole('textbox').inputValue() === '合起来就用加法', '写到一半的内容应该还在');
-  await button(dialog(page), '交给家长').click();
-  await dialog(page).getByText('交好了').waitFor();
-  await button(dialog(page), '好的').click();
-  await panel(page).getByText('任务都做完').waitFor();
-  expect((await label(page, 'add10')).includes('等家长评价'), '星图上应该标出等评价的');
-
-  // 先说再练练：孩子看到没讲到的要点，任务又来了
-  await enterParent(page);
-  await panel(page).getByText('等你评价的讲解（1）').waitFor();
-  await panel(page).getByText('合起来就用加法').waitFor();
-  await panel(page).getByLabel('合起来用加法，拿走用减法').check();
-  await button(panel(page), `再练练，重新布置：${NODE}`).click();
-  await panel(page).getByText('等你评价的讲解').waitFor({ state: 'detached' });
-  await user(page, '小宝').click();
-  const home = await panel(page).innerText();
-  expect(home.includes('再练练') && home.includes('可以想分与合') && !home.includes('拿走用减法'), '孩子应该只看到没讲到的要点');
-  expect((await label(page, 'add10')).includes('待点亮'), '没讲明白不应该点亮');
-
-  // 当面讲，讲明白了就点亮
-  await button(panel(page), '开始').click();
-  await button(dialog(page), '我讲完了').click();
-  await button(dialog(page), '好的').click();
-  await enterParent(page);
+  await button(panel(page), '讲一讲').click();
+  await button(dialog(page), '准备好了，请家长来听').click();
+  await button(dialog(page), '家长来了').click();
+  await typePin(page, PIN);
   await button(panel(page), `讲明白了，点亮：${NODE}`).click();
-  await panel(page).getByText('等你评价的讲解').waitFor({ state: 'detached' });
-  await user(page, '小宝').click();
-  await panel(page).getByText('讲得真明白').waitFor();
+  await panel(page).getByText(`「${NODE}」点亮了`).waitFor();
   expect((await label(page, 'add10')).includes('亮着'), '讲明白了应该点亮');
-}
-
-async function mistakes(page, expect) {
-  await enterParent(page);
-  await openCard(page, 'add10');
-  await button(panel(page), '记错题').click();
-  expect(await panel(page).getByLabel('哪个知识点（学过的）').inputValue() === 'add10', '从卡片来记错题应该选好知识点');
-  await button(panel(page), '试卷').click();
-  await panel(page).getByLabel('错成了什么（可以不写）').fill('把 3 + 4 算成 8');
-  await button(panel(page), '记下来').click();
-  await panel(page).getByRole('region', { name: '可能的根源' }).getByText('数的分与合').first().waitFor();
-  expect((await label(page, 'add10')).includes('1 道错题'), '星图上应该有错题数');
-  await panel(page).getByText('没订正的错题（1）').waitFor();
-  await button(panel(page), `已订正：${NODE}`).click();
-  await panel(page).getByText('没订正的错题（0）').waitFor();
-  await panel(page).getByRole('button', { name: `删除：${NODE}` }).click();
-  await button(panel(page), '再点一次就删除').click();
-  await panel(page).getByText('还没有错题').waitFor();
 }
 
 async function linking(page, expect) {
@@ -196,8 +148,7 @@ await report('家长功能检查', async (add) => {
     await page.goto(app.base);
     await firstRun(page, { name: '小宝', grade: 1, ticks: ['10以内数的认识', '数的分与合', NODE] });
     await enterParent(page);
-    await explaining(page, expect);
-    await mistakes(page, expect);
+    await lightUp(page, expect);
     await linking(page, expect);
     await rules(page, expect);
     await backups(page, app, expect);

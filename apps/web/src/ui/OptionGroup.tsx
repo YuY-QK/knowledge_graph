@@ -1,8 +1,12 @@
+import { Mark } from './Mark.tsx';
+
 export interface Option<T extends string> {
   value: T;
   label: string;
   /** 色块，传设计变量，如 var(--primary) */
   swatch?: string;
+  /** 后面的小圆标，比如有几个等评价；label 里要说清楚是什么 */
+  mark?: { count: number; label: string };
 }
 
 interface Props<T extends string> {
@@ -24,6 +28,12 @@ export function OptionGroup<T extends string>({ label, options, value, onChange 
         >
           {option.swatch && <i style={{ background: option.swatch }} aria-hidden="true" />}
           {option.label}
+          {option.mark && option.mark.count > 0 && (
+            <>
+              <Mark tone="explain">{option.mark.count}</Mark>
+              <span class="sr">，{option.mark.label}</span>
+            </>
+          )}
         </button>
       ))}
     </div>

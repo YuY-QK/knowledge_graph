@@ -1,0 +1,13 @@
+.explain h3, .explain-end h3 { margin: 0 0 var(--s3); font-size: var(--f5); line-height: 1.5; }
+.explain h3:focus, .explain-end h3:focus { outline: none; }
+.explain > .btn { margin-bottom: var(--s3); }
+.explain .ideas { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0 0 var(--s4); padding: 0; list-style: none; }
+.explain .ideas li { padding: var(--s1) var(--s3); border-radius: var(--rf); background: var(--star-soft); font-weight: 700; }
+.explain .missed { margin: var(--s1) 0 0; padding-left: 1.2em; }
+.explain > .note { margin-bottom: var(--s4); }
+.explain .field { margin: var(--s4) 0 0; }
+.explain .sheet-foot { margin-top: var(--s3); }
+.explain-end { text-align: center; }
+.explain-end p { margin: var(--s2) 0; }
+.explain-end .hint { color: var(--muted); }
+.explain-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); margin: var(--s4) 0; }

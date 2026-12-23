@@ -165,9 +165,10 @@ async function run(page, app, expect) {
   await button(row('认识钟表'), '认识钟表').click();
   await button(panel(page), '布置做题：认识钟表').click();
   await button(panel(page), '布置讲一讲：认识钟表').click();
+  await button(panel(page), '标记学过').click();
   await button(panel(page), '记错题').click();
-  await button(panel(page), '记下来').click();
-  await panel(page).getByText('没订正的错题（1）').waitFor();
+  await button(panel(page), '记下来，找根源').click();
+  await panel(page).getByText('错题记录（1 道没订正）').waitFor();
   await tab(page, '内容').click();
   await button(row('认识钟表'), '编辑：认识钟表').click();
   await dialog(page).getByText('藏起来、').click();
@@ -177,7 +178,7 @@ async function run(page, app, expect) {
   expect(await row('认识钟表').count() === 0, '删除后不应该还在');
 
   await tab(page, '错题').click();
-  await panel(page).getByText('已经删掉的知识点').first().waitFor();
+  await panel(page).getByText('还没有错题').waitFor();
   await tab(page, '待办').click();
   await panel(page).getByText('今天布置的任务（0）').waitFor();
 

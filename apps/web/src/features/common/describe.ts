@@ -1,18 +1,21 @@
 // 把核心规则的结果说成中文；孩子和家长页面共用
-import type { LinkKind, MistakeSource, PassRule, Reason, StarState } from '@kg/core';
+import type { Explanation, LinkKind, MistakeSource, PassRule, Reason, StarState } from '@kg/core';
+import { localDay } from '../../usecases/family/store.ts';
 
 export { bookName, gradeName } from '@kg/core';
 
-export const SOURCE_NAME: Record<MistakeSource, string> = { quiz: '做题', homework: '作业', exam: '试卷', note: '手记' };
+export const SOURCE_NAME: Record<MistakeSource, string> = { quiz: '做题', homework: '作业', exam: '试卷', note: '家长手记' };
 
-/** 如“今天 14:05”“3 月 5 日”；不是今年的写上年份 */
-export function describeTime(at: number): string {
-  const [date, now] = [new Date(at), new Date()];
-  const day = (one: Date) => new Date(one.getFullYear(), one.getMonth(), one.getDate()).getTime();
-  const days = Math.round((day(now) - day(date)) / 86_400_000);
-  if (days === 0) return `今天 ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
-  if (days === 1) return '昨天';
-  return `${date.getFullYear() === now.getFullYear() ? '' : `${date.getFullYear()} 年 `}${date.getMonth() + 1} 月 ${date.getDate()} 日`;
+/** 等家长来听，还是来看 */
+export const waitingLabel = (way: Explanation['way']): string => (way === 'talk' ? '等家长来听' : '等家长来看');
+
+/** 今天的写几点几分，再早写日期 */
+export function describeWhen(at: number, now: number): string {
+  const date = new Date(at);
+  if (localDay(at) === localDay(now)) return `今天 ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+  if (localDay(at) === localDay(now - 86_400_000)) return '昨天';
+  const year = date.getFullYear() === new Date(now).getFullYear() ? '' : `${date.getFullYear()}年`;
+  return `${year}${date.getMonth() + 1}月${date.getDate()}日`;
 }
 
 export const LINK_NAME: Record<LinkKind, string> = { similar: '容易弄混', uses: '用得上', other: '有关系' };
@@ -52,8 +55,8 @@ export function describeStar(star: StarState, { canQuiz, pass, mistakes }: StarC
     case 'unlearned':
       return `还没学${errors}`;
     case 'ready':
-      if (!canQuiz) return `学过了，还没点亮${errors}`;
-      return `学过了，${pass === 'one' ? '做题最多错 1 道就能点亮它' : '题目都做对就能点亮它'}${errors}`;
+      if (!canQuiz) return `学过了，讲明白就能点亮它${errors}`;
+      return `学过了，${pass === 'one' ? '做题最多错 1 道，或者讲明白，就能点亮它' : '题目都做对，或者讲明白，就能点亮它'}${errors}`;
     case 'lit':
       return `学会了！大约还能亮 ${star.daysLeft} 天${errors}`;
     case 'dim':

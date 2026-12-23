@@ -3,20 +3,33 @@
 .parent .tabs + h3 { margin-top: var(--s3); }
 .parent .muted, .parent .label { margin: var(--s2) 0; color: var(--muted); }
 .parent .card h4 .btn { justify-content: flex-start; margin-left: calc(-1 * var(--s2)); font-size: var(--f2); text-align: left; }
-.parent .card .row { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.parent .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.parent .actions .row .btn { flex: 1; }
+.parent .stack { display: grid; gap: var(--s2); margin-top: var(--s3); }
+.parent .reviews .card { background: var(--paper); box-shadow: inset 0 0 0 2px var(--primary); }
+.parent .reviews .btn.soft { background: var(--soft); }
+.parent .note + .reviews { margin-top: var(--s2); }
+.parent blockquote { max-height: 14em; overflow-y: auto; margin: 0 0 var(--s3); padding: var(--s3); border-radius: var(--r1); background: var(--soft); white-space: pre-line; overflow-wrap: anywhere; }
+.parent .card .said { color: var(--ink); font-size: var(--f2); }
+.parent .card .ok { color: var(--star-text); font-weight: 700; }
+.parent .record .btn.text { justify-content: flex-start; margin-top: calc(-1 * var(--s2)); padding: 0; font-size: var(--f1); text-align: left; }
+.parent .record .opts { margin-bottom: var(--s3); }
+.parent .record .note { margin-bottom: var(--s3); }
+.parent .recorded { scroll-margin-top: calc(var(--s6) + var(--s5)); }
+.parent .recorded:focus { outline: none; }
+.parent .recorded h4 { margin: var(--s4) 0 var(--s2); font-size: var(--f2); }
+.parent .recorded .roots { margin: 0; padding: 0; list-style: none; }
+.parent .recorded .roots li { margin-bottom: var(--s2); padding: var(--s3); border-radius: var(--r2); background: var(--soft); }
+.parent .recorded .roots .btn.soft { background: var(--paper); }
+.parent .recorded .roots .row { margin-top: var(--s2); }
+.parent .recorded > .btn.wide { margin-top: var(--s4); }
 .parent .card ~ .note, .parent .card .note { margin-top: var(--s2); }
 .parent > .btn.wide { margin-top: var(--s3); }
 .parent .small-link { margin-top: var(--s3); color: var(--muted); }
 .parent .opts + .note, .parent .muted + .note { margin-top: var(--s3); }
 .parent > .tabs button { padding: 0 2px; }
-.parent .stack { display: grid; gap: var(--s2); margin-top: var(--s2); }
-.parent .told { margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r1); background: var(--paper); overflow-wrap: anywhere; }
 .parent .card > .tag, .parent .card p .tag { background: var(--paper); }
 .parent .card .roots { margin: var(--s3) 0 0; padding: 0; list-style: none; }
 .parent .roots li { margin-bottom: var(--s2); padding: var(--s3); border-radius: var(--r2); background: var(--paper); }
 .parent .roots .btn.soft { background: var(--soft); }
-.just-added { margin-top: var(--s3); padding: var(--s3); border-radius: var(--r2); background: var(--star-soft); }
-.just-added h3 { margin-top: 0; }
-.just-added .roots { margin: 0; padding: 0; list-style: none; }
-.add-mistake .opts { margin-bottom: var(--s3); }
 .edit .erase-row { margin-top: var(--s4); }

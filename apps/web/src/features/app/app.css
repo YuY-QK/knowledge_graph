@@ -5,8 +5,15 @@
 .topbar h1 { flex: none; margin: 0 auto 0 0; font-size: var(--f5); line-height: 1; }
 .logo { display: block; height: 1.35em; fill: var(--sky-text); }
 .who { display: flex; gap: var(--s1); overflow-x: auto; padding: 4px; border-radius: var(--rf); background: var(--sky-chip); }
-.who button { flex: none; display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s4) 0 6px; border: 0; border-radius: var(--rf); background: none; color: var(--sky-text); font-weight: 700; cursor: pointer; }
+.who button { position: relative; flex: none; display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s4) 0 6px; border: 0; border-radius: var(--rf); background: none; color: var(--sky-text); font-weight: 700; cursor: pointer; }
 .who i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--rf); background: var(--sky-chip); font-size: var(--f1); font-style: normal; }
+/* 手机上去掉孩子的头像圆圈，给“家长”和等评价的个数留出位置 */
+@media (max-width: 479px) {
+  .topbar { gap: var(--s2); }
+  .who button { gap: var(--s1); padding: 0 var(--s2); }
+  .who button:not(:last-child) i { display: none; }
+  .who button:last-child i { width: 24px; height: 24px; }
+}
 .who [aria-pressed="true"] { background: var(--paper); color: var(--ink); }
 .who [aria-pressed="true"] i { background: var(--star); color: var(--star-ink); }
 .topbar :focus-visible { outline-color: var(--star); }

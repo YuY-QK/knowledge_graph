@@ -35,22 +35,27 @@ export interface Mistake {
   fixedAt: number | null;
 }
 
-/** talk：当面讲给家长听；text：写下来的 */
-export type ExplainMode = 'talk' | 'text';
+/** 当面讲：不用写字，家长听完再评价；写下来：打字、粘贴或家长代打 */
+export type ExplainWay = 'talk' | 'text';
+export type ExplainResult = 'pass' | 'again';
 
-/** 孩子讲一讲，等家长评价 */
+/** 评价时的一条要点。原文一起存，以后改了要点，旧评价仍看得懂 */
+export interface PointCheck {
+  text: string;
+  ok: boolean;
+}
+
+/** 孩子讲过的一次 */
 export interface Explanation {
   id: string;
   kid: string;
   node: string;
-  mode: ExplainMode;
+  way: ExplainWay;
+  /** 当面讲时是空的 */
   text: string;
   at: number;
-  /** waiting 等评价；clear 讲明白了；again 再练练 */
-  status: 'waiting' | 'clear' | 'again';
-  /** 评价时对照的要点，连原文一起存：以后改了要点，旧评价仍看得懂 */
-  checks: { text: string; ok: boolean }[];
-  reviewedAt: number | null;
+  /** 还没评价时是 null */
+  review: { result: ExplainResult; checks: PointCheck[]; at: number } | null;
 }
 
 /** similar 容易弄混；uses 用得上；other 有别的关系 */
@@ -197,6 +202,14 @@ function readEffect(fields: Fields): LearningEvent['effect'] {
   return { type, learned: fields['learned'] === true, level: num(fields, 'level') };
 }
 
+function readChecks({ checks }: Fields): PointCheck[] {
+  if (!Array.isArray(checks)) throw new Unreadable('checks');
+  return checks.map((item) => {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) throw new Unreadable('checks');
+    return { text: text(item, 'text'), ok: item['ok'] === true };
+  });
+}
+
 /** 把记录整理成全家数据。孩子已经不在的记录不算 */
 export function readFamily(records: Iterable<LocalRecord>): Family {
   const family: Family = {
@@ -236,10 +249,10 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
   });
   read('explanation', (id, kid, f) => {
     if (!known.has(kid)) return;
-    const checks = list(f, 'checks', (item) => (record(item) && typeof item['text'] === 'string' ? { text: item['text'], ok: item['ok'] === true } : undefined));
+    const result = optional<ExplainResult>(f, 'result', (fields, key) => oneOf(fields, key, ['pass', 'again']));
     family.explanations.push({
-      id, kid, node: text(f, 'node'), mode: oneOf(f, 'mode', ['talk', 'text']), text: text(f, 'text'), at: num(f, 'at'),
-      status: oneOf(f, 'status', ['waiting', 'clear', 'again']), checks, reviewedAt: optional(f, 'reviewedAt', num),
+      id, kid, node: text(f, 'node'), way: oneOf(f, 'way', ['talk', 'text']), text: text(f, 'text'), at: num(f, 'at'),
+      review: result === null ? null : { result, checks: readChecks(f), at: num(f, 'reviewedAt') },
     });
   });
   read('node', (id, _, f) => family.patches.push(readPatch(id, f)));
@@ -266,9 +279,7 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
   });
   read('lock', (_, __, f) => (family.lock = { salt: text(f, 'salt'), hash: text(f, 'hash') }));
   const byTime = (a: { at: number; id: string }, b: { at: number; id: string }) => a.at - b.at || (a.id < b.id ? -1 : 1);
-  family.tasks.sort(byTime);
-  family.explanations.sort(byTime);
-  family.notes.sort(byTime);
+  for (const list of [family.tasks, family.mistakes, family.explanations, family.notes]) list.sort(byTime);
   return family;
 }
 

@@ -1,17 +1,19 @@
 import type { Kid } from '@kg/core';
-import { Icon } from '../../ui/index.ts';
+import { Icon, Mark } from '../../ui/index.ts';
 import { Logo } from './Logo.tsx';
 
 interface Props {
   kids: Kid[];
   /** 正在用的孩子；家长模式时是 null */
   current: string | null;
+  /** 几个讲解等家长评价 */
+  waiting: number;
   onPick: (kid: string) => void;
   onParent: () => void;
 }
 
 /** 顶栏：应用名和使用者切换 */
-export function TopBar({ kids, current, onPick, onParent }: Props) {
+export function TopBar({ kids, current, waiting, onPick, onParent }: Props) {
   return (
     <header class="topbar">
       <h1>
@@ -29,6 +31,12 @@ export function TopBar({ kids, current, onPick, onParent }: Props) {
             <Icon name="lock" />
           </i>
           家长
+          {waiting > 0 && (
+            <>
+              <Mark tone="explain">{waiting}</Mark>
+              <span class="sr">，{waiting} 个讲解等你评价</span>
+            </>
+          )}
         </button>
       </nav>
     </header>
