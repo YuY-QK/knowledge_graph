@@ -7,12 +7,12 @@ import { NodeCard } from '../kid/NodeCard.tsx';
 import { changeSettings, loadSettings, settings } from '../common/settings.ts';
 import { StarMap } from '../map/StarMap.tsx';
 import { AssignButtons } from '../parent/AssignButtons.tsx';
-import { CardActions } from '../parent/CardActions.tsx';
+import { CardActions, LearnedButton } from '../parent/CardActions.tsx';
 import { ParentPanel } from '../parent/ParentPanel.tsx';
 import { Banners } from './Banners.tsx';
 import { Overlays } from './Overlays.tsx';
 import { Failed, Loading, Welcome } from './StartScreens.tsx';
-import { initialState, reducer, type AppState, type Dispatch } from './state.ts';
+import { initialState, reducer, type AppState, type Dispatch, type Step } from './state.ts';
 import { TopBar } from './TopBar.tsx';
 import { useAutoLock } from './useAutoLock.ts';
 import { useFamily, useMinuteTick } from './useFamily.ts';
@@ -114,11 +114,15 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
       shown={shown}
       next={nextStar(books.find(({ order }) => order === bookOrder(node.book))!, view)}
       node={node}
+      step={state.panel.view === 'node' ? state.panel.step : null}
       showRoots={showRoots}
       dispatch={dispatch}
       {...(parent && {
-        actions: <CardActions kid={kid} family={family} view={view} node={node} showRoots={showRoots} dispatch={dispatch} />,
-        rootActions: (root: string) => <AssignButtons kid={kid.id} node={graph.byId.get(root)!} family={family} />,
+        parent: {
+          head: <LearnedButton kid={kid} view={view} node={node} />,
+          actions: (step: Step) => <CardActions step={step} kid={kid} family={family} view={view} node={node} showRoots={showRoots} dispatch={dispatch} />,
+          rootActions: (root: string) => <AssignButtons kid={kid.id} node={graph.byId.get(root)!} family={family} />,
+        },
       })}
     />
   );

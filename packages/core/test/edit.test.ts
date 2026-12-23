@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyChange, buildGraph, deleteNode, eraseAll, eraseKid, hideNode, linkProblem, mapNodes, mergeRecords, placeProblem, readFamily, removeLink, restoreNode, saveLink, saveNode,
-  saveNote, saveQuestion, saveQuizzes, titleProblem, recordMistake, assignTask, currentTasks, finishQuiz, fixMistake, foldProgress, hasOpenTask,  saveKid,
+  saveNote, saveQuestion, saveQuizzes, titleProblem, recordMistake, useGiven, assignTask, currentTasks, finishQuiz, fixMistake, foldProgress, hasOpenTask,  saveKid,
   ownTemplate, removeTemplate, saveRule, saveTemplate, submitExplanation, templateNameProblem, templateUsers,
   type ActionContext, type Change, type Family, type Graph, type LocalRecord, type NodeDoc, type NodeInput, type TemplateInput,
 } from '../src/index.ts';
@@ -53,25 +53,47 @@ describe('改知识点', () => {
     expect(d.read().graph.byId.get('a')!.title).toBe('再改');
   });
 
-  it('动手看看用哪个页面：不写就不动，空的表示不用，能改回原来的', () => {
-    const lab = [{ ...doc('a'), lab: 'clock' }, doc('b', ['a'])];
+  it('动手做用哪个操作台：不写就不动，空的表示不用，能改回原来的', () => {
+    const lab = [{ ...doc('a'), lab: 'clock/lab' }, doc('b', ['a'])];
     const graph = (fields: Record<string, string> = {}) => buildGraph(lab, [{ id: 'a', fields }]);
     const save = (from: Graph, id: string, change: Partial<NodeInput>) =>
       saveNode({ now: 1, day: '2026-12-22', newId: () => 'n' }, from, { id, doc: input(from, id, change) }).changes.map((change) => 'fields' in change && change.fields);
     expect(save(graph(), 'a', {})).toEqual([]);
-    expect(save(graph(), 'a', { lab: 'clock' })).toEqual([]);
+    expect(save(graph(), 'a', { lab: 'clock/lab' })).toEqual([]);
     expect(save(graph(), 'a', { lab: '' })).toEqual([{ lab: '' }]);
-    expect(save(graph({ lab: '' }), 'a', { lab: 'clock' })).toEqual([{ lab: null }]);
+    expect(save(graph({ lab: '' }), 'a', { lab: 'clock/lab' })).toEqual([{ lab: null }]);
     expect(save(graph(), 'b', { lab: '' })).toEqual([]);
-    expect(save(graph(), 'b', { lab: 'money' })).toEqual([{ lab: 'money' }]);
+    expect(save(graph(), 'b', { lab: 'money/lab' })).toEqual([{ lab: 'money/lab' }]);
 
     const d = device();
     const { id } = d.act((ctx, _, now) => saveNode(ctx, now, { doc: { ...input(now, 'a'), title: '新的', lab: '' } }));
     expect(d.records.get(`node/${id}`)!.fields).not.toHaveProperty('lab');
-    d.act((ctx, _, now) => saveNode(ctx, now, { id, doc: input(now, id, { lab: 'money' }) }));
-    expect(d.read().graph.byId.get(id)!.lab).toBe('money');
+    d.act((ctx, _, now) => saveNode(ctx, now, { id, doc: input(now, id, { lab: 'money/lab' }) }));
+    expect(d.read().graph.byId.get(id)!.lab).toBe('money/lab');
     d.act(() => restoreNode('a'));
     expect(d.read().family.patches.find((patch) => patch.id === 'a')).toEqual({ id: 'a', hidden: false, fields: {} });
+  });
+
+  it('认出是自带的知识点：改名、去掉题型以后还认得出，恢复原文也回得去', () => {
+    const quizzes = [{ template: 't', params: {} }];
+    const built = [{ ...doc('a'), quizzes, given: [{ id: 'g', prompt: '？', answer: '1', wrong: [], fill: true }] }];
+    const mine = { id: 'x', fields: { title: '名字a', book: { grade: 1, term: 1 } as const, example: '', keyPoints: [], requires: [], quizzes: [] } };
+    const records = new Map<string, LocalRecord>();
+    let at = 0;
+    const graph = () => buildGraph(built, records.size ? readFamily(records.values()).patches : [mine]);
+    const act = (changes: Change[]) => {
+      if (!records.size) records.set('node/x', applyChange(undefined, { type: 'node', id: 'x', kid: null, fields: mine.fields as never }, { at: ++at, device: 'd' }));
+      for (const change of changes) records.set(`${change.type}/${change.id}`, applyChange(records.get(`${change.type}/${change.id}`), change, { at: ++at, device: 'd' }));
+      return graph().byId.get('x')!;
+    };
+    const ctx = { now: 1, day: '2026-12-22', newId: () => 'n' };
+    expect(graph().byId.get('x')).toMatchObject({ example: '例', quizzes });
+    expect(act(saveQuizzes(graph().byId.get('x')!, []))).toMatchObject({ quizzes: [], example: '例', keyPoints: ['一', '二'] });
+    expect(act(saveNode(ctx, graph(), { id: 'x', doc: input(graph(), 'x', { title: '改名' }) }).changes)).toMatchObject({ title: '改名', twinOf: 'a', quizzes: [], example: '例' });
+    expect(act(useGiven(graph().byId.get('x')!, 'g', false)).given).toEqual([]);
+    expect(act(useGiven(graph().byId.get('x')!, 'g', true)).given).toHaveLength(1);
+    expect(act(restoreNode('x', 'a'))).toMatchObject({ title: '名字a', quizzes, changed: false, twinOf: 'a' });
+    expect(graph().nodes).toHaveLength(1);
   });
 
   it('新建的排在最后；藏起来后前置接到上一层', () => {

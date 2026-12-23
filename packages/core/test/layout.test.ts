@@ -34,7 +34,7 @@ function check(g: typeof graph, visible: string[]) {
 describe('星图排版', () => {
   it('全部知识点：不重叠、不出界、最早学的在最下面', () => {
     const map = check(graph, ids);
-    expect(map.bands.map((b) => [b.grade, b.term])).toEqual([[1, 1], [1, 2], [2, 1], [3, 1], [5, 1], [5, 2]]);
+    expect(map.bands.map((b) => [b.grade, b.term])).toEqual(Array.from({ length: 12 }, (_, i) => [1 + Math.floor(i / 2), 1 + (i % 2)]));
     for (let i = 1; i < map.bands.length; i++) expect(map.bands[i]!.bottom).toBe(map.bands[i - 1]!.top);
   });
   it('只显示一部分、一颗、没有', () => {

@@ -5,6 +5,7 @@ import { BigStar, Button, Choices, Figure, FillIn, Icon, Notice, RichText, Sheet
 import { nextQuestion, placementAnswer, stateOf, stopPlacement, storeAnswer } from '../../usecases/family/placement.ts';
 import { familyState } from '../../usecases/family/store.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
+import { Drawing, drawOption } from '../common/Drawing.tsx';
 import { SaveFailed } from '../common/useSave.tsx';
 import { autoRead, showDot } from '../quiz/start.ts';
 import '../quiz/quiz.css';
@@ -73,7 +74,7 @@ export function PlacementQuiz({ kid, graph, placement, first, onClose }: Props) 
 
   if (!asking) return <Done kid={kid} graph={graph} placement={placement} onClose={onClose} />;
   const { turn } = asking;
-  const { prompt, visual, options, signed } = asking.question;
+  const { prompt, visual, figure, options, signed } = asking.question;
   return (
     <Sheet title="摸底 · 看看你会多少" closeOnBackdrop={false} onClose={onClose}>
       <div class="quiz">
@@ -91,10 +92,11 @@ export function PlacementQuiz({ kid, graph, placement, first, onClose }: Props) 
           </Button>
         )}
         {visual && <Figure spec={visual} />}
+        {figure && <Drawing id={figure} />}
         {asking.question.fill ? (
           <FillIn key={turn} pieces={answerPieces(asking.question)} dot={showDot(kid, asking.question)} minus={signed === true} result={null} onFill={fill} />
         ) : (
-          <Choices key={turn} options={options} picked={picked} quiet onPick={setPicked} />
+          <Choices key={turn} draw={drawOption} options={options} picked={picked} quiet onPick={setPicked} />
         )}
         {failed && <SaveFailed />}
         <div class="quiz-buttons">

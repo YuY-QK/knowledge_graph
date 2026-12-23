@@ -1,15 +1,17 @@
-// 检查预置知识点资料：填写完整、前置合理、题型和插图参数正确，
+// 检查自带的知识点：填写完整、前置合理、都有题，写好的题和图没有问题，题型和插图参数正确，
 // 并且每个题型随机出 200 道，用独立的算法验算答案。
 // 直接引用 TypeScript 源码，Node 22 要带 --experimental-strip-types 运行。
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { ancestors, buildGraph } from '../packages/core/src/index.ts';
-import { quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
+import { ownProblem, quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
+import { figureProblem } from './clean-figure.mjs';
 import { verifyQuestion } from './verify-question.mjs';
 
 const ROUNDS = 200;
 const json = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 const LABS = json('packages/content/labs.json');
+const LAB_IDS = new Set(LABS.flatMap(({ id, parts }) => parts.map((part) => `${id}/${part.id}`)));
 
 /** 固定种子的随机数（mulberry32），出错时能重现 */
 export function seeded(seed) {
@@ -31,12 +33,45 @@ function fieldProblems(node) {
   if (!Number.isInteger(node.book?.grade) || node.book.grade < 1 || node.book.grade > 9 || ![1, 2].includes(node.book.term)) bad.push('book');
   if (!Array.isArray(node.requires) || !node.requires.every(text)) bad.push('requires');
   if (!Array.isArray(node.keyPoints) || !node.keyPoints.length || !node.keyPoints.every(text)) bad.push('keyPoints');
-  if (!Array.isArray(node.quizzes) || !node.quizzes.length) bad.push('quizzes');
+  if (!Array.isArray(node.quizzes)) bad.push('quizzes');
   return bad;
 }
 
+/** 写好的题：能做、不重复，用到的图都有而且安全；每个知识点都要有题 */
+function givenProblems(nodes, questions, figures) {
+  const problems = [];
+  const seen = new Set();
+  const used = new Set();
+  const draw = (where, id) => {
+    if (id === undefined) return;
+    used.add(id);
+    if (!Object.hasOwn(figures, id)) problems.push(`${where}：没有图 ${id}`);
+  };
+  for (const node of nodes) {
+    draw(node.id, node.exampleFigure);
+    const given = questions[node.id] ?? [];
+    if (!given.length && !node.quizzes.length) problems.push(`${node.id}：一道题也没有`);
+    for (const question of given) {
+      const problem = ownProblem(question);
+      if (problem) problems.push(`${question.id}：${problem}`);
+      if (seen.has(question.id)) problems.push(`${question.id}：题目编号重复`);
+      seen.add(question.id);
+      draw(question.id, question.figure);
+      question.figures?.forEach((id) => draw(question.id, id));
+      if (question.figures && question.figures.length !== question.wrong.length + 1) problems.push(`${question.id}：选项的图和选项对不上`);
+    }
+  }
+  for (const id of Object.keys(questions)) if (!nodes.some((node) => node.id === id)) problems.push(`${id}：有题，没有这个知识点`);
+  for (const [id, svg] of Object.entries(figures)) {
+    const problem = figureProblem(svg);
+    if (problem) problems.push(`图 ${id}：${problem}`);
+    if (!used.has(id)) problems.push(`图 ${id}：没有用到`);
+  }
+  return problems;
+}
+
 /** 返回问题列表，空的表示通过 */
-export function checkContent(nodes) {
+export function checkContent(nodes, questions = {}, figures = {}) {
   const problems = [];
   for (const node of nodes) {
     for (const key of fieldProblems(node)) problems.push(`${node.id}：${key} 没填或格式不对`);
@@ -48,6 +83,7 @@ export function checkContent(nodes) {
     if (ids.has(id)) problems.push(`${id}：编号重复`);
     ids.add(id);
   }
+  problems.push(...givenProblems(nodes, questions, figures));
   const graph = buildGraph(nodes, []);
   const why = { missing: '不存在', later: '比自己学得晚', cycle: '绕成了圈' };
   for (const issue of graph.issues) problems.push(`${issue.node}：前置 ${issue.requires} ${why[issue.kind]}`);
@@ -60,7 +96,7 @@ export function checkContent(nodes) {
       const result = template ? validate(template, params) : { ok: false, message: `没有插图 ${type}` };
       if (!result.ok) report(`插图 ${result.message}`);
     }
-    if (node.lab !== undefined && !LABS.some(({ id }) => id === node.lab)) report(`没有互动页面 ${node.lab}`);
+    if (node.lab !== undefined && !LAB_IDS.has(node.lab)) report(`没有操作台 ${node.lab}`);
     const before = ancestors(graph, node.id);
     node.quizzes.forEach((quiz, index) => {
       const template = quizTemplates.get(quiz.template);
@@ -88,13 +124,21 @@ export function checkContent(nodes) {
   return problems;
 }
 
-/** 互动页面的目录：编号和名字不重复，册别对，文件都在 */
-export function checkLabs(labs, exists) {
+/** 操作台的目录：编号和名字不重复，册别对。read 按编号给出那一页的内容，没有就返回 undefined */
+export function checkLabs(labs, read) {
   const problems = [];
-  labs.forEach(({ id, title, book }, i) => {
-    if (!text(id) || !text(title) || !Number.isInteger(book?.grade) || ![1, 2].includes(book.term)) problems.push(`互动页面 ${id}：没填全`);
-    if (labs.findIndex((other) => other.id === id || other.title === title) !== i) problems.push(`互动页面 ${id}：编号或名字重复`);
-    if (!exists(id)) problems.push(`互动页面 ${id}：没有这一页的文件`);
+  const titles = new Set();
+  labs.forEach(({ id, title, book, parts }, i) => {
+    const report = (message) => problems.push(`互动页面 ${id}：${message}`);
+    if (!text(id) || !text(title) || !Number.isInteger(book?.grade) || ![1, 2].includes(book.term) || !parts?.length) return report('没填全');
+    if (labs.findIndex((other) => other.id === id || other.title === title) !== i) report('编号或名字重复');
+    const page = read(id);
+    if (page === undefined) return report('没有这一页的文件');
+    for (const part of parts) {
+      if (!page.includes(`aria-labelledby="${part.id}-title"`)) report(`页面里没有 ${part.id}`);
+      if (!text(part.title) || titles.has(part.title)) report(`操作台的名字没填或重复：${part.title}`);
+      titles.add(part.title);
+    }
   });
   return problems;
 }
@@ -106,8 +150,13 @@ function drawable({ type, ...params }) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const nodes = json('packages/content/nodes.json');
-  const problems = [...checkContent(nodes), ...checkLabs(LABS, (id) => existsSync(new URL(`../apps/web/labs/pages/${id}.html`, import.meta.url)))];
+  const questions = json('packages/content/questions.json');
+  const page = (id) => {
+    const file = new URL(`../apps/web/labs/pages/${id}.html`, import.meta.url);
+    return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
+  };
+  const problems = [...checkContent(nodes, questions, json('packages/content/figures.json')), ...checkLabs(LABS, page)];
   for (const problem of problems) console.error(problem);
-  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：${nodes.length} 个知识点，${LABS.length} 个互动页面`);
+  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，${LAB_IDS.size} 个操作台`);
   process.exitCode = problems.length ? 1 : 0;
 }

@@ -1,5 +1,5 @@
 // 对构建后的本机版测星图、孩子首页和知识卡片：往本机库里放两个孩子，在几种尺寸下操作
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, freePort, inspect, report, startServer } from './lib.mjs';
@@ -11,9 +11,21 @@ const sizes = [
   { width: 390, height: 800 },
 ];
 const DAY = 86_400_000;
+const NODES = JSON.parse(readFileSync(new URL('../../packages/content/nodes.json', import.meta.url), 'utf8'));
+const inBook = (grade, term) => NODES.filter(({ book }) => book.grade === grade && book.term === term).map(({ id }) => id);
+/** 大宝学会了的：五年级上册全部，低年级的几颗，和它们的前置 */
+const LEARNED = new Set();
+const learn = (id) => {
+  if (LEARNED.has(id)) return;
+  LEARNED.add(id);
+  NODES.find((node) => node.id === id).requires.forEach(learn);
+};
+[...inBook(5, 1), 'add10', 'mult', 'share', 'frac3', 'fadd3', 'factor', 'fbasic', 'fmean'].forEach(learn);
+const FIRST = inBook(1, 1);
+const LEFT = FIRST.filter((id) => !LEARNED.has(id));
 
 /** 在页面里直接写本机库：一个五年级和一个一年级孩子 */
-async function seed(DAY) {
+async function seed({ DAY, known }) {
   const now = Date.now();
   const day = (at) => new Date(at).toISOString().slice(0, 10);
   const records = [];
@@ -25,9 +37,7 @@ async function seed(DAY) {
     const at = now - daysAgo * DAY;
     add('event', `${kid}-${node}`, kid, { node, at, day: day(at), effect: 'set', learned: true, level });
   };
-  // 五年级上册学完了，正在学下册
-  for (const node of ['dmulint', 'dmul', 'dmulround', 'dlaw', 'pair', 'ddivint', 'ddiv', 'ddivround', 'recur', 'chance', 'letter', 'eq1', 'eq2', 'eqword', 'para', 'tri', 'trap', 'compo', 'tree']) learned('k5', node, 5);
-  for (const node of ['count10', 'split10', 'add10', 'mult', 'share', 'frac3', 'fadd3', 'factor', 'fbasic', 'fmean']) learned('k5', node, 5);
+  for (const node of known) learned('k5', node, 5);
   learned('k5', 'lcm', 1, 30);
   learned('k5', 'common', 1, 10);
   learned('k5', 'gcd', 0);
@@ -110,8 +120,10 @@ async function flows(page, expect, size) {
   // 知识点多了，全图看不清名字：只画星星和册名，点一下放大
   expect(fitted < 0.5, `五年级的全图应该是远景：${fitted}`);
   expect(!(await star(page, 'fdiff').locator('.name').isVisible()), '远景里不应该写看不清的名字');
-  const label = await page.locator('.band text').last().boundingBox();
+  const label = await page.locator('.band text:not([data-crowded])').last().boundingBox();
   expect(label.height >= 9, `远景里的册名太小：${label.height}`);
+  const labels = await page.locator('.band text:not([data-crowded])').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().y));
+  expect(labels.length > 1 && labels.every((y, i) => i === 0 || labels[i - 1] - y >= 14), `远景里的册名叠在一起：${labels.map(Math.round)}`);
   const before = await heading(page);
   await star(page, 'fdiff').locator('.core').click({ force: true });
   expect((await scale(page)) >= 0.8, '远景里点一下应该放大到看得清');
@@ -122,29 +134,35 @@ async function flows(page, expect, size) {
   expect((await scale(page)) > fitted, '放大按钮没有放大');
   await page.getByRole('button', { name: '缩小' }).click();
   expect(Math.abs((await scale(page)) - fitted) < 0.01, '缩小按钮没有缩回来');
-  for (let i = 0; i < 16; i++) await page.getByRole('button', { name: '放大' }).click();
+  for (let i = 0; i < 24; i++) await page.getByRole('button', { name: '放大' }).click();
   expect((await scale(page)) === 2.5, '最多放大到 2.5 倍');
-  for (let i = 0; i < 20; i++) await page.getByRole('button', { name: '缩小' }).click();
+  for (let i = 0; i < 24; i++) await page.getByRole('button', { name: '缩小' }).click();
   expect((await scale(page)) === Math.min(0.3, fitted), `最少缩到 0.3 倍或全图：${await scale(page)}`);
   await page.getByRole('button', { name: '全图' }).click();
 
   // 点星星打开卡片，点前置跳转
   await clickStar(page, 'fdiff');
   expect((await heading(page)) === '异分母分数加减法', `点星星没有打开卡片：${await heading(page)}`);
+  const step = (name) => panel.getByRole('tab', { name: new RegExp(`^${name}`) });
+  await step('补').click();
   expect((await panel.getByText('这里有 2 道错题').count()) === 1, '卡片上应该列出错题');
+  await step('练').click();
   const start = panel.getByRole('button', { name: '做题，点亮它' });
   const [button, area] = [await start.boundingBox(), await panel.boundingBox()];
   expect(button.y >= area.y && button.y + button.height <= Math.min(size.height, area.y + area.height) + 0.5, '做题按钮应该不用滚动就看得见');
   for (const problem of await page.evaluate(inspect)) expect(false, `知识卡片${problem}`);
+  await step('补').click();
   await panel.getByRole('button', { name: '通分，变暗' }).click();
   expect((await heading(page)) === '通分', '点前置没有跳过去');
   expect((await star(page, 'common').getAttribute('aria-current')) === 'true', '星图上没有选中跳到的星星');
-  expect((await panel.locator('.figure').count()) === 1, '通分应该有插图');
-  expect((await panel.locator('.figure .figure-fraction').count()) > 0, '插图里的分数应该竖着画');
+  expect((await step('练').getAttribute('aria-selected')) === 'true', '变暗的应该直接到“练”');
+  await step('学').click();
+  expect((await panel.locator('.example .fr').count()) > 0, '例题里的分数应该竖着写');
 
   // 找根源
   await clickStar(page, 'fdiff');
-  await panel.getByRole('button', { name: '找找根源' }).click();
+  await step('补').click();
+  await panel.getByRole('button', { name: '老是错？找找根源' }).click();
   const roots = panel.getByRole('list', { name: '可能的根源' }).getByRole('listitem');
   const first = await roots.first().innerText();
   expect(first.includes('通分') && first.includes('做错的题像是这里没弄懂'), `第一个根源应该是通分：${first}`);
@@ -154,9 +172,11 @@ async function flows(page, expect, size) {
   await roots.first().getByRole('button').click();
   expect((await heading(page)) === '通分', '点根源没有跳到那颗星');
   await clickStar(page, 'count10');
-  await panel.getByRole('button', { name: '找找根源' }).click();
+  await step('补').click();
+  await panel.getByRole('button', { name: '老是错？找找根源' }).click();
   expect((await panel.getByText('前面的知识都亮着，问题可能就在这个知识点本身').count()) === 1, '没有根源时的说明不对');
   await clickStar(page, 'fmix');
+  await step('练').click();
   expect((await panel.getByRole('button', { name: '我学会了，来点亮' }).count()) === 1, '没学的也能自己点亮');
   await panel.getByRole('button', { name: '‹ 返回' }).click();
   expect((await heading(page)).startsWith('大宝'), '返回后应该回到首页');
@@ -165,12 +185,11 @@ async function flows(page, expect, size) {
   const books = page.getByRole('group', { name: '看哪一册' });
   const book = (name) => books.getByRole('button', { name: new RegExp(`^${name}，`) });
   expect((await book('五年级下册').getAttribute('aria-pressed')) === 'true', '打开时应该在看五年级下册');
-  expect(await book('四年级上册').isDisabled(), '没有内容的册不能点');
   await book('一年级上册').click();
   expect((await book('一年级上册').getAttribute('aria-pressed')) === 'true', '没有换到一年级上册');
   expect((await star(page, 'add9').count()) === 1, '换到一年级上册，应该看得到 9加几');
-  expect((await panel.getByText('学会了 3 颗，还差 4 颗').count()) === 1, '首页应该写这一册学了多少');
-  expect(!(await outside(page)).includes('teens'), '换册后应该对准这一册里下一颗要点亮的');
+  expect((await panel.getByText(`学会了 ${FIRST.length - LEFT.length} 颗，还差 ${LEFT.length} 颗`).count()) === 1, '首页应该写这一册学了多少');
+  expect(!(await outside(page)).includes(LEFT[0]), '换册后应该对准这一册里下一颗要点亮的');
   await who.getByRole('button', { name: '大宝' }).click();
   await page.getByRole('button', { name: '全图' }).click();
 
@@ -331,7 +350,7 @@ await report('星图检查', async (add) => {
       return page;
     };
     const enter = async (page) => {
-      await page.evaluate(seed, DAY);
+      await page.evaluate(seed, { DAY, known: [...LEARNED] });
       await page.reload();
       await page.locator('.nd').first().waitFor();
     };
@@ -351,7 +370,7 @@ await report('星图检查', async (add) => {
       try {
         await flows(page, expect, size);
       } catch (error) {
-        expect(false, error.message);
+        expect(false, `${error.message}（map.mjs:${/map\.mjs:(\d+)/.exec(error.stack)?.[1]}）`);
       }
       console.log(`星图 ${where}：${count ? `${count} 个问题` : '通过'}`);
       await page.context().close();

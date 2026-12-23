@@ -2,11 +2,11 @@
 import { chromium, report } from './lib.mjs';
 import {
   answer, appServer, backToMap, button, dialog, enterParent, failWrites, fillKid, finishQuiz, firstRun, missTwice, nextButton,
-  panel, PIN, prepare, quizButton, tab, typePin, user,
+  openCard, panel, PIN, prepare, startQuiz, step, tab, typePin, user,
   recordCount,
 } from './app-lib.mjs';
 
-const NODE = '10以内的加减法';
+const NODE = '10以内的加法';
 const SAVE_FAILED = '没有存成功，请再试一次';
 
 const inParent = async (page) => (await panel(page).getByRole('tab', { name: '待办' }).count()) === 1;
@@ -92,13 +92,13 @@ async function writeChecks(page, expect) {
   await failWrites(page, false);
   await button(dialog(page), '再试一次').click();
   await dialog(page).getByRole('heading', { name: '答对了 2 道' }).waitFor();
-  await button(dialog(page), '看看讲解').click();
+  await button(dialog(page), '回去再看看').click();
   const badge = page.locator('[data-node="add10"] .badge');
   expect((await badge.textContent()) === '2', `错题应该只记一次：${await badge.textContent()}`);
 
   // 中途关掉时存不进去
-  await page.locator('[data-node="add10"] .core').click();
-  await quizButton(page).click();
+  await openCard(page, 'add10');
+  await startQuiz(page);
   await answer(page, false);
   await failWrites(page, true);
   await button(dialog(page), '关闭').click();
@@ -109,7 +109,7 @@ async function writeChecks(page, expect) {
   expect((await badge.textContent()) === '3', '再试一次后错题应该记上');
 
   // 写到一半出错：先写进去的那条也要撤回
-  await quizButton(page).click();
+  await startQuiz(page);
   for (let i = 0; i < 2; i++) {
     await answer(page, false);
     await nextButton(page).click();
@@ -125,7 +125,7 @@ async function writeChecks(page, expect) {
   await dialog(page).waitFor({ state: 'detached' });
 
   // 答完最后一题直接关掉，也算做完
-  await quizButton(page).click();
+  await startQuiz(page);
   for (let i = 0; i < 2; i++) {
     await answer(page);
     await nextButton(page).click();
@@ -138,7 +138,8 @@ async function writeChecks(page, expect) {
   // 做题途中任务被另一个窗口撤回，照样能做完
   // 点亮以后不在待复习清单里了，从知识卡片布置
   await enterParent(page);
-  await page.locator('[data-node="add10"] .core').click();
+  await openCard(page, 'add10');
+  await step(page, '练').click();
   await button(panel(page), `布置做题：${NODE}`).click();
   await button(panel(page), `已布置做题：${NODE}`).waitFor();
   await user(page, '小宝').click();
@@ -170,12 +171,12 @@ await report('家长锁和存储检查', async (add) => {
     await prepare(page, add);
     await page.clock.install();
     await page.goto(app.base);
-    await firstRun(page, { name: '小宝', grade: 1, ticks: ['10以内数的认识', '数的分与合', NODE] });
+    await firstRun(page, { name: '小宝', grade: 1, ticks: ['6～10各数的认识', '5以内数的分与合', NODE] });
     await lockChecks(page, expect);
     await writeChecks(page, expect);
     // 三道题全做对，走一遍结果页
-    await page.locator('[data-node="add10"] .core').click();
-    await quizButton(page).click();
+    await openCard(page, 'add10');
+    await startQuiz(page);
     await finishQuiz(page);
     await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
   } finally {

@@ -136,6 +136,26 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .tabs button { flex: 1; min-height: var(--tap); margin-bottom: -2px; border: 0; border-bottom: 3px solid transparent; background: none; font-size: var(--f2); font-weight: 700; cursor: pointer; }
 .tabs [aria-selected="true"] { border-color: var(--primary); color: var(--primary); }
 
+/* 分步：先后排成一行，正在看的那一步连着下面的内容 */
+.step-bar { display: flex; gap: var(--s1); margin: var(--s4) 0 0; border-bottom: 3px solid var(--primary); }
+.step-bar button { position: relative; display: grid; flex: 1; justify-items: center; align-content: center; min-height: calc(var(--tap) + 20px); padding: var(--s1) 0; border: 0; border-radius: var(--r2) var(--r2) 0 0; background: var(--soft); line-height: 1.25; cursor: pointer; }
+.step-bar b { font-size: var(--f4); }
+.step-bar small { color: var(--muted); font-size: var(--f1); }
+.step-bar [aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
+.step-bar [aria-selected="true"] small { color: inherit; }
+.step-bar :focus-visible { outline-offset: -5px; }
+.step-bar i { position: absolute; top: var(--s1); right: var(--s1); min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--rf); background: var(--danger); color: var(--on-danger); font-size: var(--f1); font-style: normal; font-weight: 700; line-height: 20px; text-align: center; }
+.step-bar .ok { background: var(--star); color: var(--star-ink); }
+
+/* 自带题的题图：线条跟着文字颜色走，压在线上的字描一圈底色 */
+.drawing { display: block; min-height: 120px; margin: var(--s3) 0; }
+.drawing svg { display: block; width: 100%; max-width: 300px; max-height: 200px; margin: 0 auto; }
+.drawing text { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.choices.pictures { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.pictures .choice { padding: var(--s5) var(--s2) var(--s2); font-size: var(--f2); }
+.pictures .drawing { min-height: 100px; margin: 0; }
+.pictures svg { max-height: 120px; }
+
 .card { padding: var(--s3); border-radius: var(--r2); background: var(--soft); }
 .card + .card { margin-top: var(--s2); }
 .card h4 { margin: 0; font-size: var(--f2); }

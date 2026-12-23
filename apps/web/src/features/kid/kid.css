@@ -19,7 +19,15 @@
 .node-card .summary { font-size: var(--f4); }
 .node-card ul { margin: 0; padding-left: 1.2em; }
 .node-card li { margin-bottom: var(--s1); overflow-wrap: anywhere; }
+.node-card .example { margin-top: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--r2); background: var(--soft); }
+.node-card .example h3, .step-body > section:first-child > h3 { margin-top: 0; }
 .node-card .example p { margin: 0; }
+.example .drawing text { stroke: var(--soft); }
+.example summary { color: var(--primary); font-weight: 700; }
+.step-body { padding-top: var(--s4); }
+.step-body > :first-child { margin-top: 0; }
+.step-body > section > p { margin: 0 0 var(--s2); }
+.actions.head { margin: 0; }
 .node-card .source { color: var(--muted); font-size: var(--f1); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .actions { display: grid; gap: var(--s2); margin-top: var(--s5); }

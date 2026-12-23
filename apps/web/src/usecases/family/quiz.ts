@@ -1,22 +1,29 @@
 import { abandonQuiz, finishQuiz, type GraphNode, type Option, type Question, type QuizOutcome, type WrongAnswer } from '@kg/core';
-import { generateQuestions, similarQuestion, type QuizSet } from '@kg/templates';
+import { generateQuestions, isVaried, similarQuestion, type QuizSet, type QuizSources } from '@kg/templates';
 import { act } from './store.ts';
 
-export const hasQuiz = (node: GraphNode): boolean => node.quizzes.length + node.questions.length > 0;
+export const hasQuiz = (node: GraphNode): boolean => node.quizzes.length + node.questions.length + node.given.length > 0;
+
+/** 这个知识点能出的题：模板的、自己写的、自带的 */
+export const quizSources = (node: GraphNode): QuizSources => ({ quizzes: node.quizzes, own: [...node.questions, ...node.given], templates: node.templates });
+
+/** 一次做几道：题目固定、又不够数的，有几道做几道 */
+export const quizSize = (node: GraphNode, count: number): number =>
+  node.quizzes.length > 0 || node.questions.some(isVaried) ? count : Math.min(count, node.questions.length + node.given.length);
 
 export const createQuiz = (node: GraphNode, count: number): QuizSet =>
-  generateQuestions({ quizzes: node.quizzes, own: node.questions, templates: node.templates, count, random: Math.random });
+  generateQuestions({ ...quizSources(node), count, random: Math.random });
 
 /** 做错后换一道同类的；asked 是这次出过的全部题 */
 export const createSimilar = (node: GraphNode, wrong: Question, asked: readonly Question[]): Question | undefined =>
-  similarQuestion({ quizzes: node.quizzes, own: node.questions, templates: node.templates }, wrong, asked, Math.random);
+  similarQuestion(quizSources(node), wrong, asked, Math.random);
 
 /** {1/2} 写成 1/2，用在错题和摸底的说明里 */
 export const plain = (text: string) => text.replace(/\{([^{}/]*)\/([^{}/]*)\}/g, '$1/$2').replace(/\s*\n\s*/g, '，');
 
 export function describeWrong(question: Question, chosen: Option): WrongAnswer {
   const answer = question.options.find((option) => option.correct)!;
-  const text = `${plain(question.prompt)}　${question.fill ? '填了' : '选了'} ${plain(chosen.value)}，正确答案是 ${plain(answer.value)}`;
+  const text = `${plain(question.prompt)}${question.figure || answer.figure ? '（题里有图）' : ''}　${question.fill ? '填了' : '选了'} ${plain(chosen.value)}，正确答案是 ${plain(answer.value)}`;
   return chosen.meaning?.root === undefined ? { text } : { text, root: chosen.meaning.root };
 }
 

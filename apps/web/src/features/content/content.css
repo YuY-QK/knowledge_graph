@@ -29,6 +29,9 @@ details > summary { min-height: var(--tap); padding: var(--s2) 0; cursor: pointe
 .samples > li { padding: var(--s3); border-radius: var(--r2); background: var(--soft); }
 .samples p { margin: 0 0 var(--s2); font-weight: 700; }
 .samples .figure { margin: 0 0 var(--s2); }
+.samples .drawing { min-height: 0; margin: 0 0 var(--s2); }
+.samples .drawing svg { max-width: 200px; max-height: 110px; margin: 0; }
+.samples .drawing text { stroke: var(--soft); }
 .samples ul { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s4); margin: 0; padding: 0; list-style: none; color: var(--muted); }
 .samples .right { color: var(--ink); font-weight: 700; }
 
@@ -53,6 +56,7 @@ details > summary { min-height: var(--tap); padding: var(--s2) 0; cursor: pointe
 .book-list.excel { margin-top: var(--s4); border-bottom: 0; }
 .book-list .about { flex: 1; min-width: 0; }
 .book-list .about small { display: block; color: var(--muted); }
+.book-list > h4 { margin: var(--s3) 0 var(--s1); color: var(--muted); font-size: var(--f1); }
 .book-list > .card { margin-bottom: var(--s2); }
 .book-list > .card:last-child { margin-bottom: var(--s3); }
 .template-sample { display: grid; gap: var(--s2); margin: var(--s2) 0; padding: var(--s2) var(--s3); border-radius: var(--r1); background: var(--paper); font-weight: 700; overflow-wrap: anywhere; }

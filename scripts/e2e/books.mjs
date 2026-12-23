@@ -1,15 +1,19 @@
 // 学完一册：最后一颗点亮后告诉孩子学完了，带到下一册；变暗的提醒复习
 import { chromium, inspect, report } from './lib.mjs';
-import { appServer, backToMap, button, dialog, finishQuiz, panel, prepare } from './app-lib.mjs';
+import { readFileSync } from 'node:fs';
+import { appServer, backToMap, button, dialog, finishQuiz, panel, prepare, startQuiz } from './app-lib.mjs';
 
 const DAY = 86_400_000;
+const BOOK = JSON.parse(readFileSync(new URL('../../packages/content/nodes.json', import.meta.url), 'utf8')).filter(({ book }) => book.grade === 1 && book.term === 1);
+const LAST = BOOK.find(({ id }) => id === 'add5432');
+const TOTAL = BOOK.length;
 
 /** 在页面里直接写本机库：一年级孩子，一年级上册只差最后一颗 */
-async function seed(DAY) {
+async function seed({ DAY, nodes }) {
   const at = Date.now() - DAY;
   const day = new Date(at).toISOString().slice(0, 10);
   const add = (type, id, kid, fields) => ({ type, id, kid, fields, stamps: {}, deleted: false });
-  const records = ['count10', 'split10', 'add10', 'teens', 'add9', 'add876'].map((node) =>
+  const records = nodes.map((node) =>
     add('event', `e-${node}`, 'k1', { node, at, day, effect: 'set', learned: true, level: 5 }),
   );
   records.push(add('kid', 'k1', null, { name: '小宝', grade: 1, order: 0 }));
@@ -42,17 +46,17 @@ await report('学完一册检查', async (add) => {
     await page.clock.install();
     await page.goto(app.base);
     await button(page, '添加孩子').waitFor();
-    await page.evaluate(seed, DAY);
+    await page.evaluate(seed, { DAY, nodes: BOOK.filter((node) => node !== LAST).map(({ id }) => id) });
     await page.reload();
     await page.locator('.panel h2').waitFor();
 
-    expect(await has(panel(page), '学会了 6 颗，还差 1 颗'), '首页应该写还差几颗');
+    expect(await has(panel(page), `学会了 ${TOTAL - 1} 颗，还差 1 颗`), '首页应该写还差几颗');
     const next = panel(page).getByRole('region', { name: '下一颗星' });
-    expect((await next.innerText()).includes('5、4、3、2加几'), `下一颗不对：${await next.innerText()}`);
+    expect((await next.innerText()).includes(LAST.title), `下一颗不对：${await next.innerText()}`);
     await button(next, '去看看').click();
-    await button(panel(page), '我学会了，来点亮').click();
+    await startQuiz(page);
     await finishQuiz(page);
-    await dialog(page).getByText('一年级上册学完了，7 颗星全点亮过！').waitFor();
+    await dialog(page).getByText(`一年级上册学完了，${TOTAL} 颗星全点亮过！`).waitFor();
     expect((await dialog(page).getByRole('button', { name: /^下一颗/ }).count()) === 0, '学完了不应该还有下一颗');
     await backToMap(page).click();
     await button(panel(page), '‹ 返回').click();
@@ -60,7 +64,7 @@ await report('学完一册检查', async (add) => {
     await button(panel(page), '去看一年级下册').click();
     expect((await page.locator('.books [aria-pressed="true"]').innerText()).startsWith('一年级下册'), '应该换到一年级下册');
     expect((await page.locator('[data-node="sub9"]').count()) === 1, '星图上应该有一年级下册的十几减9');
-    expect(await has(panel(page), '学会了 0 颗，还差 13 颗'), '首页应该写一年级下册学了多少');
+    expect(await has(panel(page), '学会了 0 颗，还差 27 颗'), '首页应该写一年级下册学了多少');
     for (const problem of await page.evaluate(inspect)) add(problem);
 
     // 过些天再打开，先提醒复习

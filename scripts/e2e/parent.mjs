@@ -3,19 +3,19 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, report } from './lib.mjs';
 import {
-  appServer, button, dialog, enterParent, fillKid, firstRun, panel, PIN, prepare, quizButton, recordCount, saveLearned, tab, typePin, user,
+  appServer, button, dialog, enterParent, fillKid, firstRun, panel, PIN, openCard, prepare, startQuiz, step, recordCount, saveLearned, tab, typePin, user,
 } from './app-lib.mjs';
 
-const NODE = '10以内的加减法';
+const NODE = '10以内的加法';
 const star = (page, id) => page.locator(`[data-node="${id}"]`);
 const label = (page, id) => star(page, id).getAttribute('aria-label');
-const openCard = (page, id) => star(page, id).locator('.core').click();
 
 /** 讲明白了，点亮这颗星。讲一讲和错题的细节在 explain 里查 */
 async function lightUp(page, expect) {
   await user(page, '小宝').click();
   await openCard(page, 'add10');
-  await button(panel(page), '讲一讲').click();
+  await step(page, '讲').click();
+  await button(panel(page), '开始讲').click();
   await button(dialog(page), '准备好了，请家长来听').click();
   await button(dialog(page), '家长来了').click();
   await typePin(page, PIN);
@@ -26,9 +26,10 @@ async function lightUp(page, expect) {
 
 async function linking(page, expect) {
   await openCard(page, 'add10');
+  await step(page, '补').click();
   await button(panel(page), '连线').click();
-  await dialog(page).getByLabel('和哪个知识点连').selectOption({ label: '数的分与合' });
-  await button(dialog(page), '先会数的分与合，才能学这个').click();
+  await dialog(page).getByLabel('和哪个知识点连').selectOption({ label: '6～10各数的认识' });
+  await button(dialog(page), '先会6～10各数的认识，才能学这个').click();
   await dialog(page).getByText('已经').waitFor();
   expect(await button(dialog(page), '连上').isDisabled(), '已有的前置不应该能再连');
   await dialog(page).getByLabel('和哪个知识点连').selectOption({ label: '9加几' });
@@ -45,10 +46,12 @@ async function linking(page, expect) {
   expect(await link.getAttribute('target') === '_blank', '补充里的网址应该在新窗口打开');
   await user(page, '小宝').click();
   await openCard(page, 'add10');
+  await step(page, '补').click();
   await panel(page).getByText('很清楚').waitFor();
   expect(await panel(page).getByRole('button', { name: /断开|删除/ }).count() === 0, '孩子不应该能断开或删除');
   await enterParent(page);
   await openCard(page, 'add10');
+  await step(page, '补').click();
   await button(panel(page), '断开：9加几').click();
   await button(panel(page), '再点一次就断开').click();
   await panel(page).getByText('都要想加法').waitFor({ state: 'detached' });
@@ -74,7 +77,7 @@ async function rules(page, expect) {
   // 5 道题，错 1 道也点亮
   await user(page, '小宝').click();
   await openCard(page, 'split10');
-  await quizButton(page).click();
+  await startQuiz(page);
   const dots = await dialog(page).locator('.dots').getAttribute('aria-label');
   expect(/5/.test(dots), `应该是 5 道题：${dots}`);
   await button(dialog(page), '关闭').click();
@@ -146,7 +149,7 @@ await report('家长功能检查', async (add) => {
     const page = await browser.newPage({ viewport: { width: 1180, height: 820 } });
     await prepare(page, add);
     await page.goto(app.base);
-    await firstRun(page, { name: '小宝', grade: 1, ticks: ['10以内数的认识', '数的分与合', NODE] });
+    await firstRun(page, { name: '小宝', grade: 1, ticks: ['6～10各数的认识', '5以内数的分与合', NODE] });
     await enterParent(page);
     await lightUp(page, expect);
     await linking(page, expect);

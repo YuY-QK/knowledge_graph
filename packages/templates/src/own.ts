@@ -37,11 +37,11 @@ export function writingProblem(own: OwnQuestion): string | null {
 export function ownQuestion(own: OwnQuestion, random: Random): Question {
   const wrong = own.wrong.length ? own.wrong : (autoWrongs(own.answer, random) ?? []);
   const hint = own.hint?.trim();
-  const options = [
-    { value: own.answer.trim(), correct: true },
-    ...wrong.map((value) => ({ value: value.trim(), correct: false })),
-  ];
-  return { prompt: own.prompt.trim(), options: shuffle(random, options), ...(hint && { hint }) };
+  const options = [own.answer, ...wrong].map((value, i) => {
+    const figure = own.figures?.[i];
+    return { value: value.trim(), correct: i === 0, ...(figure && { figure }) };
+  });
+  return { prompt: own.prompt.trim(), ...(own.figure && { figure: own.figure }), options: shuffle(random, options), ...(hint && { hint }) };
 }
 
 /** 反过来：编辑和导出时写成 1/2，好认。换回去会不一样的，保留原样 */

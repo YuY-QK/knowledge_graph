@@ -1,17 +1,18 @@
 import { bookOrder, waitingExplanations, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
-import { Button, ConfirmButton, Figure, Icon, NodeChip, RichText } from '../../ui/index.ts';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Button, Icon, Steps } from '../../ui/index.ts';
 import { findLab } from '../../usecases/content/labs.ts';
-import { disconnect, dropNote } from '../../usecases/family/parent.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
-import type { Dispatch } from '../app/state.ts';
-import { bookName, describeStar, LINK_NAME, SOURCE_NAME, waitingLabel } from '../common/describe.ts';
-import { useSave } from '../common/useSave.tsx';
+import type { Dispatch, Step } from '../app/state.ts';
+import { bookName, describeStar, waitingLabel } from '../common/describe.ts';
 import { startExplain } from '../explain/start.ts';
 import { startQuiz } from '../quiz/start.ts';
-import { Roots } from './Roots.tsx';
+import { Learn, readExample } from './Learn.tsx';
+import { Mend } from './Mend.tsx';
+import { Practice } from './Practice.tsx';
+import { Tell } from './Tell.tsx';
 import './kid.css';
 
 interface Props {
@@ -24,101 +25,112 @@ interface Props {
   /** 同一册里下一颗要点亮的 */
   next: GraphNode | undefined;
   node: GraphNode;
+  /** 自己点开的那一步；null 表示按星星的状态来 */
+  step: Step | null;
   showRoots: boolean;
   dispatch: Dispatch;
-  /** 传了就替换掉孩子的操作按钮，并且不显示“听一听”，家长模式用 */
-  actions?: ComponentChildren;
-  rootActions?: (node: string) => ComponentChildren;
+  /** 家长模式：替换掉孩子的操作按钮，也不显示“听一听” */
+  parent?: {
+    /** 放在状态旁边，哪一步都看得到 */
+    head: ComponentChildren;
+    /** 这一步能做的事 */
+    actions: (step: Step) => ComponentChildren;
+    /** 每条根源下面的 */
+    rootActions: (node: string) => ComponentChildren;
+  };
 }
 
-/** 补充里 https 开头的网址可以点开 */
-function LinkedText({ text }: { text: string }) {
-  return (
-    <span class="rich">
-      {text.split(/(https:\/\/[^\s，。；）]+)/).map((part, i) =>
-        i % 2 ? (
-          <a key={i} href={part} target="_blank" rel="noopener noreferrer">
-            {part}
-          </a>
-        ) : (
-          part
-        ),
-      )}
-    </span>
-  );
-}
-
-export function NodeCard({ kid, family, graph, view, shown, next, node, showRoots, dispatch, actions, rootActions }: Props) {
+/** 知识卡片：学、做、练、讲、补五步，一次只看一步 */
+export function NodeCard({ kid, family, graph, view, shown, next, node, step: picked, showRoots, dispatch, parent }: Props) {
   const star = view.star(node.id);
-  const status = describeStar(star, { canQuiz: hasQuiz(node), pass: family.rules.pass, mistakes: view.openMistakes(node.id) });
-  const mistakes = family.mistakes.filter((m) => m.kid === kid.id && m.node === node.id && m.fixedAt === null).reverse();
+  const quiz = hasQuiz(node);
+  const mistakes = view.openMistakes(node.id);
+  const status = describeStar(star, { canQuiz: quiz, pass: family.rules.pass, mistakes });
   const waiting = waitingExplanations(family, kid.id).find((one) => one.node === node.id);
-  const open = (id: string) => dispatch({ type: 'openNode', node: id });
-  const before = node.requires.filter((id) => shown.includes(id));
-  const after = shown.filter((id) => graph.byId.get(id)!.requires.includes(node.id));
-  const related = family.links.flatMap((link) => {
-    const other = link.from === node.id ? link.to : link.to === node.id ? link.from : null;
-    return other !== null && graph.byId.get(other)?.hidden === false ? [{ link, other }] : [];
-  });
   const lab = findLab(node.lab);
-  const notes = family.notes.filter((note) => note.node === node.id);
-  const editing = useSave();
+  /** 这次打开过操作台了，接着就该去做题 */
+  const [tried, setTried] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  // 从别处点“找根源”过来，到“补”；变暗的是学过的，直接去练
+  const step = picked && (picked !== 'do' || lab) ? picked : showRoots ? 'mend' : star.state === 'dim' && quiz ? 'practice' : 'learn';
 
-  // 从卡片里跳到别的知识点时，回到卡片开头
+  // 从卡片里跳到别的知识点、换一步看时，回到卡片开头
   useEffect(() => {
     heading.current!.closest('.panel')?.scrollTo(0, 0);
     // 点亮以后也回到开头，看得到状态变了
-  }, [star.state]);
+  }, [star.state, step]);
   useEffect(() => stopSpeaking, []);
 
+  const go = (to: Step) => dispatch({ type: 'pickStep', step: to });
+  const passed = (explained: boolean) =>
+    family.events.some((event) => event.kid === kid.id && event.node === node.id && event.effect.type === 'pass' && event.id.startsWith('explain-') === explained);
+
   const readAloud = () =>
-    speak([node.title, status, node.summary, node.example && `例子：${node.example}`, ...node.keyPoints].filter(Boolean).join('。'));
+    speak([node.title, status, node.summary, node.example && `例题：${readExample(node.example).question}`, ...node.keyPoints].filter(Boolean).join('。'));
 
-  const chips = (title: string, ids: string[]) =>
-    ids.length > 0 && (
-      <section>
-        <h3>{title}</h3>
-        <div class="chips">
-          {ids.map((id) => (
-            <NodeChip key={id} state={view.star(id).state} label={graph.byId.get(id)!.title} onClick={() => open(id)} />
-          ))}
-        </div>
-      </section>
-    );
-
-  /** 讲过的先等家长评价，不重复交 */
-  const explain = (variant: 'star' | 'soft') => (
-    <Button variant={variant} wide disabled={waiting !== undefined} onClick={() => startExplain(dispatch, kid, node)}>
-      {waiting ? waitingLabel(waiting.way) : '讲一讲'}
+  const doQuiz = (label: string, variant: 'star' | 'soft' = 'star') => (
+    <Button variant={variant} wide onClick={() => startQuiz(dispatch, kid, family, node)}>
+      {label}
     </Button>
   );
+  const move = (label: string, to: Step, variant: 'star' | 'soft' = 'star') => (
+    <Button variant={variant} wide onClick={() => go(to)}>
+      {label}
+    </Button>
+  );
+  const nextStar = next && (
+    <Button variant="star" wide onClick={() => dispatch({ type: 'openNode', node: next.id, book: bookOrder(next.book) })}>
+      下一颗：{next.title}
+    </Button>
+  );
+  const quizLabel = { unlearned: '我学会了，来点亮', ready: '做题，点亮它', dim: '做题，重新点亮', lit: '再练一次' }[star.state];
 
-  /** 一直贴在面板底部：这一刻最该做的事 */
+  /** 一直贴在面板底部：这一步最该做的事，做完接着去哪 */
   const main = () => {
-    const quiz = (label: string, variant: 'star' | 'soft') => (
-      <div class="pair">
-        <Button variant={variant} wide onClick={() => startQuiz(dispatch, kid, family, node)}>
-          {label}
-        </Button>
-        {explain('soft')}
-      </div>
-    );
-    if (!hasQuiz(node)) return explain(star.state === 'lit' ? 'soft' : 'star');
-    if (star.state === 'unlearned') return quiz('我学会了，来点亮', 'star');
-    if (star.state === 'ready') return quiz('做题，点亮它', 'star');
-    if (star.state === 'dim') return quiz('做题，重新点亮', 'star');
-    return (
-      <>
-        {next && (
-          <Button variant="star" wide onClick={() => dispatch({ type: 'openNode', node: next.id, book: bookOrder(next.book) })}>
-            下一颗：{next.title}
+    const after = quiz ? move('去做题', 'practice', tried ? 'star' : 'soft') : move('去讲一讲', 'tell', tried ? 'star' : 'soft');
+    switch (step) {
+      case 'learn':
+        if (lab) return move('看懂了，去动手', 'do');
+        return quiz ? move('看懂了，去做题', 'practice') : move('看懂了，去讲一讲', 'tell');
+      case 'do':
+        return (
+          <div class="pair">
+            <Button
+              variant={tried ? 'soft' : 'star'}
+              wide
+              onClick={() => {
+                setTried(true);
+                dispatch({ type: 'openOverlay', overlay: { type: 'lab', lab: lab!.id } });
+              }}
+            >
+              <Icon name="hand" />
+              {tried ? '再玩一次' : '打开操作台'}
+            </Button>
+            {after}
+          </div>
+        );
+      case 'practice':
+        if (!quiz) return move('去讲一讲', 'tell');
+        return star.state === 'lit' ? (
+          <>
+            {nextStar}
+            {doQuiz(quizLabel, nextStar ? 'soft' : 'star')}
+          </>
+        ) : (
+          doQuiz(quizLabel)
+        );
+      case 'tell':
+        return (
+          <Button variant="star" wide disabled={waiting !== undefined} onClick={() => startExplain(dispatch, kid, node)}>
+            {waiting ? waitingLabel(waiting.way) : '开始讲'}
           </Button>
-        )}
-        {quiz('再练一次', 'soft')}
-      </>
-    );
+        );
+      case 'mend':
+        if (star.state === 'lit' && mistakes === 0) return nextStar ?? null;
+        return quiz ? doQuiz(mistakes > 0 ? '再做几道，补上它' : quizLabel) : move('去讲一讲', 'tell');
+    }
   };
+  const foot = parent ? null : main();
 
   return (
     <article class="node-card">
@@ -126,114 +138,57 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, showRoot
         ‹ 返回
       </Button>
       <h2 ref={heading}>{node.title}</h2>
-      <p class="book">{bookName(node.book)}</p>
+      <p class="book">
+        {bookName(node.book)}
+        {node.book.unit && ` · ${node.book.unit}`}
+      </p>
       <p class={`status ${star.state}`}>{status}</p>
-      {actions === undefined && kid.grade <= 2 && speechSupported() && (
-        <Button variant="soft" onClick={readAloud}>
-          <Icon name="sound" />
-          听一听
-        </Button>
-      )}
-      {node.summary && (
-        <p class="summary">
-          <RichText text={node.summary} />
-        </p>
-      )}
-      {node.visual && <Figure spec={node.visual} />}
-      {lab && (
-        <Button variant="soft" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'lab', lab: lab.id } })}>
-          <Icon name="hand" />
-          动手看看
-        </Button>
-      )}
-      {node.example && (
-        <section class="example">
-          <h3>例子</h3>
-          <p>
-            <RichText text={node.example} />
-          </p>
-        </section>
-      )}
-      {node.keyPoints.length > 0 && (
-        <section>
-          <h3>记住这几点</h3>
-          <ul>
-            {node.keyPoints.map((point) => (
-              <li key={point}>
-                <RichText text={point} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {chips('学它之前要先会', before)}
-      {chips('学会它，就可以去学', after)}
-      {mistakes.length > 0 && (
-        <section>
-          <h3>这里有 {mistakes.length} 道错题</h3>
-          <ul class="mistakes">
-            {mistakes.map((mistake) => (
-              <li key={mistake.id}>
-                <RichText text={mistake.text || '（没写说明）'} />
-                <span class="source"> · {SOURCE_NAME[mistake.source]}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {related.length > 0 && (
-        <section>
-          <h3>有关系的知识点</h3>
-          <div class="links">
-            {related.map(({ link, other }) => (
-              <div key={link.id}>
-                <span>{LINK_NAME[link.kind]}</span>
-                <NodeChip
-                  state={view.star(other).state}
-                  label={graph.byId.get(other)!.title}
-                  onClick={() => dispatch({ type: 'openNode', node: other, book: bookOrder(graph.byId.get(other)!.book) })}
-                />
-                {actions !== undefined && (
-                  <ConfirmButton aria-label={`断开：${graph.byId.get(other)!.title}`} confirm="再点一次就断开" disabled={editing.busy} onConfirm={() => void editing.run(() => disconnect(link))}>
-                    断开
-                  </ConfirmButton>
-                )}
-                {link.text && <p>{link.text}</p>}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-      {notes.length > 0 && (
-        <section>
-          <h3>补充</h3>
-          <ul class="notes">
-            {notes.map((note) => (
-              <li key={note.id}>
-                <LinkedText text={note.text} />
-                {actions !== undefined && (
-                  <div>
-                    <ConfirmButton variant="text" confirm="再点一次就删除" disabled={editing.busy} onConfirm={() => void editing.run(() => dropNote(note.id))}>
-                      删除这条补充
-                    </ConfirmButton>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {editing.error}
-      {actions === undefined && star.state !== 'unlearned' && (
-        <div class="actions">
-          <Button variant="soft" wide aria-expanded={showRoots} onClick={() => dispatch({ type: 'toggleRoots', node: node.id })}>
-            {showRoots ? '收起根源' : '找找根源'}
+      {parent ? (
+        <div class="actions head">{parent.head}</div>
+      ) : (
+        kid.grade <= 2 &&
+        speechSupported() && (
+          <Button variant="soft" onClick={readAloud}>
+            <Icon name="sound" />
+            听一听
           </Button>
-        </div>
+        )
       )}
-      {actions !== undefined && <div class="actions pairs">{actions}</div>}
-      {showRoots && <Roots node={node.id} graph={graph} view={view} onOpen={open} {...(rootActions && { actions: rootActions })} />}
-      {actions === undefined && <div class="actions main">{main()}</div>}
+      <Steps
+        label="分几步学"
+        value={step}
+        onChange={go}
+        steps={[
+          { value: 'learn', name: '学', about: '看懂' },
+          ...(lab ? [{ value: 'do' as const, name: '做', about: '动手' }] : []),
+          { value: 'practice', name: '练', about: '做题', done: passed(false) },
+          { value: 'tell', name: '讲', about: '讲明白', done: passed(true) },
+          { value: 'mend', name: '补', about: '补漏', count: mistakes },
+        ]}
+      />
+      <div class="step-body" role="tabpanel">
+        {step === 'learn' && <Learn node={node} />}
+        {step === 'do' && (
+          <section>
+            <h3>{lab!.title}</h3>
+            <p>拖一拖、点一点，自己动手试出来。不算对错，想试几次都行。</p>
+            {parent && (
+              <Button variant="soft" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'lab', lab: lab!.id } })}>
+                打开操作台
+              </Button>
+            )}
+          </section>
+        )}
+        {step === 'practice' && <Practice node={node} family={family} />}
+        {step === 'tell' && <Tell kid={kid} node={node} family={family} waiting={waiting} />}
+        {step === 'mend' && (
+          <Mend kid={kid} family={family} graph={graph} view={view} shown={shown} node={node} showRoots={showRoots} dispatch={dispatch} {...(parent && { rootActions: parent.rootActions })}>
+            {parent && <div class="actions pairs">{parent.actions(step)}</div>}
+          </Mend>
+        )}
+        {parent && step !== 'mend' && <div class="actions pairs">{parent.actions(step)}</div>}
+      </div>
+      {foot && <div class="actions main">{foot}</div>}
     </article>
   );
 }

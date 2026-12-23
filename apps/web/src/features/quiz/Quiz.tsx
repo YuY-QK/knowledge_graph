@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Choices, Dots, Figure, FillIn, Icon, Notice, RichText, Sheet, type SlotResult } from '../../ui/index.ts';
 import { createSimilar, describeWrong, leaveQuiz, submitQuiz } from '../../usecases/family/quiz.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
-import type { Dispatch } from '../app/state.ts';
+import type { Dispatch, Step } from '../app/state.ts';
+import { Drawing, drawOption } from '../common/Drawing.tsx';
 import { SaveFailed } from '../common/useSave.tsx';
 import { Result } from './Result.tsx';
 import { autoRead, broken, newQuiz, showDot } from './start.ts';
@@ -153,9 +154,9 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
     setPhase({ type: 'asking' });
   };
 
-  const open = (node: string, book?: number) => {
+  const open = (node: string, book?: number, step?: Step) => {
     close();
-    dispatch({ type: 'openNode', node, ...(book !== undefined && { book }) });
+    dispatch({ type: 'openNode', node, ...(book !== undefined && { book }), ...(step && { step }) });
   };
 
   const turn = `${index}/${retry ? 'retry' : ''}`;
@@ -208,10 +209,11 @@ export function Quiz({ kid, family, graph, node: id, set: first, dispatch }: Pro
             </Button>
           )}
           {current!.visual && <Figure spec={current!.visual} />}
+          {current!.figure && <Drawing id={current!.figure} />}
           {current!.fill ? (
             <FillIn key={turn} pieces={answerPieces(current!)} dot={showDot(kid, current!)} minus={current!.signed === true} result={chosen && chosen.correct} onFill={fill} />
           ) : (
-            <Choices key={turn} options={current!.options} picked={chosen && current!.options.indexOf(chosen)} onPick={(choice) => answer(current!.options[choice]!)} />
+            <Choices key={turn} draw={drawOption} options={current!.options} picked={chosen && current!.options.indexOf(chosen)} onPick={(choice) => answer(current!.options[choice]!)} />
           )}
           <div aria-live="polite">
             {chosen &&

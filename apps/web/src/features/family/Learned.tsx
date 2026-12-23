@@ -1,9 +1,11 @@
 import { bookOrder, foldProgress, type Family, type Graph, type GraphNode, type Kid } from '@kg/core';
+import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import { Button, Checkbox, Field, Sheet } from '../../ui/index.ts';
 import { storeLearned } from '../../usecases/family/parent.ts';
 import { kidView } from '../../usecases/family/store.ts';
 import { bookName } from '../common/describe.ts';
+import { byUnit } from '../common/units.ts';
 import { useSave } from '../common/useSave.tsx';
 import './family.css';
 
@@ -91,11 +93,16 @@ export function Learned({ kid, family, graph, guess, onSaved, onPlacement, onClo
             <Button variant="soft" aria-label={`${name}${all ? '全不选' : '全选'}`} onClick={() => set(ids, !all)}>
               {all ? '全不选' : '全选'}
             </Button>
-            <div>
-              {list.map((node) => (
-                <Checkbox key={node.id} label={node.title} checked={ticked.has(node.id)} onChange={(on) => set([node.id], on)} />
-              ))}
-            </div>
+            {byUnit(list).map(([unit, some]) => (
+              <Fragment key={unit}>
+                {unit && <h4>{unit}</h4>}
+                <div>
+                  {some.map((node) => (
+                    <Checkbox key={node.id} label={node.title} checked={ticked.has(node.id)} onChange={(on) => set([node.id], on)} />
+                  ))}
+                </div>
+              </Fragment>
+            ))}
           </fieldset>
         );
       })}

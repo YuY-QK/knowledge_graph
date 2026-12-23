@@ -22,12 +22,14 @@
 [data-far] .nd .name, [data-far] .nd .badge text { display: none; }
 [data-far] .nd .core { transform: scale(var(--far-star)); }
 [data-far] .band text { font-size: var(--far-band); text-anchor: end; transform: translateX(76px); }
+[data-far] .band [data-crowded] { display: none; }
 .far-hint { display: none; position: absolute; right: max(var(--s3), env(safe-area-inset-right)); bottom: calc(var(--s3) + var(--tap) + var(--s2)); margin: 0; color: var(--sky-text); font-size: var(--f1); font-weight: 700; pointer-events: none; }
 [data-far] .far-hint { display: block; }
 
 .branch { fill: none; stroke: var(--edge); stroke-opacity: .45; stroke-width: 3; stroke-linecap: round; }
-.branch.far { stroke-opacity: .2; }
 .branch.on { stroke: var(--star); stroke-opacity: .75; stroke-width: 4; }
+.branch.far { stroke-opacity: 0; }
+.branch.near { stroke-opacity: .9; }
 .branch.on-path { stroke: var(--danger-line); stroke-opacity: 1; stroke-width: 4; stroke-dasharray: 8 6; }
 .branch.grow { stroke-dasharray: 1; animation: grow 1.2s ease-out both; }
 @keyframes grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

@@ -125,8 +125,10 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
       continue;
     }
     const keyPoints = lines(row.keyPoints);
-    const lab = row.lab === NO_LAB ? '' : row.lab ? findLabByTitle(row.lab)?.id : undefined;
-    if (row.lab && lab === undefined) nodeWarning(row.row, `没有叫“${row.lab}”的互动页面，“动手看看”先不改。名字在“互动页面”表里`);
+    let lab = row.lab === NO_LAB ? '' : row.lab ? findLabByTitle(row.lab) : undefined;
+    // 以前的表格写的是整页，自带的已经配好了更准的操作台
+    if (lab && !lab.includes('/') && before?.original) lab = before.lab;
+    else if (row.lab && lab === undefined) nodeWarning(row.row, `没有叫“${row.lab}”的互动页面，“动手”先不改。名字在“互动页面”表里`);
     taken.push({
       id: before?.id ?? newId(), row, before,
       fields: {
@@ -183,7 +185,7 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
     const old: Record<string, Json> = {};
     for (const [key, value] of Object.entries(fields)) {
       const current = key === 'requires' ? before?.declaredRequires : before?.[key as keyof NodeDoc];
-      // 没有“动手看看”和写了不用是一回事
+      // 没有“动手”和写了不用是一回事
       if (before && same(value, current ?? '')) continue;
       changed[key] = before?.original && same(value, before.original[key as keyof NodeDoc] ?? '') ? null : (value as unknown as Json);
       old[key] = (patchOf.get(id)?.fields[key as keyof NodePatch['fields']] as Json | undefined) ?? null;
@@ -239,6 +241,12 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
     const fields = (question: OwnQuestion): Record<string, Json> => ({
       prompt: question.prompt, answer: question.answer, wrong: question.wrong, hint: question.hint ?? null, vars: question.vars ?? null, fill: question.fill ? true : null,
     });
+    // 自带的题里已经有了的，不用再加
+    const has = graph.byId.get(node)?.given.some(({ prompt, answer }) => prompt === own.prompt && answer === own.answer) || graph.byId.get(node)?.example.startsWith(`${own.prompt}\n答案：${own.answer}`);
+    if (!before && has) {
+      plan.questions.same += 1;
+      continue;
+    }
     if (before) {
       if (!way && before.fill && !ownProblem({ ...own, fill: true })) own = { ...own, fill: true };
       const changedAt = same(fields(own), fields(before));

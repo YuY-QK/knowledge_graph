@@ -2,7 +2,7 @@ import type { Link, Point, StarMapLayout } from '@kg/core';
 
 /** 枝条两头离星星中心的距离 */
 const GAP = 23;
-/** 跨过这么多行的枝条画淡一点：知识点多了，长长的一条条会盖过近处的 */
+/** 跨过这么多行的枝条平时不画，点开它两头的星星才画：知识点多了，长长的一条条会盖过近处的 */
 const FAR = 6;
 
 /** 从下面的前置连到上面的后续，经过的通道点上保持竖直，接起来是光滑的 */
@@ -26,15 +26,17 @@ interface Props {
   /** 根源路径上的枝条，键是“前置>后续” */
   path: ReadonlySet<string>;
   justLit: string | null;
+  /** 正在看的星星 */
+  selected: string | null;
 }
 
-export function Branches({ branches, lit, path, justLit }: Props) {
+export function Branches({ branches, lit, path, justLit, selected }: Props) {
   return (
     <g class="branches" aria-hidden="true">
       {branches.map(({ from, to, points }) => {
         const key = `${from}>${to}`;
         const grow = justLit === from || justLit === to;
-        const names = ['branch', lit(from) && lit(to) && 'on', path.has(key) && 'on-path', points.length > FAR && 'far', grow && 'grow'];
+        const names = ['branch', lit(from) && lit(to) && 'on', path.has(key) && 'on-path', points.length > FAR && 'far', (selected === from || selected === to) && 'near', grow && 'grow'];
         return <path key={key} data-branch={key} class={names.filter(Boolean).join(' ')} d={curve(points)} pathLength={grow ? 1 : undefined} />;
       })}
     </g>

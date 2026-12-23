@@ -3,7 +3,7 @@ import {
   type Book, type Graph, type GraphNode, type Kid, type Option, type Placement, type PlacementAnswer, type PlacementState, type Question, type StarChange,
 } from '@kg/core';
 import { generateQuestions, quizTemplates } from '@kg/templates';
-import { createQuiz, hasQuiz, plain } from './quiz.ts';
+import { createQuiz, hasQuiz, plain, quizSources } from './quiz.ts';
 import { act } from './store.ts';
 
 /** 内容改了以后知识点是新的对象，会重新算 */
@@ -29,11 +29,12 @@ const TRIES = 5;
 
 /**
  * 出一道这次没考过的。选的可能是猜对的，所以自带的模板都改成自己填，填不了的才选；
- * 自己做的模板和自己写的题，照家长定的来。没有新的题了就没有。
+ * 自己做的模板和写好的题，照写的来。没有新的题了就没有。
  */
 export function placementQuestion(node: GraphNode, asked: readonly Pick<PlacementAnswer, 'node' | 'prompt' | 'answer'>[]): Question | undefined {
-  const quizzes = node.quizzes.map((quiz) => (quizTemplates.has(quiz.template) ? { ...quiz, params: { ...quiz.params, answer: 'fill' } } : quiz));
-  const { questions } = generateQuestions({ quizzes, own: node.questions, templates: node.templates, count: TRIES, random: Math.random });
+  const sources = quizSources(node);
+  const quizzes = sources.quizzes.map((quiz) => (quizTemplates.has(quiz.template) ? { ...quiz, params: { ...quiz.params, answer: 'fill' } } : quiz));
+  const { questions } = generateQuestions({ ...sources, quizzes, count: TRIES, random: Math.random });
   return questions.find((question) => !asked.some((one) => one.node === node.id && one.prompt === plain(question.prompt) && one.answer === plain(answerOf(question))));
 }
 

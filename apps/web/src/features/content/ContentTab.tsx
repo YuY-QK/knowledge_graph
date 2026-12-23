@@ -1,4 +1,5 @@
 import { bookName, bookOrder, type Family, type Graph, type GraphNode, type Kid } from '@kg/core';
+import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Button, ConfirmButton, Notice, OptionGroup, Tag } from '../../ui/index.ts';
 import { setHidden } from '../../usecases/content/edit.ts';
@@ -6,6 +7,7 @@ import { lastImport, saveContent, savedImport, undoImport, type LastImport } fro
 import { amountText, type Amount } from '../../usecases/content/undo.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
 import type { Dispatch } from '../app/state.ts';
+import { byUnit } from '../common/units.ts';
 import { useSave } from '../common/useSave.tsx';
 import { TemplateList } from './TemplateList.tsx';
 import { Undone } from './Undone.tsx';
@@ -98,11 +100,16 @@ function NodeList({ kid, graph, dispatch }: { kid: Kid; graph: Graph; dispatch: 
             <summary>
               <b>{bookName(nodes[0]!.book)}</b> {nodes.length} 个{bare > 0 && `，${bare} 个还没有题`}
             </summary>
-            <ul>
-              {nodes.map((node) => (
-                <Row key={node.id} node={node} dispatch={dispatch} />
-              ))}
-            </ul>
+            {byUnit(nodes).map(([unit, list]) => (
+              <Fragment key={unit}>
+                {unit && <h4>{unit}</h4>}
+                <ul>
+                  {list.map((node) => (
+                    <Row key={node.id} node={node} dispatch={dispatch} />
+                  ))}
+                </ul>
+              </Fragment>
+            ))}
           </details>
         );
       })}
@@ -146,6 +153,12 @@ function NodeList({ kid, graph, dispatch }: { kid: Kid; graph: Graph; dispatch: 
           </>
         )}
       </details>
+      <p class="muted">
+        自带的知识点和题目整理自开源的《中国 K12 数学知识图谱》，操作台来自《看得见的数学》，知识点和题目不能用来赚钱。题目没有经过老师审核，发现不对的可以改掉或不用。
+      </p>
+      <a class="small-link" href={`${import.meta.env.BASE_URL}licenses.txt`} target="_blank" rel="noopener noreferrer">
+        来源和许可
+      </a>
     </>
   );
 }

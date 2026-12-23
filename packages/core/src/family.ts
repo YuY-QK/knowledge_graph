@@ -238,7 +238,8 @@ function readPatch(id: string, f: Fields): NodePatch {
   if (has('order')) fields.order = num(f, 'order');
   if (has('visual')) fields.visual = readVisual(f, 'visual');
   if (has('lab')) fields.lab = text(f, 'lab');
-  return { id, fields, hidden: f['hidden'] === true };
+  if (has('dropped')) fields.dropped = strings(f, 'dropped');
+  return { id, fields, hidden: f['hidden'] === true, ...(has('of') && { of: text(f, 'of') }) };
 }
 
 function readEffect(fields: Fields): LearningEvent['effect'] {

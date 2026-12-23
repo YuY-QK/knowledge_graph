@@ -3,7 +3,7 @@ import type { ActionContext } from './actions.ts';
 import type { Change } from './changes.ts';
 import { ownTemplate, type NodeDoc, type OwnQuestion, type QuizSpec, type TemplateInput } from './content.ts';
 import type { Family, Link, LinkKind } from './family.ts';
-import { bookOrder, requireProblem, type Graph, type GraphNode } from './graph.ts';
+import { bookOrder, FILLED, requireProblem, type Graph, type GraphNode } from './graph.ts';
 import type { Json } from './records.ts';
 
 export const MAX_TITLE = 16;
@@ -39,6 +39,12 @@ export function placeProblem(graph: Graph, id: string | undefined, input: Pick<N
 /** 接在最后面的先后 */
 export const lastOrder = (graph: Graph): number => Math.max(-1, ...[...graph.byId.values()].map((node) => node.order ?? -1)) + 1;
 
+/** 认出是自带的知识点，改它的时候记下是哪一个（改了名字也认得出），并把正在用的内容定下来 */
+const claimed = (node: GraphNode | undefined): Record<string, Json> =>
+  node?.twinOf
+    ? { of: node.twinOf, ...Object.fromEntries(FILLED.map((key) => [key, same(key === 'requires' ? node.declaredRequires : node[key], node.original?.[key]) ? null : ((key === 'requires' ? node.declaredRequires : node[key]) as unknown as Json)])) }
+    : {};
+
 /** 新建或修改知识点：只存真正改过的字段，和预置一样的不存 */
 export function saveNode({ newId }: ActionContext, graph: Graph, input: { id?: string; doc: NodeInput }): { id: string; changes: Change[] } {
   const doc: NodeInput = {
@@ -57,23 +63,30 @@ export function saveNode({ newId }: ActionContext, graph: Graph, input: { id?: s
     const value = doc[key];
     const old = key === 'requires' ? before?.declaredRequires : key === 'lab' ? (before?.lab ?? '') : before?.[key];
     if (value === undefined || same(value, old)) continue;
+    if (key === 'book' && before && bookOrder(doc.book) === bookOrder(before.book)) continue;
     fields[key] = before?.original && same(value, before.original[key] ?? '') ? null : (value as unknown as Json);
   }
-  return { id, changes: Object.keys(fields).length ? [{ type: 'node', id, kid: null, fields }] : [] };
+  return { id, changes: Object.keys(fields).length ? [{ type: 'node', id, kid: null, fields: { ...claimed(before), ...fields } }] : [] };
 }
 
 /** 只换自动题型，别的不动 */
 export const saveQuizzes = (node: GraphNode, quizzes: QuizSpec[]): Change[] => [
-  { type: 'node', id: node.id, kid: null, fields: { quizzes: node.original && same(quizzes, node.original.quizzes) ? null : (quizzes as unknown as Json) } },
+  { type: 'node', id: node.id, kid: null, fields: { ...claimed(node), quizzes: node.original && same(quizzes, node.original.quizzes) ? null : (quizzes as unknown as Json) } },
 ];
 
 /** 藏起来以后，要先会它的那些会自动接到上一层；放回来就恢复 */
 export const hideNode = (id: string, hidden: boolean): Change[] => [{ type: 'node', id, kid: null, fields: { hidden } }];
 
 /** 改回预置的原文。不能用删除：删掉的记录以后就再也改不了了 */
-export const restoreNode = (id: string): Change[] => [
-  { type: 'node', id, kid: null, fields: { ...Object.fromEntries([...FIELDS, 'visual', 'order'].map((key) => [key, null])), hidden: false } },
+export const restoreNode = (id: string, twinOf: string | null = null): Change[] => [
+  { type: 'node', id, kid: null, fields: { ...Object.fromEntries([...FIELDS, 'visual', 'order', 'dropped'].map((key) => [key, null])), hidden: false, of: twinOf } },
 ];
+
+/** 用不用一道自带的题 */
+export function useGiven(node: GraphNode, id: string, use: boolean): Change[] {
+  const dropped = (node.dropped ?? []).filter((one) => one !== id);
+  return [{ type: 'node', id: node.id, kid: null, fields: { dropped: use ? (dropped.length ? dropped : null) : [...dropped, id] } }];
+}
 
 /** 删掉自己新建的知识点，连同它的题、连线和补充；要先会它的，接到它的前置上 */
 export function deleteNode(graph: Graph, family: Family, id: string): Change[] {

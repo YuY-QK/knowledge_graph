@@ -8,12 +8,14 @@ interface Props {
   kid: string;
   node: GraphNode;
   family: Family;
+  /** 只布置哪一种；不写就两种都有 */
+  kind?: TaskKind;
 }
 
 const NAME: Record<TaskKind, string> = { quiz: '做题', explain: '讲一讲' };
 
 /** 布置做题、布置讲一讲。没有题的知识点只能讲 */
-export function AssignButtons({ kid, node, family }: Props) {
+export function AssignButtons({ kid, node, family, kind }: Props) {
   const save = useSave();
   const one = (kind: TaskKind) => {
     const done = hasOpenTask(family, kid, node.id, kind);
@@ -34,8 +36,8 @@ export function AssignButtons({ kid, node, family }: Props) {
   return (
     <>
       <div class="row">
-        {hasQuiz(node) && one('quiz')}
-        {one('explain')}
+        {kind !== 'explain' && hasQuiz(node) && one('quiz')}
+        {kind !== 'quiz' && one('explain')}
       </div>
       {save.error}
     </>

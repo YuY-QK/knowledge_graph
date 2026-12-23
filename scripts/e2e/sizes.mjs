@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium, inspect, report } from './lib.mjs';
 import {
-  answer, appServer, button, dialog, enterParent, fillKid, nextButton, panel, PIN, prepare, saveLearned, tab, typePin, user,
+  answer, appServer, button, dialog, enterParent, fillKid, nextButton, panel, PIN, prepare, saveLearned, step, tab, typePin, user,
 } from './app-lib.mjs';
 import { SAMPLE } from '../../apps/web/src/usecases/content/template.ts';
 import { readWorkbook, writeWorkbook } from '../../apps/web/src/usecases/content/xlsx.ts';
@@ -13,7 +13,7 @@ const sizes = [
   { width: 507, height: 820 },
   { width: 390, height: 800 },
 ];
-const NODE = '10以内的加减法';
+const NODE = '10以内的加法';
 
 const LONG = '一二三四五六七八九十一二三四五六';
 
@@ -136,6 +136,7 @@ async function templates(page, look) {
 async function extras(page, look) {
   await tab(page, '待办').click();
   await button(panel(page), NODE).first().click();
+  await step(page, '补').click();
   await button(panel(page), '连线').click();
   await dialog(page).getByLabel('和哪个知识点连').selectOption({ label: '9加几' });
   await look('连线');
@@ -179,7 +180,7 @@ async function walk(page, look) {
   await look('孩子资料');
   await fillKid(page, '一二三四五六七八', 1);
   await look('学到哪了');
-  await saveLearned(page, ['10以内数的认识', '数的分与合', NODE]);
+  await saveLearned(page, ['6～10各数的认识', '5以内数的分与合', NODE]);
 
   await user(page, '家长').click();
   await dialog(page).getByText('忘了密码的找回功能还没做好').waitFor();
@@ -203,8 +204,13 @@ async function walk(page, look) {
   await look('问要不要删错题');
   await tab(page, '待办').click();
   await button(panel(page), NODE).first().click();
-  await button(panel(page), '找根源').click();
   await look('家长的卡片');
+  for (const name of ['做', '练', '讲', '补']) {
+    await step(page, name).click();
+    await look(`家长卡片的“${name}”`);
+  }
+  await button(panel(page), '找根源').click();
+  await look('家长的卡片和根源');
   await contents(page, look);
   await extras(page, look);
   await tab(page, '孩子').click();
@@ -238,10 +244,14 @@ async function walk(page, look) {
   }
   await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
   await look('通过');
-  await button(dialog(page), '下一颗：10以内数的认识').click();
+  await dialog(page).getByRole('button', { name: /^下一颗：/ }).click();
   await look('孩子的卡片');
 
-  await button(panel(page), '讲一讲').click();
+  for (const name of ['做', '练', '补', '讲']) {
+    await step(page, name).click();
+    await look(`卡片的“${name}”`);
+  }
+  await button(panel(page), '开始讲').click();
   await look('讲一讲');
   await button(dialog(page), '写下来').click();
   await button(dialog(page), '讲完了，交给家长').click();
@@ -271,7 +281,7 @@ async function walk(page, look) {
   await button(dialog(page), '关闭').click();
 
   // 自带的题型改成自己填答案
-  const other = '10以内数的认识';
+  const other = '6～10各数的认识';
   await enterParent(page);
   await tab(page, '内容').click();
   await panel(page).getByRole('button', { name: /^知识点/ }).first().click();

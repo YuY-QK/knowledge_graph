@@ -23,11 +23,11 @@ npm run e2e              # 页面检查，需要环境里已装好 playwright �
 |---|---|
 | `packages/core` | 数据结构和规则 |
 | `packages/templates` | 题型和插图模板 |
-| `packages/content` | 知识点资料（只有 JSON） |
+| `packages/content` | 自带的知识点、题目和题图（只有 JSON），CC BY-NC 4.0，来源见其中的 `README.md` |
 | `packages/server` | 接口和 4 个存取接口的定义，两个适配器共用的契约测试 |
 | `adapters/cloudflare` | Workers + Durable Objects |
 | `adapters/local` | Node.js + SQLite |
-| `apps/web` | 网页应用；`labs/` 是第三方互动页面（MIT），来源见其中的 `README.md` |
+| `apps/web` | 网页应用；`labs/` 是第三方的操作台（MIT），来源见其中的 `README.md` |
 | `scripts` | 开发、分层检查、页面检查脚本 |
 | `deploy` | Cloudflare 开通步骤 |
 | `docs` | 需求、设计和计划 |

@@ -7,7 +7,11 @@ export type ParentTab = 'todo' | 'mistakes' | 'content' | 'kids' | 'settings';
 /** 现在是谁在用。家长的 kid 是正在看哪个孩子；about 是从哪个知识点来记错题的 */
 export type User = { role: 'kid'; kid: string } | { role: 'parent'; kid: string; tab: ParentTab; about?: string };
 
-export type Panel = { view: 'home' } | { view: 'node'; node: string };
+/** 知识卡片分成的五步：学、做、练、讲、补 */
+export type Step = 'learn' | 'do' | 'practice' | 'tell' | 'mend';
+
+/** step 是自己点开的那一步；null 表示按星星的状态来 */
+export type Panel = { view: 'home' } | { view: 'node'; node: string; step: Step | null };
 
 export type Overlay =
   | { type: 'none' }
@@ -23,7 +27,7 @@ export type Overlay =
   | { type: 'learned'; kid: string; guess: boolean }
   /** 孩子讲一讲 */
   | { type: 'explain'; kid: string; node: string }
-  /** 动手看看：打开一个互动页面 */
+  /** 动手：打开一个操作台 */
   | { type: 'lab'; lab: string }
   /** 家长布置摸底、看结果 */
   | { type: 'placement'; kid: string }
@@ -71,7 +75,9 @@ export type Action =
   /** 去错题页记一笔，先选好这个知识点 */
   | { type: 'recordMistake'; node: string }
   /** book：知识点可能不在现在的星图上时，换到它那一册 */
-  | { type: 'openNode'; node: string; book?: number }
+  | { type: 'openNode'; node: string; book?: number; step?: Step }
+  /** 知识卡片上换一步看 */
+  | { type: 'pickStep'; step: Step }
   /** 换一册看 */
   | { type: 'pickBook'; book: number }
   | { type: 'goHome' }
@@ -110,8 +116,10 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, user: { ...state.user, tab: 'mistakes' }, panel: { view: 'home' }, rootsOf: null, mistakeFor: action.node };
     case 'openNode': {
       const rootsOf = state.rootsOf === action.node ? state.rootsOf : null;
-      return { ...state, panel: { view: 'node', node: action.node }, rootsOf, book: action.book ?? state.book, mapOnly: false };
+      return { ...state, panel: { view: 'node', node: action.node, step: action.step ?? null }, rootsOf, book: action.book ?? state.book, mapOnly: false };
     }
+    case 'pickStep':
+      return state.panel.view === 'node' ? { ...state, panel: { ...state.panel, step: action.step } } : state;
     case 'pickBook':
       return { ...state, book: action.book, panel: { view: 'home' }, rootsOf: null, visit: state.visit + 1 };
     case 'goHome':

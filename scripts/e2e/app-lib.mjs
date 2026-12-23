@@ -1,5 +1,5 @@
 // 家长流程和做题流程共用的步骤。全部通过界面操作，不往库里塞数据
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { freePort, startServer } from './lib.mjs';
@@ -109,18 +109,33 @@ export async function firstRun(page, { name, grade, ticks }) {
   await saveLearned(page, ticks);
 }
 
-/** 从题干算出正确答案（只认两个数的算式） */
+const squeeze = (text) => text.replace(/\s+/g, '');
+const GIVEN = new Map(
+  Object.values(JSON.parse(readFileSync(new URL('../../packages/content/questions.json', import.meta.url), 'utf8')))
+    .flat()
+    .map(({ prompt, answer }) => [squeeze(prompt), answer]),
+);
+
+/** 正确答案：自带的题查得到，模板出的从题干算（只认两个数的算式） */
 export async function answerText(page) {
   const prompt = await dialog(page).locator('.question').innerText();
+  const given = GIVEN.get(squeeze(prompt));
+  if (given !== undefined) return given;
   const found = /(\d+)\s*([+−×])\s*(\d+)/.exec(prompt);
   if (!found) throw new Error(`题干不是算式，测试算不出答案：${prompt}`);
   const [, a, op, b] = found;
   return String({ '+': Number(a) + Number(b), '−': a - b, '×': a * b }[op]);
 }
 
-/** 答当前这一题。right 为 false 时故意选错，返回正确答案 */
+/** 答当前这一题，选的和自己填的都行。right 为 false 时故意答错，返回正确答案 */
 export async function answer(page, right = true) {
   const correct = await answerText(page);
+  const done = button(dialog(page), '填好了');
+  if (await done.count()) {
+    for (const digit of right ? correct : String(Number(correct) + 1)) await button(dialog(page), digit).click();
+    await done.click();
+    return correct;
+  }
   const options = dialog(page).getByRole('group', { name: '选项' }).getByRole('button');
   const texts = await options.allInnerTexts();
   const index = texts.findIndex((text) => (text.trim() === correct) === right);
@@ -133,6 +148,23 @@ export const nextButton = (page) => dialog(page).getByRole('button', { name: /^(
 /** 卡片底部的做题按钮，四种状态的说法不一样 */
 export const quizButton = (page) =>
   panel(page).getByRole('button', { name: /^(我学会了，来点亮|做题，点亮它|做题，重新点亮|再练一次)$/ });
+/** 打开知识卡片。用键盘：星星在画面外也打得开 */
+export async function openCard(page, id) {
+  await page.locator(`[data-node="${id}"]`).focus();
+  await page.keyboard.press('Enter');
+  await panel(page).locator('.node-card').waitFor();
+}
+/** 按名字打开知识卡片 */
+export async function openTitled(page, title) {
+  await openCard(page, await page.locator('.star-map .nd').filter({ has: page.getByText(title, { exact: true }) }).getAttribute('data-node'));
+  await panel(page).getByRole('heading', { name: title, exact: true }).first().waitFor();
+}
+/** 知识卡片分几步，换到其中一步：学、做、练、讲、补 */
+export const step = (page, name) => panel(page).getByRole('tab', { name: new RegExp(`^${name}`) });
+export async function startQuiz(page) {
+  await step(page, '练').click();
+  await quizButton(page).click();
+}
 export const backToMap = (page) => button(dialog(page), '回星图看看');
 
 /** 这一题做错，补的那道也做错，停在补题的结果上 */

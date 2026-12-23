@@ -12,7 +12,7 @@ export interface Size {
 const MIN_SCALE = 0.3;
 const MAX_SCALE = 2.5;
 /** 星图太高、画面太矮时（分屏、手机带面板），“全图”允许缩得比 0.3 更小，不然看不全 */
-const MIN_FIT = 0.05;
+const MIN_FIT = 0.02;
 /** 缩到比这还小，名字就看不清了，算远景：只看星星和册名，点一下放大 */
 const FAR = 0.5;
 /** 下边留给缩放按钮 */
@@ -47,7 +47,17 @@ export function openingView(target: { x: number; y: number } | undefined, conten
 export const isFar = ({ k }: View): boolean => k < FAR;
 
 /** 远景里星星和册名要画大一些才看得见。star 是放大几倍，band 是册名的字号，都按星图坐标算 */
-export const farSizes = ({ k }: View) => ({ star: between(7 / (23 * k), 1, 1.9), band: Math.min(13 / k, 100) });
+export const farSizes = ({ k }: View) => ({ star: between(7 / (23 * k), 1, 2.4), band: 13 / k });
+
+/** 册名挤在一起时隔着写，at 是每个册名的高度，从下往上；返回写哪几个 */
+export function spacedLabels(at: readonly number[], { k }: View): boolean[] {
+  let last = Infinity;
+  return at.map((y) => {
+    const room = (last - y) * k >= 15;
+    if (room) last = y;
+    return room;
+  });
+}
 
 /** 远景里点一下：放大到看得清，点的地方放在中间 */
 export const zoomInto = (at: { x: number; y: number }, { x, y, k }: View, content: Size, box: Size): View => {

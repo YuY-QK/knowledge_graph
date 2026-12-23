@@ -1,6 +1,6 @@
 import { eraseAll, eraseKid, mergeRecords, type LocalRecord } from '@kg/core';
 import { saveFile } from '../files.ts';
-import { act, allRecords, familyState, localDay, replaceRecords } from './store.ts';
+import { act, allRecords, familyState, localDay, PRESET, replaceRecords } from './store.ts';
 
 // 备份是逐行的 JSON：第一行写明格式、条数和校验值，后面一行一条记录
 const FORMAT = 'zhishixingtu-backup';
@@ -97,4 +97,4 @@ export function countRecords(kid?: string): Counts {
 
 export const removeKid = (kid: string) => act((_, __, ___, records) => eraseKid(records, kid));
 export const removeEverything = () =>
-  act((_, __, graph, records) => eraseAll(records, new Set([...graph.byId.values()].filter((node) => !node.custom).map((node) => node.id))));
+  act((_, __, ___, records) => eraseAll(records, new Set(PRESET.map((node) => node.id))));

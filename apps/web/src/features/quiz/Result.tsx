@@ -2,6 +2,7 @@ import { bookList, bookOrder, nextBook, nextStar, type Graph, type GraphNode, ty
 import { useEffect, useRef } from 'preact/hooks';
 import { BigStar, Button } from '../../ui/index.ts';
 import { kidView } from '../../usecases/family/store.ts';
+import type { Step } from '../app/state.ts';
 import { bookName } from '../common/describe.ts';
 import { Roots } from '../kid/Roots.tsx';
 
@@ -18,7 +19,7 @@ interface Props {
   passed: boolean;
   onAgain: () => void;
   /** 打开卡片；带上册别时，星图也换到那一册 */
-  onOpen: (node: string, book?: number) => void;
+  onOpen: (node: string, book?: number, step?: Step) => void;
   /** 换一册看 */
   onBook: (book: number) => void;
   onClose: () => void;
@@ -43,20 +44,20 @@ export function Result({ kid, rule, graph, node, total, right, mistakes, passed,
           答对了 {right} 道，还差一点点
         </h3>
         <p>
-          做错的题已经记下来了。先看看讲解，再来一次，{rule === 'one' && total >= 3 ? '最多错 1 道' : '都做对'}就能点亮。
+          做错的题已经记下来了。先回去看看，再来一次，{rule === 'one' && total >= 3 ? '最多错 1 道' : '都做对'}就能点亮。
         </p>
         {roots && (
           <>
             <h4>也可以先去复习</h4>
-            <Roots node={node.id} graph={graph} view={view} onOpen={onOpen} />
+            <Roots node={node.id} graph={graph} view={view} onOpen={(id) => onOpen(id)} />
           </>
         )}
         <div class="quiz-buttons">
           <Button variant="star" onClick={onAgain}>
             再做一次
           </Button>
-          <Button variant="soft" onClick={() => onOpen(node.id)}>
-            看看讲解
+          <Button variant="soft" onClick={() => onOpen(node.id, undefined, 'learn')}>
+            回去再看看
           </Button>
         </div>
       </div>

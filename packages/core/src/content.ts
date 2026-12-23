@@ -37,11 +37,18 @@ export interface NodeDoc {
   requires: string[];
   summary: string;
   example: string;
+  /** 例题的图，题图的编号 */
+  exampleFigure?: string;
+  /** 学会了就能做到的几件事 */
   keyPoints: string[];
   visual?: VisualSpec;
-  /** “动手看看”打开哪个互动页面，写它的编号；空的表示不用 */
+  /** “动手”打开哪个操作台，写成“页面/操作台”；空的表示不用 */
   lab?: string;
   quizzes: QuizSpec[];
+  /** 自带的题。家长不能改，可以不用 */
+  given?: GivenQuestion[];
+  /** 家长不用的自带的题，写它们的编号 */
+  dropped?: string[];
   /** 同一册里的先后，小的在前。预置的不写，按资料里的顺序 */
   order?: number;
 }
@@ -58,6 +65,15 @@ export interface OwnQuestion {
   vars?: string;
   /** 孩子自己填答案，不给选项 */
   fill?: boolean;
+  /** 题目的图，题图的编号；只有自带的题有 */
+  figure?: string;
+  /** 选项是图时每个选项的图：先是正确答案的，再是错误答案的 */
+  figures?: string[];
+}
+
+/** 一道自带的题 */
+export interface GivenQuestion extends OwnQuestion {
+  id: string;
 }
 
 /** 存着的一道自己出的题 */
@@ -128,4 +144,6 @@ export interface NodePatch {
   id: string;
   fields: Partial<Omit<NodeDoc, 'id'>>;
   hidden?: boolean;
+  /** 它就是自带的哪个知识点；名字和册别都没改过的可以不写 */
+  of?: string;
 }

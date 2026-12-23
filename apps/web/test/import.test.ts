@@ -4,6 +4,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { hideExtra, planImport } from '../src/usecases/content/plan.ts';
 import { blankTemplate, exportContent, NODE_COLUMNS, QUESTION_COLUMNS } from '../src/usecases/content/template.ts';
+import { LABS } from '../src/usecases/content/labs.ts';
 import { planUndo } from '../src/usecases/content/undo.ts';
 import { BadWorkbook, readWorkbook, writeWorkbook, type Sheet } from '../src/usecases/content/xlsx.ts';
 
@@ -189,18 +190,21 @@ describe('导入', () => {
     expect(d.read().graph.issues).toEqual([]);
   });
 
-  it('动手看看：认名字，空着不改，写不用就去掉；认不出的提醒', () => {
+  it('动手做：认名字，空着不改，写不用就去掉；认不出的提醒', () => {
     const d = device();
     const lab = () => d.read().graph.byId.get('add9')!.lab;
     const row = (name: string) => [nodes(['9加几', '一上', '', '', '', '', name])];
-    const plan = d.run(row('凑十法:20以内进位加法'));
-    expect([plan.nodes.updated, lab()]).toEqual([1, 'carry-add']);
+    const ten = LABS.find((one) => one.page === '凑十法：20以内进位加法')!;
+    const plan = d.run(row(ten.title));
+    expect([plan.nodes.updated, lab()]).toEqual([1, ten.id]);
     expect(d.plan(row('')).changes).toEqual([]);
     expect(d.plan(row('没有的'))).toMatchObject({ changes: [], errors: [], warnings: [{ row: 2, message: expect.stringContaining('没有的') }] });
     d.write(plan.undo);
     expect(lab()).toBeUndefined();
     expect(d.plan(row('不用')).changes).toEqual([]);
-    d.run(row('认识钟表'));
+    // 以前的表格写的是整页的名字：自带的知识点已经配好了，不跟着改
+    expect(d.plan(row('认识钟表'))).toMatchObject({ changes: [], warnings: [] });
+    d.run(row(ten.title));
     d.run(row('不用'));
     expect([lab() ?? '', d.read().graph.byId.get('add9')!.changed]).toEqual(['', false]);
     expect(d.run([nodes(['新的', '一上', '', '', '', '', '不用'])]).nodes.added).toBe(1);

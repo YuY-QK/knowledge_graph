@@ -2,8 +2,9 @@ import type { GraphNode, TemplateDoc } from '@kg/core';
 import { findTemplate, isVaried, ownProblem } from '@kg/templates';
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { Button, Card, ConfirmButton, Notice, RichText, Sheet } from '../../ui/index.ts';
-import { dropQuestion, storeQuizzes } from '../../usecases/content/edit.ts';
+import { dropQuestion, storeQuizzes, useGivenQuestion } from '../../usecases/content/edit.ts';
 import { createQuiz } from '../../usecases/family/quiz.ts';
+import { Drawing } from '../common/Drawing.tsx';
 import { useSave } from '../common/useSave.tsx';
 import { ManyQuestions } from './ManyQuestions.tsx';
 import { QuestionForm } from './QuestionForm.tsx';
@@ -53,6 +54,8 @@ function List({ node, go }: { node: GraphNode; go: (view: View) => void }) {
   const [round, setRound] = useState(0);
   const save = useSave();
   const set = useMemo(() => createQuiz(node, 5), [node, round]);
+  // 不用的也列出来，好放回来；和自己写的一样的不重复列
+  const given = (node.original?.given ?? []).filter(({ id }) => node.dropped?.includes(id) || node.given.some((one) => one.id === id));
   return (
     <div class="edit">
       <div class="heading">
@@ -119,6 +122,32 @@ function List({ node, go }: { node: GraphNode; go: (view: View) => void }) {
           </Card>
         );
       })}
+      {given.length > 0 && (
+        <details>
+          <summary>自带的题（{node.given.length}）</summary>
+          <p>不能改，不想要的可以不用。</p>
+          {given.map((question) => {
+            const used = !node.dropped?.includes(question.id);
+            return (
+              <Card key={question.id} title={<RichText text={question.prompt} />}>
+                {question.figure && <Drawing id={question.figure} />}
+                <p>
+                  答案：
+                  <RichText text={question.answer} />
+                </p>
+                <Button
+                  variant="soft"
+                  aria-label={`${used ? '不用这道' : '放回来'}：${question.prompt}`}
+                  disabled={save.busy}
+                  onClick={() => void save.run(() => useGivenQuestion(node.id, question.id, !used))}
+                >
+                  {used ? '不用这道' : '放回来'}
+                </Button>
+              </Card>
+            );
+          })}
+        </details>
+      )}
       {save.error}
       <div class="heading">
         <h3>看看题目</h3>

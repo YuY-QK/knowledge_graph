@@ -1,4 +1,5 @@
 // 摸底：第一次使用就能布置；孩子断网做、中途停下再接着做、不说对错；家长看结果、更新星星、再摸一次、撤回
+import { readFileSync } from 'node:fs';
 import { chromium, inspect, report } from './lib.mjs';
 import { appServer, button, dialog, enterParent, failWrites, fillKid, panel, PIN, prepare, tab, typePin, user } from './app-lib.mjs';
 
@@ -12,14 +13,20 @@ const turn = (page, n) => dialog(page).getByText(`第 ${n} 题`, { exact: true }
 const stars = (page) =>
   page.locator('.star-map .nd').evaluateAll((all) => Object.fromEntries(all.map((one) => [one.dataset.node, ['lit', 'ready', 'dim', 'unlearned'].find((state) => one.classList.contains(state))])));
 
-/** 这个“孩子”只会一步的加减法，别的都说不会 */
+const read = (name) => JSON.parse(readFileSync(new URL(`../../packages/content/${name}.json`, import.meta.url), 'utf8'));
+const FIRST = new Set(read('nodes').filter(({ book }) => book.grade === 1 && book.term === 1).map(({ id }) => id));
+const squeeze = (text) => text.replace(/\s+/g, '');
+const KNOWN = new Map(Object.entries(read('questions')).filter(([id]) => FIRST.has(id)).flatMap(([, all]) => all.filter(({ fill }) => fill).map(({ prompt, answer }) => [squeeze(prompt), answer])));
+
+/** 这个“孩子”会一年级上册的题和一步的加减法，别的都说不会 */
 async function reply(page) {
-  const found = /^\s*(\d+)\s*([+−])\s*(\d+)\s*=/.exec(await shown(page));
-  if (!found) {
+  const prompt = await shown(page);
+  const found = /^\s*(\d+)\s*([+−])\s*(\d+)\s*=/.exec(prompt);
+  const value = KNOWN.get(squeeze(prompt)) ?? (found && String(found[2] === '+' ? Number(found[1]) + Number(found[3]) : found[1] - found[3]));
+  if (!value) {
     await button(dialog(page), '这个我不会').click();
     return false;
   }
-  const value = String(found[2] === '+' ? Number(found[1]) + Number(found[3]) : found[1] - found[3]);
   const blank = dialog(page).getByRole('group', { name: '把答案填在空格里' });
   if (await blank.count()) {
     for (const digit of value) await button(dialog(page), digit).click();
@@ -42,7 +49,6 @@ async function begin(page, expect) {
   await sheet(page).waitFor();
   expect((await dialog(page).getByLabel('从哪一册考起').locator('option:checked').innerText()) === '一年级上册', '应该默认从一年级上册考起');
   await dialog(page).getByText('最多做 12 道题，大约 6 分钟').waitFor();
-  // 上册知识点少，两三道题就考完了；从下册考起，才走得到中途停下
   await dialog(page).getByLabel('从哪一册考起').selectOption({ label: '一年级下册' });
   await failWrites(page, true);
   await button(dialog(page), '布置给小宝').click();
@@ -181,8 +187,9 @@ async function careless(page, expect) {
   const doubt = dialog(page).getByLabel('只是粗心，这个不算');
   // 选项题碰巧选对时没有“没学牢”的，不算这一项
   if (await doubt.count()) {
-    await dialog(page).getByText('更新后：1 颗变成待点亮').waitFor();
-    await doubt.check();
+    // 本来就待点亮的不用变；没学过的考砸了，变成待点亮
+    await dialog(page).getByText(/更新后：\d+ 颗变成待点亮|星图和这次的结果一样/).waitFor();
+    for (const one of await doubt.all()) await one.check();
     await dialog(page).getByText('星图和这次的结果一样，不用改').waitFor();
   }
   await button(dialog(page), '先不更新，再考最多 20 道').click();

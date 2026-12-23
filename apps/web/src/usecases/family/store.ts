@@ -1,8 +1,9 @@
 import {
-  buildGraph, createKidView, foldProgress, readFamily,
-  type ActionContext, type Change, type Family, type Graph, type Kid, type KidView, type LocalRecord, type NodeDoc,
+  buildGraph, createKidView, foldProgress, readFamily, settle,
+  type ActionContext, type Change, type Family, type Graph, type GivenQuestion, type Kid, type KidView, type LocalRecord, type NodeDoc,
 } from '@kg/core';
 import nodes from '@kg/content/nodes.json';
+import questions from '@kg/content/questions.json';
 import { getMeta, loadRecords, onOtherWindowChange, putRecords, setMeta, writeChanges } from '../../data/family/db.ts';
 
 export type FamilyState =
@@ -15,7 +16,8 @@ let state: FamilyState = { status: 'loading' };
 let records = new Map<string, LocalRecord>();
 let device = '';
 const listeners = new Set<() => void>();
-export const PRESET = nodes as NodeDoc[];
+/** 自带的知识点，练习题放在里面 */
+export const PRESET = (nodes as NodeDoc[]).map((node): NodeDoc => ({ ...node, given: (questions as Record<string, GivenQuestion[]>)[node.id] ?? [] }));
 let graph = buildGraph(PRESET, []);
 
 const keyOf = ({ type, id }: { type: string; id: string }) => `${type}/${id}`;
@@ -32,7 +34,7 @@ function refresh(changed: readonly { type: string }[] | 'all'): void {
   if (changed === 'all' || changed.some(({ type }) => ['node', 'question', 'template'].includes(type))) {
     graph = buildGraph(PRESET, family.patches, family.questions, family.templates);
   }
-  publish({ status: 'ready', family, graph });
+  publish({ status: 'ready', family: settle(family, graph), graph });
 }
 
 async function reload(): Promise<void> {

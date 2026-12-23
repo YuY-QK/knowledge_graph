@@ -2,7 +2,7 @@ import nodes from '@kg/content/nodes.json';
 import type { NodeDoc } from '@kg/core';
 import { useState } from 'preact/hooks';
 import {
-  Button, Card, Checkbox, Choices, Dots, Field, Figure, IconButton, Mark, NodeChip, Notice, OptionGroup, PinPad, RichText, Sheet, Tabs,
+  Button, Card, Checkbox, Choices, Dots, Field, Figure, IconButton, Mark, NodeChip, Notice, OptionGroup, PinPad, RichText, Sheet, Steps, Tabs,
   Tag, TaskRow,
 } from '../../ui/index.ts';
 import './styleguide.css';
@@ -16,6 +16,7 @@ export function Styleguide() {
 
   const [picked, setPicked] = useState<number | null>(null);
   const [tab, setTab] = useState<'todo' | 'kids'>('todo');
+  const [step, setStep] = useState('learn');
   const [pin, setPin] = useState('');
 
   const toggleYoung = (on: boolean) => {
@@ -121,6 +122,14 @@ export function Styleguide() {
 
       <h2>标签页</h2>
       <Tabs label="家长页面" value={tab} onChange={setTab} tabs={[{ value: 'todo', label: '待办' }, { value: 'kids', label: '孩子' }]} />
+
+      <h2>步骤条</h2>
+      <Steps
+        label="步骤"
+        value={step}
+        onChange={setStep}
+        steps={[{ value: 'learn', name: '学', about: '看懂', done: true }, { value: 'practice', name: '练', about: '做题' }, { value: 'mend', name: '补', about: '补漏', count: 2 }]}
+      />
 
       <h2>列表卡片</h2>
       <Card title="通分">

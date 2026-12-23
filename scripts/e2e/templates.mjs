@@ -1,6 +1,6 @@
 // 家长自己做模板的完整流程：四类各做一个、用到知识点、改、复制、删除，在页面里填表，孩子能做出来的题
 import { chromium, report } from './lib.mjs';
-import { appServer, button, dialog, enterParent, failWrites, firstRun, nextButton, panel, prepare, quizButton, recordCount, tab, user } from './app-lib.mjs';
+import { appServer, button, dialog, enterParent, failWrites, firstRun, nextButton, openTitled, panel, prepare, startQuiz as practise, recordCount, tab, user } from './app-lib.mjs';
 
 const heading = (page, name) => dialog(page).getByRole('heading', { name, exact: true }).waitFor();
 const field = (page, name) => dialog(page).getByLabel(name, { exact: true });
@@ -33,14 +33,10 @@ async function storeAndUse(page, title) {
   await dialog(page).getByText('已经用到').waitFor();
   await button(dialog(page), '关闭').first().click();
 }
-/** 在星图上打开知识点，开始做题。星图缩得小时，第一次点是放大 */
+/** 打开知识点，开始做题 */
 async function startQuiz(page, title) {
-  const star = page.locator('.star-map .nd').filter({ hasText: title }).locator('.core');
-  const card = panel(page).getByRole('heading', { name: title, exact: true });
-  await star.click();
-  await card.waitFor({ timeout: 1500 }).catch(() => star.click());
-  await card.waitFor();
-  await quizButton(page).click();
+  await openTitled(page, title);
+  await practise(page);
   await dialog(page).locator('.question').waitFor();
 }
 const blank = (page, at = 0) => dialog(page).locator('.blanks button').nth(at);
@@ -89,7 +85,7 @@ async function run(page, app, expect, add) {
   await button(dialog(page), '已有的知识点').click();
   await store(page);
   await dialog(page).getByText('先选一个知识点').waitFor();
-  for (const label of ['9加几', '10以内的加减法']) await field(page, '选知识点，可以选几个').selectOption({ label });
+  for (const label of ['9加几', '10以内的加法']) await field(page, '选知识点，可以选几个').selectOption({ label });
   await field(page, '[a]：从').fill('9');
   await field(page, '[a]：到').fill('9');
   await store(page);
@@ -190,7 +186,7 @@ async function run(page, app, expect, add) {
   const total = await panel(page).locator('.book-list li').count();
   await button(panel(page), '一次加很多个').click();
   await field(page, '哪一册').selectOption({ label: '二年级下册' });
-  await paste(cell(page, 1, '名字'), '有余数的除法\n9加几\n万以内数的认识');
+  await paste(cell(page, 1, '名字'), '分一分新的\n9加几\n四位数新的');
   await field(page, '按顺序学：每一个都要先会上一个').check();
   await cell(page, 3, '一句话说明（可以不写）').fill('四位数');
   await dialog(page).getByText('已经有叫这个名字的了').waitFor();
@@ -293,10 +289,7 @@ async function run(page, app, expect, add) {
 
   // 孩子做模板出的题，能点亮
   await user(page, '小宝').click();
-  await button(page, '全图').click();
-  await page.locator('.star-map .nd').filter({ hasText: '看钟面' }).locator('.core').click();
-  await panel(page).getByRole('heading', { name: '看钟面' }).waitFor();
-  await quizButton(page).click();
+  await startQuiz(page, '看钟面');
   for (let i = 0; i < 3; i++) {
     // 短针画成细长的三角形，第一个点是尖端，从方向算出几时
     const hour = await dialog(page).locator('.figure path').nth(1).evaluate((path) => {

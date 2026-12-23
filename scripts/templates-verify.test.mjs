@@ -5,7 +5,8 @@ import { quizTemplates, validate, visualTemplates } from '../packages/templates/
 import { checkContent, checkLabs, seeded } from './check-content.mjs';
 import { verifyQuestion } from './verify-question.mjs';
 
-const nodes = JSON.parse(readFileSync(new URL('../packages/content/nodes.json', import.meta.url), 'utf8'));
+const content = (name) => JSON.parse(readFileSync(new URL(`../packages/content/${name}.json`, import.meta.url), 'utf8'));
+const [nodes, questions, figures] = ['nodes', 'questions', 'figures'].map(content);
 
 /** 一项参数的边界值 */
 function edges(spec) {
@@ -117,18 +118,19 @@ it('整数计算里和进位、配图有关的组合', () => {
 
 describe('内容检查和独立验算', () => {
   const changed = (id, change) => {
-    const copy = structuredClone(nodes);
-    change(copy.find((n) => n.id === id));
-    return checkContent(copy).join('\n');
+    const [copy, own, drawn] = structuredClone([nodes, questions, figures]);
+    change(copy.find((n) => n.id === id), own, drawn);
+    return checkContent(copy, own, drawn).join('\n');
   };
 
-  it('预置内容没有问题', () => expect(checkContent(nodes)).toEqual([]));
+  it('自带的内容没有问题', () => expect(checkContent(nodes, questions, figures)).toEqual([]));
 
-  it('互动页面的目录：重名、没填全、少了文件都查得出', () => {
-    const lab = (id, title) => ({ id, title, book: { grade: 1, term: 1 } });
-    expect(checkLabs([lab('a', '甲'), lab('b', '乙')], () => true)).toEqual([]);
-    expect(checkLabs([lab('a', '甲'), lab('b', '甲'), { id: 'c', title: '丙' }], (id) => id !== 'a')).toEqual([
-      expect.stringMatching(/a：没有这一页/), expect.stringMatching(/b：编号或名字重复/), expect.stringMatching(/c：没填全/),
+  it('操作台的目录：重名、没填全、少了文件、页面里没有都查得出', () => {
+    const lab = (id, title, part = 'lab') => ({ id, title, book: { grade: 1, term: 1 }, parts: [{ id: part, title: `${title}的操作台` }] });
+    const page = '<section aria-labelledby="lab-title">';
+    expect(checkLabs([lab('a', '甲'), lab('b', '乙')], () => page)).toEqual([]);
+    expect(checkLabs([lab('a', '甲'), lab('b', '甲'), { id: 'c', title: '丙' }, lab('d', '丁', 'other')], (id) => (id === 'a' ? undefined : page))).toEqual([
+      expect.stringMatching(/a：没有这一页/), expect.stringMatching(/b：编号或名字重复/), expect.stringMatching(/c：没填全/), expect.stringMatching(/d：页面里没有 other/),
     ]);
   });
 
@@ -137,12 +139,20 @@ describe('内容检查和独立验算', () => {
     ['add9', (n) => (n.quizzes[0].mistakes.nothing = {}), '没有错误 nothing'],
     ['add9', (n) => (n.quizzes[0].template = 'nothing'), '没有题型'],
     ['add9', (n) => (n.quizzes[0].params.a = [9, 120]), '第一个数的范围'],
-    ['add9', (n) => (n.visual.type = 'nothing'), '没有插图'],
-    ['add9', (n) => (n.lab = 'nothing'), '没有互动页面'],
+    ['add9', (n) => (n.visual = { type: 'nothing' }), '没有插图'],
+    ['add9', (n) => (n.lab = 'nothing'), '没有操作台'],
     ['add9', (n) => (n.requires = ['add876']), '绕成了圈'],
     ['add9', (n) => (n.requires = ['lcm']), '比自己学得晚'],
     ['add9', (n) => (n.id = 'add10'), '编号重复'],
     ['add9', (n) => (n.summary = ''), 'summary'],
+    ['p014', (n, own) => delete own.p014, '一道题也没有'],
+    ['add9', (n, own) => (own.add9[0].answer = ''), 'add9-1'],
+    ['add9', (n, own) => (own.add9[1].id = 'add9-1'), '题目编号重复'],
+    ['add9', (n, own) => (own.gone = []), '没有这个知识点'],
+    ['p014', (n, own) => own.p014[0].figures.pop(), '选项的图和选项对不上'],
+    ['add9', (n) => (n.exampleFigure = 'nothing'), '没有图'],
+    ['add9', (n, own, drawn) => (drawn.more = '<svg viewBox="0 0 1 1"></svg>'), '没有用到'],
+    ['add9', (n, own, drawn) => (drawn[Object.keys(drawn)[0]] = '<svg viewBox="0 0 1 1"><script>1</script></svg>'), '图 '],
     ['lcm', (n) => (n.quizzes[0].mistakes['gave-gcd'].confusedWith = 'nothing'), '不存在或是自己'],
   ])('%s 改坏以后能查出来', (id, change, message) => expect(changed(id, change)).toContain(message));
 

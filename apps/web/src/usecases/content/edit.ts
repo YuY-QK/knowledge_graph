@@ -1,5 +1,5 @@
 import {
-  deleteNode, hideNode, ownTemplate, removeQuestion, removeTemplate, restoreNode, same, saveNode, saveQuestion, saveQuizzes, saveTemplate,
+  deleteNode, hideNode, ownTemplate, removeQuestion, removeTemplate, restoreNode, same, saveNode, saveQuestion, saveQuizzes, saveTemplate, useGiven,
   type Json, type NodeInput, type OwnQuestion, type QuizSpec, type TemplateInput,
 } from '@kg/core';
 import { findTemplate } from '@kg/templates';
@@ -10,7 +10,8 @@ export const storeNode = async (input: { id?: string; doc: NodeInput }): Promise
   (await act((ctx, _, graph) => saveNode(ctx, graph, input))).id;
 
 export const setHidden = (id: string, hidden: boolean) => act(() => hideNode(id, hidden));
-export const restoreOriginal = (id: string) => act(() => restoreNode(id));
+export const restoreOriginal = (id: string) => act((_, __, graph) => restoreNode(id, graph.byId.get(id)!.twinOf));
+export const useGivenQuestion = (node: string, id: string, use: boolean) => act((_, __, graph) => useGiven(graph.byId.get(node)!, id, use));
 export const dropNode = (id: string) => act((_, family, graph) => deleteNode(graph, family, id));
 
 export const storeQuestion = (node: string, question: OwnQuestion & { id?: string }) =>

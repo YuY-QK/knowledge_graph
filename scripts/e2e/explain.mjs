@@ -1,11 +1,11 @@
 // 讲一讲和错题：当面讲、写下来、断网也能交、家长评价、记错题找根源。全部通过界面操作
 import { chromium, report } from './lib.mjs';
 import {
-  answer, appServer, button, dialog, enterParent, failWrites, fillKid, firstRun, nextButton, panel, PIN, prepare, saveLearned, tab,
+  answer, appServer, button, dialog, enterParent, failWrites, fillKid, firstRun, nextButton, openCard, panel, PIN, prepare, saveLearned, step, tab,
   typePin, user, viewKid,
 } from './app-lib.mjs';
 
-const NODE = '10以内的加减法';
+const NODE = '10以内的加法';
 const ID = 'add10';
 const SAVE_FAILED = '没有存成功，请再试一次';
 
@@ -13,17 +13,13 @@ const star = (page, id = ID) => page.locator(`[data-node="${id}"]`);
 const classes = (page, id) => star(page, id).getAttribute('class');
 const home = (page) => panel(page).locator('.kid-home');
 const review = (page, name) => panel(page).getByRole('button', { name: new RegExp(`^${name}`) });
-const openCard = async (page, id = ID) => {
-  await star(page, id).focus();
-  await page.keyboard.press('Enter');
-  await panel(page).locator('.node-card').waitFor();
-};
 
 /** 一年级：不打字，断网，也能交给家长 */
 async function talk(page, expect) {
-  await openCard(page);
+  await openCard(page, ID);
   await page.evaluate(() => (window.spoken = []));
-  await button(panel(page), '讲一讲').click();
+  await step(page, '讲').click();
+  await button(panel(page), '开始讲').click();
   await dialog(page).getByRole('heading', { name: `当一回小老师，讲讲「${NODE}」。` }).waitFor();
   expect((await page.evaluate(() => window.spoken)).length === 1, '一年级打开讲一讲应该自动读');
   expect((await button(dialog(page), '当面讲给家长听').getAttribute('aria-pressed')) === 'true', '一年级应该默认当面讲');
@@ -81,7 +77,8 @@ async function reviewTwice(page, expect) {
 /** 写下来：空的不能交，没交就关要问一声，存不进去时字还在 */
 async function write(page, expect) {
   await openCard(page, 'split10');
-  await button(panel(page), '讲一讲').click();
+  await step(page, '讲').click();
+  await button(panel(page), '开始讲').click();
   await button(dialog(page), '写下来').click();
   await button(dialog(page), '讲完了，交给家长').click();
   await dialog(page).getByText('先写几句，再交给家长').waitFor();
@@ -103,28 +100,29 @@ async function write(page, expect) {
   await enterParent(page);
   const quote = await panel(page).locator('blockquote').innerText();
   expect(quote === '5 可以分成 2 和 3。\n也可以分成 1 和 4。', `家长看到的和孩子写的不一样：${quote}`);
-  await button(panel(page), `讲好了，等你评价：数的分与合`).waitFor();
+  await button(panel(page), `讲好了，等你评价：5以内数的分与合`).waitFor();
   await review(page, '孩子点错了').click();
-  await panel(page).getByText('「数的分与合」的讲解删掉了').waitFor();
+  await panel(page).getByText('「5以内数的分与合」的讲解删掉了').waitFor();
   expect((await classes(page, 'split10')).includes('ready'), '删掉讲解不应该改变星星');
 
   // 布置讲一讲：不能重复，可以撤回
-  await button(panel(page), '布置讲一讲：数的分与合').click();
-  await button(panel(page), '撤回：数的分与合').waitFor();
-  expect(await button(panel(page), '已布置讲一讲：数的分与合').isDisabled(), '布置过的不能再点');
-  expect(await button(panel(page), '布置做题：数的分与合').isEnabled(), '布置了讲一讲，还能布置做题');
-  await button(panel(page), '撤回：数的分与合').click();
-  await button(panel(page), '布置讲一讲：数的分与合').waitFor();
+  await button(panel(page), '布置讲一讲：5以内数的分与合').click();
+  await button(panel(page), '撤回：5以内数的分与合').waitFor();
+  expect(await button(panel(page), '已布置讲一讲：5以内数的分与合').isDisabled(), '布置过的不能再点');
+  expect(await button(panel(page), '布置做题：5以内数的分与合').isEnabled(), '布置了讲一讲，还能布置做题');
+  await button(panel(page), '撤回：5以内数的分与合').click();
+  await button(panel(page), '布置讲一讲：5以内数的分与合').waitFor();
 }
 
 /** 记错题：只列学过的，记下后能直接布置根源；订正、删除 */
 async function mistakes(page, expect) {
   const items = panel(page).locator('.card', { has: page.getByRole('button', { name: /^删除：/ }) });
-  await openCard(page);
+  await openCard(page, ID);
+  await step(page, '补').click();
   await button(panel(page), '记错题').click();
   const select = panel(page).getByLabel('哪个知识点');
   expect((await select.inputValue()) === ID, '从卡片点“记错题”，应该先选好这个知识点');
-  expect((await select.locator('option:not([disabled])').allInnerTexts()).sort().join() === [NODE, '10以内数的认识', '数的分与合'].sort().join(), '应该只列学过的');
+  expect((await select.locator('option:not([disabled])').allInnerTexts()).sort().join() === [NODE, '6～10各数的认识', '5以内数的分与合'].sort().join(), '应该只列学过的');
   await tab(page, '待办').click();
   await tab(page, '错题').click();
   expect((await select.inputValue()) === '', '自己点进错题页，不应该替家长选好');
@@ -143,26 +141,26 @@ async function mistakes(page, expect) {
   expect(note.y >= area.y && note.y + note.height <= area.y + area.height, '记完应该看得到“记下来了”');
   expect((await star(page).locator('.badge').textContent()) === '1', '星图上应该有 1 道错题');
   const roots = panel(page).getByRole('list', { name: '可能的根源' });
-  await button(roots, '布置做题：数的分与合').click();
-  await button(roots, '已布置做题：数的分与合').waitFor();
+  await button(roots, '布置做题：5以内数的分与合').click();
+  await button(roots, '已布置做题：5以内数的分与合').waitFor();
   await items.first().getByText('3 + 4 写成了 8').waitFor();
   expect((await items.first().innerText()).includes('试卷'), '应该写着从哪里来');
 
   // 说明可以不写；刚记的在最前面
   await button(panel(page), '再记一笔').click();
-  await select.selectOption({ label: '数的分与合' });
+  await select.selectOption({ label: '5以内数的分与合' });
   await button(panel(page), '记下来，找根源').click();
   await button(panel(page), '再记一笔').waitFor();
-  expect((await items.count()) === 2 && (await items.first().innerText()).includes('数的分与合'), '新的应该在前面');
+  expect((await items.count()) === 2 && (await items.first().innerText()).includes('5以内数的分与合'), '新的应该在前面');
 
   // 订正过的排到后面；删除要再问一次
-  await button(items.first(), '已订正：数的分与合').click();
+  await button(items.first(), '已订正：5以内数的分与合').click();
   await items.last().getByText('✓ 已订正').waitFor();
   expect((await star(page, 'split10').locator('.badge').count()) === 0, '订正后星图上的数字应该去掉');
-  await button(items.last(), '删除：数的分与合').click();
+  await button(items.last(), '删除：5以内数的分与合').click();
   await button(panel(page), '不删').click();
   expect((await items.count()) === 2, '点“不删”应该还在');
-  await button(items.last(), '删除：数的分与合').click();
+  await button(items.last(), '删除：5以内数的分与合').click();
   await button(panel(page), '删掉这条').click();
   await items.nth(1).waitFor({ state: 'detached' });
 
@@ -175,7 +173,8 @@ async function mistakes(page, expect) {
 
   // 孩子全对一次，错题就算订正
   await user(page, '小宝').click();
-  await openCard(page);
+  await openCard(page, ID);
+  await step(page, '练').click();
   await button(panel(page), '再练一次').click();
   for (let i = 0; i < 3; i++) {
     await answer(page);
@@ -194,7 +193,8 @@ async function secondKid(page, expect) {
   await saveLearned(page);
   await user(page, '大宝').click();
   await openCard(page, 'letter');
-  await button(panel(page), '讲一讲').click();
+  await step(page, '讲').click();
+  await button(panel(page), '开始讲').click();
   expect((await button(dialog(page), '写下来').getAttribute('aria-pressed')) === 'true', '五年级应该默认写下来');
   await dialog(page).getByRole('textbox').fill('用字母代替数。');
   await button(dialog(page), '讲完了，交给家长').click();
@@ -235,7 +235,7 @@ await report('讲一讲和错题检查', async (add) => {
     const page = await (await browser.newContext({ viewport: { width: 820, height: 1180 } })).newPage();
     await prepare(page, add);
     await page.goto(app.base);
-    await firstRun(page, { name: '小宝', grade: 1, ticks: ['10以内数的认识', '数的分与合', NODE] });
+    await firstRun(page, { name: '小宝', grade: 1, ticks: ['6～10各数的认识', '5以内数的分与合', NODE] });
     await talk(page, expect);
     await reviewTwice(page, expect);
     await write(page, expect);

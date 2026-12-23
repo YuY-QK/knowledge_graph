@@ -2,7 +2,7 @@
 import { join } from 'node:path';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium, report } from './lib.mjs';
-import { appServer, button, dialog, enterParent, failWrites, firstRun, nextButton, panel, prepare, quizButton, recordCount, tab, user } from './app-lib.mjs';
+import { appServer, button, dialog, enterParent, failWrites, firstRun, nextButton, openTitled, panel, prepare, startQuiz, recordCount, step, tab, user } from './app-lib.mjs';
 import { NODE_COLUMNS, QUESTION_COLUMNS } from '../../apps/web/src/usecases/content/template.ts';
 import { readWorkbook, writeWorkbook } from '../../apps/web/src/usecases/content/xlsx.ts';
 
@@ -28,11 +28,11 @@ async function run(page, app, expect) {
   const row = (title) => panel(page).locator('.book-list li').filter({ has: page.getByRole('button', { name: title, exact: true }) });
 
   await page.goto(app.base);
-  await firstRun(page, { name: '小宝', grade: 1, ticks: ['10以内数的认识', '数的分与合'] });
+  await firstRun(page, { name: '小宝', grade: 1, ticks: ['6～10各数的认识', '5以内数的分与合'] });
   await enterParent(page);
   await tab(page, '内容').click();
   const before = await titles(page);
-  expect(before.length === 54, `内容页应该列出 54 个预置知识点，实际 ${before.length}`);
+  expect(before.length === 297, `内容页应该列出 297 个预置知识点，实际 ${before.length}`);
 
   // 下载模板，直接导回来：例子不会被当成内容
   await excel(page).click();
@@ -51,7 +51,7 @@ async function run(page, app, expect) {
   // 导入：新加、更新、错的一行，预览说清楚
   const sheets = [
     sheet('知识点', NODE_COLUMNS, [
-      { title: '凑十歌', book: '一年级上册', requires: '数的分与合', summary: '两个数合起来是十', keyPoints: '一九一九好朋友' },
+      { title: '凑十歌', book: '一年级上册', requires: '5以内数的分与合', summary: '两个数合起来是十', keyPoints: '一九一九好朋友' },
       { title: '9加几', book: '一年级上册', summary: '家长改过的说明' },
       { title: '没写册', book: '一年级' },
     ]),
@@ -75,7 +75,7 @@ async function run(page, app, expect) {
   await button(dialog(page), '导入').click();
   await dialog(page).getByText('导入好了').waitFor();
   await button(dialog(page), '去看看').click();
-  expect((await titles(page)).length === 55, '导入后应该多 1 个知识点');
+  expect((await titles(page)).length === 298, '导入后应该多 1 个知识点');
   expect(await row('9加几').getByText('改过').count() === 1, '改过的预置知识点应该有标记');
 
   // 撤销，再导入一次；同样的文档再导入没有要改的
@@ -112,7 +112,7 @@ async function run(page, app, expect) {
   await button(dialog(page), '关闭').click();
   await dialog(page).getByText('刚写的还没存').waitFor();
   await button(dialog(page), '接着写').click();
-  await dialog(page).getByLabel('再加一个要先会的').selectOption({ label: '10以内数的认识' });
+  await dialog(page).getByLabel('再加一个要先会的').selectOption({ label: '6～10各数的认识' });
   await dialog(page).getByLabel('要点（一行写一条）').fill('短针看时\n长针看分');
   await button(dialog(page), '存好').click();
   await dialog(page).getByRole('heading', { name: '题目 · 认识钟表' }).waitFor();
@@ -163,9 +163,12 @@ async function run(page, app, expect) {
   expect(await row('9加几').getByText('改过').count() === 0, '恢复原来的内容后不应该还算改过');
   // 布置过任务、记过错题的知识点删掉以后，待办、错题和孩子的首页都不能坏
   await button(row('认识钟表'), '认识钟表').click();
+  await step(page, '练').click();
   await button(panel(page), '布置做题：认识钟表').click();
+  await step(page, '讲').click();
   await button(panel(page), '布置讲一讲：认识钟表').click();
   await button(panel(page), '标记学过').click();
+  await step(page, '补').click();
   await button(panel(page), '记错题').click();
   await button(panel(page), '记下来，找根源').click();
   await panel(page).getByText('错题记录（1 道没订正）').waitFor();
@@ -184,9 +187,9 @@ async function run(page, app, expect) {
 
   // 孩子做导入的题：变数题每次换数，做对就点亮
   await user(page, '小宝').click();
-  await page.locator('.star-map .nd').filter({ hasText: '凑十歌' }).locator('.core').click();
+  await openTitled(page, '凑十歌');
   await panel(page).getByRole('heading', { name: '凑十歌' }).waitFor();
-  await quizButton(page).click();
+  await startQuiz(page);
   for (let i = 0; i < 3; i++) {
     const prompt = await dialog(page).locator('.question').innerText();
     const varied = /(\d+)\s*\+/.exec(prompt);

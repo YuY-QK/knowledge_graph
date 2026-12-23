@@ -10,4 +10,4 @@ function file(files: Record<string, string>, folder: string, name: string): stri
   return found;
 }
 
-export const labPage = (id: string): string => assembleLab(file(pages, 'pages', `${id}.html`), (name) => file(assets, 'assets', name));
+export const labPage = (page: string, part: string): string => assembleLab(file(pages, 'pages', `${page}.html`), part, (name) => file(assets, 'assets', name));

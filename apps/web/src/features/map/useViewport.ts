@@ -2,7 +2,7 @@
 import type { Point } from '@kg/core';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { centerOn, clampView, farSizes, fitView, inView, isFar, openingView, zoomAt, zoomInto, type Size, type View } from './view.ts';
+import { centerOn, clampView, farSizes, fitView, inView, isFar, openingView, spacedLabels, zoomAt, zoomInto, type Size, type View } from './view.ts';
 
 /** 手指移动超过这么多像素就算拖动，不算点 */
 const TAP_SLOP = 10;
@@ -50,6 +50,8 @@ export function useViewport(options: Options) {
     const { star, band } = farSizes(view.current);
     group.current!.style.setProperty('--far-star', star.toFixed(2));
     group.current!.style.setProperty('--far-band', `${band.toFixed(1)}px`);
+    const labels = [...group.current!.querySelectorAll('.band text')];
+    spacedLabels(labels.map((label) => Number(label.getAttribute('y'))), view.current).forEach((shown, i) => labels[i]!.toggleAttribute('data-crowded', !shown));
   };
 
   const reveal = (point: Point) => {

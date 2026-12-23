@@ -85,7 +85,7 @@ export function StarMap({ kid, visit, layout, graph, view, shown, books, book, n
             </g>
           ))}
           <Links links={family.links} stars={layout.stars} />
-          <Branches branches={layout.branches} lit={lit} path={branchPath} justLit={justLit} />
+          <Branches branches={layout.branches} lit={lit} path={branchPath} justLit={justLit} selected={selected} />
           {shown.map((id) => {
             const at = layout.stars.get(id)!;
             return (

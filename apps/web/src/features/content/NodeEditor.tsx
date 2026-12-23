@@ -44,7 +44,7 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
     summary: plainFractions(node?.summary ?? ''),
     example: plainFractions(node?.example ?? ''),
     keyPoints: plainFractions(node?.keyPoints.join('\n') ?? ''),
-    lab: node?.lab ?? '',
+    lab: findLab(node?.lab)?.id ?? '',
   }));
   const [tried, setTried] = useState(false);
   const [looking, setLooking] = useState(false);
@@ -122,7 +122,10 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
           {area('一句话说明', 'summary', 2)}
           {area('例子', 'example', 3)}
           {area('要点（一行写一条）', 'keyPoints', 4)}
-          <p class="muted">分数直接写 1/2，会显示成竖着的。</p>
+          <p class="muted">
+            分数直接写 1/2，会显示成竖着的。例子写成“题目”换行“答案：……”，孩子就能先想一想，再点开看答案。
+            {node?.exampleFigure && '改了例子，它原来的图就不显示了。'}
+          </p>
           <LabSelect value={value.lab} onChange={(next) => change({ lab: next })} />
           {lab && (
             <Button variant="soft" onClick={() => setLooking(true)}>

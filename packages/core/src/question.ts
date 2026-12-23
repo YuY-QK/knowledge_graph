@@ -3,6 +3,8 @@ import type { MistakeMeaning, VisualSpec } from './content.ts';
 export interface Option {
   value: string;
   correct: boolean;
+  /** 选项是图时，题图的编号；这时不显示文字 */
+  figure?: string;
   /** 选错时给孩子看的一句提示 */
   hint?: string;
   /** 常见错误的编号，对应 QuizSpec.mistakes 的键 */
@@ -15,6 +17,8 @@ export interface Option {
 export interface Question {
   prompt: string;
   visual?: VisualSpec;
+  /** 题图的编号 */
+  figure?: string;
   /** 让孩子自己填时也有选项，不给孩子看，用来认出常见的错 */
   options: Option[];
   /** 答错时的提示，选项自己写了的先用选项的 */
