@@ -27,6 +27,12 @@ export function describeWrong(question: Question, chosen: Option): WrongAnswer {
   return chosen.meaning?.root === undefined ? { text } : { text, root: chosen.meaning.root };
 }
 
+/** 把 describeWrong 写的一句拆开，分行给孩子看。家长自己记的没有固定写法，拆不开就是 null */
+export function splitWrong(text: string): { question: string; mine: string; answer: string } | null {
+  const found = /^([\s\S]*)　(?:填了|选了) ([\s\S]*)，正确答案是 ([\s\S]*)$/.exec(text);
+  return found && { question: found[1]!, mine: found[2]!, answer: found[3]! };
+}
+
 /** 做完了：学习记录、错题、任务一次存好 */
 export const submitQuiz = (quiz: { kid: string; node: string; total: number; right: number; wrong: WrongAnswer[] }): Promise<QuizOutcome> =>
   act((ctx, family) => finishQuiz(ctx, family, quiz));

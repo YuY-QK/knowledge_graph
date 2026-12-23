@@ -1,12 +1,12 @@
-import { bookList, bookOrder, currentBook, layoutStarMap, mapNodes, nextStar, type Family, type Graph, type Kid } from '@kg/core';
+import { bookList, bookOrder, currentBook, layoutStarMap, nextStar, type Family, type Graph, type Kid } from '@kg/core';
 import { useEffect, useMemo, useReducer, useState } from 'preact/hooks';
 import { waitingFor } from '../../usecases/family/explain.ts';
 import { kidView } from '../../usecases/family/store.ts';
 import { KidHome } from '../kid/KidHome.tsx';
 import { NodeCard } from '../kid/NodeCard.tsx';
 import { changeSettings, loadSettings, settings } from '../common/settings.ts';
+import { MapArea } from '../map/MapArea.tsx';
 import { Sky } from '../map/Sky.tsx';
-import { StarMap } from '../map/StarMap.tsx';
 import { AssignButtons } from '../parent/AssignButtons.tsx';
 import { CardActions, LearnedButton } from '../parent/CardActions.tsx';
 import { ParentPanel } from '../parent/ParentPanel.tsx';
@@ -27,7 +27,10 @@ export function App() {
 
   // 每次打开都从上次的孩子开始，不进家长模式
   useEffect(() => {
-    void loadSettings().then(({ lastKid }) => dispatch({ type: 'switchUser', user: { role: 'kid', kid: lastKid ?? '' } }));
+    void loadSettings().then(({ lastKid, mapView }) => {
+      if (mapView) dispatch({ type: 'showMap', view: mapView });
+      dispatch({ type: 'switchUser', user: { role: 'kid', kid: lastKid ?? '' } });
+    });
   }, []);
 
   const kids = family.status === 'ready' ? family.family.kids : [];
@@ -97,9 +100,10 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
   const view = kidView(kid);
   const books = bookList(graph, view);
   const book = books.find(({ order }) => order === state.book) ?? currentBook(books, graph, kid.grade);
-  const shown = mapNodes(graph, view.visible, book.order);
-  const layout = useMemo(() => layoutStarMap(graph, shown), [graph, shown.join()]);
-  // 换了孩子后，上一个孩子看着的知识点可能不在这张星图上
+  // 每一册都画全：只画一部分时，会以为别的册就那么几颗
+  const shown = useMemo(() => graph.nodes.map(({ id }) => id), [graph]);
+  const layout = useMemo(() => layoutStarMap(graph, shown), [graph]);
+  // 正在看的知识点可能刚被藏起来
   const selected = state.panel.view === 'node' && shown.includes(state.panel.node) ? state.panel.node : null;
   const paths = selected !== null && state.rootsOf === selected ? view.roots(selected).map((root) => root.path) : [];
 
@@ -132,13 +136,14 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
   return (
     <main class="app-main">
       <div class="map-area">
-        <StarMap
+        <MapArea
           kid={kid.id}
           visit={state.visit}
+          mapView={state.mapView}
+          filter={state.filter}
           layout={layout}
           graph={graph}
           view={view}
-          shown={shown}
           books={books}
           book={book}
           next={nextStar(book, view)?.id}
@@ -156,7 +161,7 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
         {parent ? (
           <ParentPanel kid={kid} family={family} graph={graph} view={view} tab={parent.tab} mistakeFor={state.mistakeFor} dispatch={dispatch} card={card} />
         ) : (
-          (card ?? <KidHome key={kid.id} kid={kid} family={family} graph={graph} view={view} books={books} book={book} dispatch={dispatch} />)
+          (card ?? <KidHome key={kid.id} kid={kid} family={family} graph={graph} view={view} books={books} book={book} next={nextStar(book, view)} tab={state.kidTab} dispatch={dispatch} />)
         )}
       </section>
     </main>

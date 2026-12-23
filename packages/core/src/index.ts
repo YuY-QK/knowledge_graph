@@ -66,7 +66,6 @@ export {
 export { ancestors, bookOrder, buildGraph, requireProblem, settle, type Graph, type GraphIssue, type GraphNode } from './graph.ts';
 export {
   createKidView,
-  mapNodes,
   scopeGrade,
   type KidView,
   type KidViewInput,
@@ -100,6 +99,7 @@ export {
   MAX_LEVEL,
   PACE_DAYS,
   quizPassed,
+  recentStudy,
   startLevel,
   starState,
   type LearningEvent,
@@ -107,6 +107,7 @@ export {
   type PassRule,
   type Progress,
   type StarState,
+  type Study,
 } from './progress.ts';
 export type { Option, Question, Random } from './question.ts';
 export type { Json, RecordKey, Stamp, StoredRecord } from './records.ts';

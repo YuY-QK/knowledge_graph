@@ -1,10 +1,11 @@
 import { bookOrder, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
 import type { ComponentChildren } from 'preact';
-import { Button, ConfirmButton, NodeChip, RichText } from '../../ui/index.ts';
+import { Button, ConfirmButton, NodeChip } from '../../ui/index.ts';
 import { disconnect, dropNote } from '../../usecases/family/parent.ts';
 import type { Dispatch } from '../app/state.ts';
-import { LINK_NAME, SOURCE_NAME } from '../common/describe.ts';
+import { LINK_NAME } from '../common/describe.ts';
 import { useSave } from '../common/useSave.tsx';
+import { MistakeText } from './MistakeText.tsx';
 import { Roots } from './Roots.tsx';
 
 interface Props {
@@ -73,8 +74,7 @@ export function Mend({ kid, family, graph, view, shown, node, showRoots, dispatc
         <ul class="mistakes">
           {mistakes.map((mistake) => (
             <li key={mistake.id}>
-              <RichText text={mistake.text || '（没写说明）'} />
-              <span class="source"> · {SOURCE_NAME[mistake.source]}</span>
+              <MistakeText mistake={mistake} />
             </li>
           ))}
         </ul>

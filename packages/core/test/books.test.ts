@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bookList, bookOrder, buildGraph, createKidView, currentBook, mapNodes, nextBook, nextStar, type NodeDoc, type Progress,
+  bookList, buildGraph, createKidView, currentBook, nextBook, nextStar, type NodeDoc, type Progress,
 } from '../src/index.ts';
 
 const node = (id: string, grade: number, term: 1 | 2, requires: string[] = []): NodeDoc => ({
@@ -62,14 +62,5 @@ describe('下一步', () => {
     const { books } = kid(1, { a: 1, b: 1, c: 1 });
     expect(name(nextBook(books, books[0]!)!)).toBe('5-2');
     expect(nextBook(books, books.at(-1)!)).toBeUndefined();
-  });
-});
-
-describe('星图上画哪些', () => {
-  it('看别的册时，加上那一册和它的前置', () => {
-    const { view } = kid(1, {});
-    expect(view.visible).toEqual(['a', 'b', 'c']);
-    expect(mapNodes(graph, view.visible, bookOrder({ grade: 1, term: 1 }))).toEqual(['a', 'b', 'c']);
-    expect(mapNodes(graph, view.visible, bookOrder({ grade: 5, term: 2 }))).toEqual(['a', 'b', 'c', 'd', 'e']);
   });
 });

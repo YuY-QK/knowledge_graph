@@ -8,6 +8,8 @@ export interface DeviceSettings {
   autoRead: boolean;
   /** 上次下载备份的时间 */
   backupAt?: number;
+  /** 左边上次看的是星图还是列表 */
+  mapView?: 'stars' | 'grid';
 }
 
 export const loadDeviceSettings = async (): Promise<DeviceSettings> => ({ autoRead: true, ...(await getMeta<Partial<DeviceSettings>>('settings')) });

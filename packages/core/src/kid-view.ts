@@ -1,4 +1,4 @@
-import { bookOrder, type Graph } from './graph.ts';
+import type { Graph } from './graph.ts';
 import { FADING, starState, type Pace, type Progress, type StarState } from './progress.ts';
 
 export interface OpenMistake {
@@ -43,7 +43,7 @@ export interface ReviewItem {
 }
 
 export interface KidView {
-  /** 能看到的知识点，按图谱顺序 */
+  /** 和这个孩子现在有关的知识点，按图谱顺序：复习、错题、统计只看这些。星图上画的是全部 */
   visible: string[];
   star(id: string): StarState;
   openMistakes(id: string): number;
@@ -56,23 +56,6 @@ const MAX_ROOTS = 4;
 /** 图谱里最接近的年级：本年级还没有内容时，显示到有内容的最高一级 */
 export function scopeGrade(graph: Graph, grade: number): number {
   return Math.max(1, ...graph.nodes.map((node) => node.book.grade).filter((g) => g <= grade));
-}
-
-/** 星图上画哪些：平时能看到的，加上正在看的那一册、它的全部前置和紧接着的下一步 */
-export function mapNodes(graph: Graph, visible: readonly string[], book: number): string[] {
-  const found = new Set(visible);
-  const picked = graph.nodes.filter((node) => bookOrder(node.book) === book);
-  const walked = new Set<string>();
-  const add = (id: string) => {
-    if (walked.has(id)) return;
-    walked.add(id);
-    found.add(id);
-    graph.byId.get(id)!.requires.forEach(add);
-  };
-  picked.forEach((node) => add(node.id));
-  const own = new Set(picked.map((node) => node.id));
-  for (const node of graph.nodes) if (node.requires.some((id) => own.has(id))) found.add(node.id);
-  return graph.nodes.filter((node) => found.has(node.id)).map((node) => node.id);
 }
 
 /** 一个孩子眼里的星图：状态、可见范围、根源和待复习清单，规则见 PRD 第 6 节 */

@@ -1,8 +1,8 @@
 // 拖动、双指缩放、滚轮。只改 <g> 的 transform，不重新渲染星星
-import type { Point } from '@kg/core';
+import type { Point, StarMapLayout } from '@kg/core';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { centerOn, clampView, farSizes, fitView, inView, isFar, openingView, spacedLabels, zoomAt, zoomInto, type Size, type View } from './view.ts';
+import { centerOn, clampView, farStar, fitView, inView, isFar, openingView, placeBands, readScale, zoomAt, zoomInto, type Size, type View } from './view.ts';
 
 /** 手指移动超过这么多像素就算拖动，不算点 */
 const TAP_SLOP = 10;
@@ -15,7 +15,7 @@ interface Pointer {
 }
 
 interface Options {
-  content: Size;
+  content: Size & Pick<StarMapLayout, 'bands'>;
   /** 变了就回到打开时的视角（换使用者、换孩子） */
   resetKey: string;
   /** 全图放不下时对准哪里 */
@@ -26,6 +26,8 @@ interface Options {
 export function useViewport(options: Options) {
   const svg = useRef<SVGSVGElement>(null);
   const group = useRef<SVGGElement>(null);
+  /** 各册的底色、分隔线和册名：不跟着缩放，多远都一样粗、一样大 */
+  const bands = useRef<SVGGElement>(null);
   const view = useRef<View>({ x: 0, y: 0, k: 1 });
   const size = useRef<Size>({ width: 0, height: 0 });
   /** opening：刚打开；fit：看全图；user：自己拖过缩过 */
@@ -43,19 +45,35 @@ export function useViewport(options: Options) {
   const apply = (next: View) => {
     view.current = clampView(next, latest.current.content, size.current);
     const { x, y, k } = view.current;
-    group.current!.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})`);
+    group.current!.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(4)})`);
     const far = isFar(view.current);
     svg.current!.parentElement!.toggleAttribute('data-far', far);
-    if (!far) return;
-    const { star, band } = farSizes(view.current);
-    group.current!.style.setProperty('--far-star', star.toFixed(2));
-    group.current!.style.setProperty('--far-band', `${band.toFixed(1)}px`);
-    const labels = [...group.current!.querySelectorAll('.band text')];
-    spacedLabels(labels.map((label) => Number(label.getAttribute('y'))), view.current).forEach((shown, i) => labels[i]!.toggleAttribute('data-crowded', !shown));
+    if (far) group.current!.style.setProperty('--far-star', farStar(view.current).toFixed(2));
+    drawBands();
   };
 
+  const drawBands = () => {
+    const { content } = latest.current;
+    const last = content.bands.length - 1;
+    placeBands(content.bands, view.current, size.current).forEach((place, i) => {
+      const [zone, line, name] = bands.current!.children[i]!.children as unknown as [SVGRectElement, SVGLineElement, SVGGElement];
+      // 最上面和最下面的两册，底色一直铺到画面外
+      const top = i === last ? Math.min(place.top, -200) : place.top;
+      const bottom = i === 0 ? Math.max(place.bottom, size.current.height + 40) : place.bottom;
+      zone.setAttribute('y', top.toFixed(1));
+      zone.setAttribute('height', Math.max(0, bottom - top).toFixed(1));
+      line.setAttribute('transform', `translate(0 ${place.bottom.toFixed(1)})`);
+      name.toggleAttribute('data-crowded', place.name === null);
+      if (place.name !== null) name.setAttribute('transform', `translate(12 ${place.name.toFixed(1)})`);
+    });
+  };
+
+  /** 让这颗星看得见；全图里太小看不清，要先放大 */
   const reveal = (point: Point) => {
-    if (!inView(point, view.current, size.current)) apply(centerOn(point, view.current.k, latest.current.content, size.current));
+    if (isFar(view.current)) {
+      mode.current = 'user';
+      apply(centerOn(point, readScale(latest.current.content, size.current), latest.current.content, size.current));
+    } else if (!inView(point, view.current, size.current)) apply(centerOn(point, view.current.k, latest.current.content, size.current));
   };
 
   /** 画面大小或星图大小变了 */
@@ -69,7 +87,7 @@ export function useViewport(options: Options) {
     else {
       const { x, y, k } = view.current;
       apply({ k, x: x + (size.current.width - before.width) / 2, y: y + (size.current.height - before.height) / 2 });
-      if (selected) reveal(selected);
+      if (selected && !isFar(view.current)) reveal(selected);
     }
   };
 
@@ -78,7 +96,7 @@ export function useViewport(options: Options) {
     refit();
   }, [options.resetKey]);
 
-  useLayoutEffect(refit, [options.content.width, options.content.height]);
+  useLayoutEffect(refit, [options.content]);
 
   useEffect(() => {
     const observer = new ResizeObserver(refit);
@@ -168,6 +186,7 @@ export function useViewport(options: Options) {
   return {
     svg,
     group,
+    bands,
     handlers,
     /** 这次点击能不能打开星星：拖动带出来的不算；远景里看不清名字，先放大 */
     canOpen: () => !dragged.current && !isFar(view.current),

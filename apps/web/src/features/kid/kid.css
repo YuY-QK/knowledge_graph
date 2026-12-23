@@ -2,20 +2,33 @@
 .kid-home h3, .node-card h3 { margin: 0 0 var(--s2); font-size: var(--f3); font-weight: 600; line-height: 1.4; }
 .kid-home b { font-weight: 600; }
 
-/* 首页：上面是现在该做的，下面是这一册的进度；面板够宽就左右两栏 */
-.kid-home { display: grid; align-content: start; gap: var(--s4); }
-.hello { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: var(--tap); }
-/* 昵称和话放不下一行时，在逗号那里换行 */
-.hello h2 { word-break: keep-all; overflow-wrap: anywhere; }
-.hello .btn { flex: none; }
-.home-now, .home-book { display: grid; align-content: start; gap: var(--s3); }
-.home-now:empty { display: none; }
-.home-now .task + .task { margin-top: var(--s2); }
-@container panel (min-width: 640px) {
-  .kid-home { grid-template: auto auto 1fr / repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s5); }
-  .hello, .home-now:empty + .home-book { grid-column: 1 / -1; }
-  .home-now:not(:empty) + .home-book { grid-row: 2 / 4; grid-column: 2; }
-}
+/* 首页：上面是一小块夜空，说我怎么样了；下面三页 */
+.kid-home { display: grid; align-content: start; gap: var(--s4); grid-template-columns: minmax(0, 1fr); }
+.me { display: grid; grid-template: "ring name" "ring book" "tiles tiles" / auto minmax(0, 1fr); align-content: center; align-items: center; gap: 0 var(--s4); padding: var(--s4); border-radius: calc(var(--r2) + 4px); background: var(--hero); color: var(--sky-text); }
+/* 头像外面一圈是这一册的进度 */
+.ring { grid-area: ring; display: grid; place-items: center; width: 68px; height: 68px; border-radius: var(--rf); background: conic-gradient(var(--star) var(--share), var(--sky-line) 0); }
+.ring i { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--rf); background: var(--sky-bar); font-size: var(--f5); font-style: normal; font-weight: 700; }
+/* 放不下一行时，在话和话之间换行 */
+.me h2 { grid-area: name; align-self: end; overflow-wrap: anywhere; }
+.me h2 span, .me p span { display: inline-block; }
+.me p { grid-area: book; align-self: start; margin: 2px 0 0; color: var(--hero-text); font-size: var(--f1); line-height: 1.5; }
+.me p b { margin-right: var(--s2); color: var(--sky-text); }
+/* 一、二年级多一个“听一听” */
+.me.talks { grid-template: "ring name name" "book book listen" "tiles tiles tiles" / auto minmax(0, 1fr) auto; }
+.talks h2, .talks p { align-self: center; }
+.talks p b { display: block; }
+.listen { grid-area: listen; display: flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--tap); margin-top: var(--s2); padding: 0 var(--s4); border: 0; border-radius: var(--rf); background: var(--sky-chip); box-shadow: inset 0 0 0 1px var(--sky-line); font-size: var(--f2); font-weight: 600; cursor: pointer; }
+.tiles { grid-area: tiles; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); margin-top: var(--s4); }
+.tiles button { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 2px 6px; min-height: 64px; padding: var(--s2) 2px; border: 0; border-radius: var(--r1); background: var(--sky-chip); box-shadow: inset 0 0 0 1px var(--sky-line); cursor: pointer; transition: background-color .12s; }
+.tiles button:active, .listen:active { background: var(--sky-press); }
+.tiles button:disabled { background: none; cursor: default; }
+.tiles b { font-family: var(--round); font-size: var(--f4); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tiles small { grid-column: 1 / -1; color: var(--hero-text); font-size: var(--f1); line-height: 1.3; }
+.tiles .state-icon, .tiles .glyph { width: 22px; height: 22px; }
+.tiles .wrong .glyph { color: var(--danger-line); }
+.me :focus-visible, .book-card :focus-visible { outline-color: var(--star); }
+.home-page { display: grid; align-content: start; gap: var(--s4); grid-template-columns: minmax(0, 1fr); }
+.home-page .hint { margin: 0; color: var(--muted); font-size: var(--f1); }
 
 .next-star { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s3); padding: var(--s4); border-radius: calc(var(--r2) + 4px); background: var(--block); box-shadow: var(--block-shadow); }
 .next-star.star { background: linear-gradient(var(--star-soft), var(--paper) 78%); box-shadow: inset 0 0 0 1px var(--star-hair), var(--e1); }
@@ -25,21 +38,78 @@
 .next-star b { display: block; font-size: var(--f4); line-height: 1.35; }
 .next-star .btn { grid-column: 1 / -1; margin-top: var(--s1); }
 
-/* 这一册的进度：一小块夜空 */
-.book-card { padding: var(--s4) var(--s4) var(--s5); border-radius: calc(var(--r2) + 4px); background: var(--hero); color: var(--sky-text); }
-.kid-home .book-card h3 { margin: 0; }
-.book-card .progress { margin: 2px 0 var(--s3); color: var(--hero-text); font-size: var(--f1); }
-.bar { height: 8px; margin-bottom: var(--s4); overflow: hidden; border-radius: var(--rf); background: var(--sky-line); }
-.bar i { display: block; height: 100%; border-radius: var(--rf); background: linear-gradient(90deg, var(--star-2), var(--star-1)); }
-.star-row { display: grid; grid-template-columns: repeat(var(--per-row), minmax(0, 1fr)); gap: 6px 2px; justify-items: center; }
-.star-row .state-icon { width: 100%; max-width: 32px; height: auto; aspect-ratio: 1; }
-.star-row .state-icon.ready path { fill: var(--node-new); stroke: var(--star); }
-.star-row .state-icon.unlearned path { fill: var(--node-off); stroke: var(--edge); }
-.star-row .state-icon.dim path { fill: var(--node-dim); stroke: var(--node-dim-line); }
+/* 最近七天：学了的那天亮一颗 */
+.week { padding: var(--s4); border-radius: calc(var(--r2) + 4px); background: var(--block); box-shadow: var(--block-shadow); }
+.kid-home .week h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s3); }
+.week small { color: var(--muted); font-size: var(--f1); font-weight: 400; }
+.week ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.week li { display: grid; justify-items: center; gap: 2px; color: var(--muted); font-size: var(--f1); line-height: 1.4; }
+.week li .state-icon { width: 28px; height: 28px; }
+.week li.on { color: var(--star-text); font-weight: 600; }
+.week .chips { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.week .chip { background: var(--star-soft); box-shadow: inset 0 0 0 1px var(--star-hair); }
+
+/* 这一册的每一颗：一小块夜空，点了就在星图上找到它 */
+.book-card { padding: var(--s4); border-radius: calc(var(--r2) + 4px); background: var(--hero); color: var(--sky-text); }
+.kid-home .book-card h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin: 0; }
+.book-card h3 small { color: var(--hero-text); font-family: var(--round); font-size: var(--f1); font-weight: 500; }
+.book-card .hint { color: var(--hero-text); }
+.book-card h4 { margin: var(--s4) 0 var(--s2); color: var(--hero-text); font-size: var(--f1); font-weight: 500; }
+.unit-stars { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); gap: var(--s2); }
+.book-card .unit:first-of-type .unit-stars:first-child { margin-top: var(--s3); }
+.unit-stars button { display: flex; align-items: center; gap: var(--s2); min-height: max(48px, var(--tap)); padding: 6px 10px; border: 0; border-radius: var(--r1); background: var(--cell); box-shadow: inset 0 0 0 1px var(--cell-line); font-size: var(--f1); font-weight: 500; line-height: 1.35; text-align: left; cursor: pointer; transition: background-color .12s; }
+.young .unit-stars button { font-size: var(--f2); }
+.unit-stars button > span:not(.mark) { flex: 1; overflow-wrap: anywhere; }
+.unit-stars button:active { background: var(--sky-press); }
+.unit-stars > .lit { background: var(--cell-lit); box-shadow: inset 0 0 0 1px var(--cell-lit-line); }
+.unit-stars > .next { box-shadow: inset 0 0 0 2px var(--star); }
 .legend { display: grid; align-content: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px var(--s3); margin: 0; padding: 0 var(--s1); color: var(--muted); list-style: none; font-size: var(--f1); }
 .legend li { display: flex; align-items: center; gap: 6px; }
 .legend b { color: var(--ink); }
 .legend .state-icon { width: 20px; height: 20px; }
+
+/* 错题：一个知识点一张卡，点标题就在星图上找到它 */
+.wrong-card { display: grid; gap: var(--s3); padding: var(--s2) var(--s4) var(--s4); border-radius: calc(var(--r2) + 4px); background: var(--block); box-shadow: var(--block-shadow); }
+.wrong-top { display: flex; align-items: center; gap: var(--s3); min-height: 56px; margin: 0 calc(-1 * var(--s2)); padding: var(--s1) var(--s2); border: 0; border-radius: var(--r1); background: none; text-align: left; cursor: pointer; }
+.wrong-top:active { background: var(--soft); }
+.wrong-top > span:not(.mark) { flex: 1; }
+.wrong-top b { display: block; font-size: var(--f3); line-height: 1.35; }
+.wrong-top small { color: var(--muted); font-size: var(--f1); }
+.wrong-top .state-icon { width: 30px; height: 30px; }
+.wrong-top .glyph { width: 20px; height: 20px; color: var(--muted); }
+.wrong-card .mistake { padding: var(--s3); border-radius: var(--r1); background: var(--ground); }
+.wrong-card details { display: grid; gap: var(--s3); }
+.wrong-card details .mistake + .mistake { margin-top: var(--s3); }
+.wrong-card summary, .fixed summary { gap: var(--s2); color: var(--primary); font-weight: 600; }
+.mistake { display: grid; gap: 6px; overflow-wrap: anywhere; }
+.mistake p { margin: 0; line-height: 1.5; }
+.mistake .answers { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); }
+.answers > span { display: inline-flex; align-items: center; gap: var(--s1); }
+.answers .glyph { flex: none; width: 18px; height: 18px; }
+.answers .mine { color: var(--danger); }
+.answers .right { color: var(--star-text); }
+.mistake .source { color: var(--muted); font-size: var(--f1); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.all-fixed { display: grid; justify-items: center; gap: var(--s2); padding: var(--s6) var(--s5); border-radius: calc(var(--r2) + 4px); background: linear-gradient(var(--star-soft), var(--paper) 78%); box-shadow: inset 0 0 0 1px var(--star-hair), var(--e1); text-align: center; }
+.all-fixed .state-icon { width: 64px; height: 64px; }
+.all-fixed b { font-size: var(--f3); }
+.all-fixed p { margin: 0; color: var(--muted); }
+.fixed { padding: var(--s1) var(--s4); border-radius: var(--r2); background: var(--block); box-shadow: var(--block-shadow); }
+.fixed > div { padding: var(--s1) 0 var(--s3); border-top: 1px solid var(--line); }
+.fixed .btn.text { margin-left: calc(-1 * var(--s4)); }
+.fixed .hint { padding-bottom: var(--s3); }
+
+/* 面板够宽：上面横着排开，下面两栏 */
+@container panel (min-width: 640px) {
+  .me { grid-template: "ring name tiles" auto "ring book tiles" auto / auto minmax(0, 1fr) minmax(300px, 380px); }
+  .me.talks { grid-template: "ring name name tiles" auto "ring book listen tiles" auto / auto minmax(0, 1fr) auto 300px; }
+  .me .tiles { margin-top: 0; }
+  .home-page { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .home-page > :is(.hint, .all-fixed, .book-card, .legend, .fixed, .note) { grid-column: 1 / -1; }
+  .home-page.today { display: block; columns: 2; column-gap: var(--s4); }
+  .today > * { margin: 0 0 var(--s4); break-inside: avoid; }
+  .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 /* 知识卡片：主要按钮贴着面板底边，内容短也不悬在半空 */
 .node-card { display: flex; flex-direction: column; }
@@ -80,13 +150,11 @@
 
 .mistakes { display: grid; gap: var(--s2); }
 .mistakes li, .node-card .roots li, .notes li { padding: var(--s3) var(--s4); border-radius: var(--r2); background: var(--block); box-shadow: var(--block-shadow); }
-.node-card .source { color: var(--muted); font-size: var(--f1); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .actions { display: grid; gap: var(--s2); }
 .actions p { margin: 0; color: var(--muted); }
 /* 最要紧的按钮一直看得到，不用滚到底 */
 .actions.main { position: sticky; z-index: 1; bottom: calc(-1 * var(--foot)); margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--foot)); padding: var(--s5) var(--pad) calc(max(var(--s4), env(safe-area-inset-bottom)) + 3px); background: linear-gradient(transparent, var(--ground) var(--s5)); }
-.actions .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
 .roots { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
 .roots p { margin: var(--s2) 0 0; line-height: 1.5; }
 .roots .row { margin-top: var(--s2); }

@@ -40,6 +40,20 @@ export function describeReason(reason: Reason, titleOf: (id: string) => string):
   }
 }
 
+/** 列表里名字下面的一句 */
+export function describeLight(star: StarState): string {
+  switch (star.state) {
+    case 'unlearned':
+      return '没学';
+    case 'ready':
+      return '待点亮';
+    case 'lit':
+      return `还能亮 ${star.daysLeft} 天`;
+    case 'dim':
+      return `变暗 ${star.daysOver} 天了`;
+  }
+}
+
 interface StarContext {
   /** 有没有题可做 */
   canQuiz: boolean;

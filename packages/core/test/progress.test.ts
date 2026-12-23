@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foldProgress, quizPassed, startLevel, starState, type LearningEvent } from '../src/index.ts';
+import { foldProgress, quizPassed, recentStudy, startLevel, starState, type LearningEvent } from '../src/index.ts';
 
 const at = (day: number, hour: number, minute = 0) => new Date(2026, 11, day, hour, minute).getTime();
 const event = (id: string, day: number, hour: number, effect: LearningEvent['effect'], minute = 0): LearningEvent => ({
@@ -50,5 +50,20 @@ describe('状态和规则', () => {
   });
   it('起始等级', () => {
     expect([startLevel(5, 2), startLevel(5, 3), startLevel(1, 1)]).toEqual([5, 0, 0]);
+  });
+});
+
+describe('最近几天学了什么', () => {
+  const days = ['2026-12-1', '2026-12-2', '2026-12-3'];
+  const on = (id: string, node: string, day: number, effect: LearningEvent['effect']): LearningEvent => ({ ...event(id, day, 9, effect), node });
+  it('做题和讲解都算一次；点亮的最近的在前，不重复', () => {
+    const events = [on('a', 'x', 1, pass), on('b', 'y', 3, pass), on('c', 'x', 3, { type: 'none' }), on('d', 'z', 2, pass), on('e', 'x', 2, pass)];
+    const study = recentStudy(events, days);
+    expect(study.times).toEqual([1, 2, 2]);
+    expect(study.lit[0]).toBe('y');
+    expect([...study.lit].sort()).toEqual(['x', 'y', 'z']);
+  });
+  it('家长标记的、更早的不算', () => {
+    expect(recentStudy([on('a', 'x', 3, { type: 'set', learned: true, level: 5 }), on('b', 'x', 9, pass)], days)).toEqual({ times: [0, 0, 0], lit: [] });
   });
 });

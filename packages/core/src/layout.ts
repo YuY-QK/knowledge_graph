@@ -13,14 +13,14 @@ export interface StarMapLayout {
   /** 从前置到后续的枝条。中间的点是绕开别的星星的通道 */
   branches: { from: string; to: string; points: Point[] }[];
   /** 每一册占的范围，top 小于 bottom */
-  bands: { grade: number; term: 1 | 2; top: number; bottom: number; labelY: number }[];
+  bands: { grade: number; term: 1 | 2; top: number; bottom: number }[];
 }
 
 const ROW = 90;
 const BAND_GAP = 16;
 const GAP = 30;
-/** 左边留给册名 */
-const LEFT = 104;
+/** 左边留的空 */
+const LEFT = 40;
 const EDGE = 46;
 /** 一行最多放几颗星 */
 const PER_ROW = 6;
@@ -167,7 +167,7 @@ export function layoutStarMap(graph: Graph, visible: readonly string[]): StarMap
     stars: new Map([...cells].map(([id, c]) => [id, point(c)])),
     branches: chains.map(({ from, to, chain }) => ({ from, to, points: chain.map(point) })),
     bands: bandRows.map(({ grade, term, first, last }) => ({
-      grade, term, labelY: rowY(first), bottom: rowY(first) + (ROW + BAND_GAP) / 2, top: rowY(last) - (ROW + BAND_GAP) / 2,
+      grade, term, bottom: rowY(first) + (ROW + BAND_GAP) / 2, top: rowY(last) - (ROW + BAND_GAP) / 2,
     })),
   };
 }

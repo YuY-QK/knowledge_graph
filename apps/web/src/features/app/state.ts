@@ -1,6 +1,7 @@
 // 界面状态：谁在用、面板显示什么、弹层开着哪个。业务数据不放这里，都从 usecases 读
 import type { Book, Question } from '@kg/core';
 import type { QuizSet } from '@kg/templates';
+import type { StateName } from '../../ui/index.ts';
 
 export type ParentTab = 'todo' | 'mistakes' | 'content' | 'kids' | 'settings';
 
@@ -12,6 +13,13 @@ export type Step = 'learn' | 'do' | 'practice' | 'tell' | 'mend';
 
 /** step 是自己点开的那一步；null 表示按星星的状态来 */
 export type Panel = { view: 'home' } | { view: 'node'; node: string; step: Step | null };
+
+/** 左边怎么看：连成一片的星图，或者按册按单元排的列表 */
+export type MapView = 'stars' | 'grid';
+/** 列表里只看哪一种 */
+export type StarFilter = 'all' | StateName | 'mistakes';
+/** 孩子首页的三页 */
+export type KidTab = 'today' | 'stars' | 'mistakes';
 
 export type Overlay =
   | { type: 'none' }
@@ -61,6 +69,9 @@ export interface AppState {
   justLit: string | null;
   /** 自己点开看的那一册（bookOrder）；null 表示按学习进度来 */
   book: number | null;
+  mapView: MapView;
+  filter: StarFilter;
+  kidTab: KidTab;
   /** 窄屏只看星图 */
   mapOnly: boolean;
   /** 每次换使用者加 1，星图据此重新对准任务 */
@@ -80,6 +91,9 @@ export type Action =
   | { type: 'pickStep'; step: Step }
   /** 换一册看 */
   | { type: 'pickBook'; book: number }
+  /** 不带 filter 就看全部 */
+  | { type: 'showMap'; view: MapView; filter?: StarFilter }
+  | { type: 'kidTab'; tab: KidTab }
   | { type: 'goHome' }
   | { type: 'toggleRoots'; node: string }
   | { type: 'openOverlay'; overlay: Exclude<Overlay, { type: 'none' }> }
@@ -97,6 +111,9 @@ export const initialState: AppState = {
   mistakeFor: null,
   justLit: null,
   book: null,
+  mapView: 'stars',
+  filter: 'all',
+  kidTab: 'today',
   mapOnly: false,
   visit: 0,
 };
@@ -104,7 +121,7 @@ export const initialState: AppState = {
 export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'switchUser':
-      return { ...initialState, user: action.user, mapOnly: state.mapOnly, visit: state.visit + 1 };
+      return { ...initialState, user: action.user, mapView: state.mapView, mapOnly: state.mapOnly, visit: state.visit + 1 };
     case 'viewKid':
       if (state.user?.role !== 'parent') return state;
       return { ...state, user: { ...state.user, kid: action.kid }, panel: { view: 'home' }, rootsOf: null, mistakeFor: null, justLit: null, book: null };
@@ -121,7 +138,11 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'pickStep':
       return state.panel.view === 'node' ? { ...state, panel: { ...state.panel, step: action.step } } : state;
     case 'pickBook':
-      return { ...state, book: action.book, panel: { view: 'home' }, rootsOf: null, visit: state.visit + 1 };
+      return { ...state, book: action.book, panel: { view: 'home' }, kidTab: 'stars', filter: 'all', rootsOf: null, visit: state.visit + 1 };
+    case 'showMap':
+      return { ...state, mapView: action.view, filter: action.filter ?? 'all' };
+    case 'kidTab':
+      return { ...state, kidTab: action.tab };
     case 'goHome':
       return { ...state, panel: { view: 'home' }, rootsOf: null };
     case 'toggleRoots':

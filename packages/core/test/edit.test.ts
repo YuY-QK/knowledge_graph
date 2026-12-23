@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyChange, buildGraph, deleteNode, eraseAll, eraseKid, hideNode, linkProblem, mapNodes, mergeRecords, placeProblem, readFamily, removeLink, restoreNode, saveLink, saveNode,
+  applyChange, buildGraph, deleteNode, eraseAll, eraseKid, hideNode, layoutStarMap, linkProblem, mergeRecords, placeProblem, readFamily, removeLink, restoreNode, saveLink, saveNode,
   saveNote, saveQuestion, saveQuizzes, titleProblem, recordMistake, useGiven, assignTask, currentTasks, finishQuiz, fixMistake, foldProgress, hasOpenTask,  saveKid,
   ownTemplate, removeTemplate, saveRule, saveTemplate, submitExplanation, templateNameProblem, templateUsers,
   type ActionContext, type Change, type Family, type Graph, type LocalRecord, type NodeDoc, type NodeInput, type TemplateInput,
@@ -153,7 +153,8 @@ describe('改知识点', () => {
 it('每个知识点都有好几个前置时，也马上算得出星图', () => {
   const dense = Array.from({ length: 120 }, (_, i) => doc(`n${i}`, i < 3 ? [] : [0, 1, 2].map((k) => `n${(Math.floor(i / 3) - 1) * 3 + k}`)));
   const start = performance.now();
-  expect(mapNodes(buildGraph(dense, []), [], 3)).toHaveLength(120);
+  const graph = buildGraph(dense, []);
+  expect(layoutStarMap(graph, graph.nodes.map(({ id }) => id)).stars.size).toBe(120);
   expect(performance.now() - start).toBeLessThan(500);
 });
 

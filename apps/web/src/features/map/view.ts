@@ -36,7 +36,7 @@ export const centerOn = (point: { x: number; y: number }, k: number, content: Si
   clampView({ k, x: box.width / 2 - (point.x + 40) * k, y: (box.height - BOTTOM) / 2 - point.y * k }, content, box);
 
 /** 看得清名字、又尽量多看一些的缩放 */
-const readScale = (content: Size, box: Size): number => between(box.width / content.width, 0.8, 1);
+export const readScale = (content: Size, box: Size): number => between(box.width / content.width, 0.8, 1);
 
 /** 打开时：看得清就显示全图，否则对准目标 */
 export function openingView(target: { x: number; y: number } | undefined, content: Size, box: Size): View {
@@ -46,16 +46,27 @@ export function openingView(target: { x: number; y: number } | undefined, conten
 
 export const isFar = ({ k }: View): boolean => k < FAR;
 
-/** 远景里星星和册名要画大一些才看得见。star 是放大几倍，band 是册名的字号，都按星图坐标算 */
-export const farSizes = ({ k }: View) => ({ star: between(7 / (23 * k), 1, 2.4), band: 13 / k });
+/** 远景里星星要画大几倍才看得见 */
+export const farStar = ({ k }: View): number => between(7 / (23 * k), 1, 2.4);
 
-/** 册名挤在一起时隔着写，at 是每个册名的高度，从下往上；返回写哪几个 */
-export function spacedLabels(at: readonly number[], { k }: View): boolean[] {
+export interface BandPlace {
+  top: number;
+  bottom: number;
+  /** 册名写在多高的地方；挤不下就不写 */
+  name: number | null;
+}
+
+/** 每一册在画面上占哪一段，从下往上。册名像标签一样立在下边的分隔线上；线在画面外时，贴着画面底边 */
+export function placeBands(bands: readonly { top: number; bottom: number }[], { y, k }: View, box: Size): BandPlace[] {
   let last = Infinity;
-  return at.map((y) => {
-    const room = (last - y) * k >= 15;
-    if (room) last = y;
-    return room;
+  return bands.map((band) => {
+    const [top, bottom] = [y + band.top * k, y + band.bottom * k];
+    const low = Math.min(bottom, box.height - 4);
+    const flat = bottom - top < 36;
+    const at = flat ? (top + bottom) / 2 : low - 13;
+    const fits = last - at >= 16 && (flat || low - top >= 36);
+    if (fits) last = at;
+    return { top, bottom, name: fits ? at : null };
   });
 }
 

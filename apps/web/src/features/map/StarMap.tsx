@@ -1,71 +1,53 @@
-import { currentTasks, waitingExplanations, type BookProgress, type Family, type Graph, type KidView, type StarMapLayout } from '@kg/core';
+import { bookOrder, type Link, type StarMapLayout } from '@kg/core';
+import type { ComponentChildren } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { Icon, IconButton } from '../../ui/index.ts';
-import { isToday } from '../../usecases/family/store.ts';
 import { bookName } from '../common/describe.ts';
-import type { Dispatch } from '../app/state.ts';
-import { Books } from './Books.tsx';
 import { Branches, Links } from './Branches.tsx';
 import { Star } from './Star.tsx';
+import type { StarInfo } from './stars.ts';
 import { useViewport } from './useViewport.ts';
-import './map.css';
-
-/** 点亮动画放完的时间 */
-const LIT_MS = 1500;
 
 interface Props {
-  kid: string;
-  /** 变了就回到打开时的视角 */
-  visit: number;
+  infos: readonly StarInfo[];
   layout: StarMapLayout;
-  graph: Graph;
-  view: KidView;
-  /** 画哪些知识点，按图谱顺序 */
-  shown: readonly string[];
-  books: readonly BookProgress[];
-  /** 正在看的那一册，和其中下一颗要点亮的 */
-  book: BookProgress;
-  next: string | undefined;
-  /** 这一册是孩子自己点的：对准这一册，不管任务在哪 */
-  picked: boolean;
-  family: Family;
-  selected: string | null;
+  /** 打开时对准哪一颗 */
+  target: string | undefined;
+  /** 变了就回到打开时的视角 */
+  resetKey: string;
+  /** 正在看的那一册 */
+  book: number;
+  links: readonly Link[];
   /** 要标出来的根源路径，每条从出错的知识点往回走 */
   paths: string[][];
   justLit: string | null;
-  mapOnly: boolean;
-  dispatch: Dispatch;
+  onOpen: (node: string) => void;
+  /** 上面的一排册名 */
+  top: ComponentChildren;
+  /** 右下角除了缩放以外的按钮 */
+  tools: ComponentChildren;
 }
 
-export function StarMap({ kid, visit, layout, graph, view, shown, books, book, next, picked, family, selected, paths, justLit, mapOnly, dispatch }: Props) {
-  const waiting = new Set(waitingExplanations(family, kid).map((one) => one.node));
-  const tasks = new Set(currentTasks(family, kid, isToday).filter((task) => task.doneAt === null).map((task) => task.node));
-  // 有任务先看任务，没有就看下一颗；整册都点亮了，看最上面那颗
-  const task = picked ? undefined : [...tasks].find((id) => layout.stars.has(id));
-  const target = task ?? next ?? book.nodes.at(-1)?.id ?? shown[0];
+export function StarMap({ infos, layout, target, resetKey, book, links, paths, justLit, onOpen, top, tools }: Props) {
+  const selected = infos.find((info) => info.selected)?.node.id ?? null;
   const viewport = useViewport({
     content: layout,
-    resetKey: `${visit}/${kid}`,
+    resetKey,
     target: layout.stars.get(target ?? ''),
     selected: layout.stars.get(selected ?? ''),
   });
 
   useEffect(() => {
-    if (justLit === null) return;
-    const at = layout.stars.get(justLit);
+    const at = layout.stars.get(justLit ?? '');
     if (at) viewport.reveal(at);
-    const timer = setTimeout(() => dispatch({ type: 'justLit', node: null }), LIT_MS);
-    return () => clearTimeout(timer);
   }, [justLit]);
 
-  const onPath = new Set(paths.flat());
   const branchPath = new Set(paths.flatMap((path) => path.slice(1).map((from, i) => `${from}>${path[i]}`)));
-  const lit = (id: string) => view.star(id).state === 'lit';
-  const open = (node: string) => dispatch({ type: 'openNode', node });
+  const lit = new Set(infos.filter(({ star }) => star.state === 'lit').map(({ node }) => node.id));
 
   return (
     <div class="star-map">
-      <Books books={books} current={book.order} onPick={(order) => dispatch({ type: 'pickBook', book: order })} />
+      {top}
       <svg class="stars" ref={viewport.svg} {...viewport.handlers} role="group" aria-label="星图">
         <defs>
           <radialGradient id="star-halo">
@@ -77,35 +59,36 @@ export function StarMap({ kid, visit, layout, graph, view, shown, books, book, n
             <stop offset="70%" stop-color="var(--star-2)" />
           </linearGradient>
         </defs>
+        <g ref={viewport.bands} aria-hidden="true">
+          {layout.bands.map((band, i) => {
+            const name = bookName(band);
+            return (
+              <g class={bookOrder(band) === book ? 'band now' : 'band'} key={`${band.grade}-${band.term}`}>
+                <rect class="zone" width="105%" />
+                <line class={i === 0 ? 'none' : band.term === 1 ? 'grade' : ''} x2="105%" />
+                <g class="band-name">
+                  <rect y={-13} width={name.length * 13 + 22} height={26} rx={8} />
+                  <text x={11} y={4.5}>
+                    {name}
+                  </text>
+                </g>
+              </g>
+            );
+          })}
+        </g>
         <g ref={viewport.group} data-map-view>
-          {layout.bands.map((band, i) => (
-            <g class="band" key={`${band.grade}-${band.term}`}>
-              {i > 0 && <line x1={14} x2={layout.width - 10} y1={band.bottom} y2={band.bottom} />}
-              <text x={14} y={band.labelY + 5}>
-                {bookName(band)}
-              </text>
-            </g>
-          ))}
-          <Links links={family.links} stars={layout.stars} />
-          <Branches branches={layout.branches} lit={lit} path={branchPath} justLit={justLit} selected={selected} />
-          {shown.map((id) => {
+          <Links links={links} stars={layout.stars} />
+          <Branches branches={layout.branches} lit={(id) => lit.has(id)} path={branchPath} justLit={justLit} selected={selected} />
+          {infos.map((info) => {
+            const { id } = info.node;
             const at = layout.stars.get(id)!;
             return (
               <Star
                 key={id}
-                id={id}
-                title={graph.byId.get(id)!.title}
+                info={info}
                 at={at}
-                star={view.star(id)}
-                task={tasks.has(id)}
-                next={tasks.size === 0 && next === id}
-                mistakes={view.openMistakes(id)}
-                waiting={waiting.has(id)}
-                selected={selected === id}
-                onPath={onPath.has(id)}
-                justLit={justLit === id}
-                onOpen={() => open(id)}
-                onActivate={() => viewport.canOpen() && open(id)}
+                onOpen={() => onOpen(id)}
+                onActivate={() => viewport.canOpen() && onOpen(id)}
                 // 只有键盘选到看不见的星星时才移过去
                 onFocus={(element) => element.matches(':focus-visible') && viewport.reveal(at)}
               />
@@ -115,9 +98,7 @@ export function StarMap({ kid, visit, layout, graph, view, shown, books, book, n
       </svg>
       <p class="far-hint">点哪里，就放大哪里</p>
       <div class="map-tools">
-        <button type="button" class="map-only-toggle" onClick={() => dispatch({ type: 'toggleMapOnly' })}>
-          {mapOnly ? '显示面板' : '只看星图'}
-        </button>
+        {tools}
         <IconButton label="缩小" onClick={() => viewport.zoom(0.8)}>
           <Icon name="minus" />
         </IconButton>

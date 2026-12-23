@@ -213,9 +213,10 @@ async function secondKid(page, expect) {
   expect((await card('大宝').innerText()).includes('五年级 · 亮着'), '五年级孩子的卡片不对');
   expect((await card('小宝').innerText()).includes('亮着 2 · 待点亮 2'), `小宝的进度变了：${await card('小宝').innerText()}`);
   await viewKid(page, '大宝');
-  expect((await star(page, 'common').count()) === 1, '看大宝时应该是他的星图');
+  const unlearned = async (id) => (await star(page, id).getAttribute('class')).includes('unlearned');
+  expect(!(await unlearned('share')), '看大宝时应该是大宝的星图');
   await viewKid(page, '小宝');
-  expect((await star(page, 'common').count()) === 0, '看小宝时不应该有五年级的知识点');
+  expect(await unlearned('share'), '看小宝时应该是小宝的星图');
   await tab(page, '孩子').waitFor();
 
   // 改年级后原来的进度保留，低年级的先勾上

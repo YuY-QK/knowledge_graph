@@ -77,3 +77,20 @@ export function quizPassed(right: number, total: number, rule: PassRule): boolea
 
 /** 家长标记“学过”时的起始等级：低 3 个年级或更多的直接点亮到最高 */
 export const startLevel = (kidGrade: number, nodeGrade: number): number => (kidGrade - nodeGrade >= 3 ? MAX_LEVEL : 0);
+
+/** 最近几天学了什么 */
+export interface Study {
+  /** 每天做题、讲解了几次，和 days 一一对应 */
+  times: number[];
+  /** 点亮过的知识点，最近的在前，不重复 */
+  lit: string[];
+}
+
+/** 只算孩子自己做题、讲解的，家长标记的不算。days 是要看的几个当地日期 */
+export function recentStudy(events: readonly LearningEvent[], days: readonly string[]): Study {
+  const own = events.filter(({ day, effect }) => effect.type !== 'set' && days.includes(day)).sort((a, b) => b.at - a.at);
+  return {
+    times: days.map((day) => own.filter((event) => event.day === day).length),
+    lit: [...new Set(own.filter(({ effect }) => effect.type === 'pass').map(({ node }) => node))],
+  };
+}

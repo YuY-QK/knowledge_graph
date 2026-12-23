@@ -121,6 +121,10 @@ input:is([type="checkbox"], [type="radio"]):checked { border-color: var(--primar
 .state-icon.ready path { fill: var(--star-soft); stroke: var(--star-edge); }
 .state-icon.dim path { fill: var(--node-dim-star); stroke: var(--node-dim); }
 .state-icon.unlearned path { fill: none; stroke: var(--field-line); stroke-width: 1.5; }
+/* 深色底上的星星，和星图里一个颜色 */
+.on-night .state-icon.ready path { fill: var(--node-new); stroke: var(--star); }
+.on-night .state-icon.dim path { fill: var(--node-dim); stroke: var(--node-dim-line); }
+.on-night .state-icon.unlearned path { fill: var(--node-off); stroke: var(--edge); }
 .glyph { flex: none; display: block; width: 1.25em; height: 1.25em; }
 .glyph path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -191,7 +195,12 @@ input:is([type="checkbox"], [type="radio"]):checked { border-color: var(--primar
 
 .tabs { display: flex; gap: 2px; padding: var(--s1); border-radius: calc(var(--r2) + 2px); background: var(--track); }
 .tabs button { flex: 1; min-height: var(--tap); padding: 0 2px; border: 0; border-radius: calc(var(--r2) - 2px); background: none; color: var(--muted); font-size: var(--f2); font-weight: 500; cursor: pointer; transition: background-color .15s, color .15s; }
+.tabs .mark { margin-left: 6px; }
 .tabs [aria-selected="true"] { background: var(--paper); box-shadow: var(--e1); color: var(--primary); font-weight: 600; }
+
+/* 进度条，放在深色底上 */
+.bar { height: 8px; overflow: hidden; border-radius: var(--rf); background: var(--sky-line); }
+.bar i { display: block; height: 100%; border-radius: var(--rf); background: linear-gradient(90deg, var(--star-2), var(--star-1)); }
 
 /* 分步：像星座一样连成一串，正在看的那颗亮着 */
 .step-bar { --dot: min(var(--tap), 48px); display: flex; margin: var(--s4) 0 0; }
@@ -206,9 +215,10 @@ input:is([type="checkbox"], [type="radio"]):checked { border-color: var(--primar
 .step-bar .ok .glyph { width: 14px; height: 14px; }
 .step-bar .ok .glyph path { stroke-width: 3.2; }
 
-/* 自带题的题图：线条跟着文字颜色走，压在线上的字描一圈底色 */
+/* 自带题的题图：线条跟着文字颜色走，填色用主色，压在线上的字描一圈底色 */
 .drawing { display: block; min-height: 120px; margin: var(--s3) 0; }
 .drawing svg { display: block; width: 100%; max-width: 300px; max-height: 200px; margin: 0 auto; }
+.drawing [fill-opacity] { fill: var(--primary); }
 .drawing text { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
 .choices.pictures { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
 .pictures .choice { padding: var(--s5) var(--s2) var(--s2); font-size: var(--f2); }
