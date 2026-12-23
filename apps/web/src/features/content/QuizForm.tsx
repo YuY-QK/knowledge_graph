@@ -1,97 +1,35 @@
-import type { GraphNode, Json, QuizSpec } from '@kg/core';
-import { generateQuestions, quizTemplates, type ParamSpec } from '@kg/templates';
+import type { GraphNode, QuizSpec, TemplateDoc } from '@kg/core';
+import { findTemplate, generateQuestions } from '@kg/templates';
 import { useMemo, useState } from 'preact/hooks';
-import { Button, Checkbox, Field, Notice } from '../../ui/index.ts';
-import { storeQuizzes } from '../../usecases/content/edit.ts';
+import { Button, Notice } from '../../ui/index.ts';
+import { quizOf, storeQuizzes } from '../../usecases/content/edit.ts';
 import { Restored, useDraft, useLeave } from '../common/useDraft.tsx';
 import { useSave } from '../common/useSave.tsx';
+import { defaults, ParamFields, type Params } from './ParamFields.tsx';
 import { Samples } from './Samples.tsx';
-
-type Params = Record<string, Json>;
-
-const defaults = (template: string): Params =>
-  Object.fromEntries((quizTemplates.get(template)?.params ?? []).map((spec) => [spec.key, spec.default as Json]));
-
-/** 空着的数字框记成 null，检查参数时会说该填什么 */
-const readNumber = (text: string): Json => (text.trim() === '' ? null : Number(text));
-const show = (value: Json | undefined) => (typeof value === 'number' ? value : '');
-
-function Param({ spec, value, onChange }: { spec: ParamSpec; value: Json | undefined; onChange: (value: Json) => void }) {
-  const number = (label: string, now: Json | undefined, change: (value: Json) => void) => (
-    <Field label={label}>
-      {(control) => (
-        <input
-          {...control}
-          type="number"
-          inputMode="numeric"
-          {...('min' in spec && { min: spec.min, max: spec.max })}
-          value={show(now)}
-          onInput={(event) => change(readNumber(event.currentTarget.value))}
-        />
-      )}
-    </Field>
-  );
-  switch (spec.kind) {
-    case 'number':
-      return number(spec.label, value, onChange);
-    case 'range': {
-      const [from, to] = Array.isArray(value) ? value : [];
-      return (
-        <div class="two">
-          {number(`${spec.label}：从`, from, (next) => onChange([next, to ?? null]))}
-          {number(`${spec.label}：到`, to, (next) => onChange([from ?? null, next]))}
-        </div>
-      );
-    }
-    case 'choice':
-      return (
-        <Field label={spec.label}>
-          {(control) => (
-            <select {...control} value={String(value)} onChange={(event) => onChange(event.currentTarget.value)}>
-              {spec.options.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-      );
-    case 'multi': {
-      const chosen = Array.isArray(value) ? value : [];
-      return (
-        <fieldset class="ticks">
-          <legend>{spec.label}</legend>
-          {spec.options.map((option) => (
-            <Checkbox
-              key={option.value}
-              label={option.label}
-              checked={chosen.includes(option.value)}
-              // 按说明里的顺序存，勾选的先后不影响结果
-              onChange={(on) => onChange(spec.options.map((o) => o.value).filter((o) => (o === option.value ? on : chosen.includes(o))))}
-            />
-          ))}
-        </fieldset>
-      );
-    }
-    case 'toggle':
-      return <Checkbox label={spec.label} checked={value === true} onChange={onChange} />;
-  }
-}
+import { TemplateSelect } from './TemplateSelect.tsx';
 
 interface Props {
   node: GraphNode;
+  /** 全部自己做的模板 */
+  templates: readonly TemplateDoc[];
   /** 改第几个；没有就是新加 */
   index: number | undefined;
+  /** 没有合适的，新建一个 */
+  onNew: () => void;
   onDone: () => void;
 }
 
-/** 选自动题型、填参数，当场看出来的题 */
-export function QuizForm({ node, index, onDone }: Props) {
+/** 给知识点选一个模板、填这里用的范围，当场看出来的题 */
+export function QuizForm({ node, templates, index, onNew, onDone }: Props) {
+  const specsOf = (id: string) => {
+    const found = findTemplate(id, templates);
+    return found.ok ? found.template.params : [];
+  };
   const old = index === undefined ? undefined : node.quizzes[index];
   const draft = useDraft<{ template: string; params: Params }>(`quiz/${node.id}/${index ?? 'new'}`, () => ({
     template: old?.template ?? '',
-    params: { ...(old && defaults(old.template)), ...(old?.params as Params | undefined) },
+    params: { ...(old && defaults(specsOf(old.template))), ...(old?.params as Params | undefined) },
   }));
   const [round, setRound] = useState(0);
   const save = useSave();
@@ -101,12 +39,12 @@ export function QuizForm({ node, index, onDone }: Props) {
   };
   const leaving = useLeave(draft.dirty, leave);
   const { template: id, params } = draft.value;
-  const template = quizTemplates.get(id);
-  // 错误含义是跟着题型走的，换了题型就不留
-  const quiz: QuizSpec = { template: id, params, ...(old?.mistakes && old.template === id && { mistakes: old.mistakes }) };
+  const found = id ? findTemplate(id, templates) : null;
+  // 错误含义是跟着模板走的，换了模板就不留
+  const quiz: QuizSpec = { ...quizOf(id, params, templates), ...(old?.mistakes && old.template === id && { mistakes: old.mistakes }) };
   const set = useMemo(
-    () => (template ? generateQuestions({ quizzes: [quiz], count: 5, random: Math.random }) : null),
-    [JSON.stringify(quiz), round],
+    () => (id ? generateQuestions({ quizzes: [quiz], templates, count: 5, random: Math.random }) : null),
+    [JSON.stringify(quiz), round, templates],
   );
   const ready = set !== null && set.problems.length === 0;
 
@@ -119,24 +57,23 @@ export function QuizForm({ node, index, onDone }: Props) {
 
   return (
     <form class="edit" onSubmit={submit}>
-      <h3>{old ? '改自动题型' : '加一个自动题型'}</h3>
+      <h3>{old ? '改这里用的范围' : '用一个模板'}</h3>
       {draft.restored && <Restored />}
-      <Field label="题型">
-        {(control) => (
-          <select {...control} value={id} onChange={(event) => draft.set({ template: event.currentTarget.value, params: defaults(event.currentTarget.value) })}>
-            <option value="">点这里选</option>
-            {[...quizTemplates.values()].map((one) => (
-              <option key={one.id} value={one.id}>
-                {one.name}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
-      {template && <p class="muted">{template.description}</p>}
-      {template?.params.map((spec) => (
-        <Param key={spec.key} spec={spec} value={params[spec.key]} onChange={(value) => draft.set({ template: id, params: { ...params, [spec.key]: value } })} />
-      ))}
+      <TemplateSelect templates={templates} value={id} onChange={(next) => draft.set({ template: next, params: defaults(specsOf(next)) })} />
+      {!id && (
+        <p>
+          没有合适的？
+          <Button variant="text" onClick={onNew}>
+            新建一个模板
+          </Button>
+        </p>
+      )}
+      {found?.ok && (
+        <>
+          {found.template.description && <p class="muted">{found.template.description}</p>}
+          <ParamFields specs={found.template.params} params={params} onChange={(next) => draft.set({ template: id, params: next })} />
+        </>
+      )}
       {set && (
         <>
           <div class="heading">

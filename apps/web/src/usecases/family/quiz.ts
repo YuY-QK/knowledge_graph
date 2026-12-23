@@ -5,11 +5,11 @@ import { act } from './store.ts';
 export const hasQuiz = (node: GraphNode): boolean => node.quizzes.length + node.questions.length > 0;
 
 export const createQuiz = (node: GraphNode, count: number): QuizSet =>
-  generateQuestions({ quizzes: node.quizzes, own: node.questions, count, random: Math.random });
+  generateQuestions({ quizzes: node.quizzes, own: node.questions, templates: node.templates, count, random: Math.random });
 
 /** 做错后换一道同类的；asked 是这次出过的全部题 */
 export const createSimilar = (node: GraphNode, wrong: Question, asked: readonly Question[]): Question | undefined =>
-  similarQuestion({ quizzes: node.quizzes, own: node.questions }, wrong, asked, Math.random);
+  similarQuestion({ quizzes: node.quizzes, own: node.questions, templates: node.templates }, wrong, asked, Math.random);
 
 /** {1/2} 写成 1/2，用在错题说明里 */
 const plain = (text: string) => text.replace(/\{([^{}/]*)\/([^{}/]*)\}/g, '$1/$2').replace(/\s*\n\s*/g, '，');

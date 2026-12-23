@@ -1,4 +1,4 @@
-import type { Book, NodeDoc, NodePatch, QuestionDoc } from './content.ts';
+import { ownTemplate, type Book, type NodeDoc, type NodePatch, type QuestionDoc, type TemplateDoc } from './content.ts';
 
 export interface GraphNode extends NodeDoc {
   /** 资料里写的前置；requires 是整理后真正生效的 */
@@ -12,6 +12,8 @@ export interface GraphNode extends NodeDoc {
   original: NodeDoc | null;
   /** 自己出的题，按先后排好 */
   questions: QuestionDoc[];
+  /** 用到的自己做的模板 */
+  templates: TemplateDoc[];
 }
 
 /** 整理图谱时没有采用的前置，用来提示家长 */
@@ -46,7 +48,9 @@ const NEW_NODE: Omit<NodeDoc, 'id'> = {
  * 预置内容加上家长的改动，得到真正使用的图谱。
  * 结果只取决于内容，和改动的先后无关，每台设备算出来一样。
  */
-export function buildGraph(preset: readonly NodeDoc[], patches: readonly NodePatch[], questions: readonly QuestionDoc[] = []): Graph {
+export function buildGraph(
+  preset: readonly NodeDoc[], patches: readonly NodePatch[], questions: readonly QuestionDoc[] = [], templates: readonly TemplateDoc[] = [],
+): Graph {
   const byId = new Map<string, GraphNode>();
   const patchOf = new Map(patches.map((patch) => [patch.id, patch]));
   const add = (doc: NodeDoc, patch: NodePatch | undefined, custom: boolean) => {
@@ -59,6 +63,7 @@ export function buildGraph(preset: readonly NodeDoc[], patches: readonly NodePat
       changed: custom || patch?.hidden === true || Object.keys(patch?.fields ?? {}).some((key) => key !== 'order'),
       original: custom ? null : doc,
       questions: [],
+      templates: templates.filter(({ id }) => merged.quizzes.some((quiz) => quiz.template === ownTemplate(id))),
     });
   };
   preset.forEach((doc, index) => add({ order: index, ...doc }, patchOf.get(doc.id), false));

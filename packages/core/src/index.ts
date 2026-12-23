@@ -24,8 +24,8 @@ export {
 export { ALL_BOOKS, bookList, bookName, currentBook, gradeName, MAX_GRADE, nextBook, nextStar, readBook, type BookProgress } from './books.ts';
 export { applyChange, mergeRecords, type Change, type LocalRecord } from './changes.ts';
 export {
-  deleteNode, hideNode, lastOrder, linkProblem, MAX_TITLE, placeProblem, removeLink, removeNote, removeQuestion, restoreNode, same,
-  saveLink, saveNode, saveNote, saveQuestion, saveQuizzes, titleProblem, type LinkInput, type NodeInput,
+  deleteNode, hideNode, lastOrder, linkProblem, MAX_TITLE, placeProblem, removeLink, removeNote, removeQuestion, removeTemplate, restoreNode, same,
+  saveLink, saveNode, saveNote, saveQuestion, saveQuizzes, saveTemplate, templateNameProblem, templateUsers, titleProblem, type LinkInput, type NodeInput,
 } from './edit.ts';
 export {
   currentTasks,
@@ -47,7 +47,11 @@ export {
   type TaskKind,
 } from './family.ts';
 export { labelWidth, layoutStarMap, type Point, type StarMapLayout } from './layout.ts';
-export type { Book, MistakeMeaning, NodeDoc, NodePatch, OwnQuestion, QuestionDoc, QuizSpec, VisualSpec } from './content.ts';
+export {
+  ownTemplate,
+  type Book, type MistakeMeaning, type NodeDoc, type NodePatch, type OwnQuestion, type QuestionDoc, type QuizSpec,
+  type TemplateBody, type TemplateDoc, type TemplateInput, type TemplateNumber, type VisualSpec,
+} from './content.ts';
 export { ancestors, bookOrder, buildGraph, requireProblem, type Graph, type GraphIssue, type GraphNode } from './graph.ts';
 export {
   createKidView,

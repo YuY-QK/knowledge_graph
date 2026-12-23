@@ -1,7 +1,7 @@
 // 家长改内容：知识点、自己出的题、连线、补充
 import type { ActionContext } from './actions.ts';
 import type { Change } from './changes.ts';
-import type { NodeDoc, OwnQuestion, QuizSpec } from './content.ts';
+import { ownTemplate, type NodeDoc, type OwnQuestion, type QuizSpec, type TemplateInput } from './content.ts';
 import type { Family, Link, LinkKind } from './family.ts';
 import { bookOrder, requireProblem, type Graph, type GraphNode } from './graph.ts';
 import type { Json } from './records.ts';
@@ -106,6 +106,36 @@ export function saveQuestion({ newId }: ActionContext, node: GraphNode, input: O
 }
 
 export const removeQuestion = (id: string): Change[] => [{ type: 'question', id, kid: null, deleted: true }];
+
+/** 模板名字不能用时说明原因。except 是正在改的那个 */
+export function templateNameProblem(family: Family, name: string, except?: string): string | null {
+  const text = name.trim();
+  if (!text) return '给模板起个名字吧';
+  if ([...text].length > MAX_TITLE) return `名字最多 ${MAX_TITLE} 个字`;
+  return family.templates.some((one) => one.id !== except && one.name === text) ? '已经有叫这个名字的模板了，换一个吧' : null;
+}
+
+/** 新建或修改模板。能不能出题，由调用的地方先用 templateProblem 检查 */
+export function saveTemplate({ newId }: ActionContext, family: Family, input: TemplateInput & { id?: string }): { id: string; changes: Change[] } {
+  const problem = templateNameProblem(family, input.name, input.id);
+  if (problem) throw new Error(problem);
+  const id = input.id ?? newId();
+  const fields: Record<string, Json> = {
+    name: input.name.trim(), body: input.body as unknown as Json, summary: input.card.summary.trim(), keyPoints: input.card.keyPoints,
+  };
+  if (input.id === undefined) fields['order'] = Math.max(-1, ...family.templates.map((one) => one.order)) + 1;
+  return { id, changes: [{ type: 'template', id, kid: null, fields }] };
+}
+
+/** 用到这个模板的知识点，藏起来的也算 */
+export const templateUsers = (graph: Graph, id: string): GraphNode[] =>
+  [...graph.byId.values()].filter((node) => node.quizzes.some((quiz) => quiz.template === ownTemplate(id)));
+
+/** 删掉模板，用到它的知识点不再出它的题 */
+export const removeTemplate = (graph: Graph, id: string): Change[] => [
+  ...templateUsers(graph, id).flatMap((node) => saveQuizzes(node, node.quizzes.filter((quiz) => quiz.template !== ownTemplate(id)))),
+  { type: 'template', id, kid: null, deleted: true },
+];
 
 /** before：from 要先会，才能学 to。其余几种只是标出关系，不影响找根源 */
 export type LinkInput = { from: string; to: string; kind: LinkKind | 'before'; text: string };

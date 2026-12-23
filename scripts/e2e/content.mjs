@@ -1,4 +1,4 @@
-// 家长录入内容的完整流程：下载模板、导入、撤销、新建和编辑、自己出题、自动题型、藏起来，孩子能做新加的题
+// 家长录入内容的完整流程：下载模板、导入、撤销、新建和编辑、写题、用模板、藏起来，孩子能做新加的题
 import { join } from 'node:path';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium, report } from './lib.mjs';
@@ -15,6 +15,8 @@ const download = async (page, click) => {
   const [file] = await Promise.all([page.waitForEvent('download'), click()]);
   return { name: file.suggestedFilename(), path: await file.path() };
 };
+/** 收在最下面的 Excel 导入导出 */
+const excel = (page) => panel(page).getByText('用 Excel 表格导入、导出');
 const titles = (page) => panel(page).locator('.book-list li > button').allInnerTexts();
 
 async function run(page, app, expect) {
@@ -33,14 +35,15 @@ async function run(page, app, expect) {
   expect(before.length === 54, `内容页应该列出 54 个预置知识点，实际 ${before.length}`);
 
   // 下载模板，直接导回来：例子不会被当成内容
-  await button(panel(page), '导入文档').click();
+  await excel(page).click();
+  await button(panel(page), '导入表格').click();
   const template = await download(page, () => button(dialog(page), '下载模板').click());
   expect(/模板.*\.xlsx$/.test(template.name), `模板文件名不对：${template.name}`);
   expect((await readWorkbook(new Uint8Array(readFileSync(template.path)))).map((one) => one.name).join() === '填写说明,知识点,题目', '模板应该有三张表');
   await dialog(page).locator('input[type="file"]').setInputFiles(template.path);
   await dialog(page).getByText('没有能导入的内容').waitFor();
   await button(dialog(page), '关闭').click();
-  await button(panel(page), '导入文档').click();
+  await button(panel(page), '导入表格').click();
   await upload('坏的.xlsx', null);
   await dialog(page).getByText('这不是 Excel 表格').waitFor();
   expect(await button(dialog(page), '导入').count() === 0, '读不出来的文件不应该能导入');
@@ -76,11 +79,11 @@ async function run(page, app, expect) {
   expect(await row('9加几').getByText('改过').count() === 1, '改过的预置知识点应该有标记');
 
   // 撤销，再导入一次；同样的文档再导入没有要改的
-  await button(panel(page), '撤销这次导入').click();
+  await button(panel(page), '撤销这次录入').click();
   await panel(page).getByText('已经撤销').waitFor();
   expect((await titles(page)).join() === before.join(), '撤销后应该和导入前一样');
   for (const again of [false, true]) {
-    await button(panel(page), '导入文档').click();
+    await button(panel(page), '导入表格').click();
     await upload('我的.xlsx', sheets);
     if (again) await dialog(page).getByRole('button', { name: '没有要改的' }).waitFor();
     else {
@@ -90,7 +93,7 @@ async function run(page, app, expect) {
     await button(dialog(page), '关闭').click();
   }
 
-  // 导出来的文档里有刚加的内容，重新打开还在
+  // 导出来的表格里有刚加的内容，重新打开还在
   const exported = await download(page, () => button(panel(page), '导出现在的内容').click());
   const [, nodeSheet] = await readWorkbook(new Uint8Array(readFileSync(exported.path)));
   expect(nodeSheet.rows.some((cells) => cells.includes('凑十歌')), '导出的文档里应该有新加的知识点');
@@ -114,35 +117,35 @@ async function run(page, app, expect) {
   await button(dialog(page), '存好').click();
   await dialog(page).getByRole('heading', { name: '题目 · 认识钟表' }).waitFor();
 
-  // 出题：只写答案，自动配错误选项；写到一半被锁上，再进来还在
-  await button(dialog(page), '出一道题').click();
+  // 写题：只写答案，自动配错误选项；写到一半被锁上，再进来还在
+  await button(dialog(page), '写一道题').click();
   await dialog(page).getByLabel('题目', { exact: true }).fill('分针指着 6，是 1/2 小时吗？');
   await page.clock.fastForward('05:01');
   await dialog(page).waitFor({ state: 'detached' });
   await enterParent(page);
   await tab(page, '内容').click();
   await button(row('认识钟表'), '题目：认识钟表').click();
-  await button(dialog(page), '出一道题').click();
+  await button(dialog(page), '写一道题').click();
   expect(await dialog(page).getByLabel('题目', { exact: true }).inputValue() === '分针指着 6，是 1/2 小时吗？', '锁上再进来，写到一半的题目应该还在');
   expect(await button(dialog(page), '存好').isDisabled(), '没写答案不应该能存');
   await dialog(page).getByLabel('正确答案').fill('对');
   await dialog(page).locator('.samples .right').waitFor();
   await button(dialog(page), '存好').click();
-  await dialog(page).getByText('自己出的题（1）').waitFor();
+  await dialog(page).getByText('自己写的题（1）').waitFor();
 
-  // 自动题型：参数不对说清楚，改好能存，能去掉
-  await button(dialog(page), '加一个').click();
-  await dialog(page).getByLabel('题型', { exact: true }).selectOption('integer-arithmetic');
+  // 用自带的模板：范围不对说清楚，改好能存，能去掉
+  await button(dialog(page), '用一个模板').click();
+  await dialog(page).getByLabel('模板', { exact: true }).selectOption('integer-arithmetic');
   const from = dialog(page).getByLabel('第一个数的范围：从');
   await from.fill('');
   expect(await button(dialog(page), '存好').isDisabled(), '参数没填完不应该能存');
   await from.fill('2');
   await button(dialog(page), '存好').click();
-  await dialog(page).getByText('自动题型（1）').waitFor();
-  const drop = dialog(page).getByRole('button', { name: '去掉题型：整数计算' });
+  await dialog(page).getByText('模板出的题（1）').waitFor();
+  const drop = dialog(page).getByRole('button', { name: '去掉模板：整数计算' });
   await drop.click();
   await button(dialog(page), '再点一次就去掉').click();
-  await dialog(page).getByText('自动题型（0）').waitFor();
+  await dialog(page).getByText('模板出的题（0）').waitFor();
   await button(dialog(page), '关闭').click();
 
   // 藏起来、放回来；恢复原文；删除新建的

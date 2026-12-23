@@ -1,8 +1,10 @@
 // 变数题：题目里写 [a]、[a+b]，每次换一组数
-import type { OwnQuestion, Question, Random } from '@kg/core';
+import type { Json, OwnQuestion, Question, Random, VisualSpec } from '@kg/core';
+import { drawVisual } from './draw.ts';
 import { FormulaError, halfWidth, parseFormula, readNumber, writeNumber, type Formula, type Value, type Values } from './formula.ts';
 import { valueKey } from './fraction.ts';
 import { int, pick, shuffle } from './random.ts';
+import { visualTemplates } from './visual/index.ts';
 import { autoWrongs } from './wrongs.ts';
 
 interface Range {
@@ -113,28 +115,60 @@ function readText(text: string, names: Set<string>): Fill {
   };
 }
 
+/** 图上的数可以写算式。算不出、画不出来时返回原因 */
+export function readVisual({ type, ...rest }: VisualSpec, names: Set<string>): (values: Values) => VisualSpec | string {
+  const template = visualTemplates.get(type);
+  if (!template) throw new FormulaError(`不认识的插图：${type}`);
+  const parts = Object.entries(rest).flatMap(([key, value]): [string, Json | Formula][] => {
+    const param = template.params.find((one) => one.key === key);
+    if (param?.kind !== 'number' || typeof value === 'number') return param ? [[key, value]] : [];
+    if (typeof value !== 'string' || !value.trim()) throw new FormulaError(`图上的“${param.label}”要填一个数，或者 a 这样的字母`);
+    return [[key, parseFormula(value, names)]];
+  });
+  return (values) => {
+    const spec: VisualSpec = { type };
+    for (const [key, part] of parts) {
+      if (typeof part !== 'function') {
+        spec[key] = part;
+        continue;
+      }
+      const found = part(values);
+      if (found === null || found.d !== 1) return '图上的数要是整数';
+      spec[key] = found.n;
+    }
+    const drawn = drawVisual(spec);
+    return drawn.ok ? spec : drawn.message;
+  };
+}
+
 /** 像 a+b 这样忘了写方括号的 */
-const bare = (text: string) => !/[[【]/.test(text) && /^[\da-z+\-*/().]*$/.test(halfWidth(text)) && /[a-z]/.test(halfWidth(text));
+export const bare = (text: string) => !/[[【]/.test(text) && /^[\da-z+\-*/().²³π]*$/.test(halfWidth(text)) && /[a-z]/.test(halfWidth(text));
 
 export type Varied = { ok: true; make: (random: Random) => Question } | { ok: false; message: string };
 
 /** 检查一道变数题，能出题就返回出题的函数 */
-export function prepareVaried(own: OwnQuestion): Varied {
+export function prepareVaried(own: OwnQuestion & { visual?: VisualSpec | null }): Varied {
   try {
     const { ranges, conditions } = readVars(own.vars ?? '');
     for (const text of [own.answer, ...own.wrong]) if (bare(text)) throw new FormulaError(`“${text.trim()}”要放进方括号里才会算，写成 [${text.trim()}]`);
     const names = new Set<string>();
     const prompt = readText(own.prompt.trim(), names);
+    const visual = own.visual ? readVisual(own.visual, names) : null;
     if (names.size === 0) throw new FormulaError('写了数字范围，题目里就要用上，比如把 9 写成 [a]');
     const answer = readText(own.answer.trim(), names);
     const wrong = own.wrong.map((text) => readText(text.trim(), names));
     const hint = readText(own.hint?.trim() ?? '', names);
     requireRanges(names, ranges);
 
+    let undrawn = '';
     const attempt = (values: Values) => {
       if (!conditions.every((test) => test(values))) return null;
       const [question, right] = [prompt(values), answer(values)];
-      return question === null || right === null ? null : { question, right, values };
+      if (question === null || right === null) return null;
+      const picture = visual?.(values);
+      if (typeof picture !== 'string') return { question, right, values, picture };
+      undrawn = picture;
+      return null;
     };
     const value = ({ scale }: Range, n: number): Value => readNumber((n / scale).toFixed(Math.log10(scale)));
     const total = ranges.reduce((count, range) => count * (range.max - range.min + 1), 1);
@@ -155,6 +189,7 @@ export function prepareVaried(own: OwnQuestion): Varied {
       const one = attempt(nth(Math.floor(i)));
       if (one) found.push(one);
     }
+    if (found.length === 0 && undrawn) throw new FormulaError(`图画不出来：${undrawn}`);
     if (found.length === 0) throw new FormulaError('这些范围里一道题也出不了：得数要能写成整数或有限小数，不能是负数，还要符合条件');
 
     const draw = (random: Random): Attempt => {
@@ -185,7 +220,7 @@ export function prepareVaried(own: OwnQuestion): Varied {
           { value: one.right, correct: true },
           ...wrongsOf(one, random).map((text) => ({ value: text, correct: false, ...(tip && { hint: tip }) })),
         ];
-        return { prompt: one.question, options: shuffle(random, options) };
+        return { prompt: one.question, ...(one.picture && { visual: one.picture }), options: shuffle(random, options) };
       },
     };
   } catch (error) {

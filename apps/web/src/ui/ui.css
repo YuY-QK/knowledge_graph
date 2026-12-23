@@ -31,6 +31,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .note + .note { margin-top: var(--s2); }
 
 .sheet { width: min(640px, calc(100vw - 2 * var(--s3))); max-width: none; max-height: calc(100dvh - 2 * var(--s3)); padding: 0; border: 0; border-radius: var(--r3); background: var(--paper); color: var(--ink); box-shadow: var(--shadow); overflow: auto; overscroll-behavior: contain; }
+.sheet.wide { width: min(1000px, calc(100vw - 2 * var(--s3))); }
 .sheet::backdrop { background: var(--backdrop); }
 /* 内容长了在里面滚动，标题和关闭按钮留在顶上 */
 .sheet-bar { position: sticky; top: 0; display: flex; align-items: center; gap: var(--s3); padding: var(--s4) var(--s4) var(--s3); background: var(--paper); }

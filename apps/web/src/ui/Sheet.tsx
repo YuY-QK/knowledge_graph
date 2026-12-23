@@ -7,6 +7,8 @@ interface Props {
   onClose: () => void;
   /** 做题、录音这类场合设为 false，点外面不关 */
   closeOnBackdrop?: boolean;
+  /** 屏幕够宽时用更宽的弹层 */
+  wide?: boolean;
   children: ComponentChildren;
 }
 
@@ -14,7 +16,7 @@ interface Props {
  * 弹层。要显示就渲染它，要关就不渲染。
  * 用浏览器自带的 dialog：打开时焦点移进来、后面的页面点不到，关掉后焦点回到原处。
  */
-export function Sheet({ title, onClose, closeOnBackdrop = true, children }: Props) {
+export function Sheet({ title, onClose, closeOnBackdrop = true, wide = false, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const downOnBackdrop = useRef(false);
   const titleId = useId();
@@ -33,7 +35,7 @@ export function Sheet({ title, onClose, closeOnBackdrop = true, children }: Prop
   return (
     <dialog
       ref={ref}
-      class="sheet"
+      class={wide ? 'sheet wide' : 'sheet'}
       aria-labelledby={titleId}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;

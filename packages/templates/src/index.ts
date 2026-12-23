@@ -1,3 +1,4 @@
+export { compileTemplate, findTemplate, formulaNames, templateProblem, usedLetters } from './custom.ts';
 export { drawVisual, validate, type DrawResult } from './draw.ts';
 export { FUNCTIONS } from './formula.ts';
 export { generateQuestions, similarQuestion, type QuizRequest, type QuizSet, type QuizSources } from './generate.ts';

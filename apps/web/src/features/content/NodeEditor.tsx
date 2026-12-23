@@ -1,8 +1,9 @@
-import { ALL_BOOKS, bookName, bookOrder, MAX_TITLE, placeProblem, titleProblem, type Book, type Graph, type NodeInput } from '@kg/core';
+import { ALL_BOOKS, bookOrder, MAX_TITLE, placeProblem, titleProblem, type Book, type Graph, type NodeInput } from '@kg/core';
 import { plainFractions, tidyFractions } from '@kg/templates';
 import { useState } from 'preact/hooks';
 import { Button, ConfirmButton, Field, Notice, Sheet } from '../../ui/index.ts';
 import { dropNode, restoreOriginal, setHidden, storeNode } from '../../usecases/content/edit.ts';
+import { BookSelect } from '../common/BookSelect.tsx';
 import { NodeSelect } from '../common/NodeSelect.tsx';
 import { Restored, useDraft, useLeave } from '../common/useDraft.tsx';
 import { useSave } from '../common/useSave.tsx';
@@ -88,17 +89,7 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
         <Field label={`名字（最多 ${MAX_TITLE} 个字）`} {...((tried || value.title) && badTitle && { error: badTitle })}>
           {(control) => <input {...control} type="text" autocomplete="off" value={value.title} onInput={(event) => change({ title: event.currentTarget.value })} />}
         </Field>
-        <Field label="哪一册">
-          {(control) => (
-            <select {...control} value={value.book} onChange={(event) => change({ book: Number(event.currentTarget.value) })}>
-              {ALL_BOOKS.map((one) => (
-                <option key={bookOrder(one)} value={bookOrder(one)}>
-                  {bookName(one)}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
+        <BookSelect value={value.book} onChange={(next) => change({ book: next })} />
         <div class="field">
           <span>要先会的知识点</span>
           {value.requires.length > 0 && (

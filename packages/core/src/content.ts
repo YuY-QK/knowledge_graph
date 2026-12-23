@@ -63,6 +63,42 @@ export interface QuestionDoc extends OwnQuestion {
   order: number;
 }
 
+/** 模板里会变的一个数。用到知识点时可以换成别的范围 */
+export interface TemplateNumber {
+  /** 题目里写成 [a]。改模板时不换，知识点按它记自己的范围 */
+  letter: string;
+  /** 公式里的名字，如“速度”；别的模板可以空着 */
+  label: string;
+  unit: string;
+  min: number;
+  max: number;
+  /** 几位小数，0 是整数 */
+  places: number;
+}
+
+export type TemplateBody =
+  /** 写一道题，数字每次都变；可以配图，图上的数也能写算式 */
+  | { kind: 'number'; numbers: TemplateNumber[]; rules: string; prompt: string; answer: string; wrong: string[]; hint: string; visual: VisualSpec | null }
+  /** 写一个公式，每个量都能考；unit 是等号左边那个量的单位 */
+  | { kind: 'formula'; formula: string; unit: string; numbers: TemplateNumber[]; rules: string; visual: VisualSpec | null }
+  /** 两栏对照表。ask 里的 [左]、back 里的 [右] 换成表里的内容；back 空着就不反过来问 */
+  | { kind: 'pairs'; pairs: { left: string; right: string }[]; ask: string; back: string };
+
+/** 家长自己做的模板 */
+export interface TemplateInput {
+  name: string;
+  body: TemplateBody;
+  /** 用它新建知识点时，卡片上先写好的 */
+  card: { summary: string; keyPoints: string[] };
+}
+export interface TemplateDoc extends TemplateInput {
+  id: string;
+  order: number;
+}
+
+/** 知识点的 quizzes 里引用自己做的模板时用的编号，和自带的分开 */
+export const ownTemplate = (id: string): string => `own:${id}`;
+
 /** 家长对知识点的改动，只含改过的字段；预置里没有这个编号时就是新建的知识点 */
 export interface NodePatch {
   id: string;

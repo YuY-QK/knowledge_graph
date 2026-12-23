@@ -21,7 +21,9 @@ const LONG = '一二三四五六七八九十一二三四五六';
 async function contents(page, look) {
   await tab(page, '内容').click();
   await look('内容页');
-  await button(panel(page), '导入文档').click();
+  await panel(page).getByText('用 Excel 表格导入、导出').click();
+  await look('内容页：Excel');
+  await button(panel(page), '导入表格').click();
   await look('导入：选文件');
   const [template] = await Promise.all([page.waitForEvent('download'), button(dialog(page), '下载模板').click()]);
   // 去掉例子标记，就是一份能导入的文档；再留一行有问题的
@@ -52,23 +54,29 @@ async function contents(page, look) {
   await button(dialog(page), '接着写').click();
   await button(dialog(page), '存好').click();
   await dialog(page).getByRole('heading', { name: `题目 · ${LONG}` }).waitFor();
-  await button(dialog(page), '出一道题').click();
-  await dialog(page).getByLabel('题目', { exact: true }).fill('[a] + [b] = ？'.repeat(3));
-  await dialog(page).getByLabel('正确答案').fill('[a+b]');
-  await dialog(page).getByLabel(/^数字范围/).fill('a=1~9；b=1~9');
-  await dialog(page).getByText('怎么让一道题变成很多道').click();
+  await button(dialog(page), '写一道题').click();
+  await dialog(page).getByLabel('题目', { exact: true }).fill(LONG.repeat(3));
+  await dialog(page).getByLabel('正确答案').fill('16');
   await dialog(page).locator('.samples .right').first().waitFor();
-  await look('出题');
+  await look('写题');
   await button(dialog(page), '存好').click();
-  await button(dialog(page), '加一个').click();
-  const type = dialog(page).getByLabel('题型', { exact: true });
+  await button(dialog(page), '一次写很多道').click();
+  await dialog(page).getByLabel('第 1 行：题目').fill(LONG.repeat(3));
+  await button(dialog(page), '存好').click();
+  await dialog(page).locator('.entry .bad').waitFor();
+  await look('一次写很多道');
+  await button(dialog(page), '返回').click();
+  await button(dialog(page), '不要了').click();
+  await button(dialog(page), '用一个模板').click();
+  await look('用一个模板');
+  const type = dialog(page).getByLabel('模板', { exact: true });
   const types = await type.locator('option').evaluateAll((all) => all.map((one) => one.value).filter(Boolean));
   for (const one of types) {
     await type.selectOption(one);
-    await look(`自动题型 ${one}`);
+    await look(`自带的模板 ${one}`);
   }
   await button(dialog(page), '存好').click();
-  await dialog(page).getByText('自动题型（1）').waitFor();
+  await dialog(page).getByText('模板出的题（1）').waitFor();
   await look('题目');
   await button(dialog(page), '关闭').click();
   const row = panel(page).locator('.book-list li').filter({ hasText: LONG });
@@ -79,6 +87,49 @@ async function contents(page, look) {
   await button(dialog(page), '藏起来').click();
   await panel(page).getByText('藏起来的（1）').waitFor();
   await look('有藏起来的内容页');
+
+  await button(panel(page), '一次加很多个').click();
+  await dialog(page).getByLabel('第 1 行：名字').fill(NODE);
+  await dialog(page).getByLabel('第 2 行：名字').fill(LONG.slice(1));
+  await dialog(page).locator('.entry .bad').waitFor();
+  await look('一次加很多个');
+  await button(dialog(page), '关闭').last().click();
+  await button(dialog(page), '不要了').click();
+  await templates(page, look);
+}
+
+/** 模板：四类都打开编辑，每种图都看一遍 */
+async function templates(page, look) {
+  await panel(page).getByRole('button', { name: /^模板/ }).click();
+  await look('模板页');
+  for (const kind of ['数字', '公式', '图形', '对照']) {
+    await button(panel(page), '新建模板').click();
+    await look('新建模板');
+    await dialog(page).locator('.kinds button').filter({ has: page.getByText(kind, { exact: true }) }).click();
+    for (const one of await dialog(page).locator('summary').all()) await one.click();
+    await dialog(page).getByLabel('模板名字（最多 16 个字）').fill(`${LONG.slice(2)}${kind}`);
+    await look(`模板：${kind}`);
+    if (kind === '图形') {
+      const figures = dialog(page).locator('.figure-list button');
+      await button(dialog(page), '换一种图').click();
+      await look('选图');
+      for (let i = 0, total = await figures.count(); i < total; i++) {
+        await figures.nth(i).click();
+        await look(`模板用的第 ${i + 1} 种图`);
+        await button(dialog(page), '换一种图').click();
+      }
+      await figures.filter({ hasText: '平面图形' }).click();
+    }
+    await button(dialog(page), '存好').click();
+    await dialog(page).getByRole('heading', { name: /^用模板/ }).waitFor();
+    await look(`用模板：${kind}`);
+    await dialog(page).getByLabel('名字（最多 16 个字）').fill(`${LONG.slice(3)}用${kind.slice(0, 1)}`);
+    await button(dialog(page), '存好').click();
+    await dialog(page).getByText('已经用到').waitFor();
+    await look(`用好模板：${kind}`);
+    await button(dialog(page), '关闭').first().click();
+  }
+  await look('有模板的模板页');
 }
 
 /** 错题、连线、补充、设置、备份、删除 */

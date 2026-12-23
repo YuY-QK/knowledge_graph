@@ -33,7 +33,7 @@ function inside(drawing: Drawing) {
 
 describe('插图', () => {
   it('编号固定', () => {
-    expect([...visualTemplates.keys()]).toEqual(['dots', 'ten-frame', 'tens-and-ones', 'fraction-circle', 'fraction-bars', 'plane-shape', 'shape-set', 'money', 'grid', 'solid-shape', 'chart']);
+    expect([...visualTemplates.keys()]).toEqual(['dots', 'ten-frame', 'tens-and-ones', 'fraction-circle', 'fraction-bars', 'plane-shape', 'shape-set', 'money', 'grid', 'solid-shape', 'chart', 'clock', 'number-line', 'angle', 'round-shape', 'segments']);
   });
 
   it.each([
@@ -155,7 +155,62 @@ describe('插图', () => {
     inside(line);
   });
 
+  /** 指针尖端指的方向，从 12 点顺时针数，0 到 12 */
+  const points12 = (d: string) => {
+    const [x, y] = d.match(/-?[\d.]+/g)!.map(Number) as [number, number];
+    return ((Math.atan2(x - 80, 80 - y) / (2 * Math.PI)) * 12 + 12) % 12;
+  };
+  it.each([[3, 0], [7, 45], [12, 5], [0, 30], [15, 20]])('钟面 %i:%i 时针跟着分针走', (hour, minute) => {
+    const drawing = draw({ type: 'clock', hour, minute });
+    const [short, long] = of(drawing, 'path').filter((p) => p.tone !== 'line');
+    expect(points12(short!.d)).toBeCloseTo((hour + minute / 60) % 12, 1);
+    expect(points12(long!.d)).toBeCloseTo(minute / 5, 1);
+    expect(of(drawing, 'text')).toHaveLength(12);
+    inside(drawing);
+  });
+
+  it('数轴：箭头指着的写成“？”，数再长也不出界', () => {
+    const drawing = draw({ type: 'number-line', start: 100000, step: 10000, count: 12, mark: 12 });
+    expect(of(drawing, 'text').map((t) => t.text)).toEqual([...Array.from({ length: 12 }, (_, i) => String(100000 + i * 10000)), '?']);
+    inside(drawing);
+    inside(draw({ type: 'number-line', start: -1000, step: 1, count: 2 }));
+  });
+
+  it('角：多少度都画在里面，直角画成方的', () => {
+    for (const degrees of [1, 30, 90, 135, 180, 270, 360]) {
+      const drawing = draw({ type: 'angle', degrees });
+      expect(of(drawing, 'text').map((t) => t.text)).toEqual([`${degrees}°`]);
+      expect(of(drawing, 'path')[0]!.d.includes('A')).toBe(degrees !== 90);
+      const [x, y] = of(drawing, 'path')[1]!.d.match(/-?[\d.]+/g)!.map(Number).slice(-2) as [number, number];
+      expect(Math.min(x, y, drawing.width - x, drawing.height - y)).toBeGreaterThanOrEqual(0);
+    }
+    expect(of(draw({ type: 'angle', degrees: 50, measured: false }), 'text')).toEqual([]);
+  });
+
+  it('圆、圆柱、圆锥：尺寸写在旁边，写得下', () => {
+    for (const shape of ['circle', 'cylinder', 'cone']) {
+      for (const [radius, height] of [[1, 100], [100, 1], [3, 6]] as const) {
+        const drawing = draw({ type: 'round-shape', shape, radius, height, mark: 'diameter' });
+        expect(of(drawing, 'text').map((t) => t.text)).toEqual([`直径 ${radius * 2} 厘米`, ...(shape === 'circle' ? [] : [`高 ${height} 厘米`])]);
+        for (const t of of(drawing, 'text')) {
+          expect(t.x + 110).toBeLessThanOrEqual(drawing.width);
+          expect(t.y + 10).toBeLessThanOrEqual(drawing.height);
+        }
+      }
+    }
+  });
+
+  it('线段图：要求的那个写成“？”，再短的一段也写得下数', () => {
+    const text = (spec: VisualSpec) => of(draw(spec), 'text').map((t) => t.text);
+    expect(text({ type: 'segments', first: 30, second: 20 })).toEqual(['30', '20', '?']);
+    expect(text({ type: 'segments', first: 1, second: 99999, third: 5, hide: 'first' })).toEqual(['?', '99999', '5', '100005']);
+    inside(draw({ type: 'segments', first: 100000, second: 100000, third: 100000, hide: 'none' }));
+  });
+
   it.each([
+    [{ type: 'number-line', count: 5, mark: 6 }],
+    [{ type: 'segments', hide: 'third' }],
+    [{ type: 'clock', minute: 60 }],
     [{ type: 'tens-and-ones', tens: 0, ones: 0 }],
     [{ type: 'plane-shape', shape: 'trapezoid', base: 4, top: 4 }],
     [{ type: 'plane-shape', shape: 'circle', measured: true }],

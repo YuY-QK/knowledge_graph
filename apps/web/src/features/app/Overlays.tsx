@@ -1,7 +1,10 @@
-import type { Family, Graph } from '@kg/core';
+import { ownTemplate, type Family, type Graph } from '@kg/core';
 import { ImportSheet } from '../content/ImportSheet.tsx';
+import { ManyNodes } from '../content/ManyNodes.tsx';
 import { NodeEditor } from '../content/NodeEditor.tsx';
 import { Questions } from '../content/Questions.tsx';
+import { TemplateEditor } from '../content/TemplateEditor.tsx';
+import { TemplateUse } from '../content/TemplateUse.tsx';
 import { KidProfile } from '../family/KidProfile.tsx';
 import { Learned } from '../family/Learned.tsx';
 import { PinSheet } from '../family/PinSheet.tsx';
@@ -10,6 +13,7 @@ import { RestoreSheet } from '../parent/Backup.tsx';
 import { ConnectSheet, NoteSheet } from '../parent/Connect.tsx';
 import { EraseSheet } from '../parent/Erase.tsx';
 import { Quiz } from '../quiz/Quiz.tsx';
+import { addQuiz } from '../../usecases/content/edit.ts';
 import type { AppState, Dispatch } from './state.ts';
 
 interface Props {
@@ -105,8 +109,51 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
       );
     case 'questions': {
       const node = graph.byId.get(overlay.node);
-      return node ? <Questions key={`questions/${node.id}`} node={node} onClose={close} /> : null;
+      return node ? (
+        <Questions
+          key={`questions/${node.id}`}
+          node={node}
+          templates={family.templates}
+          onNewTemplate={() => dispatch({ type: 'openOverlay', overlay: { type: 'template', node: node.id } })}
+          onClose={close}
+        />
+      ) : null;
     }
+    case 'manyNodes':
+      return <ManyNodes key="manyNodes" book={overlay.book} onClose={close} />;
+    case 'template': {
+      const { id, copy, node } = overlay;
+      // 从知识点的题目那里来的，回到那里去
+      const back = () => (node === undefined ? close() : dispatch({ type: 'openOverlay', overlay: { type: 'questions', node } }));
+      return (
+        <TemplateEditor
+          key={`template/${id ?? ''}/${copy ?? ''}`}
+          family={family}
+          graph={graph}
+          id={id}
+          copy={copy}
+          node={node}
+          onClose={back}
+          onSaved={(saved) => {
+            if (node !== undefined || id !== undefined) return back();
+            // 新做好的接着选用在哪里
+            dispatch({ type: 'openOverlay', overlay: { type: 'useTemplate', template: ownTemplate(saved) } });
+          }}
+        />
+      );
+    }
+    case 'useTemplate':
+      return (
+        <TemplateUse
+          key={`use/${overlay.template}`}
+          family={family}
+          graph={graph}
+          template={overlay.template}
+          book={{ grade: kidOf(user?.kid)?.grade ?? 1, term: 1 }}
+          onClose={close}
+          onOpen={(node) => dispatch({ type: 'openOverlay', overlay: { type: 'questions', node } })}
+        />
+      );
     case 'connect': {
       const node = graph.byId.get(overlay.node);
       return node ? <ConnectSheet key="connect" node={node} family={family} graph={graph} onClose={close} /> : null;

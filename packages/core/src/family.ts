@@ -1,5 +1,5 @@
 import type { LocalRecord } from './changes.ts';
-import type { Book, NodePatch, QuestionDoc, QuizSpec, VisualSpec } from './content.ts';
+import type { Book, NodePatch, QuestionDoc, QuizSpec, TemplateBody, TemplateDoc, TemplateNumber, VisualSpec } from './content.ts';
 import type { LearningEvent, Pace, PassRule } from './progress.ts';
 import type { Json } from './records.ts';
 
@@ -97,6 +97,8 @@ export interface Family {
   /** 家长对知识点的改动 */
   patches: NodePatch[];
   questions: QuestionDoc[];
+  /** 自己做的模板，按先后排好 */
+  templates: TemplateDoc[];
   links: Link[];
   notes: Note[];
   rules: Rules;
@@ -148,6 +150,31 @@ function readBook(fields: Fields, key: string): Book {
 const readQuiz = (item: Json): QuizSpec | undefined =>
   record(item) && typeof item['template'] === 'string' && record(item['params']) ? (item as unknown as QuizSpec) : undefined;
 
+const readVisual = (fields: Fields, key: string): VisualSpec => {
+  const visual = fields[key];
+  if (!record(visual) || typeof visual['type'] !== 'string') throw new Unreadable(key);
+  return visual as VisualSpec;
+};
+
+const readNumber = (item: Json): TemplateNumber | undefined =>
+  record(item) && ['letter', 'label', 'unit'].every((key) => typeof item[key] === 'string') && ['min', 'max', 'places'].every((key) => typeof item[key] === 'number')
+    ? (item as unknown as TemplateNumber)
+    : undefined;
+
+function readTemplateBody(fields: Fields): TemplateBody {
+  const f = fields['body'];
+  if (!record(f)) throw new Unreadable('body');
+  const kind = oneOf(f, 'kind', ['number', 'formula', 'pairs']);
+  if (kind === 'pairs') {
+    const pairs = list(f, 'pairs', (item) => (record(item) && typeof item['left'] === 'string' && typeof item['right'] === 'string' ? { left: item['left'], right: item['right'] } : undefined));
+    return { kind, pairs, ask: text(f, 'ask'), back: text(f, 'back') };
+  }
+  const shared = { numbers: list(f, 'numbers', readNumber), rules: text(f, 'rules'), visual: optional(f, 'visual', readVisual) };
+  return kind === 'formula'
+    ? { kind, formula: text(f, 'formula'), unit: text(f, 'unit'), ...shared }
+    : { kind, prompt: text(f, 'prompt'), answer: text(f, 'answer'), wrong: strings(f, 'wrong'), hint: text(f, 'hint'), ...shared };
+}
+
 /** 每个字段都可以没有；null 表示又改回了预置的 */
 function readPatch(id: string, f: Fields): NodePatch {
   const fields: NodePatch['fields'] = {};
@@ -160,11 +187,7 @@ function readPatch(id: string, f: Fields): NodePatch {
   if (has('keyPoints')) fields.keyPoints = strings(f, 'keyPoints');
   if (has('quizzes')) fields.quizzes = list(f, 'quizzes', readQuiz);
   if (has('order')) fields.order = num(f, 'order');
-  if (has('visual')) {
-    const visual = f['visual'];
-    if (!record(visual) || typeof visual['type'] !== 'string') throw new Unreadable('visual');
-    fields.visual = visual as VisualSpec;
-  }
+  if (has('visual')) fields.visual = readVisual(f, 'visual');
   return { id, fields, hidden: f['hidden'] === true };
 }
 
@@ -177,7 +200,7 @@ function readEffect(fields: Fields): LearningEvent['effect'] {
 /** 把记录整理成全家数据。孩子已经不在的记录不算 */
 export function readFamily(records: Iterable<LocalRecord>): Family {
   const family: Family = {
-    kids: [], events: [], tasks: [], mistakes: [], explanations: [], patches: [], questions: [], links: [], notes: [],
+    kids: [], events: [], tasks: [], mistakes: [], explanations: [], patches: [], questions: [], templates: [], links: [], notes: [],
     rules: { ...DEFAULT_RULES }, lock: null, unreadable: 0,
   };
   const live = [...records].filter((record) => !record.deleted);
@@ -228,6 +251,11 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
       ...(hint && { hint }), ...(vars && { vars }),
     });
   });
+  read('template', (id, _, f) =>
+    family.templates.push({
+      id, name: text(f, 'name'), order: num(f, 'order'), body: readTemplateBody(f), card: { summary: text(f, 'summary'), keyPoints: strings(f, 'keyPoints') },
+    }));
+  family.templates.sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));
   read('link', (id, _, f) =>
     family.links.push({ id, from: text(f, 'from'), to: text(f, 'to'), kind: oneOf(f, 'kind', ['similar', 'uses', 'other']), text: text(f, 'text') }));
   read('note', (id, _, f) => family.notes.push({ id, node: text(f, 'node'), text: text(f, 'text'), at: num(f, 'at') }));

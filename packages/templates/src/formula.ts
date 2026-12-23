@@ -52,9 +52,11 @@ const HALF: Record<string, string> = {
   '（': '(', '）': ')', '，': ',', '＝': '=', '＞': '>', '＜': '<', '≥': '>=', '≤': '<=', '≠': '!=', '～': '~', '〜': '~', '；': ';', '：': ':', '。': '.', '．': '.',
 };
 
+const clean = (text: string): string =>
+  [...text].map((c) => HALF[c] ?? (/[０-９Ａ-Ｚａ-ｚ]/.test(c) ? String.fromCharCode(c.charCodeAt(0) - 0xfee0) : c)).join('').replace(/\s+/g, '');
+
 /** 全角符号换成半角，去掉空格，字母统一小写 */
-export const halfWidth = (text: string): string =>
-  [...text].map((c) => HALF[c] ?? (/[０-９Ａ-Ｚａ-ｚ]/.test(c) ? String.fromCharCode(c.charCodeAt(0) - 0xfee0) : c)).join('').replace(/\s+/g, '').toLowerCase();
+export const halfWidth = (text: string): string => clean(text).toLowerCase();
 
 /** 解析算式。names 收集用到的字母 */
 export function parseFormula(source: string, names: Set<string> = new Set()): Formula {
@@ -84,16 +86,24 @@ export function parseFormula(source: string, names: Set<string> = new Set()): Fo
       if (eat('*')) left = both(left, factor(), multiply);
       else if (eat('/')) left = both(left, factor(), divide);
       // 2a、3(a+b) 这样省略乘号的
-      else if (/[a-z(]/.test(text[at] ?? '')) left = both(left, factor(), multiply);
+      else if (/[a-zπ(]/.test(text[at] ?? '')) left = both(left, factor(), multiply);
       else return left;
     }
   };
   const factor = (): Formula => {
+    const base = single();
+    if (eat('²')) return both(base, base, multiply);
+    if (eat('³')) return both(both(base, base, multiply), base, multiply);
+    return base;
+  };
+  const single = (): Formula => {
     if (eat('-')) return both(() => ({ n: 0, d: 1 }), factor(), subtract);
     if (eat('(')) {
       const inner = sum();
       return eat(')') ? inner : fail();
     }
+    // 小学里圆周率取 3.14
+    if (eat('π')) return () => ({ n: 157, d: 50 });
     const number = /^\d+(\.\d+)?/.exec(text.slice(at));
     if (number) {
       at += number[0].length;
@@ -125,4 +135,33 @@ export function writeNumber({ n, d }: Value): string | null {
     if ((n * scale) % d === 0) return ((n * scale) / d / scale).toFixed(places);
   }
   return null;
+}
+
+/** 用文字写的公式，如“路程 = 速度 × 时间” */
+export interface Equation {
+  /** 等号左边的那个量 */
+  result: string;
+  /** 右边出现的量，按先后，不重复 */
+  names: string[];
+  /** 右边改写成用字母的算式 */
+  write(letterOf: (name: string) => string): string;
+}
+
+const NAME = '[\\u4e00-\\u9fff][\\u4e00-\\u9fff\\d]*|[a-zA-Z]';
+/** 函数名后面一定有括号；其余连着的汉字或单个字母是一个量 */
+const TOKEN = new RegExp(`(?:${Object.keys(FUNCTIONS).join('|')})(?=\\()|${NAME}`, 'g');
+const ONE_NAME = new RegExp(`^(?:${NAME})$`);
+
+export function readEquation(source: string): Equation {
+  const sides = clean(source).split('=');
+  if (sides.length !== 2 || !sides[0] || !sides[1]) throw new FormulaError('公式写成“路程 = 速度 × 时间”这样，中间一个等号');
+  // 反过来写成“速度 × 时间 = 路程”也认
+  const [result, right] = ONE_NAME.test(sides[0]) ? [sides[0], sides[1]] : [sides[1], sides[0]];
+  if (!ONE_NAME.test(result)) throw new FormulaError('等号有一边要只写一个量的名字，如“路程 = 速度 × 时间”');
+  const replace = (letterOf: (name: string) => string) => right.replace(TOKEN, (token) => (token in FUNCTIONS && right.includes(`${token}(`) ? token : letterOf(token)));
+  const names: string[] = [];
+  replace((name) => (names.includes(name) || names.push(name), name));
+  if (names.length === 0) throw new FormulaError('公式里要有会变的量，如“速度”“时间”');
+  if (names.includes(result)) throw new FormulaError(`“${result}”在等号两边都有，看不出要求什么`);
+  return { result, names, write: replace };
 }

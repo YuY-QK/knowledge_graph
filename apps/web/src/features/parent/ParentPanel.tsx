@@ -1,8 +1,9 @@
 import type { Family, Graph, Kid, KidView } from '@kg/core';
 import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
 import { OptionGroup, Tabs } from '../../ui/index.ts';
 import type { Dispatch, ParentTab } from '../app/state.ts';
-import { ContentTab } from '../content/ContentTab.tsx';
+import { ContentTab, type ContentPart } from '../content/ContentTab.tsx';
 import { Kids } from './Kids.tsx';
 import { Mistakes } from './Mistakes.tsx';
 import { SettingsTab } from './SettingsTab.tsx';
@@ -24,6 +25,8 @@ interface Props {
 
 /** 家长模式的面板：上面选看哪个孩子和标签页 */
 export function ParentPanel({ kid, family, graph, view, tab, about, dispatch, card }: Props) {
+  // 看过知识卡片回来，还在原来那一层
+  const [part, setPart] = useState<ContentPart>('nodes');
   return (
     <div class="parent">
       <OptionGroup
@@ -48,7 +51,7 @@ export function ParentPanel({ kid, family, graph, view, tab, about, dispatch, ca
         {
           todo: () => <Todo key={kid.id} kid={kid} family={family} graph={graph} view={view} dispatch={dispatch} />,
           mistakes: () => <Mistakes key={`${kid.id}/${about}`} kid={kid} family={family} graph={graph} view={view} about={about} dispatch={dispatch} />,
-          content: () => <ContentTab kid={kid} graph={graph} dispatch={dispatch} />,
+          content: () => <ContentTab kid={kid} family={family} graph={graph} part={part} onPart={setPart} dispatch={dispatch} />,
           kids: () => <Kids family={family} graph={graph} dispatch={dispatch} />,
           settings: () => <SettingsTab family={family} dispatch={dispatch} />,
         }[tab]()}

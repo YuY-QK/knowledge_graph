@@ -1,17 +1,19 @@
-import type { OwnQuestion, Question, QuizSpec, Random } from '@kg/core';
+import type { OwnQuestion, Question, QuizSpec, Random, TemplateDoc } from '@kg/core';
+import { findTemplate } from './custom.ts';
 import { validate } from './draw.ts';
 import { valueKey } from './fraction.ts';
 import { isVaried, ownQuestion, writingProblem } from './own.ts';
-import { quizTemplates } from './quiz/index.ts';
 import { shuffle } from './random.ts';
 import { prepareVaried } from './varied.ts';
 
 /** 一个知识点能用的题 */
 export interface QuizSources {
-  /** 自动题型 */
+  /** 模板出的题：自带的或自己做的 */
   quizzes: readonly QuizSpec[];
   /** 自己出的题，固定的和变数的都在里面 */
   own?: readonly OwnQuestion[];
+  /** quizzes 里用到的、家长自己做的模板 */
+  templates?: readonly TemplateDoc[];
 }
 
 export interface QuizRequest extends QuizSources {
@@ -47,14 +49,16 @@ export interface QuizSet {
  * 自动题型和变数题能一直出新题，轮流用；固定的题混在里面。
  * 只有固定的题时，不够就有几道出几道。
  */
-export function generateQuestions({ quizzes, own = [], count, random, ownMixed, avoid = [] }: QuizRequest): QuizSet {
+export function generateQuestions({ quizzes, own = [], templates = [], count, random, ownMixed, avoid = [] }: QuizRequest): QuizSet {
   const problems: string[] = [];
   const sources: (() => Question)[] = [];
   quizzes.forEach((quiz, index) => {
-    const template = quizTemplates.get(quiz.template);
-    const resolved = template && validate(template, quiz.params);
-    if (resolved?.ok) sources.push(() => ({ ...withMeaning(template!.generate(resolved.params, random), quiz), source: { quiz: index } }));
-    else problems.push(resolved ? `题型“${template!.name}”：${resolved.message}` : `不认识的题型：${quiz.template}`);
+    const found = findTemplate(quiz.template, templates);
+    if (!found.ok) return void problems.push(found.message);
+    const { template } = found;
+    const resolved = validate(template, quiz.params);
+    if (resolved.ok) sources.push(() => ({ ...withMeaning(template.generate(resolved.params, random), quiz), source: { quiz: index } }));
+    else problems.push(`模板“${template.name}”：${resolved.message}`);
   });
   const fixed: Question[] = [];
   const asked = new Set(avoid.map(identity));
@@ -94,9 +98,9 @@ export function generateQuestions({ quizzes, own = [], count, random, ownMixed, 
  * 做错后换一道同类的：同一个来源，尽量不和出过的重复。
  * 固定的题没有同类，用任一自动题型或变数题代替；都没有就换一道这次没出过的固定题，再没有就不补。
  */
-export function similarQuestion({ quizzes, own = [] }: QuizSources, wrong: Question, avoid: readonly Question[], random: Random): Question | undefined {
+export function similarQuestion({ quizzes, own = [], templates = [] }: QuizSources, wrong: Question, avoid: readonly Question[], random: Random): Question | undefined {
   const { source } = wrong;
-  const make = (sources: QuizSources, mixed: number) => generateQuestions({ ...sources, count: 1, random, avoid, ownMixed: mixed }).questions[0];
+  const make = (sources: QuizSources, mixed: number) => generateQuestions({ ...sources, templates, count: 1, random, avoid, ownMixed: mixed }).questions[0];
   if (source && 'quiz' in source && quizzes[source.quiz]) {
     const question = make({ quizzes: [quizzes[source.quiz]!] }, 0);
     return question && { ...question, source };

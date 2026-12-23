@@ -1,15 +1,46 @@
-import { bookName, bookOrder, type Graph, type GraphNode, type Kid } from '@kg/core';
+import { bookName, bookOrder, type Family, type Graph, type GraphNode, type Kid } from '@kg/core';
 import { useState } from 'preact/hooks';
-import { Button, Notice, Tag } from '../../ui/index.ts';
+import { Button, Notice, OptionGroup, Tag } from '../../ui/index.ts';
 import { setHidden } from '../../usecases/content/edit.ts';
 import { lastImport, saveContent, undoImport } from '../../usecases/content/import.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
 import type { Dispatch } from '../app/state.ts';
 import { useSave } from '../common/useSave.tsx';
+import { TemplateList } from './TemplateList.tsx';
 import './content.css';
 
-/** 家长 · 内容：录入和管理知识点、题目 */
-export function ContentTab({ kid, graph, dispatch }: { kid: Kid; graph: Graph; dispatch: Dispatch }) {
+export type ContentPart = 'nodes' | 'templates';
+
+interface Props {
+  kid: Kid;
+  family: Family;
+  graph: Graph;
+  /** 看知识点还是看模板 */
+  part: ContentPart;
+  onPart: (part: ContentPart) => void;
+  dispatch: Dispatch;
+}
+
+/** 家长 · 内容：知识点和模板两层 */
+export function ContentTab({ kid, family, graph, part, onPart, dispatch }: Props) {
+  return (
+    <>
+      <OptionGroup
+        label="管理什么"
+        value={part}
+        onChange={onPart}
+        options={[
+          { value: 'nodes', label: `知识点（${graph.nodes.length}）` },
+          { value: 'templates', label: `模板（${family.templates.length}）` },
+        ]}
+      />
+      {part === 'nodes' ? <NodeList kid={kid} graph={graph} dispatch={dispatch} /> : <TemplateList family={family} graph={graph} dispatch={dispatch} />}
+    </>
+  );
+}
+
+/** 内容 · 知识点：录入和管理知识点、题目 */
+function NodeList({ kid, graph, dispatch }: { kid: Kid; graph: Graph; dispatch: Dispatch }) {
   const save = useSave();
   const [undone, setUndone] = useState(false);
   const recent = lastImport();
@@ -22,23 +53,18 @@ export function ContentTab({ kid, graph, dispatch }: { kid: Kid; graph: Graph; d
   return (
     <>
       <div class="content-actions">
-        <Button wide onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'import' } })}>
-          导入文档
-        </Button>
-        <Button variant="soft" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'editNode', book: current } })}>
-          新建知识点
-        </Button>
-        <Button variant="soft" disabled={save.busy} onClick={() => void save.run(saveContent)}>
-          导出现在的内容
+        <Button onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'editNode', book: current } })}>新建知识点</Button>
+        <Button variant="soft" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'manyNodes', book: current } })}>
+          一次加很多个
         </Button>
       </div>
       {save.error}
-      {undone && <Notice tone="good">已经撤销，和导入前一样了。</Notice>}
+      {undone && <Notice tone="good">已经撤销，和录入前一样了。</Notice>}
       {recent && (
         <Notice>
-          刚才导入了 {recent.nodes} 个知识点、{recent.questions} 道题。
+          刚才录入了 {[recent.nodes > 0 && `${recent.nodes} 个知识点`, recent.questions > 0 && `${recent.questions} 道题`].filter(Boolean).join('、')}。
           <Button variant="text" disabled={save.busy} onClick={() => void save.run(undoImport).then(setUndone)}>
-            撤销这次导入
+            撤销这次录入
           </Button>
         </Notice>
       )}
@@ -54,7 +80,6 @@ export function ContentTab({ kid, graph, dispatch }: { kid: Kid; graph: Graph; d
           </ul>
         </Notice>
       )}
-      <h3>知识点（{graph.nodes.length}）</h3>
       {[...books].map(([order, nodes]) => {
         const bare = nodes.filter((node) => !hasQuiz(node)).length;
         return (
@@ -88,6 +113,18 @@ export function ContentTab({ kid, graph, dispatch }: { kid: Kid; graph: Graph; d
           </ul>
         </>
       )}
+      <details class="book-list excel">
+        <summary>用 Excel 表格导入、导出</summary>
+        <p class="muted">已经有整理好的表格，或者想把内容存成一份表格时用。平时直接在上面写就行。表格里只有知识点和自己写的题，没有模板。</p>
+        <div class="content-actions">
+          <Button variant="soft" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'import' } })}>
+            导入表格
+          </Button>
+          <Button variant="soft" disabled={save.busy} onClick={() => void save.run(saveContent)}>
+            导出现在的内容
+          </Button>
+        </div>
+      </details>
     </>
   );
 }

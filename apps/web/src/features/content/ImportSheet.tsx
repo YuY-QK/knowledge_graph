@@ -43,7 +43,7 @@ export function ImportSheet({ onClose }: { onClose: () => void }) {
 
   if (step.type === 'pick') {
     return (
-      <Sheet title="导入文档" onClose={onClose}>
+      <Sheet title="导入表格" onClose={onClose}>
         <div class="edit">
           {step.problem && <Notice tone="bad">{step.problem}</Notice>}
           <ol class="steps">
@@ -52,7 +52,7 @@ export function ImportSheet({ onClose }: { onClose: () => void }) {
             <li>存成 .xlsx，回到这里选它。导入前会先告诉你要加什么、哪一行有问题。</li>
           </ol>
           <div class="row">
-            {pick('选填好的文档', 'primary')}
+            {pick('选填好的表格', 'primary')}
             <Button variant="soft" disabled={save.busy} onClick={() => void save.run(saveTemplate)}>
               下载模板
             </Button>
@@ -97,11 +97,11 @@ export function ImportSheet({ onClose }: { onClose: () => void }) {
           {plan.extra.length > 0 && (
             <>
               <Checkbox
-                label={`把${booksOf(plan.extra)}里文档没写到的 ${plan.extra.length} 个知识点藏起来`}
+                label={`把${booksOf(plan.extra)}里表格没写到的 ${plan.extra.length} 个知识点藏起来`}
                 checked={hide}
                 onChange={setHide}
               />
-              <Names label="文档没写到的" names={plan.extra.map(({ title }) => title)} />
+              <Names label="表格没写到的" names={plan.extra.map(({ title }) => title)} />
             </>
           )}
           <div class="sheet-foot">
@@ -110,7 +110,7 @@ export function ImportSheet({ onClose }: { onClose: () => void }) {
               <Button disabled={save.busy || (nothing && !hide)} onClick={() => void run()}>
                 {nothing && !hide ? '没有要改的' : save.busy ? '正在导入…' : '导入'}
               </Button>
-              {pick('换一个文档', 'soft')}
+              {pick('换一个表格', 'soft')}
             </div>
           </div>
         </div>
@@ -119,7 +119,7 @@ export function ImportSheet({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Sheet title="导入文档" onClose={onClose}>
+    <Sheet title="导入表格" onClose={onClose}>
       <div class="edit">
         {step.type === 'undone' ? (
           <Notice tone="good" title="已经撤销，和导入前一样了" />
@@ -132,7 +132,7 @@ export function ImportSheet({ onClose }: { onClose: () => void }) {
               ]
                 .filter(([text]) => text)
                 .map(([text, verb]) => verb! + text)
-                .join('，') || '已经按文档改好了'}
+                .join('，') || '已经按表格改好了'}
               {step.plan.errors.length > 0 && `。还有 ${step.plan.errors.length} 行有问题，没有导入，改好后可以再导入一次。`}
             </Notice>
             <Messages tone="bad" title="没有导入的" list={step.plan.errors} />

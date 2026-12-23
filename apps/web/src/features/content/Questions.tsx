@@ -1,19 +1,29 @@
-import type { GraphNode } from '@kg/core';
-import { isVaried, ownProblem, quizTemplates } from '@kg/templates';
+import type { GraphNode, TemplateDoc } from '@kg/core';
+import { findTemplate, isVaried, ownProblem } from '@kg/templates';
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { Button, Card, ConfirmButton, Notice, RichText, Sheet } from '../../ui/index.ts';
 import { dropQuestion, storeQuizzes } from '../../usecases/content/edit.ts';
 import { createQuiz } from '../../usecases/family/quiz.ts';
 import { useSave } from '../common/useSave.tsx';
+import { ManyQuestions } from './ManyQuestions.tsx';
 import { QuestionForm } from './QuestionForm.tsx';
 import { QuizForm } from './QuizForm.tsx';
 import { Samples } from './Samples.tsx';
 import './content.css';
 
-type View = { type: 'list' } | { type: 'question'; id?: string } | { type: 'quiz'; index?: number };
+type View = { type: 'list' } | { type: 'question'; id?: string } | { type: 'many' } | { type: 'quiz'; index?: number };
 
-/** 一个知识点的题目：自己出的、自动题型、看看出来是什么样 */
-export function Questions({ node, onClose }: { node: GraphNode; onClose: () => void }) {
+interface Props {
+  node: GraphNode;
+  /** 全部自己做的模板 */
+  templates: readonly TemplateDoc[];
+  /** 去新建一个模板，存好后用在这个知识点上 */
+  onNewTemplate: () => void;
+  onClose: () => void;
+}
+
+/** 一个知识点的题目：模板出的、自己写的、看看出来是什么样 */
+export function Questions({ node, templates, onNewTemplate, onClose }: Props) {
   const [view, setView] = useState<View>({ type: 'list' });
   const top = useRef<HTMLDivElement>(null);
   const go = (next: View) => {
@@ -24,12 +34,14 @@ export function Questions({ node, onClose }: { node: GraphNode; onClose: () => v
 
   return (
     // 在写题时点外面不关；点叉号时没存的内容会留着
-    <Sheet title={`题目 · ${node.title}`} closeOnBackdrop={view.type === 'list'} onClose={onClose}>
+    <Sheet title={`题目 · ${node.title}`} wide={view.type === 'many'} closeOnBackdrop={view.type === 'list'} onClose={onClose}>
       <div ref={top} />
       {view.type === 'question' ? (
         <QuestionForm key={view.id ?? 'new'} node={node} question={node.questions.find(({ id }) => id === view.id)} onDone={back} />
       ) : view.type === 'quiz' ? (
-        <QuizForm key={view.index ?? 'new'} node={node} index={view.index} onDone={back} />
+        <QuizForm key={view.index ?? 'new'} node={node} templates={templates} index={view.index} onNew={onNewTemplate} onDone={back} />
+      ) : view.type === 'many' ? (
+        <ManyQuestions node={node} onDone={back} />
       ) : (
         <List node={node} go={go} />
       )}
@@ -44,8 +56,42 @@ function List({ node, go }: { node: GraphNode; go: (view: View) => void }) {
   return (
     <div class="edit">
       <div class="heading">
-        <h3>自己出的题（{node.questions.length}）</h3>
-        <Button onClick={() => go({ type: 'question' })}>出一道题</Button>
+        <h3>模板出的题（{node.quizzes.length}）</h3>
+        <Button onClick={() => go({ type: 'quiz' })}>用一个模板</Button>
+      </div>
+      <p class="muted">题目自动出，每次的数都不一样。</p>
+      {node.quizzes.map((quiz, index) => {
+        const found = findTemplate(quiz.template, node.templates);
+        const name = found.ok ? found.template.name : '用不了的模板';
+        return (
+          <Card key={index} title={name}>
+            <p>{found.ok ? found.template.description || '我的模板' : found.message}</p>
+            <div class="row">
+              <Button variant="soft" aria-label={`改范围：${name}`} disabled={!found.ok} onClick={() => go({ type: 'quiz', index })}>
+                改范围
+              </Button>
+              <ConfirmButton
+                aria-label={`去掉模板：${name}`}
+                confirm="再点一次就去掉"
+                disabled={save.busy}
+                onConfirm={() => void save.run(() => storeQuizzes(node.id, node.quizzes.filter((_, i) => i !== index)))}
+              >
+                去掉
+              </ConfirmButton>
+            </div>
+          </Card>
+        );
+      })}
+      <div class="heading">
+        <h3>自己写的题（{node.questions.length}）</h3>
+        <span class="row">
+          <Button variant="soft" onClick={() => go({ type: 'question' })}>
+            写一道题
+          </Button>
+          <Button variant="soft" onClick={() => go({ type: 'many' })}>
+            一次写很多道
+          </Button>
+        </span>
       </div>
       {node.questions.map((question) => {
         const problem = ownProblem(question);
@@ -68,35 +114,6 @@ function List({ node, go }: { node: GraphNode; go: (view: View) => void }) {
                 onConfirm={() => void save.run(() => dropQuestion(question.id))}
               >
                 删除
-              </ConfirmButton>
-            </div>
-          </Card>
-        );
-      })}
-      <div class="heading">
-        <h3>自动题型（{node.quizzes.length}）</h3>
-        <Button variant="soft" onClick={() => go({ type: 'quiz' })}>
-          加一个
-        </Button>
-      </div>
-      {node.quizzes.length === 0 && <p class="muted">程序按题型自动出题，每次都不一样。没有合适的就自己出题。</p>}
-      {node.quizzes.map((quiz, index) => {
-        const template = quizTemplates.get(quiz.template);
-        const name = template?.name ?? quiz.template;
-        return (
-          <Card key={index} title={name}>
-            <p>{template?.description ?? '这个版本不认识这种题型'}</p>
-            <div class="row">
-              <Button variant="soft" aria-label={`改题型：${name}`} disabled={!template} onClick={() => go({ type: 'quiz', index })}>
-                改
-              </Button>
-              <ConfirmButton
-                aria-label={`去掉题型：${name}`}
-                confirm="再点一次就去掉"
-                disabled={save.busy}
-                onConfirm={() => void save.run(() => storeQuizzes(node.id, node.quizzes.filter((_, i) => i !== index)))}
-              >
-                去掉
               </ConfirmButton>
             </div>
           </Card>

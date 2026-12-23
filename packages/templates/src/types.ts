@@ -2,7 +2,8 @@ import type { Json, Question, Random, VisualSpec } from '@kg/core';
 
 /** 参数说明：家长选题型时的表单、参数检查都由它生成 */
 export type ParamSpec =
-  | { key: string; label: string; kind: 'range'; min: number; max: number; default: [number, number] }
+  /** places：可以有几位小数，不写就只能是整数 */
+  | { key: string; label: string; kind: 'range'; min: number; max: number; places?: number; default: [number, number] }
   | { key: string; label: string; kind: 'number'; min: number; max: number; default: number }
   | { key: string; label: string; kind: 'choice'; options: { value: string; label: string }[]; default: string }
   | { key: string; label: string; kind: 'multi'; options: { value: string; label: string }[]; default: string[] }
@@ -19,6 +20,8 @@ export interface QuizTemplate {
   params: ParamSpec[];
   /** 这个题型会用到的常见错误 */
   mistakes: { id: string; label: string }[];
+  /** 检查参数前先整理一下：去掉已经没有的项 */
+  tidy?(params: Params): Params;
   /** 几个参数合起来不合理时，用一句中文说明；单个参数的范围由 ParamSpec 统一检查 */
   check?(params: Params): string | null;
   /** 参数已经检查过、补齐默认值。同样的参数和随机数，结果必须一样 */

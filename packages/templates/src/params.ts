@@ -23,13 +23,16 @@ export function resolveParams(specs: readonly ParamSpec[], params: unknown): Res
 
 function valueProblem(spec: ParamSpec, value: unknown): string | null {
   const within = (n: unknown, min: number, max: number) => Number.isInteger(n) && (n as number) >= min && (n as number) <= max;
+  const unit = 10 ** (spec.kind === 'range' ? (spec.places ?? 0) : 0);
+  /** 小数乘 10 会有误差，差得极小的算整数 */
+  const exact = (n: unknown) => typeof n === 'number' && Math.abs(n * unit - Math.round(n * unit)) < 1e-6 && n >= (spec as { min: number }).min && n <= (spec as { max: number }).max;
   switch (spec.kind) {
     case 'number':
       return within(value, spec.min, spec.max) ? null : `应该填 ${spec.min} 到 ${spec.max} 之间的整数`;
     case 'range':
-      return Array.isArray(value) && value.length === 2 && value.every((n) => within(n, spec.min, spec.max)) && value[0] <= value[1]
+      return Array.isArray(value) && value.length === 2 && value.every(exact) && value[0] <= value[1]
         ? null
-        : `应该填两个 ${spec.min} 到 ${spec.max} 之间的整数，前一个不大于后一个`;
+        : `应该填两个 ${spec.min} 到 ${spec.max} 之间的${spec.places ? `数，最多 ${spec.places} 位小数` : '整数'}，前一个不大于后一个`;
     case 'toggle':
       return typeof value === 'boolean' ? null : '应该选开或关';
     case 'choice':

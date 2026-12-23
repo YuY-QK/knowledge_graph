@@ -29,8 +29,8 @@ function publish(next: FamilyState): void {
 /** 只有内容改了才重算图谱：做题、布置任务时星图不用重新排版 */
 function refresh(changed: readonly { type: string }[] | 'all'): void {
   const family = readFamily(records.values());
-  if (changed === 'all' || changed.some(({ type }) => type === 'node' || type === 'question')) {
-    graph = buildGraph(PRESET, family.patches, family.questions);
+  if (changed === 'all' || changed.some(({ type }) => ['node', 'question', 'template'].includes(type))) {
+    graph = buildGraph(PRESET, family.patches, family.questions, family.templates);
   }
   publish({ status: 'ready', family, graph });
 }

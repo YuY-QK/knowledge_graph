@@ -13,7 +13,7 @@
 - 产品范围、页面功能（P00 到 P22）、规则和验收标准：`docs/PRD_v1.0.md`
 - 第一版不做的功能：`docs/REQUIREMENT_POOL.md`
 - 颜色、字号、组件清单：`docs/UI_DESIGN_SYSTEM_v1.0.md`；样式参考 `docs/UI_COMPONENTS_v1.0.html`
-- 内容录入和导入的规则：PRD 的 6.8、P17、P18、P22；实现在技术设计 3.7
+- 内容录入、模板和导入的规则：PRD 的 6.8、P17、P18、P22、P23；实现在技术设计 3.6、3.7
 - 技术方案、数据结构、流程图、接口：`docs/TECH_DESIGN_v1.0.md`
 - 已批准的技术决策：`docs/ADR_*.md`
 - 题型和插图清单、分批计划：`docs/QUESTION_TYPES_v1.0.md`
@@ -29,7 +29,7 @@
 
 ## 内容由用户提供
 
-只做通用功能。知识点和题目由用户录入或导入，不要逐册、逐个替用户写；`packages/content` 里现有的只当示例。
+只做通用功能。知识点、题目和模板由用户在应用里做或导入，不要逐册、逐个替用户写；`packages/content` 里现有的只当示例。
 
 ## 分支
 

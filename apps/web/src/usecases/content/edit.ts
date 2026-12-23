@@ -1,7 +1,8 @@
 import {
-  deleteNode, hideNode, removeQuestion, restoreNode, saveNode, saveQuestion, saveQuizzes,
-  type NodeInput, type OwnQuestion, type QuizSpec,
+  deleteNode, hideNode, ownTemplate, removeQuestion, removeTemplate, restoreNode, same, saveNode, saveQuestion, saveQuizzes, saveTemplate,
+  type Json, type NodeInput, type OwnQuestion, type QuizSpec, type TemplateInput,
 } from '@kg/core';
+import { findTemplate } from '@kg/templates';
 import { act } from '../family/store.ts';
 
 /** 新建或修改知识点，返回编号 */
@@ -17,3 +18,25 @@ export const storeQuestion = (node: string, question: OwnQuestion & { id?: strin
 export const dropQuestion = (id: string) => act(() => removeQuestion(id));
 
 export const storeQuizzes = (node: string, quizzes: QuizSpec[]) => act((_, __, graph) => saveQuizzes(graph.byId.get(node)!, quizzes));
+
+export type { TemplateInput };
+
+/** 新建或修改模板，返回编号。node：同时用到这个知识点上 */
+export const storeTemplate = async (input: TemplateInput & { id?: string }, node?: string): Promise<string> =>
+  (await act((ctx, family, graph) => {
+    const saved = saveTemplate(ctx, family, input);
+    const user = node === undefined ? undefined : graph.byId.get(node);
+    return user ? { ...saved, changes: [...saved.changes, ...saveQuizzes(user, [...user.quizzes, { template: ownTemplate(saved.id), params: {} }])] } : saved;
+  })).id;
+export const dropTemplate = (id: string) => act((_, __, graph) => removeTemplate(graph, id));
+
+/** 自己做的模板只记和模板不一样的：以后改了模板，没单独改过的跟着变 */
+export function quizOf(template: string, params: Record<string, Json>, own: Parameters<typeof findTemplate>[1]): QuizSpec {
+  const found = findTemplate(template, own);
+  if (!found.ok || !own.some(({ id }) => ownTemplate(id) === template)) return { template, params };
+  return { template, params: Object.fromEntries(Object.entries(params).filter(([key, value]) => !same(value, found.template.params.find((spec) => spec.key === key)?.default))) };
+}
+
+/** 把一个模板加到几个知识点上，已有的题目不动 */
+export const addQuiz = (nodes: readonly string[], quiz: QuizSpec) =>
+  act((_, __, graph) => nodes.flatMap((id) => saveQuizzes(graph.byId.get(id)!, [...graph.byId.get(id)!.quizzes, quiz])));

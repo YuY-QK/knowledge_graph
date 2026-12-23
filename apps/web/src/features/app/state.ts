@@ -25,6 +25,12 @@ export type Overlay =
   /** 不带 node 是新建；book 是先选好的那一册 */
   | { type: 'editNode'; node?: string; book: Book }
   | { type: 'questions'; node: string }
+  /** 不带 id 是新建；copy 是照着哪个做；node：存好以后就用在这个知识点上 */
+  | { type: 'template'; id?: string; copy?: string; node?: string }
+  /** template 是出题时用的编号，自带的和自己做的都可以 */
+  | { type: 'useTemplate'; template: string }
+  /** 一次加很多个知识点 */
+  | { type: 'manyNodes'; book: Book }
   | { type: 'connect'; node: string }
   | { type: 'note'; node: string }
   | { type: 'restore' }

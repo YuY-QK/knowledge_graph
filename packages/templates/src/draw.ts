@@ -1,11 +1,11 @@
 import type { VisualSpec } from '@kg/core';
 import { resolveParams, type Resolved } from './params.ts';
-import type { Drawing, Params, ParamSpec } from './types.ts';
+import type { Drawing, Params, QuizTemplate } from './types.ts';
 import { visualTemplates } from './visual/index.ts';
 
 /** 参数说明和组合条件一起检查 */
-export function validate(template: { params: ParamSpec[]; check?(params: Params): string | null }, params: unknown): Resolved {
-  const resolved = resolveParams(template.params, params);
+export function validate(template: Pick<QuizTemplate, 'params' | 'tidy' | 'check'>, params: unknown): Resolved {
+  const resolved = resolveParams(template.params, template.tidy?.(params as Params) ?? params);
   if (!resolved.ok) return resolved;
   const message = template.check?.(resolved.params);
   return message ? { ok: false, message } : resolved;

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   applyChange, buildGraph, deleteNode, eraseAll, eraseKid, hideNode, linkProblem, mapNodes, mergeRecords, placeProblem, readFamily, removeLink, restoreNode, saveLink, saveNode,
   saveNote, saveQuestion, saveQuizzes, titleProblem, addMistake, assignTask, currentTasks, finishQuiz, fixMistake, foldProgress, hasOpenTask, removeMistake, reviewExplanation, saveKid,
-  saveRule, submitExplanation,
-  type ActionContext, type Change, type Family, type Graph, type LocalRecord, type NodeDoc, type NodeInput,
+  ownTemplate, removeTemplate, saveRule, saveTemplate, submitExplanation, templateNameProblem, templateUsers,
+  type ActionContext, type Change, type Family, type Graph, type LocalRecord, type NodeDoc, type NodeInput, type TemplateInput,
 } from '../src/index.ts';
 
 const doc = (id: string, requires: string[] = [], term: 1 | 2 = 1): NodeDoc => ({
@@ -17,7 +17,7 @@ function device(name = 'd') {
   let at = 1000;
   const read = () => {
     const family = readFamily(records.values());
-    return { family, graph: buildGraph(preset, family.patches, family.questions) };
+    return { family, graph: buildGraph(preset, family.patches, family.questions, family.templates) };
   };
   const act = <T extends Change[] | { changes: Change[] }>(decide: (ctx: ActionContext, family: Family, graph: Graph) => T): T => {
     at += 1;
@@ -227,5 +227,53 @@ describe('删除和合并', () => {
     const gone = applyChange(b, { type: 't', id: '1', kid: null, deleted: true }, { at: 2, device: 'b' });
     expect(mergeRecords(a, gone).deleted).toBe(true);
     expect(mergeRecords(gone, a).deleted).toBe(true);
+  });
+});
+
+describe('自己做的模板', () => {
+  const template = (name: string): TemplateInput => ({
+    name, card: { summary: '说明', keyPoints: ['一'] },
+    body: { kind: 'number', numbers: [{ letter: 'a', label: '', unit: '', min: 1, max: 9, places: 0 }], rules: '', prompt: '[a]', answer: '[a]', wrong: [], hint: '', visual: null },
+  });
+
+  it('存了读得回来，按先后排；知识点只带用到的那几个', () => {
+    const d = device();
+    const first = d.act((ctx, family) => saveTemplate(ctx, family, template(' 第一个 '))).id;
+    const second = d.act((ctx, family) => saveTemplate(ctx, family, template('第二个'))).id;
+    expect(d.read().family.templates).toMatchObject([{ ...template('第一个'), id: first, order: 0 }, { id: second, order: 1 }]);
+    d.act((_, __, graph) => saveQuizzes(graph.byId.get('a')!, [{ template: ownTemplate(second), params: {} }]));
+    expect(d.read().graph.byId.get('a')!.templates.map(({ id }) => id)).toEqual([second]);
+    expect(templateUsers(d.read().graph, second).map(({ id }) => id)).toEqual(['a']);
+    d.act((ctx, family) => saveTemplate(ctx, family, { ...template('改名'), id: second }));
+    expect(d.read().graph.byId.get('a')!.templates[0]).toMatchObject({ name: '改名', order: 1 });
+  });
+
+  it('名字不能空、不能重', () => {
+    const d = device();
+    const { id } = d.act((ctx, family) => saveTemplate(ctx, family, template('甲')));
+    const { family } = d.read();
+    expect(templateNameProblem(family, ' ')).toContain('名字');
+    expect(templateNameProblem(family, '甲')).toContain('已经有');
+    expect(templateNameProblem(family, '甲', id)).toBeNull();
+    expect(() => saveTemplate({ now: 1, day: '', newId: () => 'x' }, family, template('甲'))).toThrow('已经有');
+  });
+
+  it('删掉后，用到它的知识点不再出它的题，别的题留着，藏起来的也一样', () => {
+    const d = device();
+    const { id } = d.act((ctx, family) => saveTemplate(ctx, family, template('甲')));
+    const other = { template: 'compose', params: {} };
+    for (const node of ['a', 'b']) d.act((_, __, graph) => saveQuizzes(graph.byId.get(node)!, [other, { template: ownTemplate(id), params: { a: [1, 2] } }]));
+    d.act(() => hideNode('b', true));
+    d.act((_, __, graph) => removeTemplate(graph, id));
+    const { family, graph } = d.read();
+    expect(family.templates).toEqual([]);
+    expect(['a', 'b'].map((node) => graph.byId.get(node)!.quizzes)).toEqual([[other], [other]]);
+  });
+
+  it('读不懂的模板不影响别的', () => {
+    const d = device();
+    d.act(() => [{ type: 'template', id: 'x', kid: null, fields: { name: '坏的', order: 0, summary: '', keyPoints: [], body: { kind: '没有这一类' } } }]);
+    d.act((ctx, family) => saveTemplate(ctx, family, template('好的')));
+    expect(d.read().family).toMatchObject({ templates: [{ name: '好的' }], unreadable: 1 });
   });
 });
