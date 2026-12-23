@@ -5,6 +5,7 @@ import { kidView } from '../../usecases/family/store.ts';
 import { KidHome } from '../kid/KidHome.tsx';
 import { NodeCard } from '../kid/NodeCard.tsx';
 import { changeSettings, loadSettings, settings } from '../common/settings.ts';
+import { Sky } from '../map/Sky.tsx';
 import { StarMap } from '../map/StarMap.tsx';
 import { AssignButtons } from '../parent/AssignButtons.tsx';
 import { CardActions, LearnedButton } from '../parent/CardActions.tsx';
@@ -64,6 +65,7 @@ export function App() {
     <>
       {kid ? (
         <div class={state.mapOnly ? 'app map-only' : 'app'}>
+          <Sky />
           <TopBar
             kids={kids}
             current={parent ? null : kid.id}

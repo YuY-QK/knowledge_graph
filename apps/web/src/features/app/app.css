@@ -1,47 +1,64 @@
-/* 整页固定高度，不出现整页滚动；面板自己滚 */
-.app { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); height: 100vh; height: 100dvh; overflow: hidden; background: var(--sky-deep); }
+/* 整页固定高度，不出现整页滚动；星空铺满，面板浮在上面，自己滚 */
+.app { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); height: 100vh; height: 100dvh; overflow: hidden; background: var(--sky); }
 
-.topbar { display: flex; align-items: center; gap: var(--s2) var(--s4); padding: max(var(--s2), env(safe-area-inset-top)) max(var(--s3), env(safe-area-inset-right)) var(--s2) max(var(--s3), env(safe-area-inset-left)); color: var(--sky-text); }
-.topbar h1 { flex: none; margin: 0 auto 0 0; font-size: var(--f5); line-height: 1; }
+/* 顶栏和册名后面垫一层夜色，星星往上移到这里就慢慢隐去 */
+.topbar { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--s2) var(--s4); padding: max(10px, env(safe-area-inset-top)) max(var(--s4), env(safe-area-inset-right)) 6px max(var(--s4), env(safe-area-inset-left)); color: var(--sky-text); }
+.topbar::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -72px; background: var(--sky-fade); pointer-events: none; }
+.topbar h1 { flex: none; margin: 0 auto 0 0; font-size: 22px; line-height: 1; }
 .logo { display: block; height: 1.35em; fill: var(--sky-text); }
-.who { display: flex; gap: var(--s1); overflow-x: auto; padding: 4px; border-radius: var(--rf); background: var(--sky-chip); }
-.who button { position: relative; flex: none; display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s4) 0 6px; border: 0; border-radius: var(--rf); background: none; color: var(--sky-text); font-weight: 700; cursor: pointer; }
-.who i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--rf); background: var(--sky-chip); font-size: var(--f1); font-style: normal; }
+.who { display: flex; gap: 2px; overflow-x: auto; padding: 3px; border-radius: var(--rf); background: var(--sky-chip); box-shadow: inset 0 0 0 1px var(--sky-line); scrollbar-width: none; }
+.who button { position: relative; flex: none; display: flex; align-items: center; gap: var(--s2); min-height: 44px; min-width: 44px; padding: 0 var(--s4) 0 6px; border: 0; border-radius: var(--rf); background: none; color: var(--sky-hint); font-size: var(--f2); font-weight: 500; cursor: pointer; transition: background-color .15s, color .15s; }
+.who i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--rf); background: var(--sky-chip); font-size: var(--f1); font-style: normal; font-weight: 600; }
 /* 手机上去掉孩子的头像圆圈，给“家长”和等评价的个数留出位置 */
 @media (max-width: 479px) {
   .topbar { gap: var(--s2); }
-  .who button { gap: var(--s1); padding: 0 var(--s2); }
+  .who button { gap: var(--s1); padding: 0 var(--s3); }
   .who button:not(:last-child) i { display: none; }
-  .who button:last-child i { width: 24px; height: 24px; }
+  .who button:last-child { padding-left: var(--s2); }
+  .who button:last-child i { width: 24px; height: 24px; background: none; }
 }
-.who [aria-pressed="true"] { background: var(--paper); color: var(--ink); }
-.who [aria-pressed="true"] i { background: var(--star); color: var(--star-ink); }
+.who [aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 600; }
+.who [aria-pressed="true"] i { background: linear-gradient(var(--star-1), var(--star-2)); color: var(--star-ink); }
 .topbar :focus-visible { outline-color: var(--star); }
 
-.app-main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 34%, 420px); grid-template-rows: minmax(0, 1fr); min-height: 0; }
-.map-area { position: relative; min-height: 0; overflow: hidden; }
-.panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) max(var(--s4), env(safe-area-inset-right)) max(var(--s5), env(safe-area-inset-bottom)) var(--s4); background: var(--paper); }
+.app-main { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) clamp(350px, 35%, 440px); grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.map-area { position: relative; min-height: 0; }
+.panel { --pad: var(--s5); --foot: max(var(--s5), env(safe-area-inset-bottom)); position: relative; z-index: 3; display: flex; flex-direction: column; min-height: 0; margin: var(--s1) max(var(--s3), env(safe-area-inset-right)) max(var(--s3), env(safe-area-inset-bottom)) 0; padding: var(--pad) var(--pad) var(--foot); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--r3); background: var(--ground); box-shadow: var(--e2); container: panel / inline-size; }
+.panel > * { flex: 1 0 auto; width: 100%; }
 
-.banners { position: absolute; top: 68px; left: max(var(--s3), env(safe-area-inset-left)); display: grid; gap: var(--s2); max-width: min(320px, calc(100% - 2 * var(--s3))); }
+.banners { position: absolute; z-index: 2; top: 68px; left: max(var(--s4), env(safe-area-inset-left)); display: grid; gap: var(--s2); max-width: min(320px, calc(100% - 2 * var(--s3))); }
 /* 提示下面的星星照样能点 */
 .banners { pointer-events: none; }
 .banners button { pointer-events: auto; }
-.banners .note { margin: 0; color: var(--ink); box-shadow: var(--shadow); }
+.banners .note { margin: 0; background: var(--paper); box-shadow: var(--e2); color: var(--ink); }
 .banners .note b { margin-bottom: var(--s2); }
 
+/* 竖屏：上面星图，下面面板。平板上面板四周留边，手机上贴着屏幕边 */
 @media (max-width: 899px) {
-  .app-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 44fr) minmax(0, 56fr); }
-  .panel { padding-left: max(var(--s4), env(safe-area-inset-left)); }
+  .app-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 46fr) minmax(0, 54fr); }
+  .panel { margin: 0 var(--s3) max(var(--s3), env(safe-area-inset-bottom)); }
   .app.map-only .app-main { grid-template-rows: minmax(0, 1fr); }
   .app.map-only .panel { display: none; }
 }
+@media (max-width: 599px) {
+  .app-main { grid-template-rows: minmax(0, 38fr) minmax(0, 62fr); }
+  .panel { --pad: var(--s4); margin: 0; border-radius: var(--r3) var(--r3) 0 0; }
+}
 
-.start { position: relative; display: grid; align-content: center; justify-items: center; gap: var(--s3); min-height: 100vh; min-height: 100dvh; padding: max(var(--s4), env(safe-area-inset-top)) var(--s4) max(var(--s4), env(safe-area-inset-bottom)); background: var(--sky-deep); color: var(--sky-text); text-align: center; }
+.start { position: relative; display: grid; align-content: center; justify-items: center; gap: var(--s3); min-height: 100vh; min-height: 100dvh; padding: max(var(--s4), env(safe-area-inset-top)) var(--s4) max(var(--s4), env(safe-area-inset-bottom)); overflow: hidden; background: var(--sky-deep); color: var(--sky-text); text-align: center; }
 .start > :not(.sky) { position: relative; }
-.start h1 { margin: 0; font-size: 52px; }
-.start p { margin: 0; color: var(--sky-hint); font-size: var(--f2); }
+.start h1 { margin: 0; font-size: clamp(52px, 9vw, 76px); }
+.start p { margin: 0 0 var(--s4); color: var(--sky-hint); font-size: var(--f3); }
+.start .btn { min-width: 220px; min-height: 56px; font-size: var(--f3); }
 .start .banners { position: static; }
 .start .banners:empty { display: none; }
-.start .note { color: var(--ink); }
-.small-link { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s2); font-size: var(--f1); }
+.start .note { max-width: 420px; background: var(--paper); color: var(--ink); text-align: left; }
+.start-art { display: block; width: min(560px, 92vw); height: auto; margin-bottom: var(--s2); overflow: visible; }
+.start-art .line { fill: none; stroke: var(--edge); stroke-opacity: .4; stroke-width: 1.8; stroke-linecap: round; }
+.start-art .line.on { stroke: var(--star); stroke-opacity: .75; stroke-width: 2.4; }
+.start-art .off { fill: var(--node-off); stroke: var(--edge); stroke-width: 2; stroke-linejoin: round; }
+.start-art .ready { fill: var(--node-new); stroke: var(--star); stroke-width: 2.5; stroke-linejoin: round; }
+.start-art .lit { fill: url(#start-fill); stroke: var(--star-2); stroke-width: 6; stroke-linejoin: round; }
+.start-art circle { fill: url(#start-halo); }
+.small-link { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s2); font-size: var(--f1); text-underline-offset: 3px; }
 .start .small-link { color: var(--sky-hint); }

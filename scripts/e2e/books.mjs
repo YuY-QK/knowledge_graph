@@ -59,7 +59,7 @@ await report('学完一册检查', async (add) => {
     await dialog(page).getByText(`一年级上册学完了，${TOTAL} 颗星全点亮过！`).waitFor();
     expect((await dialog(page).getByRole('button', { name: /^下一颗/ }).count()) === 0, '学完了不应该还有下一颗');
     await backToMap(page).click();
-    await button(panel(page), '‹ 返回').click();
+    await button(panel(page), '返回').click();
     expect(await has(panel(page), '一年级上册学完了！'), '首页应该写学完了');
     await button(panel(page), '去看一年级下册').click();
     expect((await page.locator('.books [aria-pressed="true"]').innerText()).startsWith('一年级下册'), '应该换到一年级下册');

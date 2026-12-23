@@ -1,8 +1,10 @@
-.pin-hint { margin: 0 0 var(--s3); color: var(--muted); }
-.pin + .pin-hint { margin: var(--s3) 0 0; text-align: center; }
+.pin-hint { margin: 0 0 var(--s3); color: var(--muted); font-size: var(--f1); }
+.narrow .pin-hint { max-width: 22em; margin-inline: auto; text-align: center; text-wrap: balance; }
+.pin + .pin-hint { margin: var(--s4) auto 0; }
 .pin-message:not(:empty) { margin-bottom: var(--s3); }
 .sheet-body form .note { margin-bottom: var(--s3); }
-.book-ticks { margin: 0 0 var(--s4); padding: var(--s2) var(--s3); border: 2px solid var(--line); border-radius: var(--r2); }
-.book-ticks legend { padding: 0 var(--s1); font-weight: 700; }
-.book-ticks > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 0 var(--s3); margin-top: var(--s2); }
-.book-ticks h4 { margin: var(--s3) 0 0; color: var(--muted); font-size: var(--f1); }
+.book-ticks { margin: 0 0 var(--s3); padding: var(--s2) var(--s4) var(--s3); border: 0; border-radius: var(--r2); background: var(--block); }
+.book-ticks legend { float: left; padding: 0; font-weight: 600; line-height: var(--tap); }
+.book-ticks > .btn { float: right; margin-right: calc(-1 * var(--s1)); border: 4px solid transparent; background: var(--in-block) padding-box; font-size: var(--f1); }
+.book-ticks > div { display: grid; clear: both; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 0 var(--s3); }
+.book-ticks h4 { margin: var(--s3) 0 0; clear: both; color: var(--muted); font-size: var(--f1); font-weight: 500; }

@@ -168,7 +168,7 @@ async function mistakes(page, expect) {
   await button(items.first(), `找根源：${NODE}`).click();
   await panel(page).getByRole('list', { name: '可能的根源' }).waitFor();
   expect((await page.locator('.nd.on-path').count()) > 1, '星图应该标出根源的路径');
-  await button(panel(page), '‹ 返回').click();
+  await button(panel(page), '返回').click();
   await button(panel(page), '记下来，找根源').waitFor();
 
   // 孩子全对一次，错题就算订正

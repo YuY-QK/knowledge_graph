@@ -83,7 +83,7 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
           {learned ? '都亮着，暂时不用复习。' : '还没有学过的知识点。可以到“孩子”里点“学到哪了”，选一下学到哪里，拿不准就点“摸底”；孩子学会了也能自己点亮。'}
         </p>
       ) : (
-        <div>
+        <div class="group">
           {review.map((item) => (
             <Card
               key={item.id}

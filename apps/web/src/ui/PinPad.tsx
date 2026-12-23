@@ -1,3 +1,5 @@
+import { Icon } from './Icon.tsx';
+
 interface Props {
   /** 已经输了几位 */
   filled: number;
@@ -26,7 +28,7 @@ export function PinPad({ filled, length, disabled, onDigit, onDelete }: Props) {
         <span />
         {key('0')}
         <button type="button" disabled={disabled} aria-label="删掉一位" onClick={onDelete}>
-          ←
+          <Icon name="erase" />
         </button>
       </div>
     </div>

@@ -1,12 +1,11 @@
 import { currentTasks, waitingExplanations, type BookProgress, type Family, type Graph, type KidView, type StarMapLayout } from '@kg/core';
 import { useEffect } from 'preact/hooks';
-import { Button, IconButton } from '../../ui/index.ts';
+import { Icon, IconButton } from '../../ui/index.ts';
 import { isToday } from '../../usecases/family/store.ts';
 import { bookName } from '../common/describe.ts';
 import type { Dispatch } from '../app/state.ts';
 import { Books } from './Books.tsx';
 import { Branches, Links } from './Branches.tsx';
-import { Sky } from './Sky.tsx';
 import { Star } from './Star.tsx';
 import { useViewport } from './useViewport.ts';
 import './map.css';
@@ -66,7 +65,6 @@ export function StarMap({ kid, visit, layout, graph, view, shown, books, book, n
 
   return (
     <div class="star-map">
-      <Sky />
       <Books books={books} current={book.order} onPick={(order) => dispatch({ type: 'pickBook', book: order })} />
       <svg class="stars" ref={viewport.svg} {...viewport.handlers} role="group" aria-label="星图">
         <defs>
@@ -74,6 +72,10 @@ export function StarMap({ kid, visit, layout, graph, view, shown, books, book, n
             <stop offset="35%" stop-color="var(--star)" stop-opacity={0.75} />
             <stop offset="100%" stop-color="var(--star)" stop-opacity={0} />
           </radialGradient>
+          <linearGradient id="star-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--star-glow)" />
+            <stop offset="70%" stop-color="var(--star-2)" />
+          </linearGradient>
         </defs>
         <g ref={viewport.group} data-map-view>
           {layout.bands.map((band, i) => (
@@ -113,20 +115,18 @@ export function StarMap({ kid, visit, layout, graph, view, shown, books, book, n
       </svg>
       <p class="far-hint">点哪里，就放大哪里</p>
       <div class="map-tools">
-        <span class="map-only-toggle">
-          <Button variant="soft" onClick={() => dispatch({ type: 'toggleMapOnly' })}>
-            {mapOnly ? '显示面板' : '只看星图'}
-          </Button>
-        </span>
+        <button type="button" class="map-only-toggle" onClick={() => dispatch({ type: 'toggleMapOnly' })}>
+          {mapOnly ? '显示面板' : '只看星图'}
+        </button>
         <IconButton label="缩小" onClick={() => viewport.zoom(0.8)}>
-          −
+          <Icon name="minus" />
         </IconButton>
         <IconButton label="放大" onClick={() => viewport.zoom(1.25)}>
-          +
+          <Icon name="plus" />
         </IconButton>
-        <Button variant="soft" onClick={viewport.fit}>
+        <button type="button" onClick={viewport.fit}>
           全图
-        </Button>
+        </button>
       </div>
     </div>
   );

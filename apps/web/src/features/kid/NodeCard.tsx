@@ -1,7 +1,7 @@
 import { bookOrder, waitingExplanations, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Button, Icon, Steps } from '../../ui/index.ts';
+import { Button, Icon, StateIcon, Steps } from '../../ui/index.ts';
 import { findLab } from '../../usecases/content/labs.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
@@ -134,26 +134,30 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, step: pi
 
   return (
     <article class="node-card">
-      <Button variant="text" onClick={() => dispatch({ type: 'goHome' })}>
-        ‹ 返回
-      </Button>
+      <div class="card-top">
+        <Button variant="text" onClick={() => dispatch({ type: 'goHome' })}>
+          <Icon name="back" />
+          返回
+        </Button>
+        {parent
+          ? parent.head
+          : kid.grade <= 2 &&
+            speechSupported() && (
+              <Button variant="soft" onClick={readAloud}>
+                <Icon name="sound" />
+                听一听
+              </Button>
+            )}
+      </div>
       <h2 ref={heading}>{node.title}</h2>
       <p class="book">
         {bookName(node.book)}
         {node.book.unit && ` · ${node.book.unit}`}
       </p>
-      <p class={`status ${star.state}`}>{status}</p>
-      {parent ? (
-        <div class="actions head">{parent.head}</div>
-      ) : (
-        kid.grade <= 2 &&
-        speechSupported() && (
-          <Button variant="soft" onClick={readAloud}>
-            <Icon name="sound" />
-            听一听
-          </Button>
-        )
-      )}
+      <p class={`status ${star.state}`}>
+        <StateIcon state={star.state} />
+        <span>{status}</span>
+      </p>
       <Steps
         label="分几步学"
         value={step}
@@ -169,7 +173,10 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, step: pi
       <div class="step-body" role="tabpanel">
         {step === 'learn' && <Learn node={node} />}
         {step === 'do' && (
-          <section>
+          <section class="bench">
+            <i aria-hidden="true">
+              <Icon name="hand" />
+            </i>
             <h3>{lab!.title}</h3>
             <p>拖一拖、点一点，自己动手试出来。不算对错，想试几次都行。</p>
             {parent && (

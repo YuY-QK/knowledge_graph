@@ -14,26 +14,27 @@
 .edit .card .note { margin-bottom: var(--s2); }
 .edit .steps { margin: 0 0 var(--s4); padding-left: 1.4em; }
 .edit .steps li { margin-bottom: var(--s2); }
-.ticks { margin: 0 0 var(--s3); padding: var(--s1) var(--s3); border: 2px solid var(--line); border-radius: var(--r2); }
-.ticks legend { padding: 0 var(--s1); color: var(--muted); font-size: var(--f1); }
+.ticks { margin: 0 0 var(--s3); padding: var(--s1) var(--s3); border: 0; border-radius: var(--r2); background: var(--block); }
+.ticks legend + * { clear: both; }
+.ticks legend { float: left; padding: var(--s1) 0; color: var(--muted); font-size: var(--f1); }
 
-details > summary { min-height: var(--tap); padding: var(--s2) 0; cursor: pointer; }
-.edit details > summary { color: var(--primary); font-weight: 700; line-height: 28px; }
+.edit details > summary { color: var(--primary); font-weight: 600; line-height: 28px; }
 .edit details p, .edit details ul { margin: 0 0 var(--s2); overflow-wrap: anywhere; }
 
 .picked { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.picked button { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s3); border: 2px solid var(--line); border-radius: var(--rf); background: var(--paper); cursor: pointer; }
-.picked i { color: var(--muted); font-size: var(--f4); font-style: normal; line-height: 1; }
+.picked button { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s3); border: 0; border-radius: var(--rf); background: var(--soft); box-shadow: inset 0 0 0 1px var(--hair); cursor: pointer; }
+.picked i { color: var(--muted); }
+.picked .glyph { width: 18px; height: 18px; }
 
 .samples { display: grid; gap: var(--s2); margin: 0 0 var(--s4); padding: 0; list-style: none; }
-.samples > li { padding: var(--s3); border-radius: var(--r2); background: var(--soft); }
-.samples p { margin: 0 0 var(--s2); font-weight: 700; }
+.samples > li { padding: var(--s3) var(--s4); border-radius: var(--r2); background: var(--block); }
+.samples p { margin: 0 0 var(--s2); font-weight: 600; }
 .samples .figure { margin: 0 0 var(--s2); }
 .samples .drawing { min-height: 0; margin: 0 0 var(--s2); }
 .samples .drawing svg { max-width: 200px; max-height: 110px; margin: 0; }
-.samples .drawing text { stroke: var(--soft); }
+.samples .drawing text { stroke: var(--ground); }
 .samples ul { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s4); margin: 0; padding: 0; list-style: none; color: var(--muted); }
-.samples .right { color: var(--ink); font-weight: 700; }
+.samples .right { color: var(--ink); font-weight: 600; }
 
 .counts, .messages { margin: 0; padding-left: 1.2em; }
 .counts { margin-bottom: var(--s3); }
@@ -42,51 +43,56 @@ details > summary { min-height: var(--tap); padding: var(--s2) 0; cursor: pointe
 .content-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin-bottom: var(--s3); }
 .content-actions .wide { grid-column: 1 / -1; }
 .parent > .note + .note { margin-top: var(--s2); }
-.book-list { border-bottom: 1px solid var(--line); }
-.book-list > summary { line-height: 28px; }
+.book-list { padding: 0 var(--s4); border-radius: var(--r2); background: var(--block); box-shadow: var(--block-shadow); }
+.book-list + .book-list { margin-top: var(--s2); }
+.book-list > summary { gap: var(--s2); min-height: 56px; color: var(--muted); font-size: var(--f1); }
+.book-list > summary b { color: var(--ink); font-size: var(--f2); font-weight: 600; }
+.book-list.excel > summary { color: var(--ink); font-size: var(--f2); }
 .book-list > ul, .node-list { margin: 0 0 var(--s3); padding: 0; list-style: none; }
+.node-list { padding: var(--s1) var(--s4); border-radius: var(--r2); background: var(--block); box-shadow: var(--block-shadow); }
 .book-list li, .node-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); padding: var(--s1) 0; }
 .book-list li + li, .node-list li + li { border-top: 1px solid var(--line); }
-.book-list li > .btn.text { justify-content: flex-start; padding-left: 0; text-align: left; }
-.book-list li > .row { display: flex; gap: var(--s2); margin-left: auto; }
+.book-list li > .btn.text { justify-content: flex-start; padding-left: 0; color: var(--ink); font-weight: 500; text-align: left; }
+.book-list li > .row { display: flex; margin-left: auto; }
 .node-list li > span { flex: 1; }
 .node-list small { display: block; color: var(--muted); }
 .content-actions + .muted { margin-top: 0; }
 .parent .opts + .content-actions { margin-top: var(--s3); }
-.book-list.excel { margin-top: var(--s4); border-bottom: 0; }
+.book-list.excel { margin: var(--s4) 0; }
+.book-list.excel > .content-actions { margin-bottom: var(--s4); }
 .book-list .about { flex: 1; min-width: 0; }
 .book-list .about small { display: block; color: var(--muted); }
-.book-list > h4 { margin: var(--s3) 0 var(--s1); color: var(--muted); font-size: var(--f1); }
-.book-list > .card { margin-bottom: var(--s2); }
-.book-list > .card:last-child { margin-bottom: var(--s3); }
-.template-sample { display: grid; gap: var(--s2); margin: var(--s2) 0; padding: var(--s2) var(--s3); border-radius: var(--r1); background: var(--paper); font-weight: 700; overflow-wrap: anywhere; }
+.book-list > h4 { margin: var(--s2) 0 0; padding-top: var(--s2); border-top: 1px solid var(--line); font-weight: 500; color: var(--muted); font-size: var(--f1); }
+.book-list > .card { margin: 0; padding: var(--s3) 0 var(--s4); border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+.template-sample { display: grid; gap: var(--s2); margin: var(--s2) 0; padding: var(--s2) var(--s3); border-radius: var(--r1); background: var(--soft); font-weight: 600; overflow-wrap: anywhere; }
 .template-sample .figure { justify-self: start; max-height: 110px; }
 
 /* 新建模板：先选哪一类 */
 .lead { margin: 0 0 var(--s3); }
 .kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
-.kinds section { display: grid; gap: var(--s2); align-content: start; padding: var(--s3) var(--s4) var(--s4); border: 2px solid var(--line); border-radius: var(--r2); }
+.kinds section { display: grid; gap: var(--s2); align-content: start; padding: var(--s4); border-radius: calc(var(--r2) + 4px); background: var(--block); }
 .kinds h3 { margin: 0; font-size: var(--f4); }
 .kinds p { margin: 0; color: var(--muted); font-size: var(--f1); }
-.kinds button { display: grid; gap: 2px; min-height: var(--tap); padding: var(--s2) var(--s3); border: 0; border-radius: var(--r1); background: var(--soft); text-align: left; cursor: pointer; }
+.kinds button { display: grid; gap: 2px; min-height: var(--tap); padding: var(--s2) var(--s3); border: 0; border-radius: var(--r1); background: var(--paper); box-shadow: var(--e1); text-align: left; cursor: pointer; transition: background-color .12s; }
+.kinds button:active { background: var(--soft); }
 .kinds b { color: var(--primary); }
 .kinds span { font-size: var(--f1); }
 
 /* 左边填，右边一直看得到出来的题 */
 .split { display: grid; gap: var(--s4); }
 .split > * { min-width: 0; }
-.split aside { padding-top: var(--s3); border-top: 2px solid var(--line); }
+.split aside { padding-top: var(--s3); border-top: 1px solid var(--line); }
 .split .heading { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--tap); }
 .split .heading h3 { margin: 0; }
 .split .samples { margin: 0; }
-.step { margin-bottom: var(--s4); padding: var(--s3) var(--s4); border: 2px solid var(--line); border-radius: var(--r2); }
+.step { margin-bottom: var(--s4); padding: var(--s4); border-radius: calc(var(--r2) + 4px); background: var(--block); }
 .edit .step h3 { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s3); }
 .step h3 i { flex: none; width: 26px; height: 26px; border-radius: var(--rf); background: var(--primary); color: var(--on-primary); font-size: var(--f1); font-style: normal; line-height: 26px; text-align: center; }
 .step > :last-child { margin-bottom: 0; }
 .edit .choose .opts, .step .opts { margin-bottom: var(--s3); }
 /* 左边写选的是什么，右边选 */
 .choose { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); }
-.choose > span { min-width: 5em; margin-bottom: var(--s3); font-weight: 700; }
+.choose > span { min-width: 5em; margin-bottom: var(--s3); font-weight: 600; }
 .step .picked { margin-bottom: var(--s3); }
 .insert { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); color: var(--muted); font-size: var(--f1); }
 
@@ -99,11 +105,11 @@ details > summary { min-height: var(--tap); padding: var(--s2) 0; cursor: pointe
 .numbers label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s2); }
 .numbers.named label { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
 .numbers span, .cells span { color: var(--muted); font-size: var(--f1); }
-.numbers input, .cells input, .figure-value { width: 100%; min-height: var(--tap); padding: 10px; border: 2px solid var(--field-line); border-radius: var(--r1); background: var(--paper); font-size: max(16px, var(--f2)); }
+.numbers input, .cells input, .figure-value { width: 100%; min-height: var(--tap); padding: 10px; border: 1.5px solid var(--field-line); border-radius: var(--r1); background-color: var(--paper); font-size: max(16px, var(--f2)); }
 
 .figure-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s2); }
-.figure-list button { display: grid; grid-template-rows: 72px auto; gap: var(--s2); padding: var(--s2); border: 2px solid var(--line); border-radius: var(--r2); background: var(--paper); font-size: var(--f1); cursor: pointer; }
-.figure-list button[aria-pressed="true"] { border-color: var(--primary); }
+.figure-list button { display: grid; grid-template-rows: 72px auto; gap: var(--s2); padding: var(--s2); border: 0; border-radius: var(--r2); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); font-size: var(--f1); cursor: pointer; }
+.figure-list button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--primary), 0 0 0 4px var(--primary-ring); }
 .figure-list span { display: grid; place-items: center; min-height: 0; }
 .figure-list .figure { width: 100%; height: 72px; }
 .figure-now { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-bottom: var(--s3); }
@@ -116,14 +122,14 @@ details > summary { min-height: var(--tap); padding: var(--s2) 0; cursor: pointe
 .entry { margin: 0 0 var(--s4); padding: 0; list-style: none; }
 .entry li { display: grid; grid-template-columns: 24px minmax(0, 1fr) var(--tap); align-items: start; gap: var(--s1) var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
 .entry i { padding-top: 12px; color: var(--muted); font-size: var(--f1); font-style: normal; text-align: right; }
-.entry li > button { min-width: var(--tap); min-height: var(--tap); border: 0; background: none; color: var(--muted); font-size: var(--f4); cursor: pointer; }
+.entry li > button { min-width: var(--tap); min-height: var(--tap); display: grid; place-items: center; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .entry li > button:disabled { visibility: hidden; }
 .cells { display: grid; gap: var(--s2); }
 .cells label { display: grid; gap: 2px; }
 .entry.pairs .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .entry .tip { color: var(--muted); font-weight: 400; }
 .entry .bad input { border-color: var(--danger); }
-.entry p { grid-column: 2 / -1; margin: 0; color: var(--danger); font-size: var(--f1); font-weight: 700; }
+.entry p { grid-column: 2 / -1; margin: 0; color: var(--danger); font-size: var(--f1); font-weight: 600; }
 
 @media (min-width: 760px) {
   .split { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
@@ -140,3 +146,7 @@ details > summary { min-height: var(--tap); padding: var(--s2) 0; cursor: pointe
   .figure-params { grid-template-columns: minmax(0, 1fr); }
   .step { padding: var(--s3); }
 }
+
+/* 弹层底部有两个按钮时，主要的那个宽一些 */
+.sheet-foot .row .btn:first-child { flex: 1; max-width: 320px; min-height: calc(var(--tap) + 8px); }
+.sheet-foot .row .btn:not(:first-child) { min-height: calc(var(--tap) + 8px); }

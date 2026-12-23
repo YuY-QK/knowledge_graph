@@ -42,6 +42,8 @@ async function lockChecks(page, expect) {
 
   // 从后台回来：时间跳过去了，定时器还没走
   await enterParent(page);
+  // 家长页面画出来以后才开始计时，等它开始再跳时间
+  await page.waitForTimeout(200);
   await page.clock.setSystemTime((await page.evaluate(() => Date.now())) + 6 * 60_000);
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await locked(page, expect, '从后台回来超过 5 分钟应该锁上');

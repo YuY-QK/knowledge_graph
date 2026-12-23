@@ -1,3 +1,5 @@
+import { Icon } from './Icon.tsx';
+
 interface Step<T extends string> {
   value: T;
   /** 一个字 */
@@ -17,7 +19,7 @@ interface Props<T extends string> {
   onChange: (value: T) => void;
 }
 
-/** 一件事分成的几步，按先后排成一行，点哪一步看哪一步 */
+/** 一件事分成的几步，按先后连成一串，点哪一步看哪一步 */
 export function Steps<T extends string>({ label, steps, value, onChange }: Props<T>) {
   return (
     <div class="step-bar" role="tablist" aria-label={label}>
@@ -27,7 +29,7 @@ export function Steps<T extends string>({ label, steps, value, onChange }: Props
           <small>{step.about}</small>
           {step.done && (
             <i class="ok" role="img" aria-label="做到了">
-              ✓
+              <Icon name="check" />
             </i>
           )}
           {step.count ? <i aria-label={`${step.count} 件`}>{step.count}</i> : null}

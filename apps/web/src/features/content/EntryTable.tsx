@@ -1,4 +1,5 @@
 import './content.css';
+import { Icon } from '../../ui/index.ts';
 
 export interface Column<K extends string> {
   key: K;
@@ -84,7 +85,7 @@ export function EntryTable<K extends string>({ label, columns, rows, onChange, p
               ))}
             </div>
             <button type="button" aria-label={`删掉第 ${y + 1} 行`} disabled={y === shown.length - 1 && empty(row)} onClick={() => onChange(shown.filter((_, i) => i !== y))}>
-              ×
+              <Icon name="close" />
             </button>
             {wrong && <p role="status">{wrong.join('；')}</p>}
             {!wrong && notes?.get(y) && <p class="tip">{notes.get(y)!.join('；')}</p>}

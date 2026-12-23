@@ -1,7 +1,7 @@
 import { ALL_BOOKS, bookOrder, MAX_TITLE, ownTemplate, titleProblem, type Book, type Family, type Graph } from '@kg/core';
 import { findTemplate, generateQuestions } from '@kg/templates';
 import { useMemo, useState } from 'preact/hooks';
-import { Button, Field, Notice, OptionGroup, Sheet } from '../../ui/index.ts';
+import { Button, Field, Icon, Notice, OptionGroup, Sheet } from '../../ui/index.ts';
 import { addQuiz, quizOf, storeNode } from '../../usecases/content/edit.ts';
 import { BookSelect } from '../common/BookSelect.tsx';
 import { NodeSelect } from '../common/NodeSelect.tsx';
@@ -87,7 +87,7 @@ export function TemplateUse({ family, graph, template: id, book: first, onClose,
                     {picked.map((one) => (
                       <button type="button" key={one} aria-label={`去掉：${titleOf(one)}`} onClick={() => setPicked(picked.filter((other) => other !== one))}>
                         {titleOf(one)}
-                        <i aria-hidden="true">×</i>
+                        <Icon name="close" />
                       </button>
                     ))}
                   </div>

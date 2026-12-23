@@ -266,7 +266,7 @@ async function walk(page, look) {
   await look('交给家长了');
   await button(dialog(page), '等一会儿').click();
   await look('等评价的卡片');
-  await button(panel(page), '‹ 返回').click();
+  await button(panel(page), '返回').click();
   await look('等评价的首页');
   await enterParent(page);
   await look('等评价的待办');

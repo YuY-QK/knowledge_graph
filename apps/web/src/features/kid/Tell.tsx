@@ -17,8 +17,8 @@ export function Tell({ kid, node, family, waiting }: Props) {
   return (
     <section>
       <h3>{explainPrompt(kid, node)}</h3>
-      <p>可以说说：</p>
-      <ul>
+      <p class="muted">可以说说：</p>
+      <ul class="ideas">
         {EXPLAIN_IDEAS.map((idea) => (
           <li key={idea}>{idea}</li>
         ))}

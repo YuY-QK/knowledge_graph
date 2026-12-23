@@ -1,7 +1,7 @@
 import { ALL_BOOKS, bookOrder, MAX_TITLE, placeProblem, titleProblem, type Book, type Graph, type NodeInput } from '@kg/core';
 import { plainFractions, tidyFractions } from '@kg/templates';
 import { useState } from 'preact/hooks';
-import { Button, ConfirmButton, Field, Notice, Sheet } from '../../ui/index.ts';
+import { Button, ConfirmButton, Field, Icon, Notice, Sheet } from '../../ui/index.ts';
 import { dropNode, restoreOriginal, setHidden, storeNode } from '../../usecases/content/edit.ts';
 import { findLab } from '../../usecases/content/labs.ts';
 import { BookSelect } from '../common/BookSelect.tsx';
@@ -106,7 +106,7 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
                 {value.requires.map((one) => (
                   <button type="button" key={one} aria-label={`去掉：${titleOf(one)}`} onClick={() => change({ requires: value.requires.filter((other) => other !== one) })}>
                     {titleOf(one)}
-                    <i aria-hidden="true">×</i>
+                    <Icon name="close" />
                   </button>
                 ))}
               </div>

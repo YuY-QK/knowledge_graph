@@ -6,13 +6,11 @@
 .placement .muted { color: var(--muted); }
 .placement .sums { display: grid; gap: var(--s2); margin: 0 0 var(--s3); padding: 0; list-style: none; }
 .placement .sums li { display: flex; align-items: flex-start; gap: var(--s2); }
-.placement .card h4 .btn { justify-content: flex-start; margin-left: calc(-1 * var(--s2)); text-align: left; }
 .placement .card p { font-size: var(--f2); }
 .placement .card .asked { display: block; color: var(--ink); }
 .placement .card .row { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.placement .card .btn.soft { background: var(--paper); }
 .placement details { margin-top: var(--s3); }
-.placement summary { min-height: var(--tap); align-content: center; color: var(--primary); font-weight: 700; cursor: pointer; }
+.placement summary { color: var(--primary); font-weight: 600; }
 .placement details p { margin: 0 0 var(--s2); }
 .placement .buttons { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
 .sheet-foot .stack { display: grid; gap: var(--s2); }

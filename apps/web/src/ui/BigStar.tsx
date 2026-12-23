@@ -11,6 +11,10 @@ export function BigStar() {
           <stop offset="30%" stop-color="var(--star)" stop-opacity={0.85} />
           <stop offset="100%" stop-color="var(--star)" stop-opacity={0} />
         </radialGradient>
+        <linearGradient id="big-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--star-1)" />
+          <stop offset="100%" stop-color="var(--star-2)" />
+        </linearGradient>
       </defs>
       <circle class="glow" r={112} />
       <circle class="wave" r={70} />

@@ -25,7 +25,7 @@ export function Kids({ family, graph, dispatch }: { family: Family; graph: Graph
                 {gradeName(kid.grade)} · {counts(kid)}
                 {shown !== kid.grade && `。${gradeName(kid.grade)}的知识点还没加进来，先显示到${gradeName(shown)}。`}
               </p>
-              <div class="row">
+              <div class="row kid-actions">
                 <Button variant="soft" aria-label={`改昵称和年级：${kid.name}`} onClick={() => open({ type: 'kidProfile', kid: kid.id })}>
                   改昵称和年级
                 </Button>

@@ -104,10 +104,12 @@ async function firstQuiz(page, expect) {
   expect(await dialog(page).isVisible(), '做题时点外面不应该关');
 
   // 第一题故意错
+  const typed = (await button(dialog(page), '填好了').count()) > 0;
   const right = await answer(page, false);
   await dialog(page).getByText(`正确答案是 ${right}`).waitFor();
-  expect((await dialog(page).getByText('✗ 你选的').count()) === 1, '选错的要有叉号');
-  expect((await dialog(page).getByText('✓ 正确答案').count()) === 1, '要标出正确答案');
+  // 抽到自己填的题时，没有选项可标
+  expect((await dialog(page).getByText(typed ? '✗ 你填的' : '✗ 你选的').count()) === 1, '答错的要有叉号');
+  expect((await dialog(page).getByText('✓ 正确答案').count()) === (typed ? 0 : 1), '要标出正确答案');
   expect((await dialog(page).getByRole('group', { name: '选项' }).locator('button:enabled').count()) === 0, '选了以后不能改');
   expect(await focused(page, '再来一道同类的'), '焦点应该在“再来一道同类的”');
   expect((await spoken(page)).at(-1) === `正确答案是 ${right}`, '答完应该读出对错');

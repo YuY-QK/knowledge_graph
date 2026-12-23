@@ -88,7 +88,7 @@ export function PinSheet({ lock: given, hint, onDone, onClose }: Props) {
 
   const title = lock ? '家长密码' : first === null ? '设置家长密码' : '再输一次';
   return (
-    <Sheet title={title} closeOnBackdrop={value === '' && first === null} onClose={onClose}>
+    <Sheet title={title} narrow closeOnBackdrop={value === '' && first === null} onClose={onClose}>
       <p class="pin-hint">
         {lock
           ? (hint ?? '输入 4 位密码')

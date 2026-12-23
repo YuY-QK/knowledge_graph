@@ -145,7 +145,12 @@ export function useViewport(options: Options) {
     },
     onPointerUp: release,
     onPointerCancel: release,
-    onPointerLeave: release,
+    // 按着拖到缩放按钮或面板上：抓住指针接着拖，不中断
+    onPointerLeave(event: JSX.TargetedPointerEvent<SVGSVGElement>) {
+      if (event.buttons === 0 || !pointers.current.has(event.pointerId)) return release(event);
+      dragged.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    },
     onWheel(event: JSX.TargetedWheelEvent<SVGSVGElement>) {
       event.preventDefault();
       zoom(Math.exp(-event.deltaY * 0.0015), local(event.clientX, event.clientY));

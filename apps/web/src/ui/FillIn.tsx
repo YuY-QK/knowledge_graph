@@ -1,5 +1,6 @@
 import { boxCount, type Piece } from '@kg/templates';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { Icon } from './Icon.tsx';
 import { Notice } from './Notice.tsx';
 import { RichText } from './RichText.tsx';
 
@@ -93,7 +94,7 @@ export function FillIn({ pieces, dot, minus, result, onFill }: Props) {
   };
   const key = (text: string, label = text) => (
     <button type="button" key={text} aria-label={label} onClick={() => press(text)}>
-      {text}
+      {text === '←' ? <Icon name="erase" /> : text}
     </button>
   );
   return (

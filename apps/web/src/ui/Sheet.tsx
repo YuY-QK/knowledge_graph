@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef } from 'preact/hooks';
+import { Icon } from './Icon.tsx';
 import { IconButton } from './IconButton.tsx';
 
 interface Props {
@@ -9,6 +10,8 @@ interface Props {
   closeOnBackdrop?: boolean;
   /** 屏幕够宽时用更宽的弹层 */
   wide?: boolean;
+  /** 内容很少时用窄一点的，比如输密码 */
+  narrow?: boolean;
   /** 占满屏幕，里面的内容自己滚动 */
   full?: boolean;
   children: ComponentChildren;
@@ -18,7 +21,7 @@ interface Props {
  * 弹层。要显示就渲染它，要关就不渲染。
  * 用浏览器自带的 dialog：打开时焦点移进来、后面的页面点不到，关掉后焦点回到原处。
  */
-export function Sheet({ title, onClose, closeOnBackdrop = true, wide = false, full = false, children }: Props) {
+export function Sheet({ title, onClose, closeOnBackdrop = true, wide = false, narrow = false, full = false, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const downOnBackdrop = useRef(false);
   const titleId = useId();
@@ -37,7 +40,7 @@ export function Sheet({ title, onClose, closeOnBackdrop = true, wide = false, fu
   return (
     <dialog
       ref={ref}
-      class={full ? 'sheet full' : wide ? 'sheet wide' : 'sheet'}
+      class={full ? 'sheet full' : wide ? 'sheet wide' : narrow ? 'sheet narrow' : 'sheet'}
       aria-labelledby={titleId}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
@@ -59,7 +62,9 @@ export function Sheet({ title, onClose, closeOnBackdrop = true, wide = false, fu
     >
       <div class="sheet-bar">
         <h2 id={titleId}>{title}</h2>
-        <IconButton label="关闭" onClick={onClose}>×</IconButton>
+        <IconButton label="关闭" onClick={onClose}>
+          <Icon name="close" />
+        </IconButton>
       </div>
       <div class="sheet-body">{children}</div>
     </dialog>

@@ -178,7 +178,7 @@ async function flows(page, expect, size) {
   await clickStar(page, 'fmix');
   await step('练').click();
   expect((await panel.getByRole('button', { name: '我学会了，来点亮' }).count()) === 1, '没学的也能自己点亮');
-  await panel.getByRole('button', { name: '‹ 返回' }).click();
+  await panel.getByRole('button', { name: '返回' }).click();
   expect((await heading(page)).startsWith('大宝'), '返回后应该回到首页');
 
   // 换一册看，不用改年级

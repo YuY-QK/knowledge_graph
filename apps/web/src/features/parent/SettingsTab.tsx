@@ -35,29 +35,31 @@ export function SettingsTab({ family, dispatch }: { family: Family; dispatch: Di
 function RulesSection({ rules }: { rules: Rules }) {
   const save = useSave();
   const group = <K extends keyof Rules>(key: K, label: string, options: { value: Rules[K]; label: string }[]) => (
-    <>
-      <p class="label">{label}</p>
+    <div class="setting">
+      <span>{label}</span>
       <OptionGroup
         label={label}
         value={String(rules[key])}
         onChange={(value) => void save.run(() => storeRule(key, options.find((option) => String(option.value) === value)!.value))}
         options={options.map((option) => ({ value: String(option.value), label: option.label }))}
       />
-    </>
+    </div>
   );
   return (
     <>
       <h3>学习规则</h3>
-      {group('quizCount', '每次做几道题', [3, 5, 8].map((count) => ({ value: count as Rules['quizCount'], label: `${count} 道` })))}
-      {group('pass', '怎样算点亮', [
-        { value: 'all', label: '都做对' },
-        { value: 'one', label: '最多错 1 道' },
-      ])}
-      {group('pace', '多久变暗', [
-        { value: 'fast', label: '快' },
-        { value: 'std', label: '标准' },
-        { value: 'slow', label: '慢' },
-      ])}
+      <div class="settings">
+        {group('quizCount', '每次做几道题', [3, 5, 8].map((count) => ({ value: count as Rules['quizCount'], label: `${count} 道` })))}
+        {group('pass', '怎样算点亮', [
+          { value: 'all', label: '都做对' },
+          { value: 'one', label: '最多错 1 道' },
+        ])}
+        {group('pace', '多久变暗', [
+          { value: 'fast', label: '快' },
+          { value: 'std', label: '标准' },
+          { value: 'slow', label: '慢' },
+        ])}
+      </div>
       <p class="muted">变暗得越快，复习越勤。已经亮着的星星也按新的算。所有孩子共用。</p>
       {save.error}
     </>
@@ -73,16 +75,20 @@ function Reading() {
   return (
     <>
       <h3>这台设备</h3>
-      <p class="label">一、二年级自动读题</p>
-      <OptionGroup
-        label="一、二年级自动读题"
-        value={autoRead ? 'on' : 'off'}
-        onChange={(value) => void change(value)}
-        options={[
-          { value: 'on', label: '开' },
-          { value: 'off', label: '关' },
-        ]}
-      />
+      <div class="settings">
+        <div class="setting">
+          <span>一、二年级自动读题</span>
+          <OptionGroup
+            label="一、二年级自动读题"
+            value={autoRead ? 'on' : 'off'}
+            onChange={(value) => void change(value)}
+            options={[
+              { value: 'on', label: '开' },
+              { value: 'off', label: '关' },
+            ]}
+          />
+        </div>
+      </div>
       {!speechSupported() && <Notice>这台设备没有朗读声音，读题按钮不会显示。</Notice>}
       {save.error}
     </>

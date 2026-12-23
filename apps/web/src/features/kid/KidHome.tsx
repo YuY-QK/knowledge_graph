@@ -38,6 +38,13 @@ interface Props {
   dispatch: Dispatch;
 }
 
+/** 小星星一行放几颗：7 到 10 颗里，挑最后一行空得最少的 */
+function perRow(total: number): number {
+  if (total <= 7) return 7;
+  const spare = (columns: number) => (columns - (total % columns)) % columns;
+  return [10, 9, 8, 7].reduce((best, columns) => (spare(columns) < spare(best) ? columns : best));
+}
+
 /** 变暗最久的那颗，最该先复习 */
 function mostFaded(graph: Graph, view: KidView): GraphNode | undefined {
   let found: { id: string; days: number } | undefined;
@@ -98,76 +105,87 @@ export function KidHome({ kid, family, graph, view, books, book, dispatch }: Pro
 
   return (
     <div class="kid-home">
-      <h2>
-        {kid.name}，{headline}
-      </h2>
-      {kid.grade <= 2 && speechSupported() && (
-        <Button variant="soft" onClick={readAloud}>
-          <Icon name="sound" />
-          听一听
-        </Button>
-      )}
-      {(tasks.length > 0 || placement) && (
-        <div>
-          {placement && (
-            <TaskRow kind="placement" title="做几道题，看看你会多少" done={false}>
-              <Button onClick={() => startPlacementQuiz(dispatch, kid, graph, placement)}>{placement.answers.length > 0 ? '接着做' : '开始'}</Button>
-            </TaskRow>
-          )}
-          {tasks.map((task) => (
-            <TaskRow key={task.id} kind={task.kind} title={graph.byId.get(task.node)!.title} done={task.doneAt !== null}>
-              <Button
-                onClick={() => {
-                  const node = graph.byId.get(task.node)!;
-                  if (task.kind === 'quiz') startQuiz(dispatch, kid, family, node);
-                  else startExplain(dispatch, kid, node);
-                }}
-              >
-                开始
-              </Button>
-            </TaskRow>
-          ))}
-        </div>
-      )}
-      {(waiting.length > 0 || reviews.length > 0) && (
-        <div class="told">
-          {reviews.map((one) => (
-            <Notice key={one.id} {...(one.review!.result === 'pass' && { tone: 'good' as const })}>
-              {reviewText(one, titleOf(one.node))}
-            </Notice>
-          ))}
-          {waiting.map((one) => (
-            <p key={one.id}>
-              <Mark tone="explain">讲</Mark>
-              <span>
-                <b>{titleOf(one.node)}</b>：讲好了，{waitingLabel(one.way)}
-              </span>
-            </p>
-          ))}
-        </div>
-      )}
-      {left === 0 && faded && suggestion(faded, '变暗了，来复习一下', 'star')}
-      {left === 0 && next && suggestion(next, '下一颗星', faded ? 'soft' : 'star')}
-      <h3>{book.finished ? `${name}学完了！` : name}</h3>
-      <div class="star-row" aria-hidden="true">
-        {book.nodes.map((node) => (
-          <StateIcon key={node.id} state={view.star(node.id).state} />
-        ))}
-      </div>
-      <p class="progress">{progress}</p>
-      {book.finished &&
-        (later ? (
-          <Button variant="star" wide onClick={() => dispatch({ type: 'pickBook', book: later.order })}>
-            去看{bookName(later)}
+      <div class="hello">
+        <h2>
+          {kid.name}，{headline}
+        </h2>
+        {kid.grade <= 2 && speechSupported() && (
+          <Button variant="soft" onClick={readAloud}>
+            <Icon name="sound" />
+            听一听
           </Button>
-        ) : (
-          <Notice tone="good">后面的内容还没加进来，先把变暗的星星复习一下吧。</Notice>
-        ))}
-      {(shownGrade !== kid.grade || graph.nodes.length === 0) && (
-        <Notice>
-          {graph.nodes.length === 0 ? '还没有知识点，请家长在“内容”里加。' : `${gradeName(kid.grade)}的知识点还没加进来，先显示到${gradeName(shownGrade)}。`}
-        </Notice>
-      )}
+        )}
+      </div>
+      <div class="home-now">
+        {(tasks.length > 0 || placement) && (
+          <div>
+            {placement && (
+              <TaskRow kind="placement" title="做几道题，看看你会多少" done={false}>
+                <Button onClick={() => startPlacementQuiz(dispatch, kid, graph, placement)}>{placement.answers.length > 0 ? '接着做' : '开始'}</Button>
+              </TaskRow>
+            )}
+            {tasks.map((task) => (
+              <TaskRow key={task.id} kind={task.kind} title={graph.byId.get(task.node)!.title} done={task.doneAt !== null}>
+                <Button
+                  onClick={() => {
+                    const node = graph.byId.get(task.node)!;
+                    if (task.kind === 'quiz') startQuiz(dispatch, kid, family, node);
+                    else startExplain(dispatch, kid, node);
+                  }}
+                >
+                  开始
+                </Button>
+              </TaskRow>
+            ))}
+          </div>
+        )}
+        {(waiting.length > 0 || reviews.length > 0) && (
+          <div class="told">
+            {reviews.map((one) => (
+              <Notice key={one.id} {...(one.review!.result === 'pass' && { tone: 'good' as const })}>
+                {reviewText(one, titleOf(one.node))}
+              </Notice>
+            ))}
+            {waiting.map((one) => (
+              <p key={one.id}>
+                <Mark tone="explain">讲</Mark>
+                <span>
+                  <b>{titleOf(one.node)}</b>：讲好了，{waitingLabel(one.way)}
+                </span>
+              </p>
+            ))}
+          </div>
+        )}
+        {left === 0 && faded && suggestion(faded, '变暗了，来复习一下', 'star')}
+        {left === 0 && next && suggestion(next, '下一颗星', faded ? 'soft' : 'star')}
+      </div>
+      <div class="home-book">
+        <section class="book-card">
+          <h3>{book.finished ? `${name}学完了！` : name}</h3>
+          <p class="progress">{progress}</p>
+          <div class="bar" aria-hidden="true">
+            <i style={{ width: `${(book.done / Math.max(1, total)) * 100}%` }} />
+          </div>
+          <div class="star-row" aria-hidden="true" style={{ '--per-row': perRow(total) }}>
+            {book.nodes.map((node) => (
+              <StateIcon key={node.id} state={view.star(node.id).state} />
+            ))}
+          </div>
+        </section>
+        {book.finished &&
+          (later ? (
+            <Button variant="star" wide onClick={() => dispatch({ type: 'pickBook', book: later.order })}>
+              去看{bookName(later)}
+            </Button>
+          ) : (
+            <Notice tone="good">后面的内容还没加进来，先把变暗的星星复习一下吧。</Notice>
+          ))}
+        {(shownGrade !== kid.grade || graph.nodes.length === 0) && (
+          <Notice>
+            {graph.nodes.length === 0 ? '还没有知识点，请家长在“内容”里加。' : `${gradeName(kid.grade)}的知识点还没加进来，先显示到${gradeName(shownGrade)}。`}
+          </Notice>
+        )}
+      </div>
       <ul class="legend" aria-label="图例">
         {LEGEND.map(({ state, meaning }) => (
           <li key={state}>

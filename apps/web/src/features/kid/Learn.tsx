@@ -1,5 +1,5 @@
 import type { GraphNode } from '@kg/core';
-import { Figure, RichText } from '../../ui/index.ts';
+import { Figure, Icon, RichText } from '../../ui/index.ts';
 import { Drawing } from '../common/Drawing.tsx';
 
 /** 例题写成“题目、答案：…、解释”三段的，答案先收起来，让孩子自己想一想 */
@@ -39,10 +39,13 @@ export function Learn({ node }: { node: GraphNode }) {
       {node.keyPoints.length > 0 && (
         <section>
           <h3>学会了，就能做到</h3>
-          <ul>
+          <ul class="points">
             {node.keyPoints.map((point) => (
               <li key={point}>
-                <RichText text={point} />
+                <Icon name="star" />
+                <span>
+                  <RichText text={point} />
+                </span>
               </li>
             ))}
           </ul>

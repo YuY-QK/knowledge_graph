@@ -30,15 +30,17 @@ export function ParentPanel({ kid, family, graph, view, tab, mistakeFor, dispatc
   const [part, setPart] = useState<ContentPart>('nodes');
   return (
     <div class="parent">
-      <OptionGroup
-        label="看哪个孩子"
-        value={kid.id}
-        onChange={(id) => dispatch({ type: 'viewKid', kid: id })}
-        options={family.kids.map((one) => {
-          const count = waitingFor(family, graph, one.id).length;
-          return { value: one.id, label: one.name, mark: { count, label: `${count} 个讲解等你评价` } };
-        })}
-      />
+      {family.kids.length > 1 && (
+        <OptionGroup
+          label="看哪个孩子"
+          value={kid.id}
+          onChange={(id) => dispatch({ type: 'viewKid', kid: id })}
+          options={family.kids.map((one) => {
+            const count = waitingFor(family, graph, one.id).length;
+            return { value: one.id, label: one.name, mark: { count, label: `${count} 个讲解等你评价` } };
+          })}
+        />
+      )}
       <Tabs
         label="家长页面"
         value={tab}
