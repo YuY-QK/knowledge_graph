@@ -29,11 +29,12 @@
 .view-switch .glyph { width: 20px; height: 20px; }
 .view-switch + .icon { margin-left: var(--s1); }
 
-/* 每一册一段：隔一册垫一层浅色，中间一条虚线；换年级的那条更亮。线和册名不跟着缩放 */
+/* 每一册一段：隔一册垫一层浅色，中间一条虚线；换年级的那条更粗更亮。
+   线放大就变粗变清楚，缩小就变细变淡（--band-weight、--band-clear 由 useViewport 给）；册名一直一样大 */
 .band .zone { fill: none; }
 .band:nth-child(even) .zone { fill: var(--band-zone); }
-.band line { stroke: var(--band-line); stroke-width: 1.5; stroke-dasharray: 7 7; }
-.band .grade { stroke: var(--band-grade); stroke-width: 2; stroke-dasharray: 12 7; }
+.band line { stroke: var(--band-line); stroke-width: calc(var(--band-weight) * 1.6px); stroke-opacity: var(--band-clear); stroke-dasharray: calc(var(--band-weight) * 7px); }
+.band .grade { stroke: var(--band-grade); stroke-width: calc(var(--band-weight) * 2.4px); stroke-dasharray: calc(var(--band-weight) * 12px) calc(var(--band-weight) * 7px); }
 .band .none { stroke: none; }
 .band-name rect { fill: var(--sky-glass); stroke: var(--band-line); }
 .band-name text { fill: var(--sky-text); font-size: 13px; font-weight: 600; }

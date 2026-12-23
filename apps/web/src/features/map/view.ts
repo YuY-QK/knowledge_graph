@@ -49,6 +49,9 @@ export const isFar = ({ k }: View): boolean => k < FAR;
 /** 远景里星星要画大几倍才看得见 */
 export const farStar = ({ k }: View): number => between(7 / (23 * k), 1, 2.4);
 
+/** 分隔线跟着缩放：放大就变粗、变清楚，缩小就变细、变淡，全图里仍然看得见 */
+export const bandLine = ({ k }: View): { weight: number; clear: number } => ({ weight: 0.45 + 0.55 * k, clear: Math.min(1, 0.6 + 0.4 * k) });
+
 export interface BandPlace {
   top: number;
   bottom: number;

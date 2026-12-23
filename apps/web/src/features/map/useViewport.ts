@@ -2,7 +2,7 @@
 import type { Point, StarMapLayout } from '@kg/core';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { centerOn, clampView, farStar, fitView, inView, isFar, openingView, placeBands, readScale, zoomAt, zoomInto, type Size, type View } from './view.ts';
+import { bandLine, centerOn, clampView, farStar, fitView, inView, isFar, openingView, placeBands, readScale, zoomAt, zoomInto, type Size, type View } from './view.ts';
 
 /** 手指移动超过这么多像素就算拖动，不算点 */
 const TAP_SLOP = 10;
@@ -26,7 +26,7 @@ interface Options {
 export function useViewport(options: Options) {
   const svg = useRef<SVGSVGElement>(null);
   const group = useRef<SVGGElement>(null);
-  /** 各册的底色、分隔线和册名：不跟着缩放，多远都一样粗、一样大 */
+  /** 各册的底色、分隔线和册名：不在缩放的那一层里，自己摆位置，自己定粗细 */
   const bands = useRef<SVGGElement>(null);
   const view = useRef<View>({ x: 0, y: 0, k: 1 });
   const size = useRef<Size>({ width: 0, height: 0 });
@@ -55,6 +55,9 @@ export function useViewport(options: Options) {
   const drawBands = () => {
     const { content } = latest.current;
     const last = content.bands.length - 1;
+    const { weight, clear } = bandLine(view.current);
+    bands.current!.style.setProperty('--band-weight', weight.toFixed(2));
+    bands.current!.style.setProperty('--band-clear', clear.toFixed(2));
     placeBands(content.bands, view.current, size.current).forEach((place, i) => {
       const [zone, line, name] = bands.current!.children[i]!.children as unknown as [SVGRectElement, SVGLineElement, SVGGElement];
       // 最上面和最下面的两册，底色一直铺到画面外

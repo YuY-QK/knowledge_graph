@@ -1,8 +1,9 @@
-// 互动页面：放进和应用里一样的隔离框，三种尺寸都打开一遍，每个按钮和滑块动一下，不报错、不撑出去、不连网；
+// 互动页面：放进和应用里一样的隔离框，三种尺寸都打开一遍，每个按钮和滑块动一下，不报错、不撑出去、不连网，标记对准刻度；
 // 再在应用里走一遍：断网时孩子从知识卡片打开，家长给知识点换一个
 import { readFileSync } from 'node:fs';
 import { assembleLab } from '../../apps/web/src/data/labs/assemble.ts';
 import { appServer, button, dialog, enterParent, firstRun, openTitled, panel, prepare, step, tab } from './app-lib.mjs';
+import { offMarks } from './lab-marks.mjs';
 import { chromium, inspect, report } from './lib.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -84,6 +85,7 @@ async function everyPage(browser, problem) {
         for (const size of SIZES) {
           await page.setViewportSize(size);
           for (const one of await frame.evaluate(spill)) problem(`${now} ${size.name}：${one}`);
+          for (const one of await frame.evaluate(offMarks)) problem(`${now} ${size.name}：${one}`);
         }
         if ((await frame.evaluate(tryAll)) === 0) problem(`${now}：没有能动的东西`);
         for (const one of await frame.evaluate(spill)) problem(`${now} 动过以后：${one}`);

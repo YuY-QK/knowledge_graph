@@ -6,7 +6,7 @@
   --nebula-1: rgba(122, 88, 214, .42); --nebula-2: rgba(42, 110, 214, .34); --milky: rgba(185, 194, 255, .14); --sky-star: #fff; --sky-star-warm: #ffe9b0;
   --sky-chip: rgba(255, 255, 255, .1); --sky-line: rgba(255, 255, 255, .14); --sky-glass: rgba(22, 29, 86, .88); --sky-press: rgba(255, 255, 255, .2); --sky-bar: #1c2461;
   --sky-fade: linear-gradient(#0a0e35 48%, rgba(10, 14, 53, .82) 74%, rgba(10, 14, 53, 0));
-  --band-line: rgba(201, 208, 251, .5); --band-grade: rgba(232, 236, 255, .85); --band-zone: rgba(120, 140, 255, .1); --cell: rgba(255, 255, 255, .07); --cell-line: rgba(201, 208, 251, .2); --cell-lit: rgba(255, 220, 74, .13); --cell-lit-line: rgba(255, 220, 74, .38);
+  --band-line: rgba(201, 208, 251, .6); --band-grade: rgba(232, 236, 255, .85); --band-zone: rgba(120, 140, 255, .1); --cell: rgba(255, 255, 255, .07); --cell-line: rgba(201, 208, 251, .2); --cell-lit: rgba(255, 220, 74, .13); --cell-lit-line: rgba(255, 220, 74, .38);
   --hero: radial-gradient(90% 130% at 12% 0, #4a4fc4, transparent 62%), linear-gradient(150deg, #232c86, #10154b); --hero-text: #d6dbff;
   --node-dim: #5a66b4; --node-dim-line: #9aa5e0; --node-dim-star: #a9b2ea; --node-new: #55516a; --node-off: #2f3b8c;
   /* 面板 */

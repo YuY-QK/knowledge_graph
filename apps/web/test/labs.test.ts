@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assembleLab } from '../src/data/labs/assemble.ts';
+import { PATCHES } from '../src/data/labs/looks.ts';
 import { findLab, findLabByTitle, LABS } from '../src/usecases/content/labs.ts';
 
 const files = import.meta.glob<string>('../labs/{pages,assets}/*', { eager: true, query: '?raw', import: 'default' });
@@ -21,6 +22,11 @@ describe('互动页面', () => {
     }
     expect([...used].sort()).toEqual(names('assets'));
     expect(names('pages')).toEqual([...new Set(LABS.map(({ id }) => `${id.split('/')[0]}.html`))].sort());
+  });
+
+  it('要替换的几处在原文里都正好有一处', () => {
+    const pages = names('pages').map((name) => read(`pages/${name}`));
+    for (const [from] of PATCHES) expect(pages.reduce((sum, page) => sum + page.split(from).length - 1, 0), from).toBe(1);
   });
 
   it('公共文件里的 $& 这类写法原样保留', () => {

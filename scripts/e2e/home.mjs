@@ -83,7 +83,7 @@ const whereIs = (page, id) =>
     return box.width > 12 && box.left >= area.left - 1 && box.right <= area.right + 1 && box.top >= area.top - 1 && box.bottom <= area.bottom + 1 ? '' : '不在画面里';
   }, id);
 
-/** 分隔线在画面里真有多粗，册名有没有叠在一起 */
+/** 画面里的分隔线：最细的有多粗、最淡的有多清楚 */
 const bands = (page) =>
   page.evaluate(() => {
     const area = document.querySelector('.star-map .stars').getBoundingClientRect();
@@ -95,7 +95,8 @@ const bands = (page) =>
     const alpha = (color) => Number(/rgba\(.*, ([\d.]+)\)/.exec(color)?.[1] ?? 1);
     return {
       lines: lines.length,
-      thin: lines.filter((line) => parseFloat(getComputedStyle(line).strokeWidth) * line.getScreenCTM().a < 1.4 || alpha(getComputedStyle(line).stroke) < 0.45).length,
+      width: Math.min(...lines.map((line) => parseFloat(getComputedStyle(line).strokeWidth) * line.getScreenCTM().a)),
+      clear: Math.min(...lines.map((line) => alpha(getComputedStyle(line).stroke) * getComputedStyle(line).strokeOpacity)),
       names: names.length,
     };
   });
@@ -113,12 +114,14 @@ async function flows(page, expect) {
   expect((await all()) === NODES.length, `二年级的星图应该画出全部 ${NODES.length} 颗：${await all()}`);
   const near = await bands(page);
   // 手机上星图只露出一小条，画面里不一定正好有分隔线
-  expect((near.lines > 0 || page.viewportSize().width < 600) && near.thin === 0 && near.names > 0, `打开时分隔线不清楚：${JSON.stringify(near)}`);
+  const none = near.lines === 0 && page.viewportSize().width < 600;
+  expect((none || (near.width >= 1.2 && near.clear >= 0.5)) && near.names > 0, `打开时分隔线不清楚：${JSON.stringify(near)}`);
   await book(page, '六年级上册').click();
   expect((await all()) === NODES.length, '换一册，星星的多少不应该变');
   await page.getByRole('button', { name: '全图' }).click();
   const far = await bands(page);
-  expect(far.lines === 11 && far.thin === 0, `全图里应该有 11 条清楚的分隔线：${JSON.stringify(far)}`);
+  expect(far.lines === 11 && far.width >= 0.7 && far.clear >= 0.35, `全图里应该有 11 条看得见的分隔线：${JSON.stringify(far)}`);
+  expect(none || (far.width < near.width * 0.8 && far.clear < near.clear), `分隔线应该越放大越粗、越清楚：全图 ${JSON.stringify(far)}，打开时 ${JSON.stringify(near)}`);
   await book(page, '二年级上册').click();
 
   // 今天
