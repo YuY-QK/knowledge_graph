@@ -1,4 +1,5 @@
 import { bookOrder, ownTemplate, type Family, type Graph } from '@kg/core';
+import { Album } from '../constellation/Album.tsx';
 import { ImportSheet } from '../content/ImportSheet.tsx';
 import { ManyNodes } from '../content/ManyNodes.tsx';
 import { NodeEditor } from '../content/NodeEditor.tsx';
@@ -10,6 +11,7 @@ import { KidProfile } from '../family/KidProfile.tsx';
 import { Learned } from '../family/Learned.tsx';
 import { PinSheet } from '../family/PinSheet.tsx';
 import { LabSheet } from '../lab/LabSheet.tsx';
+import { AssignToday } from '../parent/AssignToday.tsx';
 import { RestoreSheet } from '../parent/Backup.tsx';
 import { ConnectSheet, NoteSheet } from '../parent/Connect.tsx';
 import { EraseSheet } from '../parent/Erase.tsx';
@@ -38,8 +40,16 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
     case 'quiz': {
       const kid = kidOf(overlay.kid);
       return kid ? (
-        <Quiz key="quiz" kid={kid} family={family} graph={graph} node={overlay.node} set={overlay.set} dispatch={dispatch} />
+        <Quiz key="quiz" kid={kid} family={family} graph={graph} set={overlay.set} dispatch={dispatch} />
       ) : null;
+    }
+    case 'constellations': {
+      const kid = kidOf(overlay.kid);
+      return kid ? <Album key="constellations" kid={kid} graph={graph} onClose={close} /> : null;
+    }
+    case 'assignToday': {
+      const kid = kidOf(overlay.kid);
+      return kid ? <AssignToday key="assignToday" kid={kid} family={family} graph={graph} onClose={close} /> : null;
     }
     case 'explain': {
       const kid = kidOf(overlay.kid);

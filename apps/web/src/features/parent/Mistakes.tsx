@@ -1,10 +1,11 @@
-import { bookOrder, type Family, type Graph, type GraphNode, type Kid, type KidView, type Mistake, type MistakeSource } from '@kg/core';
+import { bookOrder, causeCounts, type Family, type Graph, type GraphNode, type Kid, type KidView, type Mistake, type MistakeCause, type MistakeSource } from '@kg/core';
 import { tidyFractions } from '@kg/templates';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Card, Field, Notice, OptionGroup, RichText, Tag } from '../../ui/index.ts';
-import { markFixed, removeMistake, storeMistake } from '../../usecases/family/parent.ts';
+import { markFixed, removeMistake, storeCause, storeMistake } from '../../usecases/family/parent.ts';
 import type { Dispatch } from '../app/state.ts';
-import { bookName, describeWhen, SOURCE_NAME } from '../common/describe.ts';
+import { CausePick } from '../common/CausePick.tsx';
+import { bookName, CAUSE_NAME, describeWhen, SOURCE_NAME } from '../common/describe.ts';
 import { useSave } from '../common/useSave.tsx';
 import { Roots } from '../kid/Roots.tsx';
 import { AssignButtons } from './AssignButtons.tsx';
@@ -12,6 +13,8 @@ import { AssignButtons } from './AssignButtons.tsx';
 /** 一次列出几条 */
 const PAGE = 20;
 const MAX_TEXT = 500;
+/** 错因看最近多少天 */
+const CAUSE_DAYS = 30;
 
 interface Props {
   kid: Kid;
@@ -41,6 +44,7 @@ export function Mistakes({ kid, family, graph, view, preset, dispatch }: Props) 
         <p class="muted">还没有错题。孩子在这里做错的题，会自动记下来。</p>
       ) : (
         <>
+          <Causes list={list} kid={kid.id} />
           <div>
             {list.slice(0, limit).map((one) => (
               <Item key={one.id} one={one} node={graph.byId.get(one.node)!} dispatch={dispatch} />
@@ -57,6 +61,19 @@ export function Mistakes({ kid, family, graph, view, preset, dispatch }: Props) 
   );
 }
 
+/** 最近做错的题里，不会的多还是粗心的多 */
+function Causes({ list, kid }: { list: readonly Mistake[]; kid: string }) {
+  const { none, ...marked } = causeCounts(list, kid, Date.now() - CAUSE_DAYS * 86_400_000);
+  const total = marked.lost + marked.slip + marked.misread;
+  if (total === 0) return null;
+  const parts = (['lost', 'slip', 'misread'] as const).filter((cause) => marked[cause] > 0).map((cause) => `${CAUSE_NAME[cause]} ${marked[cause]} 道`);
+  return (
+    <p class="causes">
+      最近 {CAUSE_DAYS} 天做错 {total + none} 道：{[...parts, ...(none > 0 ? [`没标 ${none} 道`] : [])].join('，')}。
+    </p>
+  );
+}
+
 type Source = Exclude<MistakeSource, 'quiz'>;
 const SOURCES = (['homework', 'exam', 'note'] as const).map((value) => ({ value, label: SOURCE_NAME[value] }));
 
@@ -65,6 +82,7 @@ function Record({ kid, family, graph, view, preset, dispatch }: Props) {
   const [node, setNode] = useState(learned.some(({ id }) => id === preset) ? preset! : '');
   const [source, setSource] = useState<Source>('homework');
   const [text, setText] = useState('');
+  const [cause, setCause] = useState<MistakeCause | null>(null);
   const [missing, setMissing] = useState(false);
   /** 刚记下的知识点，换成显示它的根源 */
   const [saved, setSaved] = useState<string | null>(null);
@@ -122,10 +140,11 @@ function Record({ kid, family, graph, view, preset, dispatch }: Props) {
   const submit = async () => {
     setMissing(node === '');
     if (node === '') return select.current?.focus();
-    if (!(await save.run(() => storeMistake({ kid: kid.id, node, source, text: tidyFractions(text) })))) return;
+    if (!(await save.run(() => storeMistake({ kid: kid.id, node, source, text: tidyFractions(text), cause })))) return;
     setSaved(node);
     setNode('');
     setText('');
+    setCause(null);
   };
 
   return (
@@ -161,6 +180,8 @@ function Record({ kid, family, graph, view, preset, dispatch }: Props) {
       </Button>
       <p class="label">从哪里来</p>
       <OptionGroup label="从哪里来" value={source} onChange={setSource} options={SOURCES} />
+      <p class="label">是怎么错的（可以不选）</p>
+      <CausePick label="是怎么错的" value={cause} onChange={setCause} />
       <Field label="错成了什么（可以不写）">
         {(control) => (
           <textarea
@@ -183,6 +204,8 @@ function Record({ kid, family, graph, view, preset, dispatch }: Props) {
 
 function Item({ one, node, dispatch }: { one: Mistake; node: GraphNode; dispatch: Dispatch }) {
   const [asking, setAsking] = useState(false);
+  /** 正在标错因 */
+  const [marking, setMarking] = useState(false);
   const save = useSave();
   const fixed = one.fixedAt !== null;
   const show = () => dispatch({ type: 'openNode', node: node.id, book: bookOrder(node.book) });
@@ -196,11 +219,19 @@ function Item({ one, node, dispatch }: { one: Mistake; node: GraphNode; dispatch
     >
       <p>
         <Tag tone={fixed ? 'off' : 'quiz'}>{SOURCE_NAME[one.source]}</Tag> {describeWhen(one.at, Date.now())}
+        {one.cause && ` · ${CAUSE_NAME[one.cause]}`}
       </p>
       {one.text && (
         <p class="said">
           <RichText text={one.text} />
         </p>
+      )}
+      {marking && (
+        <CausePick
+          label={`是怎么错的：${node.title}`}
+          value={one.cause}
+          onChange={(cause) => void save.run(() => storeCause(one.id, cause)).then((ok) => ok && setMarking(false))}
+        />
       )}
       {asking ? (
         <div class="row">
@@ -232,6 +263,9 @@ function Item({ one, node, dispatch }: { one: Mistake; node: GraphNode; dispatch
               </Button>
             </>
           )}
+          <Button variant="text" aria-expanded={marking} aria-label={`${one.cause ? '改错因' : '标错因'}：${node.title}`} onClick={() => setMarking(!marking)}>
+            {one.cause ? '改错因' : '标错因'}
+          </Button>
           <Button variant="text" aria-label={`删除：${node.title}`} onClick={() => setAsking(true)}>
             删除
           </Button>

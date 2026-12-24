@@ -1,7 +1,7 @@
 import type { Mistake } from '@kg/core';
 import { Icon, RichText } from '../../ui/index.ts';
 import { splitWrong } from '../../usecases/family/quiz.ts';
-import { describeWhen, SOURCE_NAME } from '../common/describe.ts';
+import { CAUSE_NAME, describeWhen, SOURCE_NAME } from '../common/describe.ts';
 
 /** 一道错题：题目、我的答案、正确答案，和什么时候、从哪里来 */
 export function MistakeText({ mistake }: { mistake: Mistake }) {
@@ -29,6 +29,7 @@ export function MistakeText({ mistake }: { mistake: Mistake }) {
       )}
       <p class="source">
         {SOURCE_NAME[mistake.source]} · {describeWhen(mistake.at, Date.now())}
+        {mistake.cause && ` · ${CAUSE_NAME[mistake.cause]}`}
       </p>
     </div>
   );

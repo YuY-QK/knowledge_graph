@@ -69,6 +69,14 @@ button { touch-action: manipulation; }
 .sheet-foot .note { margin-bottom: var(--s2); }
 /* 做题时上边的位置不动：答完多出来的提示和按钮只往下长，题目和选项不跳 */
 .sheet:has(.quiz) { --top: clamp(var(--s4), calc((100dvh - 760px) / 2), 220px); max-height: calc(100dvh - var(--top) - var(--s4)); margin-top: var(--top); }
+/* 草稿板：只管写和擦；宽的时候在题目右边，窄的时候在下面 */
+.sheet-bar .btn { flex: none; }
+.scratch { position: relative; display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.scratch > svg { flex: 1; width: 100%; min-height: 240px; border-radius: var(--r2); background: var(--ground); box-shadow: inset 0 0 0 1px var(--line); cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.scratch > svg path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.scratch > p { position: absolute; top: var(--s4); right: var(--s4); left: var(--s4); margin: 0; color: var(--muted); font-size: var(--f1); text-align: center; pointer-events: none; }
+.scratch > div { display: flex; gap: var(--s2); }
+.scratch .btn { flex: 1; }
 /* 手机上从底下升起来，贴着屏幕边 */
 @media (max-width: 599px) {
   .sheet, .sheet.narrow, .sheet.wide { width: 100vw; max-height: calc(100dvh - var(--s6)); margin-bottom: 0; border-radius: var(--r3) var(--r3) 0 0; }

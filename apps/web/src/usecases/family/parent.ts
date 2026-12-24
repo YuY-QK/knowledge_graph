@@ -1,6 +1,6 @@
 import {
-  assignTask, cancelTask, deleteMistake, fixMistake, markLearned, recordMistake, removeLink, removeNote, saveKid, saveLink, saveNote, saveRule,
-  type Kid, type Link, type LinkInput, type MistakeSource, type Rules, type TaskKind,
+  assignTasks, cancelTask, deleteMistake, fixMistake, markCause, markLearned, recordMistake, removeLink, removeNote, saveKid, saveLink, saveNote, saveRule,
+  type Kid, type Link, type LinkInput, type MistakeCause, type MistakeSource, type Rules, type TaskKind,
 } from '@kg/core';
 import { act, familyState } from './store.ts';
 
@@ -8,12 +8,15 @@ import { act, familyState } from './store.ts';
 export const storeKid = async (input: { id?: string; name: string; grade: number }): Promise<string> =>
   (await act((ctx, family) => saveKid(ctx, family, input))).id;
 
-export const assign = (task: { kid: string; node: string; kind: TaskKind }) => act((ctx, family) => assignTask(ctx, family, task));
-export const cancel = (task: { kid: string; node: string; kind: TaskKind }) => act((_, family) => cancelTask(family, task));
+type TaskInput = { kid: string; node: string; kind: TaskKind };
+/** 一次存好：要么都布置上，要么一个都没有 */
+export const assign = (...tasks: TaskInput[]) => act((ctx, family) => assignTasks(ctx, family, tasks));
+export const cancel = (task: TaskInput) => act((_, family) => cancelTask(family, task));
 
-export const storeMistake = (mistake: { kid: string; node: string; source: Exclude<MistakeSource, 'quiz'>; text: string }) =>
+export const storeMistake = (mistake: { kid: string; node: string; source: Exclude<MistakeSource, 'quiz'>; text: string; cause: MistakeCause | null }) =>
   act((ctx) => recordMistake(ctx, mistake));
 export const markFixed = (id: string) => act((ctx, family) => fixMistake(ctx, family, id));
+export const storeCause = (id: string, cause: MistakeCause | null) => act((_, family) => markCause(family, id, cause));
 export const removeMistake = (id: string) => act((_, family) => deleteMistake(family, id));
 
 /** marks 是知识点编号到“学过没有”，只传有变化的 */

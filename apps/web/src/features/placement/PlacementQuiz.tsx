@@ -7,6 +7,7 @@ import { familyState } from '../../usecases/family/store.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import { Drawing, drawOption } from '../common/Drawing.tsx';
 import { SaveFailed } from '../common/useSave.tsx';
+import { useScratch } from '../common/useScratch.tsx';
 import { autoRead, showDot } from '../quiz/start.ts';
 import '../quiz/quiz.css';
 import './placement.css';
@@ -33,6 +34,7 @@ export function PlacementQuiz({ kid, graph, placement, first, onClose }: Props) 
   const saving = useRef(false);
   const question = useRef<HTMLParagraphElement>(null);
   const young = kid.grade <= 2;
+  const scratch = useScratch(String(asking?.turn));
 
   useEffect(() => stopSpeaking, []);
   useEffect(() => question.current?.focus({ preventScroll: true }), [asking]);
@@ -76,47 +78,50 @@ export function PlacementQuiz({ kid, graph, placement, first, onClose }: Props) 
   const { turn } = asking;
   const { prompt, visual, figure, options, signed } = asking.question;
   return (
-    <Sheet title="摸底 · 看看你会多少" closeOnBackdrop={false} onClose={onClose}>
-      <div class="quiz">
-        <p class="turn">
-          <b>第 {turn} 题</b>
-          <span>最多 {placement.limit} 题，累了可以先停下，下次接着做</span>
-        </p>
-        <p class="question" tabIndex={-1} ref={question}>
-          <RichText text={prompt} />
-        </p>
-        {young && speechSupported() && (
-          <Button variant="soft" onClick={() => speak(prompt)}>
-            <Icon name="sound" />
-            再听一遍
-          </Button>
-        )}
-        {visual && <Figure spec={visual} />}
-        {figure && <Drawing id={figure} />}
-        {asking.question.fill ? (
-          <FillIn key={turn} pieces={answerPieces(asking.question)} dot={showDot(kid, asking.question)} minus={signed === true} result={null} onFill={fill} />
-        ) : (
-          <Choices key={turn} draw={drawOption} options={options} picked={picked} quiet onPick={setPicked} />
-        )}
-        {failed && <SaveFailed />}
-        <div class="quiz-buttons">
-          {failed ? (
-            <Button wide onClick={() => void answer(failed.option)}>
-              再试一次
+    <Sheet title="摸底 · 看看你会多少" closeOnBackdrop={false} tools={scratch.button} onClose={onClose}>
+      <div class="desk">
+        <div class="quiz">
+          <p class="turn">
+            <b>第 {turn} 题</b>
+            <span>最多 {placement.limit} 题，累了可以先停下，下次接着做</span>
+          </p>
+          <p class="question" tabIndex={-1} ref={question}>
+            <RichText text={prompt} />
+          </p>
+          {young && speechSupported() && (
+            <Button variant="soft" onClick={() => speak(prompt)}>
+              <Icon name="sound" />
+              再听一遍
             </Button>
-          ) : (
-            <>
-              {!asking.question.fill && (
-                <Button wide disabled={picked === null} onClick={() => void answer(options[picked!]!)}>
-                  下一题
-                </Button>
-              )}
-              <Button variant="soft" onClick={() => void answer(null)}>
-                这个我不会
-              </Button>
-            </>
           )}
+          {visual && <Figure spec={visual} />}
+          {figure && <Drawing id={figure} />}
+          {asking.question.fill ? (
+            <FillIn key={turn} pieces={answerPieces(asking.question)} dot={showDot(kid, asking.question)} minus={signed === true} result={null} onFill={fill} />
+          ) : (
+            <Choices key={turn} draw={drawOption} options={options} picked={picked} quiet onPick={setPicked} />
+          )}
+          {failed && <SaveFailed />}
+          <div class="quiz-buttons">
+            {failed ? (
+              <Button wide onClick={() => void answer(failed.option)}>
+                再试一次
+              </Button>
+            ) : (
+              <>
+                {!asking.question.fill && (
+                  <Button wide disabled={picked === null} onClick={() => void answer(options[picked!]!)}>
+                    下一题
+                  </Button>
+                )}
+                <Button variant="soft" onClick={() => void answer(null)}>
+                  这个我不会
+                </Button>
+              </>
+            )}
+          </div>
         </div>
+        {scratch.board}
       </div>
     </Sheet>
   );

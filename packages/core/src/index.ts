@@ -1,13 +1,16 @@
 export {
   abandonQuiz,
   assignTask,
+  assignTasks,
   cancelTask,
   deleteMistake,
   eraseAll,
   eraseKid,
+  finishParts,
   finishQuiz,
   fixMistake,
   kidNameProblem,
+  markCause,
   markLearned,
   MAX_KID_NAME,
   MAX_KIDS,
@@ -17,9 +20,10 @@ export {
   saveRule,
   type ActionContext,
   type QuizOutcome,
+  type QuizPart,
   type WrongAnswer,
 } from './actions.ts';
-export { ALL_BOOKS, bookList, bookName, currentBook, gradeName, MAX_GRADE, nextBook, nextStar, readBook, type BookProgress } from './books.ts';
+export { ALL_BOOKS, bookList, bookName, byUnit, currentBook, gradeName, MAX_GRADE, nextBook, nextStar, readBook, type BookProgress } from './books.ts';
 export { applyChange, mergeRecords, type Change, type LocalRecord } from './changes.ts';
 export {
   deleteNode, hideNode, lastOrder, linkProblem, MAX_TITLE, placeProblem, removeLink, removeNote, removeQuestion, removeTemplate, restoreNode, same,
@@ -34,7 +38,9 @@ export {
   submitExplanation,
   waitingExplanations,
 } from './explain.ts';
+export { constellations, drawShape, everLit, SHAPES, type Constellation, type Drawn, type Shape } from './constellation.ts';
 export {
+  causeCounts,
   currentTasks,
   DEFAULT_RULES,
   hasOpenTask,
@@ -48,6 +54,7 @@ export {
   type LinkKind,
   type Lock,
   type Mistake,
+  type MistakeCause,
   type MistakeSource,
   type Note,
   type Placement,
@@ -109,5 +116,6 @@ export {
   type StarState,
   type Study,
 } from './progress.ts';
+export { interleave, MIXED_EACH, MIXED_LEAST, MIXED_NODES, mixedPool, pickToday } from './review.ts';
 export type { Option, Question, Random } from './question.ts';
 export type { Json, RecordKey, Stamp, StoredRecord } from './records.ts';

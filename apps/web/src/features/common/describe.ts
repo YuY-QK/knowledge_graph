@@ -1,10 +1,12 @@
 // 把核心规则的结果说成中文；孩子和家长页面共用
-import type { Explanation, LinkKind, MistakeSource, PassRule, Reason, StarState } from '@kg/core';
+import type { Explanation, LinkKind, MistakeCause, MistakeSource, PassRule, Reason, StarState } from '@kg/core';
 import { localDay } from '../../usecases/family/store.ts';
 
 export { bookName, gradeName } from '@kg/core';
 
 export const SOURCE_NAME: Record<MistakeSource, string> = { quiz: '做题', homework: '作业', exam: '试卷', note: '家长手记' };
+
+export const CAUSE_NAME: Record<MistakeCause, string> = { lost: '不会', slip: '算错了', misread: '看错题' };
 
 /** 等家长来听，还是来看 */
 export const waitingLabel = (way: Explanation['way']): string => (way === 'talk' ? '等家长来听' : '等家长来看');
@@ -32,7 +34,7 @@ export function describeReason(reason: Reason, titleOf: (id: string) => string):
     case 'fading':
       return `快变暗了，还能亮 ${reason.daysLeft} 天`;
     case 'mistakes':
-      return `有 ${reason.count} 道错题没订正`;
+      return `有 ${reason.count} 道错题没订正${reason.careless > 0 ? `（${reason.careless === reason.count ? '都' : `${reason.careless} 道`}是算错或看错）` : ''}`;
     case 'hinted':
       return '做错的题像是这里没弄懂';
     case 'rootOf':

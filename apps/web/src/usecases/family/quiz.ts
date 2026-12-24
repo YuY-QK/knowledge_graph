@@ -1,4 +1,7 @@
-import { abandonQuiz, finishQuiz, type GraphNode, type Option, type Question, type QuizOutcome, type WrongAnswer } from '@kg/core';
+import {
+  finishParts, interleave, MIXED_EACH, MIXED_NODES, mixedPool, type Family, type Graph, type GraphNode, type KidView, type Option, type Question, type QuizPart,
+  type WrongAnswer,
+} from '@kg/core';
 import { generateQuestions, isVaried, similarQuestion, type QuizSet, type QuizSources } from '@kg/templates';
 import { act } from './store.ts';
 
@@ -13,6 +16,33 @@ export const quizSize = (node: GraphNode, count: number): number =>
 
 export const createQuiz = (node: GraphNode, count: number): QuizSet =>
   generateQuestions({ ...quizSources(node), count, random: Math.random });
+
+/** 一次做题里的一道，和它考的知识点 */
+export interface Asked {
+  node: string;
+  question: Question;
+}
+
+/** 该复习的全部知识点，最该先做的在前 */
+export function reviewPool(kid: string, family: Family, graph: Graph, view: KidView): GraphNode[] {
+  const usable = (id: string) => {
+    const node = graph.byId.get(id);
+    return node !== undefined && !node.hidden && hasQuiz(node);
+  };
+  const tasks = family.tasks.filter((task) => task.kid === kid && task.kind === 'quiz' && task.doneAt === null).map((task) => task.node);
+  return mixedPool(view, tasks, usable).map((id) => graph.byId.get(id)!);
+}
+
+/** 混合复习出题：最前面的几个知识点，每个两道，轮着排。题目有问题的知识点跳过，单独做它时会说明 */
+export function createReview(pool: readonly GraphNode[]): Asked[] {
+  const groups: Asked[][] = [];
+  for (const node of pool) {
+    if (groups.length === MIXED_NODES) break;
+    const { questions, problems } = createQuiz(node, MIXED_EACH);
+    if (problems.length === 0 && questions.length > 0) groups.push(questions.map((question) => ({ node: node.id, question })));
+  }
+  return interleave(groups);
+}
 
 /** 做错后换一道同类的；asked 是这次出过的全部题 */
 export const createSimilar = (node: GraphNode, wrong: Question, asked: readonly Question[]): Question | undefined =>
@@ -33,9 +63,22 @@ export function splitWrong(text: string): { question: string; mine: string; answ
   return found && { question: found[1]!, mine: found[2]!, answer: found[3]! };
 }
 
-/** 做完了：学习记录、错题、任务一次存好 */
-export const submitQuiz = (quiz: { kid: string; node: string; total: number; right: number; wrong: WrongAnswer[] }): Promise<QuizOutcome> =>
-  act((ctx, family) => finishQuiz(ctx, family, quiz));
+/** 做错的一次，和它是哪个知识点的 */
+export type AskedWrong = WrongAnswer & { node: string };
 
-/** 中途退出：做错的照记 */
-export const leaveQuiz = (quiz: { kid: string; node: string; wrong: WrongAnswer[] }) => act((ctx) => abandonQuiz(ctx, quiz));
+/** 按知识点分开。results 是已经答过的，和 asks 一一对应；后面还没答的，它的知识点就不算做完 */
+export function partsOf(asks: readonly Asked[], results: readonly ('right' | 'fixed' | 'wrong')[], wrong: readonly AskedWrong[]): QuizPart[] {
+  return [...new Set(asks.map(({ node }) => node))].map((node) => {
+    const mine = asks.flatMap((ask, i) => (ask.node === node ? [results[i]] : []));
+    return {
+      node,
+      total: mine.length,
+      right: mine.filter((result) => result === 'right' || result === 'fixed').length,
+      wrong: wrong.filter((one) => one.node === node).map(({ node: _, ...one }) => one),
+      done: !mine.includes(undefined),
+    };
+  });
+}
+
+/** 学习记录、错题、任务一次存好；没答完的知识点只记做错的。返回通过了的知识点 */
+export const submitQuiz = async (kid: string, parts: readonly QuizPart[]): Promise<string[]> => (await act((ctx, family) => finishParts(ctx, family, kid, parts))).passed;

@@ -7,6 +7,7 @@ export { Mark } from './Mark.tsx';
 export { IconButton } from './IconButton.tsx';
 export { Notice } from './Notice.tsx';
 export { OptionGroup, type Option } from './OptionGroup.tsx';
+export { Scratch } from './Scratch.tsx';
 export { Sheet } from './Sheet.tsx';
 export { Tag } from './Tag.tsx';
 export { Figure } from './Figure.tsx';

@@ -1,7 +1,7 @@
 // 界面状态：谁在用、面板显示什么、弹层开着哪个。业务数据不放这里，都从 usecases 读
 import type { Book, Question } from '@kg/core';
-import type { QuizSet } from '@kg/templates';
 import type { StateName } from '../../ui/index.ts';
+import type { Asked } from '../../usecases/family/quiz.ts';
 
 export type ParentTab = 'todo' | 'mistakes' | 'content' | 'kids' | 'settings';
 
@@ -21,10 +21,20 @@ export type StarFilter = 'all' | StateName | 'mistakes';
 /** 孩子首页的三页 */
 export type KidTab = 'today' | 'stars' | 'mistakes';
 
+/** 一次做题，在打开弹层的那次点按里出好。node 是单独练的知识点，null 是几个混着做；problems 是出不了题的原因 */
+export interface QuizSession {
+  node: string | null;
+  asks: Asked[];
+  problems: string[];
+}
+
 export type Overlay =
   | { type: 'none' }
-  /** set 是打开弹层的那次点按里出好的题 */
-  | { type: 'quiz'; kid: string; node: string; set: QuizSet }
+  | { type: 'quiz'; kid: string; set: QuizSession }
+  /** 星座册 */
+  | { type: 'constellations'; kid: string }
+  /** 一键布置 */
+  | { type: 'assignToday'; kid: string }
   /** 讲一讲 */
   | { type: 'explain'; kid: string; node: string }
   /** 家长密码。then 是通过以后去哪；change 是换一个新密码 */

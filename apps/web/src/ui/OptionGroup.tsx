@@ -12,7 +12,8 @@ export interface Option<T extends string> {
 interface Props<T extends string> {
   label: string;
   options: Option<T>[];
-  value: T;
+  /** null 是一个都没选 */
+  value: T | null;
   onChange: (value: T) => void;
 }
 

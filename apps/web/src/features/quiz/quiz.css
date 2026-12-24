@@ -19,3 +19,19 @@
 /* 根源多的时候内容要滚动，按钮一直看得到 */
 .quiz-end .quiz-buttons { position: sticky; bottom: 0; margin: var(--s3) 0 calc(-1 * var(--s5)); padding: var(--s4) 0 var(--s5); background: linear-gradient(transparent, var(--paper) var(--s4)); }
 .quiz-end .quiz-buttons .btn { flex: 1 1 150px; }
+.quiz-end .chips { justify-content: center; }
+/* 答完才说考的是哪个，免得还没想就知道用什么方法 */
+.quiz .from { margin: var(--s2) 0 0; color: var(--muted); font-size: var(--f1); }
+.cause { margin-top: var(--s3); }
+.cause p { margin: 0 0 var(--s1); color: var(--muted); font-size: var(--f1); }
+/* 打开草稿板：横着放时题目在左、草稿在右，竖着放时上下排 */
+.desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+.desk:has(.scratch) .quiz { min-height: 0; }
+.desk .scratch { height: 340px; }
+.sheet:has(.desk > .scratch) { --top: var(--s4); width: min(760px, calc(100vw - 2 * var(--s4))); }
+@media (min-width: 900px) {
+  .sheet:has(.desk > .scratch) { width: min(1140px, calc(100vw - 2 * var(--s4))); }
+  .desk:has(.scratch) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--s5); }
+  .desk .scratch { position: sticky; top: 72px; height: min(620px, calc(100dvh - 150px)); }
+}
+@media (max-width: 599px) { .sheet:has(.desk > .scratch) { width: 100vw; } }

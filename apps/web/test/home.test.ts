@@ -1,6 +1,5 @@
-import type { GraphNode } from '@kg/core';
+import { byUnit, type GraphNode } from '@kg/core';
 import { describe, expect, it } from 'vitest';
-import { byUnit } from '../src/features/common/units.ts';
 import { describeWrong, splitWrong } from '../src/usecases/family/quiz.ts';
 
 describe('错题分行显示', () => {

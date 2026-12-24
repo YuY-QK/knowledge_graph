@@ -1,10 +1,12 @@
-import type { Graph } from './graph.ts';
+import { bookOrder, type Graph } from './graph.ts';
 import { FADING, starState, type Pace, type Progress, type StarState } from './progress.ts';
 
 export interface OpenMistake {
   node: string;
   /** 做错的题指向的更早的知识点 */
   root?: string;
+  /** 算错了、看错题：会做，不说明没弄懂 */
+  careless?: boolean;
 }
 
 export interface KidViewInput {
@@ -22,7 +24,8 @@ export type Reason =
   | { kind: 'ready' }
   | { kind: 'dim'; daysOver: number }
   | { kind: 'fading'; daysLeft: number }
-  | { kind: 'mistakes'; count: number }
+  /** careless 是其中算错、看错的 */
+  | { kind: 'mistakes'; count: number; careless: number }
   /** 做错的题像是这里没弄懂 */
   | { kind: 'hinted' }
   /** 可能是 node 出错的根源 */
@@ -63,10 +66,17 @@ export function createKidView({ graph, grade, progress, mistakes, pace, now }: K
   const shown = (id: string) => graph.byId.get(id)?.hidden === false;
   const open = mistakes.filter((mistake) => shown(mistake.node));
   const counts = new Map<string, number>();
-  for (const { node } of open) counts.set(node, (counts.get(node) ?? 0) + 1);
+  const slips = new Map<string, number>();
+  for (const { node, careless } of open) {
+    counts.set(node, (counts.get(node) ?? 0) + 1);
+    if (careless) slips.set(node, (slips.get(node) ?? 0) + 1);
+  }
 
   const star = (id: string) => starState(progress.get(id), pace, now);
   const openMistakes = (id: string) => counts.get(id) ?? 0;
+  const carelessOf = (id: string) => slips.get(id) ?? 0;
+  /** 真没弄懂的错题；找根源只看这些 */
+  const lostOf = (id: string) => openMistakes(id) - carelessOf(id);
   const visible = visibleNodes();
 
   function visibleNodes(): string[] {
@@ -103,16 +113,16 @@ export function createKidView({ graph, grade, progress, mistakes, pace, now }: K
       score += 1;
       reasons.push({ kind: 'fading', daysLeft: current.daysLeft });
     }
-    const count = openMistakes(id);
+    const count = lostOf(id);
     if (count > 0) {
       score += 2 * count;
-      reasons.push({ kind: 'mistakes', count });
+      reasons.push({ kind: 'mistakes', count, careless: 0 });
     }
     return { score, reasons };
   }
 
   function roots(id: string): RootCause[] {
-    const hinted = new Set(open.filter((m) => m.node === id && m.root !== undefined).map((m) => m.root));
+    const hinted = new Set(open.filter((m) => m.node === id && m.root !== undefined && !m.careless).map((m) => m.root));
     const found: RootCause[] = [];
     const seen = new Set([id]);
     const queue: string[][] = [[id]];
@@ -135,7 +145,7 @@ export function createKidView({ graph, grade, progress, mistakes, pace, now }: K
   function reviewList(): ReviewItem[] {
     const rootOf = new Map<string, string>();
     for (const id of visible) {
-      if (openMistakes(id) === 0) continue;
+      if (lostOf(id) === 0) continue;
       for (const cause of roots(id)) if (!rootOf.has(cause.id)) rootOf.set(cause.id, id);
     }
     const items: ReviewItem[] = [];
@@ -159,8 +169,8 @@ export function createKidView({ graph, grade, progress, mistakes, pace, now }: K
       }
       const count = openMistakes(id);
       if (count > 0) {
-        score += 2 * count;
-        reasons.push({ kind: 'mistakes', count });
+        score += 2 * lostOf(id) + carelessOf(id);
+        reasons.push({ kind: 'mistakes', count, careless: carelessOf(id) });
       }
       if (source !== undefined) {
         score += 1.5;
@@ -168,7 +178,9 @@ export function createKidView({ graph, grade, progress, mistakes, pace, now }: K
       }
       if (score > 0) items.push({ id, score, reasons });
     }
-    return items.sort((a, b) => b.score - a.score);
+    // 一样急的，先复习后学的那一册：用得上前面的，也更接近现在的课
+    const book = ({ id }: ReviewItem) => bookOrder(graph.byId.get(id)!.book);
+    return items.sort((a, b) => b.score - a.score || book(b) - book(a));
   }
 
   return { visible, star, openMistakes, roots, reviewList };

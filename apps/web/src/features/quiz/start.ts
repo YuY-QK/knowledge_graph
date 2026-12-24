@@ -1,12 +1,12 @@
-import type { Family, GraphNode, Kid, Question } from '@kg/core';
-import type { QuizSet } from '@kg/templates';
-import { createQuiz } from '../../usecases/family/quiz.ts';
+import type { Family, Graph, GraphNode, Kid, Question } from '@kg/core';
+import { createQuiz, createReview, reviewPool } from '../../usecases/family/quiz.ts';
+import { kidView } from '../../usecases/family/store.ts';
 import { speak } from '../../usecases/speech.ts';
-import type { Dispatch } from '../app/state.ts';
+import type { Dispatch, QuizSession } from '../app/state.ts';
 import { settings } from '../common/settings.ts';
 
 /** 有用不了的题型或一道题都没有，就不能做：不能悄悄少题 */
-export const broken = (set: QuizSet): boolean => set.problems.length > 0 || set.questions.length === 0;
+export const broken = ({ problems, asks }: QuizSession): boolean => problems.length > 0 || asks.length === 0;
 
 export const autoRead = (kid: Kid): boolean => kid.grade <= 2 && settings().autoRead;
 
@@ -14,15 +14,24 @@ export const autoRead = (kid: Kid): boolean => kid.grade <= 2 && settings().auto
 export const showDot = (kid: Kid, question: Question): boolean =>
   kid.grade > 2 || /\d\.\d/.test([question.prompt, ...question.options.map((option) => option.value)].join(' '));
 
-export const newQuiz = (kid: Kid, family: Family, node: GraphNode): QuizSet => {
-  const set = createQuiz(node, family.rules.quizCount);
-  // iPad 要求第一次朗读就发生在点按里，所以出题和读第一题都在点按的事件里做，不能等弹层渲染
-  if (!broken(set) && autoRead(kid)) speak(set.questions[0]!.prompt);
+// iPad 要求第一次朗读就发生在点按里，所以出题和读第一题都在点按的事件里做，不能等弹层渲染
+const readFirst = (kid: Kid, set: QuizSession): QuizSession => {
+  if (!broken(set) && autoRead(kid)) speak(set.asks[0]!.question.prompt);
   return set;
 };
 
-/** 只能在点按的事件处理里调用 */
-export function startQuiz(dispatch: Dispatch, kid: Kid, family: Family, node: GraphNode): void {
-  const set = newQuiz(kid, family, node);
-  dispatch({ type: 'openOverlay', overlay: { type: 'quiz', kid: kid.id, node: node.id, set } });
+export function newQuiz(kid: Kid, family: Family, node: GraphNode): QuizSession {
+  const { questions, problems } = createQuiz(node, family.rules.quizCount);
+  return readFirst(kid, { node: node.id, problems, asks: questions.map((question) => ({ node: node.id, question })) });
 }
+
+/** 混合复习：该复习的知识点里最前面的几个 */
+export const newReview = (kid: Kid, family: Family, graph: Graph): QuizSession =>
+  readFirst(kid, { node: null, problems: [], asks: createReview(reviewPool(kid.id, family, graph, kidView(kid))) });
+
+/** 只能在点按的事件处理里调用 */
+export const startQuiz = (dispatch: Dispatch, kid: Kid, family: Family, node: GraphNode): void =>
+  dispatch({ type: 'openOverlay', overlay: { type: 'quiz', kid: kid.id, set: newQuiz(kid, family, node) } });
+
+export const startReview = (dispatch: Dispatch, kid: Kid, family: Family, graph: Graph): void =>
+  dispatch({ type: 'openOverlay', overlay: { type: 'quiz', kid: kid.id, set: newReview(kid, family, graph) } });

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildGraph, createKidView, type NodeDoc, type NodePatch, type Pace, type Progress } from '../src/index.ts';
+import { bookOrder, buildGraph, createKidView, type NodeDoc, type NodePatch, type Pace, type Progress } from '../src/index.ts';
 
 // 原型导出的对照数据，见 scripts/golden-from-prototype.mjs
 interface ProtoNode { t: string; gr: number; sem: 1 | 2; p: string[]; off: boolean }
@@ -51,6 +51,9 @@ describe('和原型算出来的一样', () => {
       expect([STATE[star.state], days, view.openMistakes(id)]).toEqual(c.stars[id]);
       expect(view.roots(id).map((r) => [r.id, r.score, r.path])).toEqual(c.roots[id]);
     }
-    expect(view.reviewList().map((r) => [r.id, Math.round(r.score * 1e6) / 1e6, r.reasons.length])).toEqual(c.review);
+    // 分数和原型一样；同分的，原型按图谱先后，现在改成后学的那一册在前
+    const book = (id: string) => bookOrder(graph.byId.get(id)!.book);
+    const review = [...c.review].sort(([a, x], [b, y]) => (x === y ? book(b) - book(a) : y - x));
+    expect(view.reviewList().map((r) => [r.id, Math.round(r.score * 1e6) / 1e6, r.reasons.length])).toEqual(review);
   });
 });

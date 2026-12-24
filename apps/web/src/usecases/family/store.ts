@@ -139,7 +139,7 @@ export function kidView(kid: Kid): KidView {
     progress: foldProgress(family.events.filter((event) => event.kid === kid.id)),
     mistakes: family.mistakes
       .filter((mistake) => mistake.kid === kid.id && mistake.fixedAt === null)
-      .map(({ node, root }) => (root === null ? { node } : { node, root })),
+      .map(({ node, root, cause }) => ({ node, careless: cause === 'slip' || cause === 'misread', ...(root !== null && { root }) })),
     pace: family.rules.pace,
     now,
   });

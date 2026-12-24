@@ -1,6 +1,6 @@
 import type { Change, LocalRecord } from './changes.ts';
 import { restoreNode } from './edit.ts';
-import { DEFAULT_RULES, hasOpenTask, type Family, type Kid, type Lock, type MistakeSource, type Rules, type TaskKind } from './family.ts';
+import { DEFAULT_RULES, hasOpenTask, type Family, type Kid, type Lock, type MistakeCause, type MistakeSource, type Rules, type TaskKind } from './family.ts';
 import { foldProgress, quizPassed, startLevel } from './progress.ts';
 
 /** 一次操作发生的时间和取新编号的办法，由外部传入 */
@@ -47,6 +47,10 @@ export function assignTask(ctx: ActionContext, family: Family, task: { kid: stri
   return [{ type: 'task', id: ctx.newId(), kid: task.kid, fields: { node: task.node, kind: task.kind, at: ctx.now, doneAt: null } }];
 }
 
+/** 一次布置几项 */
+export const assignTasks = (ctx: ActionContext, family: Family, tasks: readonly { kid: string; node: string; kind: TaskKind }[]): Change[] =>
+  tasks.flatMap((task) => assignTask(ctx, family, task));
+
 /** 撤回没做完的任务，包括别的设备上布置的同样的任务 */
 export function cancelTask(family: Family, task: { kid: string; node: string; kind: TaskKind }): Change[] {
   return openTasks(family, task).map(({ id }) => ({ type: 'task', id, kid: task.kid, deleted: true }));
@@ -61,6 +65,8 @@ export interface WrongAnswer {
   root?: string;
   /** 当场补对了一道同类的，直接算订正 */
   fixed?: boolean;
+  /** 孩子自己标的错因 */
+  cause?: MistakeCause;
 }
 
 export interface QuizOutcome {
@@ -100,22 +106,47 @@ export function finishQuiz(
   return { passed, allRight, changes };
 }
 
+/** 一次做题里属于一个知识点的那几道 */
+export interface QuizPart {
+  node: string;
+  total: number;
+  right: number;
+  wrong: WrongAnswer[];
+  /** 这个知识点的题都答过了；中途退出时有的还没有 */
+  done: boolean;
+}
+
+/**
+ * 几个知识点混着做：每个知识点分开算，和单独做一组是同样的规则。
+ * 中途退出时，题都答过的照算，没答完的只记做错的。passed 是通过了的知识点。
+ */
+export function finishParts(ctx: ActionContext, family: Family, kid: string, parts: readonly QuizPart[]): { passed: string[]; changes: Change[] } {
+  const passed: string[] = [];
+  const changes = parts.flatMap(({ done, ...part }) => {
+    if (!done) return abandonQuiz(ctx, { kid, ...part });
+    const outcome = finishQuiz(ctx, family, { kid, ...part });
+    if (outcome.passed) passed.push(part.node);
+    return outcome.changes;
+  });
+  return { passed, changes };
+}
+
 /** 中途退出：只记下已经做错的题 */
 export function abandonQuiz(ctx: ActionContext, { kid, node, wrong }: { kid: string; node: string; wrong: WrongAnswer[] }): Change[] {
-  return wrong.map(({ text, root, fixed }) => ({
+  return wrong.map(({ text, root, fixed, cause }) => ({
     type: 'mistake',
     id: ctx.newId(),
     kid,
-    fields: { node, source: 'quiz', text, root: root ?? null, at: ctx.now, fixedAt: fixed ? ctx.now : null },
+    fields: { node, source: 'quiz', text, root: root ?? null, cause: cause ?? null, at: ctx.now, fixedAt: fixed ? ctx.now : null },
   }));
 }
 
 /** 家长手工记一道错题；题目可以不写 */
 export function recordMistake(
-  ctx: ActionContext, mistake: { kid: string; node: string; source: Exclude<MistakeSource, 'quiz'>; text: string },
+  ctx: ActionContext, mistake: { kid: string; node: string; source: Exclude<MistakeSource, 'quiz'>; text: string; cause?: MistakeCause | null },
 ): Change[] {
-  const { kid, node, source, text } = mistake;
-  return [{ type: 'mistake', id: ctx.newId(), kid, fields: { node, source, text: text.trim(), root: null, at: ctx.now, fixedAt: null } }];
+  const { kid, node, source, text, cause = null } = mistake;
+  return [{ type: 'mistake', id: ctx.newId(), kid, fields: { node, source, text: text.trim(), root: null, cause, at: ctx.now, fixedAt: null } }];
 }
 
 /** 家长点“已订正”；已经订正过或删掉了就不动 */
@@ -123,6 +154,13 @@ export function fixMistake(ctx: ActionContext, family: Family, id: string): Chan
   const mistake = family.mistakes.find((one) => one.id === id);
   if (!mistake || mistake.fixedAt !== null) return [];
   return [{ type: 'mistake', id, kid: mistake.kid, fields: { fixedAt: ctx.now } }];
+}
+
+/** 改错因；null 是不标 */
+export function markCause(family: Family, id: string, cause: MistakeCause | null): Change[] {
+  const mistake = family.mistakes.find((one) => one.id === id);
+  if (!mistake || mistake.cause === cause) return [];
+  return [{ type: 'mistake', id, kid: mistake.kid, fields: { cause } }];
 }
 
 /** 删掉记错的 */

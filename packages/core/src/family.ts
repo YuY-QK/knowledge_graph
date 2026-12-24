@@ -23,6 +23,9 @@ export interface Task {
 
 export type MistakeSource = 'quiz' | 'homework' | 'exam' | 'note';
 
+/** 错因：不会；会做但算错了；看错了题 */
+export type MistakeCause = 'lost' | 'slip' | 'misread';
+
 export interface Mistake {
   id: string;
   kid: string;
@@ -31,6 +34,8 @@ export interface Mistake {
   text: string;
   /** 做错的选项指向的更早的知识点 */
   root: string | null;
+  /** 没标就是 null，当作不会 */
+  cause: MistakeCause | null;
   at: number;
   fixedAt: number | null;
 }
@@ -290,7 +295,7 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
     if (!known.has(kid)) return;
     family.mistakes.push({
       id, kid, node: text(f, 'node'), source: oneOf(f, 'source', ['quiz', 'homework', 'exam', 'note']), text: text(f, 'text'),
-      root: optional(f, 'root', text), at: num(f, 'at'), fixedAt: optional(f, 'fixedAt', num),
+      root: optional(f, 'root', text), cause: optional<MistakeCause>(f, 'cause', (fields, key) => oneOf(fields, key, ['lost', 'slip', 'misread'])), at: num(f, 'at'), fixedAt: optional(f, 'fixedAt', num),
     });
   });
   read('explanation', (id, kid, f) => {
@@ -350,3 +355,10 @@ export function currentTasks(family: Family, kid: string, isToday: (at: number) 
 
 export const hasOpenTask = (family: Family, kid: string, node: string, kind: TaskKind): boolean =>
   family.tasks.some((task) => task.kid === kid && task.node === node && task.kind === kind && task.doneAt === null);
+
+/** 一个孩子从 since 起做错的题，各种错因有几道；补对了的也算。none 是没标的 */
+export function causeCounts(mistakes: readonly Mistake[], kid: string, since: number): Record<MistakeCause | 'none', number> {
+  const counts = { lost: 0, slip: 0, misread: 0, none: 0 };
+  for (const one of mistakes) if (one.kid === kid && one.at >= since) counts[one.cause ?? 'none'] += 1;
+  return counts;
+}

@@ -1,9 +1,10 @@
-import { bookList, bookOrder, nextBook, nextStar, type Graph, type GraphNode, type Kid, type PassRule } from '@kg/core';
+import { bookList, bookOrder, nextBook, nextStar, type Constellation, type Graph, type GraphNode, type Kid, type PassRule } from '@kg/core';
 import { useEffect, useRef } from 'preact/hooks';
 import { BigStar, Button } from '../../ui/index.ts';
 import { kidView } from '../../usecases/family/store.ts';
 import type { Step } from '../app/state.ts';
 import { bookName } from '../common/describe.ts';
+import { Formed } from '../constellation/Formed.tsx';
 import { Roots } from '../kid/Roots.tsx';
 
 interface Props {
@@ -17,6 +18,8 @@ interface Props {
   /** 做错过几次 */
   mistakes: number;
   passed: boolean;
+  /** 这次连成的星座 */
+  formed: readonly Constellation[];
   onAgain: () => void;
   /** 打开卡片；带上册别时，星图也换到那一册 */
   onOpen: (node: string, book?: number, step?: Step) => void;
@@ -25,7 +28,7 @@ interface Props {
   onClose: () => void;
 }
 
-export function Result({ kid, rule, graph, node, total, right, mistakes, passed, onAgain, onOpen, onBook, onClose }: Props) {
+export function Result({ kid, rule, graph, node, total, right, mistakes, passed, formed, onAgain, onOpen, onBook, onClose }: Props) {
   // 这时已经存好了，读到的是做完以后的星图
   const view = kidView(kid);
   const star = view.star(node.id);
@@ -67,7 +70,7 @@ export function Result({ kid, rule, graph, node, total, right, mistakes, passed,
   const score = mistakes === 0 ? `${total} 道全对` : right === total ? '做错的也补对了' : `答对了 ${right} 道，做错的已经记下来`;
   return (
     <div class="quiz-end">
-      <BigStar />
+      {formed.length > 0 ? <Formed list={formed} view={view} /> : <BigStar />}
       <h3 tabIndex={-1} ref={heading}>
         「{node.title}」亮起来了！
       </h3>

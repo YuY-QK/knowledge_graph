@@ -1,15 +1,15 @@
 import {
-  nextBook, recentReviews, recentStudy, scopeGrade, type BookProgress, type Explanation, type Family, type Graph, type GraphNode, type Kid, type KidView, type Placement, type Task,
+  MIXED_EACH, MIXED_LEAST, MIXED_NODES, nextBook, recentReviews, recentStudy, scopeGrade, type BookProgress, type Explanation, type Family, type Graph, type GraphNode, type Kid, type KidView, type Placement, type Task,
 } from '@kg/core';
 import { Button, Mark, NodeChip, Notice, StateIcon, TaskRow } from '../../ui/index.ts';
 import { waitingFor } from '../../usecases/family/explain.ts';
-import { hasQuiz } from '../../usecases/family/quiz.ts';
+import { hasQuiz, quizSize } from '../../usecases/family/quiz.ts';
 import { localDay } from '../../usecases/family/store.ts';
 import type { Dispatch } from '../app/state.ts';
 import { bookName, gradeName, waitingLabel } from '../common/describe.ts';
 import { startExplain } from '../explain/start.ts';
 import { startPlacementQuiz } from '../placement/start.ts';
-import { startQuiz } from '../quiz/start.ts';
+import { startQuiz, startReview } from '../quiz/start.ts';
 
 const DAY = 86_400_000;
 const WEEKDAY = '日一二三四五六';
@@ -41,6 +41,8 @@ interface Props {
   book: BookProgress;
   next: GraphNode | undefined;
   tasks: readonly Task[];
+  /** 该复习的知识点，最该先做的在前 */
+  pool: readonly GraphNode[];
   placement: Placement | undefined;
   /** 还有任务没做完；做完了才提别的建议 */
   busy: boolean;
@@ -49,11 +51,15 @@ interface Props {
 }
 
 /** 今天：该做的、家长说了什么、接着点哪颗、这一周学了几天 */
-export function Today({ kid, family, graph, view, books, book, next, tasks, placement, busy, goTo, dispatch }: Props) {
+export function Today({ kid, family, graph, view, books, book, next, tasks, pool, placement, busy, goTo, dispatch }: Props) {
   const titleOf = (id: string) => graph.byId.get(id)!.title;
   const waiting = waitingFor(family, graph, kid.id);
   const reviews = recentReviews(family, kid.id, Date.now()).filter((one) => graph.byId.get(one.node)?.hidden === false);
-  const faded = mostFaded(graph, view);
+  const mixed = pool.length >= MIXED_LEAST;
+  const count = Math.min(pool.length, MIXED_NODES);
+  const questions = pool.slice(0, count).reduce((sum, node) => sum + quizSize(node, MIXED_EACH), 0);
+  // 有混合复习时，变暗的都在里面，不再单提一颗
+  const faded = mixed ? undefined : mostFaded(graph, view);
   const later = book.finished ? nextBook(books, book) : undefined;
   const shownGrade = scopeGrade(graph, kid.grade);
 
@@ -77,6 +83,18 @@ export function Today({ kid, family, graph, view, books, book, next, tasks, plac
 
   return (
     <div class="home-page today" role="tabpanel" aria-label="今天">
+      {mixed && (
+        <section class="next-star star" aria-label="今天的复习">
+          <StateIcon state="lit" />
+          <div>
+            <p>{pool.length > count ? `有 ${pool.length} 颗星该复习了，这次先做 ${count} 颗` : `有 ${count} 颗星该复习了`}</p>
+            <b>今天的复习</b>
+          </div>
+          <Button variant="star" wide onClick={() => startReview(dispatch, kid, family, graph)}>
+            混着做 {questions} 道题
+          </Button>
+        </section>
+      )}
       {(tasks.length > 0 || placement) && (
         <div class="home-tasks">
           {placement && (
@@ -117,7 +135,7 @@ export function Today({ kid, family, graph, view, books, book, next, tasks, plac
         </div>
       )}
       {!busy && faded && suggestion(faded, '变暗了，来复习一下', 'star')}
-      {!busy && next && suggestion(next, '下一颗星', faded ? 'soft' : 'star')}
+      {!busy && next && suggestion(next, '下一颗星', faded || mixed ? 'soft' : 'star')}
       {book.finished && (
         <section class="next-star star">
           <StateIcon state="lit" />

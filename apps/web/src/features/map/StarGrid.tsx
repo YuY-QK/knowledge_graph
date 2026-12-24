@@ -1,10 +1,9 @@
-import type { BookProgress } from '@kg/core';
+import { byUnit, type BookProgress } from '@kg/core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { Mark, STATE_LABEL, StateIcon, type StateName } from '../../ui/index.ts';
 import type { StarFilter } from '../app/state.ts';
 import { bookName, describeLight } from '../common/describe.ts';
-import { byUnit } from '../common/units.ts';
 import { inFilter, starLabel, type StarInfo } from './stars.ts';
 
 interface Props {

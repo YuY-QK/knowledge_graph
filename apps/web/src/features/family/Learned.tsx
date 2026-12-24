@@ -1,11 +1,10 @@
-import { bookOrder, foldProgress, type Family, type Graph, type GraphNode, type Kid } from '@kg/core';
+import { bookOrder, byUnit, foldProgress, type Family, type Graph, type GraphNode, type Kid } from '@kg/core';
 import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import { Button, Checkbox, Field, Sheet } from '../../ui/index.ts';
 import { storeLearned } from '../../usecases/family/parent.ts';
 import { kidView } from '../../usecases/family/store.ts';
 import { bookName } from '../common/describe.ts';
-import { byUnit } from '../common/units.ts';
 import { useSave } from '../common/useSave.tsx';
 import './family.css';
 

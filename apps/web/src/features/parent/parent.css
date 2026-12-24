@@ -59,3 +59,10 @@
 @container panel (max-width: 480px) {
   .kid-actions:has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
 }
+.parent > .btn.wide + .group { margin-top: var(--s4); }
+.causes { margin: 0 0 var(--s3); padding: 10px var(--s3); border-radius: var(--r1); background: var(--track); font-size: var(--f1); }
+.pick-today { margin: 0; padding: 0; list-style: none; }
+.pick-today li + li { border-top: 1px solid var(--line); }
+.pick-today .check { padding: var(--s2) 0; }
+.pick-today b { display: block; font-weight: 600; line-height: 1.4; }
+.pick-today small { color: var(--muted); font-size: var(--f1); }

@@ -1,6 +1,6 @@
 import { buildGraph, type GraphNode } from '@kg/core';
 import { describe, expect, it } from 'vitest';
-import { createQuiz, createSimilar, quizSize } from '../src/usecases/family/quiz.ts';
+import { createQuiz, createReview, createSimilar, partsOf, quizSize, type Asked } from '../src/usecases/family/quiz.ts';
 import { PRESET } from '../src/usecases/family/store.ts';
 
 const graph = buildGraph(PRESET, []);
@@ -27,5 +27,22 @@ describe('自带的题每次换数', () => {
 
   it('每个知识点都出得了题，没有用不了的', () => {
     expect(graph.nodes.flatMap((one) => createQuiz(one, 1).problems)).toEqual([]);
+  });
+});
+
+describe('混合复习', () => {
+  it('最多五个知识点，每个两道，同一个知识点的不挨着；题目有问题的跳过', () => {
+    const pool = ['p012', 'p014', 'add10', 'add9', 'p019', 'add876'].map(node);
+    const asks = createReview([{ ...pool[0]!, id: 'bad', quizzes: [{ template: '没有这个', params: {} }] }, ...pool]);
+    const nodes = asks.map((ask) => ask.node);
+    expect(nodes).toEqual([...pool.slice(0, 5), ...pool.slice(0, 5)].map(({ id }) => id));
+  });
+
+  it('按知识点分开算；还没答到的不算做完', () => {
+    const asks = ['a', 'b', 'a', 'b'].map((id) => ({ node: id }) as Asked);
+    expect(partsOf(asks, ['right', 'wrong', 'fixed'], [{ node: 'b', text: 'x', cause: 'slip' }, { node: 'a', text: 'y', fixed: true }])).toEqual([
+      { node: 'a', total: 2, right: 2, wrong: [{ text: 'y', fixed: true }], done: true },
+      { node: 'b', total: 2, right: 0, wrong: [{ text: 'x', cause: 'slip' }], done: false },
+    ]);
   });
 });

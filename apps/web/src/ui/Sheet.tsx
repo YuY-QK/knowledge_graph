@@ -14,6 +14,8 @@ interface Props {
   narrow?: boolean;
   /** 占满屏幕，里面的内容自己滚动 */
   full?: boolean;
+  /** 标题右边、关闭左边的按钮 */
+  tools?: ComponentChildren;
   children: ComponentChildren;
 }
 
@@ -21,7 +23,7 @@ interface Props {
  * 弹层。要显示就渲染它，要关就不渲染。
  * 用浏览器自带的 dialog：打开时焦点移进来、后面的页面点不到，关掉后焦点回到原处。
  */
-export function Sheet({ title, onClose, closeOnBackdrop = true, wide = false, narrow = false, full = false, children }: Props) {
+export function Sheet({ title, onClose, closeOnBackdrop = true, wide = false, narrow = false, full = false, tools, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const downOnBackdrop = useRef(false);
   const titleId = useId();
@@ -62,6 +64,7 @@ export function Sheet({ title, onClose, closeOnBackdrop = true, wide = false, na
     >
       <div class="sheet-bar">
         <h2 id={titleId}>{title}</h2>
+        {tools}
         <IconButton label="关闭" onClick={onClose}>
           <Icon name="close" />
         </IconButton>

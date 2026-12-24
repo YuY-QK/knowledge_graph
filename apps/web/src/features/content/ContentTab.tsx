@@ -1,4 +1,4 @@
-import { bookName, bookOrder, type Family, type Graph, type GraphNode, type Kid } from '@kg/core';
+import { bookName, bookOrder, byUnit, type Family, type Graph, type GraphNode, type Kid } from '@kg/core';
 import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Button, ConfirmButton, Notice, OptionGroup, Tag } from '../../ui/index.ts';
@@ -7,7 +7,6 @@ import { lastImport, saveContent, savedImport, undoImport, type LastImport } fro
 import { amountText, type Amount } from '../../usecases/content/undo.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
 import type { Dispatch } from '../app/state.ts';
-import { byUnit } from '../common/units.ts';
 import { useSave } from '../common/useSave.tsx';
 import { TemplateList } from './TemplateList.tsx';
 import { Undone } from './Undone.tsx';

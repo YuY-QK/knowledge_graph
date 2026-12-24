@@ -126,7 +126,9 @@ async function flows(page, expect) {
 
   // 今天
   await homeTab(page, '今天').click();
-  expect((await home.getByRole('region', { name: '变暗了，来复习一下' }).innerText()).includes(FADED.title), '今天页没有提醒复习变暗的');
+  // 变暗的一颗、有错题的两颗，够混着做，就不再单提变暗的那颗
+  expect((await home.getByRole('region', { name: '今天的复习' }).innerText()).includes('有 3 颗星该复习了'), '今天页没有提醒复习变暗的和有错题的');
+  expect((await home.getByRole('region', { name: '变暗了，来复习一下' }).count()) === 0, '有混合复习时不应该再单提变暗的一颗');
   const week = home.getByRole('region', { name: '最近七天' });
   expect((await week.innerText()).includes('学了 1 天，点亮 1 颗'), `最近七天不对：${await week.innerText()}`);
   await check('今天页');

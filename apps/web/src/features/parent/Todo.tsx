@@ -1,6 +1,7 @@
-import { bookName, currentTasks, lastPlacement, openPlacement, type Family, type Graph, type Kid, type KidView, type Task } from '@kg/core';
+import { bookName, currentTasks, hasOpenTask, lastPlacement, openPlacement, type Family, type Graph, type Kid, type KidView, type Task } from '@kg/core';
 import { Button, Card, Notice, TaskRow } from '../../ui/index.ts';
 import { cancel } from '../../usecases/family/parent.ts';
+import { hasQuiz } from '../../usecases/family/quiz.ts';
 import { isToday } from '../../usecases/family/store.ts';
 import type { Dispatch } from '../app/state.ts';
 import { describeReason } from '../common/describe.ts';
@@ -42,6 +43,7 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
   const toPlacement = () => dispatch({ type: 'openOverlay', overlay: { type: 'placement', kid: kid.id } });
   const all = view.reviewList();
   const review = all.slice(0, MAX_REVIEW);
+  const assignable = all.some(({ id }) => hasQuiz(graph.byId.get(id)!) && !hasOpenTask(family, kid.id, id, 'quiz'));
   const learned = view.visible.some((id) => view.star(id).state !== 'unlearned');
 
   return (
@@ -78,6 +80,11 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
         </div>
       )}
       <h3>待复习清单</h3>
+      {assignable && (
+        <Button wide onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'assignToday', kid: kid.id } })}>
+          一键布置今天的复习
+        </Button>
+      )}
       {review.length === 0 ? (
         <p class="muted">
           {learned ? '都亮着，暂时不用复习。' : '还没有学过的知识点。可以到“孩子”里点“学到哪了”，选一下学到哪里，拿不准就点“摸底”；孩子学会了也能自己点亮。'}
