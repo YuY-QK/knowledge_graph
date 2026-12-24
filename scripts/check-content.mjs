@@ -7,6 +7,7 @@ import { ancestors, buildGraph, withVaried } from '../packages/core/src/index.ts
 import { ownProblem, quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
 import { figureProblem } from './clean-figure.mjs';
 import { seeded } from './seeded.mjs';
+import { moreProblems } from './more-check.mjs';
 import { variedProblem } from './vary-check.mjs';
 import { verifyQuestion } from './verify-question.mjs';
 
@@ -70,8 +71,8 @@ function variedProblems(questions, varied) {
   });
 }
 
-/** 返回问题列表，空的表示通过。varied 是 questions 里能换数的那些 */
-export function checkContent(nodes, questions = {}, figures = {}, varied = {}) {
+/** 返回问题列表，空的表示通过。varied 是 questions 里能换数的那些，more 是另外多备的 */
+export function checkContent(nodes, questions = {}, figures = {}, varied = {}, more = {}) {
   const problems = [];
   for (const node of nodes) {
     for (const key of fieldProblems(node)) problems.push(`${node.id}：${key} 没填或格式不对`);
@@ -83,8 +84,9 @@ export function checkContent(nodes, questions = {}, figures = {}, varied = {}) {
     if (ids.has(id)) problems.push(`${id}：编号重复`);
     ids.add(id);
   }
-  problems.push(...givenProblems(nodes, questions, figures), ...variedProblems(questions, varied));
-  const all = Object.fromEntries(Object.entries(questions).map(([id, list]) => [id, withVaried(list, varied)]));
+  const both = Object.fromEntries([...new Set([...Object.keys(questions), ...Object.keys(more)])].map((id) => [id, [...(questions[id] ?? []), ...(more[id] ?? [])]]));
+  problems.push(...givenProblems(nodes, both, figures), ...variedProblems(questions, varied), ...moreProblems(questions, more));
+  const all = Object.fromEntries(Object.entries(both).map(([id, list]) => [id, withVaried(list, varied)]));
   if (new Set(Object.values(all).flat().map(({ id }) => id)).size !== Object.values(all).flat().length) problems.push('另外加的换数题，编号和别的题重复');
   const graph = buildGraph(nodes, []);
   const why = { missing: '不存在', later: '比自己学得晚', cycle: '绕成了圈' };
@@ -154,12 +156,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const nodes = json('packages/content/nodes.json');
   const questions = json('packages/content/questions.json');
   const varied = json('packages/content/varied.json');
+  const more = json('packages/content/more.json');
   const page = (id) => {
     const file = new URL(`../apps/web/labs/pages/${id}.html`, import.meta.url);
     return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
   };
-  const problems = [...checkContent(nodes, questions, json('packages/content/figures.json'), varied), ...checkLabs(LABS, page)];
+  const problems = [...checkContent(nodes, questions, json('packages/content/figures.json'), varied, more), ...checkLabs(LABS, page)];
   for (const problem of problems) console.error(problem);
-  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，${LAB_IDS.size} 个操作台`);
+  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台`);
   process.exitCode = problems.length ? 1 : 0;
 }

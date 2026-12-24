@@ -31,7 +31,7 @@ export function applyMarks(question, marks) {
 }
 
 /** 一段文字里的算式，两边都算一遍；不对就返回那一段 */
-function wrongEquation(text) {
+export function wrongEquation(text) {
   const value = (side) => {
     const plain = side.replace(/\{(\d+)\/(\d+)\}/g, '($1/$2)').replace(/(\d+(?:\.\d+)?)%/g, '($1/100)').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/（/g, '(').replace(/）/g, ')');
     // 只有数、运算符和括号，可以放心算

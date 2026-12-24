@@ -20,7 +20,9 @@ describe('自带的题每次换数', () => {
 
   it('做几道：能换数的照设的数，都固定的有几道做几道', () => {
     expect(quizSize(node('p012'), 5)).toBe(5);
-    expect(quizSize(node('p014'), 5)).toBe(3);
+    const fixed = node('p014');
+    expect(quizSize({ ...fixed, given: fixed.given.slice(0, 3) }, 5)).toBe(3);
+    expect(quizSize(fixed, 5)).toBe(5);
   });
 
   it('每个知识点都出得了题，没有用不了的', () => {

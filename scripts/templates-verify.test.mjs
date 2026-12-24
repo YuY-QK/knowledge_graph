@@ -3,13 +3,14 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
 import { checkContent, checkLabs } from './check-content.mjs';
+import { ENOUGH, moreProblems } from './more-check.mjs';
 import { seeded } from './seeded.mjs';
 import { answerFor, applyMarks, fitsOriginal } from './vary-check.mjs';
 import { deriveFormulas } from './vary-question.mjs';
 import { verifyQuestion } from './verify-question.mjs';
 
 const content = (name) => JSON.parse(readFileSync(new URL(`../packages/content/${name}.json`, import.meta.url), 'utf8'));
-const [nodes, questions, figures, varied] = ['nodes', 'questions', 'figures', 'varied'].map(content);
+const [nodes, questions, figures, varied, more] = ['nodes', 'questions', 'figures', 'varied', 'more'].map(content);
 
 /** 一项参数的边界值 */
 function edges(spec) {
@@ -128,7 +129,19 @@ describe('内容检查和独立验算', () => {
     return checkContent(copy, own, drawn, touched).join('\n');
   };
 
-  it('自带的内容没有问题', () => expect(checkContent(nodes, questions, figures, varied)).toEqual([]), 30_000);
+  it('自带的内容没有问题', () => expect(checkContent(nodes, questions, figures, varied, more)).toEqual([]), 30_000);
+
+  it('每个知识点都换得出不一样的题：有会变的，或者备了够多的固定题', () => {
+    const few = nodes.filter(({ id, quizzes }) => !quizzes.length && !questions[id].some((one) => varied[one.id]) && questions[id].length + (more[id]?.length ?? 0) < ENOUGH);
+    expect(few.map(({ title }) => title)).toEqual([]);
+  });
+
+  it('多备的题：重复、编号不对、算式不对、备得太少都查得出', () => {
+    const [first, second, ...rest] = structuredClone(more.p255);
+    const bad = moreProblems(questions, { p255: [first, { ...second, id: 'p254-x1', prompt: first.prompt, answer: first.answer, hint: '3 + 4 = 8' }] }).join('\n');
+    for (const word of ['编号不是', '和别的题一样', '算式不对', '不够轮着出']) expect(bad).toContain(word);
+    expect(moreProblems(questions, { p255: [first, second, ...rest] })).toEqual([]);
+  });
 
   it('操作台的目录：重名、没填全、少了文件、页面里没有都查得出', () => {
     const lab = (id, title, part = 'lab') => ({ id, title, book: { grade: 1, term: 1 }, parts: [{ id: part, title: `${title}的操作台` }] });
