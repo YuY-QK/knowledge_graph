@@ -12,6 +12,8 @@
   /* 面板 */
   --ground: #f3f4fb; --paper: #fff; --soft: #edeffc; --track: #e6e9f7; --line: #e3e6f3; --hair: rgba(40, 50, 120, .09); --field-line: #858cb1; --chain: #cbd1ee;
   --ink: #181d42; --muted: #5a6085;
+  /* 草稿板：像白板，白底蓝笔 */
+  --board: #fff; --board-edge: #c3c9e6; --board-ink: #1d4fd8;
   --primary: #3a4bd8; --primary-1: #5163ee; --primary-2: #3544cc; --primary-edge: #2632a0; --primary-ring: rgba(81, 99, 238, .2); --on-primary: #fff;
   --star: #ffdc4a; --star-1: #ffe983; --star-2: #ffd02e; --star-edge: #dca200; --star-ink: #443300; --star-line: #b08a00; --star-glow: #fff3b0; --star-text: #6f5900; --star-soft: #fff7d6; --star-hair: rgba(176, 138, 0, .22);
   --accent: #e8871e;
