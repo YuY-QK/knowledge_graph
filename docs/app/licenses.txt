@@ -10,7 +10,19 @@ https://github.com/xiaoyang111222/cn-math-taxonomy
 https://github.com/userheyy/xiaoxue-math-viz
 许可：MIT。改动：每次只显示页面里的一个操作台。
 
-两份许可的原文在下面。
+三、科学的知识点、题目和插图
+小学科学（教科版）12 册、262 个知识点，同样整理自《中国 K12 数学知识图谱》（cn-math-taxonomy），作者 xiaoyang111222
+https://github.com/xiaoyang111222/cn-math-taxonomy
+许可：CC BY-NC 4.0，不能用来赚钱。改动：只取小学科学，每个知识点拿一道题当例题，引号换成中文引号，没收原项目没放进仓库的 25 张照片。
+
+四、科学的仿真实验
+Simulation by PhET Interactive Simulations, University of Colorado Boulder, licensed under CC BY-NC 4.0 (https://phet.colorado.edu).
+仿真实验来自 PhET Interactive Simulations（科罗拉多大学博尔德分校），许可：CC BY-NC 4.0，不能用来赚钱。
+文件不放在这个应用里，第一次打开时从 PhET 网站下载中文版，存在这台设备上。
+改动：打开时加了不许连网的设置，并且把网址参数换成直接打开选的那一页、不统计、不显示链接；仿真实验本身没有改。
+PhET 的名字和标志是科罗拉多大学的注册商标，这里只用来写明出处。
+
+CC BY-NC 4.0 和 MIT 两份许可的原文在下面。
 
 ======== 一、CC BY-NC 4.0 ========
 
