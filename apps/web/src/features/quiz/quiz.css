@@ -1,0 +1,37 @@
+/* 最小高度固定，换一题、答完一题，弹层不跳来跳去 */
+.quiz { display: flex; flex-direction: column; min-height: min(500px, calc(100dvh - 140px)); }
+.quiz .question { margin: var(--s2) 0 var(--s4); font-size: var(--f5); font-weight: 600; line-height: 1.55; }
+.quiz .question:focus { outline: none; }
+.quiz > .btn { align-self: flex-start; margin-bottom: var(--s3); }
+.quiz .figure { margin: 0 auto var(--s4); }
+.quiz [aria-live] .note { margin-top: var(--s4); }
+.quiz-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); margin-top: var(--s4); padding-bottom: 3px; }
+.quiz > .quiz-buttons { margin-top: auto; padding-top: var(--s4); }
+.quiz .retry { width: fit-content; margin: 0 0 var(--s1); padding: 2px 12px; border-radius: var(--rf); background: var(--star-soft); color: var(--star-text); font-size: var(--f1); font-weight: 600; }
+.quiz-end { padding-top: var(--s2); text-align: center; }
+.quiz-end h3:focus { outline: none; }
+.quiz-end p { margin: var(--s1) 0; color: var(--muted); }
+.quiz-end .book-line { width: fit-content; margin: var(--s3) auto 0; padding: var(--s1) var(--s4); border-radius: var(--rf); background: var(--star-soft); color: var(--star-text); font-weight: 600; }
+.quiz-end h3 { margin: var(--s2) 0; font-size: var(--f5); font-weight: 700; line-height: 1.4; }
+.quiz-end h4 { margin: var(--s4) 0 var(--s2); font-size: var(--f2); font-weight: 600; text-align: left; }
+.quiz-end .roots { text-align: left; }
+.quiz-end .roots li { padding: var(--s3); border-radius: var(--r2); background: var(--block); }
+/* 根源多的时候内容要滚动，按钮一直看得到 */
+.quiz-end .quiz-buttons { position: sticky; bottom: 0; margin: var(--s3) 0 calc(-1 * var(--s5)); padding: var(--s4) 0 var(--s5); background: linear-gradient(transparent, var(--paper) var(--s4)); }
+.quiz-end .quiz-buttons .btn { flex: 1 1 150px; }
+.quiz-end .chips { justify-content: center; }
+/* 答完才说考的是哪个，免得还没想就知道用什么方法 */
+.quiz .from { margin: var(--s2) 0 0; color: var(--muted); font-size: var(--f1); }
+.cause { margin-top: var(--s3); }
+.cause p { margin: 0 0 var(--s1); color: var(--muted); font-size: var(--f1); }
+/* 打开草稿板：横着放时题目在左、草稿在右，竖着放时上下排 */
+.desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+.desk:has(.scratch) .quiz { min-height: 0; }
+.desk .scratch { height: 340px; }
+.sheet:has(.desk > .scratch) { --top: var(--s4); width: min(760px, calc(100vw - 2 * var(--s4))); }
+@media (min-width: 900px) {
+  .sheet:has(.desk > .scratch) { width: min(1140px, calc(100vw - 2 * var(--s4))); }
+  .desk:has(.scratch) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--s5); }
+  .desk .scratch { position: sticky; top: 72px; height: min(620px, calc(100dvh - 150px)); }
+}
+@media (max-width: 599px) { .sheet:has(.desk > .scratch) { width: 100vw; } }

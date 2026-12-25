@@ -1,0 +1,129 @@
+/* 星图画到自己的框外面也看得见：上面钻到册名和顶栏后面慢慢变淡，右边、下边钻到面板的圆角后面，不会被一刀切断。
+   再远的不画，面板外边那一圈留给夜空 */
+.star-map { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.star-map .stars { position: relative; display: block; width: 100%; height: 100%; overflow: visible; clip-path: inset(-150px -30px -30px 0); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+.books { position: relative; z-index: 2; display: flex; gap: var(--s1); overflow-x: auto; padding: var(--s1) var(--s4) var(--s3); padding-left: max(var(--s4), env(safe-area-inset-left)); scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, black 20px calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, black 20px calc(100% - 28px), transparent); }
+.books::-webkit-scrollbar { display: none; }
+.books button { flex: none; display: flex; align-items: baseline; gap: 6px; align-content: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--rf); background: none; color: var(--sky-hint); font-size: var(--f2); font-weight: 500; line-height: 44px; white-space: nowrap; cursor: pointer; transition: background-color .15s, color .15s; }
+.books button:active { background: var(--sky-chip); }
+.books small { font-family: var(--round); font-size: var(--f1); font-variant-numeric: tabular-nums; opacity: .72; }
+.books small .glyph { display: inline-block; width: 15px; height: 15px; vertical-align: -3px; }
+.books button:disabled { color: var(--node-dim-line); cursor: default; }
+.books [aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 600; }
+.books :focus-visible { outline-color: var(--star); outline-offset: -4px; }
+
+/* 缩放工具合成一条 */
+.map-tools { position: absolute; z-index: 2; right: max(var(--s4), env(safe-area-inset-right)); bottom: var(--s4); display: flex; align-items: center; padding: 3px; border-radius: var(--rf); background: var(--sky-glass); box-shadow: inset 0 0 0 1px var(--sky-line), 0 6px 20px var(--press); color: var(--sky-text); }
+.map-tools button { min-width: 44px; height: 44px; padding: 0 14px; border: 0; border-radius: var(--rf); background: none; color: inherit; font-size: var(--f1); font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .12s; }
+.map-tools .icon { display: grid; width: 44px; padding: 0; }
+.map-tools button:active { background: var(--sky-press); }
+.app.map-only .map-tools { bottom: max(var(--s4), env(safe-area-inset-bottom)); }
+.map-tools :focus-visible { outline-color: var(--star); }
+.map-tools .map-only-toggle { display: none; }
+@media (max-width: 899px) { .map-tools .map-only-toggle { display: block; } }
+/* 星图和列表换着看：正在看的那个亮着 */
+.view-switch { display: flex; }
+.map-tools .view-switch button { display: flex; align-items: center; gap: 6px; padding: 0 14px 0 var(--s3); }
+.map-tools .view-switch [aria-pressed="true"] { background: var(--sky-press); box-shadow: inset 0 0 0 1px var(--sky-line); }
+.view-switch .glyph { width: 20px; height: 20px; }
+.view-switch + .icon { margin-left: var(--s1); }
+
+/* 每一册一段：隔一册垫一层浅色，中间一条虚线；换年级的那条更粗更亮。
+   线放大就变粗变清楚，缩小就变细变淡（--band-weight、--band-clear 由 useViewport 给）；册名一直一样大 */
+.band .zone { fill: none; }
+.band:nth-child(even) .zone { fill: var(--band-zone); }
+.band line { stroke: var(--band-line); stroke-width: calc(var(--band-weight) * 1.6px); stroke-opacity: var(--band-clear); stroke-dasharray: calc(var(--band-weight) * 7px); }
+.band .grade { stroke: var(--band-grade); stroke-width: calc(var(--band-weight) * 2.4px); stroke-dasharray: calc(var(--band-weight) * 12px) calc(var(--band-weight) * 7px); }
+.band .none { stroke: none; }
+.band-name rect { fill: var(--sky-glass); stroke: var(--band-line); }
+.band-name text { fill: var(--sky-text); font-size: 13px; font-weight: 600; }
+.band.now .band-name rect { fill: var(--sky-text); stroke: none; }
+.band.now .band-name text { fill: var(--ink); }
+.band [data-crowded] { display: none; }
+.band, .band * { pointer-events: none; }
+
+/* 远景：名字太小看不清，只留星星和册名，都画大一些 */
+[data-far] .nd .name, [data-far] .nd .badge text { display: none; }
+[data-far] .nd .core { transform: scale(var(--far-star)); }
+/* 一册只剩窄窄一条，册名不加底，免得盖住分隔线 */
+[data-far] .band:not(.now) .band-name rect { fill: none; stroke: none; }
+.far-hint { display: none; position: absolute; right: max(var(--s5), env(safe-area-inset-right)); bottom: calc(var(--s5) + 50px); margin: 0; color: var(--sky-hint); font-size: var(--f1); font-weight: 500; pointer-events: none; }
+[data-far] .far-hint { display: block; }
+
+.branch { fill: none; stroke: var(--edge); stroke-opacity: .34; stroke-width: 1.8; stroke-linecap: round; }
+.branch.on { stroke: var(--star); stroke-opacity: .7; stroke-width: 2.4; }
+.branch.far { stroke-opacity: 0; }
+.branch.near { stroke-opacity: .95; stroke-width: 2.4; }
+.branch.on-path { stroke: var(--danger-line); stroke-opacity: 1; stroke-width: 3; stroke-dasharray: 7 6; }
+.branch.grow { stroke-dasharray: 1; animation: grow 1.2s ease-out both; }
+@keyframes grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.nd { cursor: pointer; }
+.nd:focus { outline: none; }
+.nd .hit { fill: transparent; }
+.nd:focus-visible .hit { stroke: var(--star); stroke-width: 2; }
+/* 描边圆头圆角，星星的角就是圆的 */
+.nd .core { stroke-width: 3.5; stroke-linejoin: round; }
+.nd.lit .core { fill: url(#star-fill); stroke: url(#star-fill); stroke-width: 5; }
+.nd.ready .core { fill: var(--node-new); stroke: var(--star); stroke-width: 2.5; }
+.nd.dim .core { fill: var(--node-dim); stroke: var(--node-dim-line); }
+.nd.unlearned .core { fill: var(--node-off); stroke: var(--edge); stroke-width: 2; }
+.nd .halo { fill: url(#star-halo); }
+.nd .beckon { fill: url(#star-halo); animation: beckon 1.4s ease-in-out infinite alternate; }
+@keyframes beckon { from { opacity: .25; } to { opacity: .9; } }
+.nd .name { fill: var(--sky-text); font-size: 15px; font-weight: 500; letter-spacing: .01em; paint-order: stroke; stroke: var(--sky-deep); stroke-opacity: .5; stroke-width: 3px; stroke-linejoin: round; }
+.nd.lit .name { font-weight: 600; }
+.nd.unlearned .name { fill: var(--sky-hint); }
+.nd.selected .hit { fill: var(--sky-text); fill-opacity: .13; stroke: var(--sky-text); stroke-opacity: .3; stroke-width: 1; }
+.nd.selected:focus-visible .hit { stroke: var(--star); stroke-opacity: 1; stroke-width: 2; }
+.nd.selected .name { fill: var(--sky-text); font-weight: 600; }
+.nd.on-path .hit { stroke: var(--danger-line); stroke-opacity: 1; stroke-width: 1.5; }
+.nd .task-ring { fill: none; stroke: var(--sky-text); stroke-width: 2; animation: blink 1.2s ease-in-out infinite alternate; }
+@keyframes blink { from { stroke-opacity: 1; } to { stroke-opacity: .35; } }
+.nd .badge circle { fill: var(--danger); stroke: var(--sky-deep); stroke-width: 2; }
+.nd .badge text { fill: var(--on-danger); font-size: 13px; font-weight: 600; text-anchor: middle; }
+.nd .badge.explain circle { fill: var(--sky-text); }
+.nd .badge.explain text { fill: var(--primary); font-size: 12px; }
+.nd.pop .core { animation: pop 1.1s ease-out; }
+@keyframes pop { 0% { transform: scale(.3) rotate(-40deg); } 45% { transform: scale(1.7) rotate(8deg); } 100% { transform: none; } }
+.nd .burst { fill: none; stroke: var(--star); stroke-width: 5; opacity: 0; animation: burst 1.1s ease-out .2s; }
+/* 定位到的那颗闪一圈，一眼就找得到 */
+.nd .found { stroke: var(--sky-text); stroke-width: 4; animation-duration: 1.2s; animation-delay: 0s; }
+@keyframes burst { 0% { opacity: 1; transform: scale(.6); } 100% { opacity: 0; transform: scale(3.4); } }
+.links-on-map path { fill: none; stroke: var(--sky-hint); stroke-opacity: .7; stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+
+/* 列表：全部知识点排成格子 */
+.star-map.as-grid { grid-template-rows: auto auto minmax(0, 1fr); }
+.grid-filter { position: relative; z-index: 1; display: flex; gap: var(--s2); overflow-x: auto; padding: 0 var(--s4) var(--s3); padding-left: max(var(--s4), env(safe-area-inset-left)); scrollbar-width: none; }
+.grid-filter::-webkit-scrollbar { display: none; }
+.grid-filter button { flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 4px solid transparent; border-radius: var(--rf); background: var(--sky-chip) padding-box; color: var(--sky-text); font-size: var(--f1); font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color .15s, color .15s; }
+.grid-filter small { font-family: var(--round); font-size: var(--f1); font-variant-numeric: tabular-nums; opacity: .75; }
+.grid-filter .state-icon { width: 18px; height: 18px; }
+.grid-filter .dot { width: 10px; height: 10px; border-radius: var(--rf); background: var(--danger-line); }
+.grid-filter [aria-pressed="true"] { background-color: var(--paper); color: var(--ink); font-weight: 600; }
+.grid-filter :focus-visible, .grid-list :focus-visible { outline-color: var(--star); }
+.grid-list { position: relative; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--s4) 84px; padding-left: max(var(--s4), env(safe-area-inset-left)); scrollbar-width: thin; scrollbar-color: var(--sky-press) transparent; container: grid / inline-size; }
+.grid-list:focus-visible { outline-offset: -3px; }
+.grid-list section + section { margin-top: var(--s5); }
+.grid-list h3 { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; gap: var(--s3); margin: 0 0 var(--s3); padding: 10px var(--s4); border-radius: var(--r1); background: var(--sky-bar); box-shadow: inset 0 0 0 1px var(--sky-line); color: var(--sky-text); font-size: var(--f2); font-weight: 600; line-height: 1.4; }
+.grid-list h3 small { font-family: var(--round); font-size: var(--f1); font-variant-numeric: tabular-nums; color: var(--sky-hint); }
+.grid-list h3 .bar { flex: 1; max-width: 220px; height: 6px; margin: 0 0 0 auto; }
+.grid-list .unit { margin: 0 0 var(--s4); }
+.grid-list h4 { margin: 0 0 var(--s2) var(--s1); color: var(--sky-hint); font-size: var(--f1); font-weight: 500; }
+.star-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: var(--s2); }
+.young .star-cells { grid-template-columns: repeat(auto-fill, minmax(min(100%, 204px), 1fr)); }
+.cell { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: var(--s2) var(--s3); border: 0; border-radius: var(--r2); background: var(--cell); box-shadow: inset 0 0 0 1px var(--cell-line); color: var(--sky-text); text-align: left; cursor: pointer; transition: background-color .12s; }
+.cell:active { background: var(--sky-press); }
+.cell > span:not(.mark) { flex: 1; display: grid; gap: 2px; }
+.cell b { font-size: var(--f2); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.cell small { color: var(--sky-hint); font-size: var(--f1); line-height: 1.2; }
+.cell .state-icon { width: 28px; height: 28px; }
+.cell.lit { background: var(--cell-lit); box-shadow: inset 0 0 0 1px var(--cell-lit-line); }
+.cell.unlearned b { font-weight: 500; }
+.cell.next, .cell.on-path { box-shadow: inset 0 0 0 2px var(--star); }
+.cell.on-path { box-shadow: inset 0 0 0 2px var(--danger-line); }
+.cell[aria-current="true"] { background: var(--paper); box-shadow: none; color: var(--ink); }
+.cell[aria-current="true"] small { color: var(--muted); }
+.cell.pop .state-icon { animation: pop 1.1s ease-out; }
+.grid-empty { margin: 18vh auto 0; color: var(--sky-hint); font-size: var(--f3); text-align: center; }

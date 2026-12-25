@@ -1,0 +1,42 @@
+/* 颜色、字号、间距、圆角、阴影只在这里定义 */
+:root {
+  color-scheme: light;
+  /* 夜空 */
+  --sky: #0a0e35; --sky-2: #2b378f; --sky-deep: #060926; --sky-text: #fff; --sky-hint: #c9d0fb; --edge: #a9b3f2;
+  --nebula-1: rgba(122, 88, 214, .42); --nebula-2: rgba(42, 110, 214, .34); --milky: rgba(185, 194, 255, .14); --sky-star: #fff; --sky-star-warm: #ffe9b0;
+  --sky-chip: rgba(255, 255, 255, .1); --sky-line: rgba(255, 255, 255, .14); --sky-glass: rgba(22, 29, 86, .88); --sky-press: rgba(255, 255, 255, .2); --sky-bar: #1c2461;
+  --sky-fade: linear-gradient(#0a0e35 48%, rgba(10, 14, 53, .82) 74%, rgba(10, 14, 53, 0));
+  --band-line: rgba(201, 208, 251, .6); --band-grade: rgba(232, 236, 255, .85); --band-zone: rgba(120, 140, 255, .1); --cell: rgba(255, 255, 255, .07); --cell-line: rgba(201, 208, 251, .2); --cell-lit: rgba(255, 220, 74, .13); --cell-lit-line: rgba(255, 220, 74, .38);
+  --hero: radial-gradient(90% 130% at 12% 0, #4a4fc4, transparent 62%), linear-gradient(150deg, #232c86, #10154b); --hero-text: #d6dbff;
+  --node-dim: #5a66b4; --node-dim-line: #9aa5e0; --node-dim-star: #a9b2ea; --node-new: #55516a; --node-off: #2f3b8c;
+  /* 面板 */
+  --ground: #f3f4fb; --paper: #fff; --soft: #edeffc; --track: #e6e9f7; --line: #e3e6f3; --hair: rgba(40, 50, 120, .09); --field-line: #858cb1; --chain: #cbd1ee;
+  --ink: #181d42; --muted: #5a6085;
+  /* 草稿板：像白板，白底蓝笔 */
+  --board: #fff; --board-edge: #c3c9e6; --board-ink: #1d4fd8;
+  --primary: #3a4bd8; --primary-1: #5163ee; --primary-2: #3544cc; --primary-edge: #2632a0; --primary-ring: rgba(81, 99, 238, .2); --on-primary: #fff;
+  --star: #ffdc4a; --star-1: #ffe983; --star-2: #ffd02e; --star-edge: #dca200; --star-ink: #443300; --star-line: #b08a00; --star-glow: #fff3b0; --star-text: #6f5900; --star-soft: #fff7d6; --star-hair: rgba(176, 138, 0, .22);
+  --accent: #e8871e;
+  --danger: #c7362b; --danger-1: #cf4337; --danger-2: #bd3127; --danger-edge: #961f17; --danger-line: #ff6b57; --danger-soft: #ffece9; --danger-hair: rgba(199, 54, 43, .18); --on-danger: #fff;
+  --off-soft: #eceef5;
+  /* 阴影：卡片、浮起来的面板、弹层；按钮上缘的亮边 */
+  --e1: 0 1px 2px rgba(24, 32, 90, .05), 0 3px 10px rgba(24, 32, 90, .05); --e2: 0 12px 36px rgba(4, 7, 34, .38); --shadow: 0 24px 70px rgba(6, 9, 38, .45);
+  --shine: inset 0 1px 0 rgba(255, 255, 255, .38); --glow: 0 6px 18px rgba(255, 208, 46, .28); --press: rgba(24, 32, 90, .08);
+  --backdrop: rgba(8, 11, 44, .62);
+  /* 下拉箭头、勾 */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6085' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  /* 学科的小图标底色：数学蓝，科学绿 */
+  --math-1: #6f82ff; --math-2: #3f50d9; --science-1: #4fd6a0; --science-2: #179a6c; --subject-ink: #fff;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E");
+  --f1: 14px; --f2: 16px; --f3: 18px; --f4: 20px; --f5: 24px; --f6: 30px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --r1: 10px; --r2: 16px; --r3: 24px; --rf: 999px;
+  --tap: 44px; --choice: 76px;
+  /* 数字用圆一点的字形，中文还是系统字体 */
+  --round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --ease: cubic-bezier(.2, .8, .3, 1);
+}
+/* 一、二年级：只换尺寸，不换组件 */
+.young {
+  --f2: 18px; --f3: 20px; --f4: 24px; --f5: 30px; --f6: 36px; --tap: 56px; --choice: 92px;
+}

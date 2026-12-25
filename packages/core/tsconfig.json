@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // 这里连同 core 和 templates 的测试一起检查类型；测试要读文件，所以带上 Node 类型。
+  // src 不能用 Node 类型这一条，由不带 Node 类型的 templates、server 类型检查和 scripts/check-boundaries.mjs 守住。
+  "compilerOptions": { "types": ["node"] },
+  "include": ["src", "test", "../templates/test"]
+}

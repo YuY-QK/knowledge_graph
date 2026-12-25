@@ -1,0 +1,217 @@
+import { bookOrder, ownTemplate, type Family, type Graph } from '@kg/core';
+import { Album } from '../constellation/Album.tsx';
+import { ImportSheet } from '../content/ImportSheet.tsx';
+import { ManyNodes } from '../content/ManyNodes.tsx';
+import { NodeEditor } from '../content/NodeEditor.tsx';
+import { Questions } from '../content/Questions.tsx';
+import { TemplateEditor } from '../content/TemplateEditor.tsx';
+import { TemplateUse } from '../content/TemplateUse.tsx';
+import { Explain } from '../explain/Explain.tsx';
+import { KidProfile } from '../family/KidProfile.tsx';
+import { Learned } from '../family/Learned.tsx';
+import { PinSheet } from '../family/PinSheet.tsx';
+import { LabSheet } from '../lab/LabSheet.tsx';
+import { AssignToday } from '../parent/AssignToday.tsx';
+import { RestoreSheet } from '../parent/Backup.tsx';
+import { ConnectSheet, NoteSheet } from '../parent/Connect.tsx';
+import { EraseSheet } from '../parent/Erase.tsx';
+import { PlacementQuiz } from '../placement/PlacementQuiz.tsx';
+import { PlacementSheet } from '../placement/PlacementSheet.tsx';
+import { Quiz } from '../quiz/Quiz.tsx';
+import { addQuiz } from '../../usecases/content/edit.ts';
+import { findLab } from '../../usecases/content/labs.ts';
+import type { AppState, Dispatch } from './state.ts';
+
+interface Props {
+  state: AppState;
+  family: Family;
+  graph: Graph;
+  dispatch: Dispatch;
+  /** 孩子身份下换成这个孩子，并记住 */
+  enterKid: (kid: string) => void;
+}
+
+/** 所有弹层从这里出 */
+export function Overlays({ state: { overlay, user }, family, graph, dispatch, enterKid }: Props) {
+  const close = () => dispatch({ type: 'closeOverlay' });
+  const kidOf = (id: string | undefined) => family.kids.find((kid) => kid.id === id);
+
+  switch (overlay.type) {
+    case 'quiz': {
+      const kid = kidOf(overlay.kid);
+      return kid ? (
+        <Quiz key="quiz" kid={kid} family={family} graph={graph} set={overlay.set} dispatch={dispatch} />
+      ) : null;
+    }
+    case 'constellations': {
+      const kid = kidOf(overlay.kid);
+      return kid ? <Album key="constellations" kid={kid} graph={graph} onClose={close} /> : null;
+    }
+    case 'assignToday': {
+      const kid = kidOf(overlay.kid);
+      return kid ? <AssignToday key="assignToday" kid={kid} family={family} graph={graph} onClose={close} /> : null;
+    }
+    case 'explain': {
+      const kid = kidOf(overlay.kid);
+      return kid ? (
+        <Explain key={`explain/${overlay.node}`} kid={kid} family={family} graph={graph} node={overlay.node} dispatch={dispatch} />
+      ) : null;
+    }
+    case 'pin':
+      return (
+        <PinSheet
+          key="pin"
+          lock={overlay.then === 'change' ? null : family.lock}
+          {...(overlay.then === 'change' && { hint: '设一个新的 4 位密码' })}
+          onClose={close}
+          onDone={() => {
+            if (overlay.then === 'change') return close();
+            if (overlay.then === 'addKid') return dispatch({ type: 'openOverlay', overlay: { type: 'kidProfile' } });
+            const kid = kidOf(user?.kid) ?? family.kids[0];
+            if (kid) dispatch({ type: 'switchUser', user: { role: 'parent', kid: kid.id, tab: 'todo' } });
+          }}
+        />
+      );
+    case 'kidProfile':
+      return (
+        <KidProfile
+          key={`profile/${overlay.kid ?? ''}`}
+          kid={kidOf(overlay.kid)}
+          graph={graph}
+          onClose={close}
+          onSaved={(id, { isNew, upgraded }) => {
+            if (!isNew && !upgraded) return close();
+            dispatch({ type: 'viewKid', kid: id });
+            dispatch({ type: 'openOverlay', overlay: { type: 'learned', kid: id, guess: true } });
+          }}
+        />
+      );
+    case 'learned': {
+      const kid = kidOf(overlay.kid);
+      // 家长身份下留在家长页面；第一次使用时直接进这个孩子的首页
+      const leave = () => (user?.role === 'parent' ? close() : enterKid(overlay.kid));
+      return kid ? (
+        <Learned
+          key={`learned/${kid.id}`}
+          kid={kid}
+          family={family}
+          graph={graph}
+          guess={overlay.guess}
+          onClose={leave}
+          onPlacement={() => dispatch({ type: 'openOverlay', overlay: { type: 'placement', kid: kid.id } })}
+          onSaved={() => {
+            dispatch({ type: 'viewKid', kid: kid.id });
+            leave();
+          }}
+        />
+      ) : null;
+    }
+    case 'placement': {
+      const kid = kidOf(overlay.kid);
+      return kid ? (
+        <PlacementSheet
+          key={`placement/${kid.id}`}
+          kid={kid}
+          family={family}
+          graph={graph}
+          // 第一次使用时从“学到哪了”过来，还没有人在用
+          onClose={() => (user ? close() : enterKid(kid.id))}
+          onOpen={(node) => {
+            close();
+            dispatch({ type: 'viewKid', kid: kid.id });
+            dispatch({ type: 'openNode', node: node.id, book: bookOrder(node.book) });
+          }}
+        />
+      ) : null;
+    }
+    case 'placementQuiz': {
+      const kid = kidOf(overlay.kid);
+      const placement = family.placements.find((one) => one.id === overlay.placement);
+      return kid && placement ? (
+        <PlacementQuiz key={`placementQuiz/${placement.id}`} kid={kid} graph={graph} placement={placement} first={overlay.first} onClose={close} />
+      ) : null;
+    }
+    case 'lab': {
+      const lab = findLab(overlay.lab);
+      return lab ? <LabSheet key={`lab/${lab.id}`} lab={lab} onClose={close} /> : null;
+    }
+    case 'import':
+      return <ImportSheet key="import" onClose={close} />;
+    case 'editNode':
+      return (
+        <NodeEditor
+          key={`edit/${overlay.node ?? ''}`}
+          graph={graph}
+          id={overlay.node}
+          book={overlay.book}
+          onClose={close}
+          onSaved={(id) => {
+            close();
+            // 新建的接着出题
+            if (overlay.node === undefined) dispatch({ type: 'openOverlay', overlay: { type: 'questions', node: id } });
+          }}
+        />
+      );
+    case 'questions': {
+      const node = graph.byId.get(overlay.node);
+      return node ? (
+        <Questions
+          key={`questions/${node.id}`}
+          node={node}
+          templates={family.templates}
+          onNewTemplate={() => dispatch({ type: 'openOverlay', overlay: { type: 'template', node: node.id } })}
+          onClose={close}
+        />
+      ) : null;
+    }
+    case 'manyNodes':
+      return <ManyNodes key="manyNodes" book={overlay.book} onClose={close} />;
+    case 'template': {
+      const { id, copy, node } = overlay;
+      // 从知识点的题目那里来的，回到那里去
+      const back = () => (node === undefined ? close() : dispatch({ type: 'openOverlay', overlay: { type: 'questions', node } }));
+      return (
+        <TemplateEditor
+          key={`template/${id ?? ''}/${copy ?? ''}`}
+          family={family}
+          graph={graph}
+          id={id}
+          copy={copy}
+          node={node}
+          onClose={back}
+          onSaved={(saved) => {
+            if (node !== undefined || id !== undefined) return back();
+            // 新做好的接着选用在哪里
+            dispatch({ type: 'openOverlay', overlay: { type: 'useTemplate', template: ownTemplate(saved) } });
+          }}
+        />
+      );
+    }
+    case 'useTemplate':
+      return (
+        <TemplateUse
+          key={`use/${overlay.template}`}
+          family={family}
+          graph={graph}
+          template={overlay.template}
+          book={{ grade: kidOf(user?.kid)?.grade ?? 1, term: 1 }}
+          onClose={close}
+          onOpen={(node) => dispatch({ type: 'openOverlay', overlay: { type: 'questions', node } })}
+        />
+      );
+    case 'connect': {
+      const node = graph.byId.get(overlay.node);
+      return node ? <ConnectSheet key="connect" node={node} family={family} graph={graph} onClose={close} /> : null;
+    }
+    case 'note': {
+      const node = graph.byId.get(overlay.node);
+      return node ? <NoteSheet key="note" node={node} onClose={close} /> : null;
+    }
+    case 'restore':
+      return <RestoreSheet key="restore" onClose={close} />;
+    case 'erase':
+      return <EraseSheet key="erase" family={family} kid={kidOf(overlay.kid)} onClose={close} />;
+    case 'none':
+      return null;
+  }
+}

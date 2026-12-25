@@ -1,0 +1,37 @@
+{
+  "name": "knowledge-graph",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "adapters/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "vite build apps/web",
+    "build:preview": "KG_BASE=/knowledge_graph/app/ VITE_LOCAL_ONLY=1 vite build apps/web --emptyOutDir --outDir",
+    "start": "npm run start --workspace @kg/adapter-local",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "node scripts/check-boundaries.mjs",
+    "check:content": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-content.mjs",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run check:content && npm run test && npm run build",
+    "e2e": "node scripts/e2e.mjs",
+    "dev:cloudflare": "npm run build && npm run dev --workspace @kg/adapter-cloudflare"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0",
+    "vitest": "~4.1.11"
+  },
+  "overrides": {
+    "vite": "^7.3.0",
+    "hono": "^4.13.0"
+  }
+}

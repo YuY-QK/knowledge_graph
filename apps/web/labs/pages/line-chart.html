@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="五年级折线统计图互动课件：描点连线、趋势判断、单式与复式折线图。"
+    />
+    <title>折线统计图｜看得见的数学</title>
+    <link rel="stylesheet" href="../assets/ordinary-lesson.css" />
+    <link rel="stylesheet" href="../assets/ordinary-upper-models.css" />
+  </head>
+  <body>
+    <div class="lesson-shell">
+      <a class="back-link" href="../目录.html">← 返回目录</a>
+      <header class="lesson-hero reveal">
+        <div>
+          <p class="lesson-kicker">五年级下册 · 折线统计图</p>
+          <h1>点记录数量，线讲述<em>变化</em></h1>
+          <p class="lesson-lead">
+            折线统计图先描点再按顺序连线，既能看数量多少，也擅长表现上升、下降与平稳趋势；复式图还能比较两组数据。
+          </p>
+        </div>
+        <div class="lesson-stamp">横轴看时间<br />折线看趋势</div>
+      </header>
+      <main>
+        <section class="lesson-section reveal" aria-labelledby="single-title">
+          <div class="section-heading">
+            <div class="section-number">01</div>
+            <div>
+              <h2 id="single-title">直接拖动数据点，折线的趋势随之改变</h2>
+              <p>
+                横轴通常表示时间，纵轴表示数量；点越高数量越大，相邻点连线显示这段时间怎样变化。
+              </p>
+            </div>
+          </div>
+          <div class="lab-grid">
+            <aside class="lab-controls">
+              <h3>一周气温记录</h3>
+              <p>直接点击右侧任意数据点，每次升高5℃，超过30℃后回到5℃。</p>
+              <div class="control-tabs" id="trendPresets">
+                <button type="button" data-preset="rise">连续上升</button
+                ><button type="button" data-preset="mixed" class="active">
+                  有升有降</button
+                ><button type="button" data-preset="flat">保持平稳</button>
+              </div>
+              <div class="control-note">
+                绘图顺序：写标题与单位 → 根据数据描点 →
+                按时间顺序连线。不能随意跨点连接。
+              </div>
+            </aside>
+            <div class="lab-stage">
+              <div class="stage-topline">
+                <span>周一至周六 · 单位：℃</span
+                ><b id="singleStage">有升有降</b>
+              </div>
+              <div
+                class="stage-canvas"
+                data-direct-manipulation="line-chart-point-adjustment"
+              >
+                <div class="upper-workbench">
+                  <div class="line-chart" id="lineChart"></div>
+                  <div class="formula-proof" id="trendReading">
+                    周一到周二上升，周三到周四下降
+                  </div>
+                </div>
+              </div>
+              <div class="stat-strip">
+                <div><span>最高</span><b id="maxValue">25℃</b></div>
+                <div><span>最低</span><b id="minValue">10℃</b></div>
+                <div><span>最大变化</span><b id="changeValue">10℃</b></div>
+              </div>
+              <div class="stage-message" id="singleMessage">
+                点一个数据点，观察前后两段折线如何改变。
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="lesson-section reveal" aria-labelledby="double-title">
+          <div class="section-heading">
+            <div class="section-number">02</div>
+            <div>
+              <h2 id="double-title">两条折线放一起，不只比较谁高</h2>
+              <p>
+                复式折线统计图用不同颜色或线型区分两组数据，可以比较谁高谁低，也能比较谁变得快。
+              </p>
+            </div>
+          </div>
+          <div class="lab-grid">
+            <aside class="lab-controls">
+              <h3>甲乙两组阅读量</h3>
+              <p>直接点击右侧某一天，查看两组差值和变化速度。</p>
+              <div class="control-note">
+                读复式图先看图例，确认每条线代表谁；再按同一时间对齐比较，避免把不同日期的数据混在一起。
+              </div>
+            </aside>
+            <div class="lab-stage">
+              <div class="stage-topline">
+                <span>蓝色甲组 · 橙色乙组</span
+                ><b id="doubleStage">点击某天比较</b>
+              </div>
+              <div
+                class="stage-canvas"
+                data-direct-manipulation="double-line-comparison"
+              >
+                <div class="upper-workbench">
+                  <div class="double-lines" id="doubleLineChart"></div>
+                  <div class="formula-proof" id="doubleReading">
+                    同一横坐标，才能公平比较两组
+                  </div>
+                </div>
+              </div>
+              <div class="stat-strip">
+                <div><span>甲组末值</span><b>18本</b></div>
+                <div><span>乙组末值</span><b>21本</b></div>
+                <div><span>增长更快</span><b>乙组</b></div>
+              </div>
+              <div class="stage-message" id="doubleMessage">
+                点击第1～5天的任意卡片。
+              </div>
+            </div>
+          </div>
+        </section>
+        <section
+          class="lesson-section reveal"
+          aria-labelledby="quiz-title"
+          data-quiz
+        >
+          <div class="section-heading">
+            <div class="section-number">03</div>
+            <div>
+              <h2 id="quiz-title">三关：趋势、极值、两组比较</h2>
+              <p>先找横轴时间，再读纵轴数量。</p>
+            </div>
+          </div>
+          <div class="challenge-grid">
+            <article
+              class="challenge-card"
+              data-answer="上升"
+              data-explain="折线从低处向高处走，表示数量随时间上升。"
+            >
+              <span class="challenge-level">LEVEL 1 · 看趋势</span>
+              <h3>相邻两点从10升到15，这段折线表示什么趋势？</h3>
+              <p>填写上升、下降或平稳。</p>
+              <div class="answer-row">
+                <input placeholder="填写趋势" /><button
+                  class="check-answer"
+                  type="button"
+                >
+                  判断
+                </button>
+              </div>
+              <div class="answer-feedback"></div>
+              <button class="hint-toggle" type="button">给一点提示</button>
+              <div class="challenge-hint">后一个数更大。</div>
+            </article>
+            <article
+              class="challenge-card"
+              data-answer="4"
+              data-explain="数据12、16、14、20、18中，第4天的20最大。"
+            >
+              <span class="challenge-level">LEVEL 2 · 找最高点</span>
+              <h3>12、16、14、20、18中，第几天最高？</h3>
+              <p>最高点对应最大数量。</p>
+              <div class="answer-row">
+                <input inputmode="numeric" placeholder="填写天数" /><button
+                  class="check-answer"
+                  type="button"
+                >
+                  判断
+                </button>
+              </div>
+              <div class="answer-feedback"></div>
+              <button class="hint-toggle" type="button">给一点提示</button>
+              <div class="challenge-hint">20出现在第几项？</div>
+            </article>
+            <article
+              class="challenge-card"
+              data-answer="乙"
+              data-explain="甲从10增到18，增加8；乙从8增到21，增加13，所以乙增长更快。"
+            >
+              <span class="challenge-level">LEVEL 3 · 复式比较</span>
+              <h3>甲从10增到18，乙从8增到21，谁增长更快？</h3>
+              <p>比较增加量。</p>
+              <div class="answer-row">
+                <input placeholder="填写甲或乙" /><button
+                  class="check-answer"
+                  type="button"
+                >
+                  判断
+                </button>
+              </div>
+              <div class="answer-feedback"></div>
+              <button class="hint-toggle" type="button">给一点提示</button>
+              <div class="challenge-hint">分别用末值减初值。</div>
+            </article>
+          </div>
+          <div class="score-bar">
+            <strong>本页得分：<b data-score>0</b> / 3</strong
+            ><span data-score-text></span
+            ><button class="reset-quiz" type="button">重新作答</button>
+          </div>
+        </section>
+      </main>
+      <footer class="lesson-footer">
+        <span
+          ><b>一句话记住：</b>数据点告诉你多少，折线方向告诉你怎样变化。</span
+        ><span>五年级下册 · 折线统计图</span>
+      </footer>
+    </div>
+    <script src="../assets/ordinary-lesson.js"></script>
+    <script>
+      (() => {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+        let values = [10, 20, 25, 15, 20, 25];
+        const labels = ["一", "二", "三", "四", "五", "六"],
+          presets = {
+            rise: [5, 10, 15, 20, 25, 30],
+            mixed: [10, 20, 25, 15, 20, 25],
+            flat: [15, 15, 15, 15, 15, 15],
+          },
+          points = (data, max) =>
+            data
+              .map(
+                (value, i) =>
+                  `${(i / (data.length - 1)) * 100},${100 - (value / max) * 100}`,
+              )
+              .join(" ");
+        function renderLine() {
+          $("lineChart").innerHTML =
+            `<svg class="line-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points(values, 30)}"></polyline></svg>` +
+            values
+              .map(
+                (value, i) =>
+                  `<div class="line-point-column"><button type="button" class="line-point" data-point="${i}" style="bottom:${(value / 30) * 100}%" title="${value}℃"></button><span class="line-label">周${labels[i]}</span></div>`,
+              )
+              .join("");
+          const changes = values
+            .slice(1)
+            .map((v, i) => Math.abs(v - values[i]));
+          $("maxValue").textContent = `${Math.max(...values)}℃`;
+          $("minValue").textContent = `${Math.min(...values)}℃`;
+          $("changeValue").textContent = `${Math.max(...changes)}℃`;
+          $("trendReading").textContent = values
+            .slice(1)
+            .map((v, i) =>
+              v > values[i] ? "上升" : v < values[i] ? "下降" : "平稳",
+            )
+            .join(" → ");
+        }
+        $("trendPresets").addEventListener("click", (event) => {
+          const button = event.target.closest("[data-preset]");
+          if (!button) return;
+          values = [...presets[button.dataset.preset]];
+          document
+            .querySelectorAll("[data-preset]")
+            .forEach((item) =>
+              item.classList.toggle("active", item === button),
+            );
+          $("singleStage").textContent = button.textContent;
+          renderLine();
+        });
+        $("lineChart").addEventListener("click", (event) => {
+          const point = event.target.closest("[data-point]");
+          if (!point) return;
+          const i = Number(point.dataset.point),
+            before = values[i];
+          values[i] = before >= 30 ? 5 : before + 5;
+          renderLine();
+          $("singleMessage").textContent =
+            `周${labels[i]}从${before}℃调到${values[i]}℃，与前后数据形成的新趋势已经更新。`;
+        });
+        const a = [10, 12, 15, 17, 18],
+          b = [8, 11, 15, 18, 21];
+        $("doubleLineChart").innerHTML =
+          `<svg class="double-chart-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="甲乙两组复式折线"><polyline points="${points(a, 21)}"></polyline><polyline points="${points(b, 21)}"></polyline></svg>` +
+          a
+            .map(
+              (value, i) =>
+                `<button type="button" class="double-point" data-day="${i}"><b>第${i + 1}天</b><span>甲 ${value}</span><i style="width:${(value / 21) * 100}%"></i><span>乙 ${b[i]}</span><i class="series-b" style="width:${(b[i] / 21) * 100}%"></i></button>`,
+            )
+            .join("");
+        $("doubleLineChart").addEventListener("click", (event) => {
+          const card = event.target.closest("[data-day]");
+          if (!card) return;
+          const i = Number(card.dataset.day),
+            diff = Math.abs(a[i] - b[i]),
+            higher =
+              a[i] === b[i]
+                ? "两组相同"
+                : a[i] > b[i]
+                  ? "甲组更高"
+                  : "乙组更高";
+          document
+            .querySelectorAll("[data-day]")
+            .forEach((item) => item.classList.toggle("active", item === card));
+          $("doubleStage").textContent = `第${i + 1}天差${diff}本`;
+          $("doubleReading").textContent =
+            `第${i + 1}天：甲${a[i]}本，乙${b[i]}本，${higher}`;
+          $("doubleMessage").textContent =
+            `对齐第${i + 1}天比较，差值是${diff}本。`;
+        });
+        renderLine();
+      })();
+    </script>
+    <script src="侧边目录.js"></script>
+  </body>
+</html>

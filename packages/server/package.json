@@ -1,0 +1,17 @@
+{
+  "name": "@kg/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./test/contract.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@kg/core": "*",
+    "hono": "^4.13.0"
+  }
+}

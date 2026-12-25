@@ -1,0 +1,98 @@
+// 进入星图之前的几种画面：正在打开、读不了数据、还没有孩子
+import type { ComponentChildren } from 'preact';
+import { Button, Notice, starPath } from '../../ui/index.ts';
+import { Sky } from '../map/Sky.tsx';
+import { Logo } from './Logo.tsx';
+
+/** 一小片星图：下面的都学会了，正要点亮顶上那颗 */
+const STARS = [
+  { x: 92, y: 206, size: 13, state: 'lit' },
+  { x: 214, y: 220, size: 15, state: 'lit' },
+  { x: 160, y: 146, size: 17, state: 'lit' },
+  { x: 280, y: 60, size: 26, state: 'lit' },
+  { x: 352, y: 190, size: 13, state: 'lit' },
+  { x: 402, y: 68, size: 15, state: 'ready' },
+  { x: 474, y: 168, size: 12, state: 'off' },
+  { x: 236, y: -18, size: 13, state: 'off' },
+  { x: 356, y: -24, size: 13, state: 'off' },
+] as const;
+const LINES = [
+  [0, 2, 'on'], [1, 2, 'on'], [1, 3, 'on'], [2, 3, 'on'], [4, 3, 'on'], [4, 5, ''], [3, 7, ''], [3, 8, ''], [5, 8, ''], [6, 5, ''],
+] as const;
+
+function Constellation() {
+  return (
+    <svg class="start-art" viewBox="40 -46 480 282" aria-hidden="true">
+      <defs>
+        <linearGradient id="start-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--star-glow)" />
+          <stop offset="75%" stop-color="var(--star-2)" />
+        </linearGradient>
+        <radialGradient id="start-halo">
+          <stop offset="20%" stop-color="var(--star)" stop-opacity={0.45} />
+          <stop offset="100%" stop-color="var(--star)" stop-opacity={0} />
+        </radialGradient>
+      </defs>
+      {LINES.map(([from, to, tone]) => {
+        const [a, b] = [STARS[from], STARS[to]];
+        const [low, high] = [a.y - a.size * 1.5, b.y + b.size * 1.2];
+        const middle = (low + high) / 2;
+        return <path key={`${from}-${to}`} class={`line ${tone}`} d={`M${a.x} ${low}C${a.x} ${middle} ${b.x} ${middle} ${b.x} ${high}`} />;
+      })}
+      {STARS.map(({ x, y, size, state }) => (
+        <g key={`${x}`} transform={`translate(${x} ${y})`}>
+          {state === 'lit' && <circle r={size * 2.5} />}
+          <path class={state} d={starPath(size)} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function Start({ children }: { children: ComponentChildren }) {
+  return (
+    <main class="start">
+      <Sky />
+      <Constellation />
+      <h1>
+        <Logo />
+      </h1>
+      {children}
+    </main>
+  );
+}
+
+const DeviceTestLink = () => (
+  <a class="small-link" href="#/check">
+    设备测试
+  </a>
+);
+
+export const Loading = () => (
+  <Start>
+    <p>正在打开…</p>
+  </Start>
+);
+
+export const Failed = () => (
+  <Start>
+    <Notice tone="bad" title="这台设备读不了数据">
+      请确认没有用“无痕浏览”，从主屏幕图标重新打开。还是不行的话，清理一下设备空间再试。
+    </Notice>
+    <Button variant="star" onClick={() => location.reload()}>
+      重新打开
+    </Button>
+    <DeviceTestLink />
+  </Start>
+);
+
+export const Welcome = ({ banner, onAdd }: { banner: ComponentChildren; onAdd: () => void }) => (
+  <Start>
+    <p>先添加一个孩子，就能看到星图了。</p>
+    {banner}
+    <Button variant="star" onClick={onAdd}>
+      添加孩子
+    </Button>
+    <DeviceTestLink />
+  </Start>
+);

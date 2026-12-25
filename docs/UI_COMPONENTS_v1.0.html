@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识星图组件样式</title>
+<meta name="claude:search" content="知识星图的界面样式页：深蓝夜空和黄色星星，列出颜色、字号、间距、圆角，以及按钮、任务条、选项、弹层等组件的各种状态。可以切换夜空、森林、晚霞三套配色和一二年级的大字模式。也叫设计系统、组件库、样式指南。">
+<style>
+/* ===== 设计变量：正式版直接沿用这一段 ===== */
+:root{color-scheme:light;
+  --sky:#1b2899;--sky-2:#2d47cc;--sky-deep:#141f7e;--sky-text:#fff;--sky-hint:#cdd3ff;--edge:#a9b3f2;--node-dim:#4a56a8;--node-dim-line:#9aa5e0;--node-dim-star:#a9b2ea;--node-new:#26349f;
+  --primary:#2340c8;--ink:#151a3d;--muted:#5b6185;--line:#e1e5f4;--field-line:#7f87ad;--soft:#eef1ff;--paper:#fff;
+  --star:#ffe45c;--star-ink:#3a2f00;--star-line:#b08a00;--star-text:#6f5900;--star-soft:#fff6c7;
+  --danger:#c2352a;--danger-line:#ff6b57;--danger-soft:#ffe9e6;
+  --f1:14px;--f2:16px;--f3:18px;--f4:20px;--f5:24px;--f6:30px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --r1:8px;--r2:14px;--r3:22px;--rf:999px;
+  --tap:44px;--choice:76px}
+:root[data-look=forest]{--sky:#0c4a40;--sky-2:#1b7459;--sky-deep:#08372f;--sky-hint:#d8f5ea;--edge:#a3d6c4;--node-dim:#3c7d6d;--node-dim-line:#8cc9b6;--node-dim-star:#a9d8ca;--node-new:#0f5144;--primary:#0e6a52;--ink:#12302a;--muted:#4f6a63;--line:#dcebe4;--field-line:#6f8f85;--soft:#e8f5ee}
+:root[data-look=dusk]{--sky:#45205f;--sky-2:#87427f;--sky-deep:#331648;--sky-hint:#f0d9f3;--edge:#dcb4e0;--node-dim:#80548f;--node-dim-line:#cfa6d6;--node-dim-star:#e0c0e6;--node-new:#532a6e;--primary:#7b2f86;--ink:#2e1838;--muted:#6d5877;--line:#eee0f0;--field-line:#947d9c;--soft:#f8edf8}
+/* 一、二年级：只换尺寸，不换组件 */
+.young{--f2:18px;--f3:20px;--f4:24px;--f5:30px;--f6:36px;--tap:56px;--choice:92px}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+
+/* ===== 组件 ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--tap);padding:0 var(--s4);border:0;border-radius:var(--r2);background:var(--primary);color:#fff;font-size:var(--f2);font-weight:700;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn.star{background:var(--star);color:var(--star-ink)}
+.btn.soft{background:var(--soft);color:var(--primary)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.text{background:none;color:var(--primary);padding:0 var(--s2)}
+.btn.wide{width:100%;min-height:calc(var(--tap) + 8px);font-size:var(--f3)}
+.btn:disabled{background:var(--line);color:var(--muted);cursor:default;transform:none}
+.icon{width:var(--tap);height:var(--tap);border:0;border-radius:var(--rf);background:var(--soft);color:var(--ink);font-size:var(--f5);line-height:1;cursor:pointer}
+.tag{display:inline-block;padding:2px 10px;border-radius:var(--rf);background:var(--soft);color:var(--primary);font-size:var(--f1);font-weight:700;white-space:nowrap}
+.tag.explain{background:var(--danger-soft);color:var(--danger)}
+.tag.off{background:#eceef5;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:var(--s2);min-height:var(--tap);padding:0 var(--s3);border:2px solid var(--line);border-radius:var(--rf);background:var(--paper);font-size:var(--f2);cursor:pointer}
+.chip svg{width:18px;height:18px}
+.task{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2) var(--s3);padding:var(--s2) var(--s3);border-radius:var(--r2);background:var(--soft);font-size:var(--f2)}
+.task .tag{background:var(--paper)}.task b{flex:1 1 7em}.task .ok{color:var(--star-text);font-weight:700}
+.task+.task{margin-top:var(--s2)}
+.card{padding:var(--s3);border-radius:var(--r2);background:var(--soft)}
+.card .btn.soft{background:var(--paper)}
+.card h4{margin:0;font-size:var(--f2)}.card p{margin:var(--s1) 0 var(--s3);color:var(--muted);font-size:var(--f1)}
+.note{padding:var(--s3);border-radius:var(--r2);background:var(--soft);font-size:var(--f2)}
+.note.good{background:var(--star-soft)}.note.bad{background:var(--danger-soft)}
+.note b{display:block}
+.note+.note{margin-top:var(--s2)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
+.choice{position:relative;min-height:var(--choice);border:3px solid var(--line);border-radius:var(--r2);background:var(--paper);font-size:var(--f6);font-weight:800;cursor:pointer}
+.choice.right{background:var(--star);border-color:var(--star-line);color:var(--star-ink)}
+.choice.wrong{background:var(--danger-soft);border-color:var(--danger)}
+.choice i{position:absolute;right:10px;top:6px;font-size:var(--f1);font-style:normal}
+.choice.wrong i{color:var(--danger)}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--line);font:700 11px/1 sans-serif}
+.dots .r{background:var(--star);color:var(--star-ink)}.dots .w{background:var(--danger);color:#fff}.dots .c{background:var(--primary)}
+.sheet{color:var(--ink);padding:var(--s4) var(--s4) var(--s5);border-radius:var(--r3);background:var(--paper);box-shadow:0 12px 40px rgba(10,15,60,.35)}
+.bar{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s3)}
+.q{margin:0 0 var(--s4);font-size:var(--f5);font-weight:700;line-height:1.4}
+.field{display:grid;gap:var(--s1);margin-bottom:var(--s3)}
+.field label,.field span{color:var(--muted);font-size:var(--f1)}
+.field input,.field textarea,.field select{width:100%;min-height:var(--tap);padding:10px;border:2px solid var(--field-line);border-radius:var(--r1);background:var(--paper);font-size:max(16px,var(--f2))}
+.field.err input{border-color:var(--danger)}.field.err span{color:var(--danger);font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.opts button{min-height:var(--tap);padding:0 var(--s4);border:2px solid var(--line);border-radius:var(--r2);background:var(--paper);font-size:var(--f2);cursor:pointer}
+.opts [aria-pressed=true]{border-color:var(--primary);background:var(--soft);color:var(--primary);font-weight:700}
+.tabs{display:flex;border-bottom:2px solid var(--line)}
+.tabs button{flex:1;min-height:var(--tap);margin-bottom:-2px;border:0;border-bottom:3px solid transparent;background:none;font-size:var(--f2);font-weight:700;cursor:pointer}
+.tabs [aria-selected=true]{border-color:var(--primary);color:var(--primary)}
+.check{display:flex;align-items:center;gap:var(--s3);min-height:var(--tap);font-size:var(--f2);cursor:pointer}
+.check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--primary)}
+.seg{display:flex;height:14px;border-radius:var(--rf);overflow:hidden;gap:2px}
+.meter{height:12px;border-radius:var(--rf);background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--primary)}
+.pins{display:flex;justify-content:center;gap:var(--s4);margin-bottom:var(--s3)}.pins i{width:18px;height:18px;border:2px solid var(--primary);border-radius:50%}.pins .on{background:var(--primary)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.pad button{min-height:56px;border:0;border-radius:var(--r2);background:var(--soft);font-size:var(--f5);font-weight:700;cursor:pointer}
+.rec{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3)}
+.rec time{font-size:var(--f5);font-weight:700;font-variant-numeric:tabular-nums}
+.sync{display:inline-flex;align-items:center;gap:var(--s2);padding:6px 14px;border-radius:var(--rf);background:var(--star-soft);color:var(--star-ink);font-size:var(--f1);font-weight:700}
+.fr{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.1;margin:0 .15em}.fr span:first-child{border-bottom:2px solid;padding:0 .2em}
+
+/* ===== 这一页自己的排版 ===== */
+.sky{background:linear-gradient(var(--sky),var(--sky-2));color:var(--sky-text)}
+.in{max-width:1180px;margin:auto;padding:28px 20px}
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end}
+h1{margin:0 auto 0 0;font-size:36px;line-height:1.1}h1 small{display:block;margin-top:8px;font-size:16px;font-weight:400;color:var(--sky-hint);line-height:1.5}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{min-height:44px;padding:0 16px;border:2px solid rgba(255,255,255,.5);border-radius:14px;background:none;color:#fff;font-weight:700;cursor:pointer}
+.sw [aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.sky :focus-visible{outline-color:var(--star)}
+.map{display:block;width:100%;height:auto}
+.map text{fill:#fff;font-weight:700;font-size:15px}.map .h{fill:var(--sky-hint);font-weight:400;font-size:14px}
+.map.phone{display:none}
+h2{margin:0 0 4px;font-size:26px}.lead{margin:0 0 20px;color:var(--muted);max-width:44em}
+section+section .in{border-top:1px solid var(--line)}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sws div{padding:44px 12px 10px;border-radius:14px;border:1px solid var(--line);font-weight:700;line-height:1.35}.sws small{display:block;font-weight:400;font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px 40px;margin-top:28px}
+.ty{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:baseline}.ty dt{color:var(--muted);font-size:14px}.ty dd{margin:0;font-weight:700;line-height:1.3}
+.sp{display:flex;align-items:end;gap:14px;margin:0 0 20px}.sp span{display:grid;justify-items:center;gap:6px;color:var(--muted);font-size:14px}.sp i{display:block;background:var(--primary)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:32px 36px;align-items:start}
+.grid h3{margin:0 0 2px;font-size:18px}.grid article>p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}.map.wide{display:none}.map.phone{display:block}h1{margin:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="sky"><div class="in">
+  <div class="top">
+    <h1>知识星图组件样式<small>配色和大字模式都可以切换，下面所有组件会一起变</small></h1>
+    <div class="sw" id="looks" role="group" aria-label="配色"><button data-look="night" aria-pressed="true">夜空</button><button data-look="forest" aria-pressed="false">森林</button><button data-look="dusk" aria-pressed="false">晚霞</button></div>
+    <div class="sw"><button id="yg" aria-pressed="false">一、二年级大字</button></div>
+  </div>
+  <svg id="map" class="map wide" viewBox="0 0 1140 330" role="img" aria-label="星星的状态：没学、待点亮、亮着、变暗，以及任务、错题、讲解三种标记"></svg>
+  <svg id="map2" class="map phone" viewBox="0 0 380 560" role="img" aria-label="星星的状态"></svg>
+</div></header>
+
+<section><div class="in">
+  <h2>颜色只按用途取</h2>
+  <p class="lead">组件里不直接写色号，只写“主色”“对了”“出错”这类用途。换配色时，黄色和红色不变，孩子看到的“亮了”和“错了”始终是同一个意思。</p>
+  <div class="sws" id="sws"></div>
+  <div class="two">
+    <dl class="ty" id="ty"></dl>
+    <div><div class="sp" id="sp"></div><div class="sp" id="rd"></div></div>
+  </div>
+</div></section>
+
+<section><div class="in"><h2>组件</h2><p class="lead">页面都由这些组件拼出来。对错、状态除了颜色，还有形状或文字，分不清颜色也能看懂。</p>
+<div class="grid">
+  <article><h3>按钮</h3><p>一个区域只放一个主按钮；黄色只用在“点亮、交作业”这类好事上</p><div class="row"><button class="btn">开始</button><button class="btn star">讲明白了，点亮</button><button class="btn soft">布置做题</button><button class="btn text">编辑</button><button class="btn danger">删除</button><button class="btn" disabled>已布置</button><button class="icon" aria-label="关闭">×</button></div></article>
+  <article><h3>任务条</h3><p>孩子首页、家长待办共用</p><div class="task"><span class="tag">做题</span><b>最小公倍数</b><button class="btn">开始</button></div><div class="task"><span class="tag explain">讲一讲</span><b>真分数和假分数</b><span class="ok">✓ 完成了</span></div></article>
+  <article><h3>做题选项</h3><p>没选、选对、选错；同时用对勾和叉号</p><div class="choices"><button class="choice">14</button><button class="choice right">15<i>✓ 正确</i></button><button class="choice wrong">16<i>✗ 你选的</i></button><button class="choice"><span class="fr"><span>7</span><span>12</span></span></button></div></article>
+  <article><h3>提示</h3><p>普通、好消息、要注意</p><div class="note">联网后会交给家长，现在先存在这台 iPad 上。</div><div class="note good"><b>答对了！</b>9 差 1 就是 10。</div><div class="note bad"><b>正确答案是 15</b>8 差 2 才凑成 10，要从 7 里拿出 2。</div></article>
+  <article><h3>知识点标签</h3><p>前置、后续、关联都用它，图标表示状态</p><div class="row" id="chips"></div></article>
+  <article><h3>列表卡片</h3><p>待复习清单、错题、孩子、设备共用</p><div class="card"><h4>通分</h4><p>变暗了 3 天 · 可能是「异分母分数加减法」出错的根源</p><div class="row"><button class="btn soft">布置做题</button><button class="btn soft">布置讲一讲</button></div></div></article>
+  <article><h3>输入框</h3><p>名字写在上面，出错时下面说明怎么改</p><div class="field"><label for="a1">名字</label><input id="a1" value="9加几"></div><div class="field err"><label for="a2">昵称</label><input id="a2" value=""><span>先写个昵称吧</span></div></article>
+  <article><h3>单选组</h3><p>设置页全部用它</p><div class="opts" id="opts"><button aria-pressed="true">3 道</button><button aria-pressed="false">5 道</button><button aria-pressed="false">8 道</button></div></article>
+  <article><h3>标签页和勾选</h3><p>家长的四个分页；评价讲解时对照要点打勾</p><div class="tabs" role="tablist" id="tabs"><button role="tab" aria-selected="true">待办</button><button role="tab" aria-selected="false">错题</button><button role="tab" aria-selected="false">指标</button><button role="tab" aria-selected="false">设置</button></div><label class="check"><input type="checkbox" id="c1" checked>先通分，再加减</label><label class="check"><input type="checkbox" id="c2">结果要约成最简分数</label></article>
+  <article><h3>进度</h3><p>星图统计、家长指标</p><div class="seg" id="seg"></div><p id="segt" style="margin:8px 0 16px;font-size:14px;color:var(--muted)">亮着 9 · 待点亮 3 · 变暗 4 · 没学 4</p><div class="meter"><i style="width:60%"></i></div><p style="margin:6px 0 0;font-size:14px;color:var(--muted)">家长本周 18 分钟，目标 30 分钟内</p></article>
+  <article><h3>录音</h3><p>录音时按钮变红，一直显示时长</p><div class="rec"><button class="btn danger">■ 停止</button><time>1:24</time><span style="color:var(--muted);font-size:14px">最长 5 分钟</span></div></article>
+  <article><h3>同步提示</h3><p>平时不出现，有内容没传完才显示</p><span class="sync">还有 2 项没传完</span></article>
+</div></div></section>
+
+<section class="sky"><div class="in"><h2>弹层</h2><p class="lead" style="color:var(--sky-hint)">做题、讲一讲、密码和删除确认，都用同一个弹层。</p>
+<div class="grid three">
+  <div class="sheet"><div class="bar"><b>做题 · 9加几</b><span class="dots"><i class="r">✓</i><i class="w">✗</i><i class="c"></i></span><button class="icon" aria-label="关闭">×</button></div><p class="q">9 + 6 =（　）</p><div class="choices"><button class="choice">14</button><button class="choice">15</button><button class="choice">16</button><button class="choice">13</button></div></div>
+  <div class="sheet"><div class="bar"><b style="flex:1">家长密码</b><button class="icon" aria-label="关闭">×</button></div><div class="pins"><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="pad" id="pad"></div></div>
+  <div class="sheet"><div class="bar"><b style="flex:1">删除「二宝」</b><button class="icon" aria-label="关闭">×</button></div><div class="note bad">会删掉 46 条记录、8 段录音、5 张照片，不能恢复。</div><div class="field" style="margin-top:12px"><label for="pw">输入家长密码确认</label><input id="pw" type="password" autocomplete="off"></div><div class="row"><button class="btn danger">删除</button><button class="btn soft">先下载备份</button></div></div>
+</div></div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s),R=document.documentElement;
+const STAR=(()=>{let d='';for(let i=0;i<10;i++){const r=i%2?5.5:13,a=-Math.PI/2+i*Math.PI/5;d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}return d+'Z'})();
+const node=(x,y,st,t,h,mark='')=>{const c={lit:'fill="var(--star)" stroke="#fff6c4"',dim:'fill="var(--node-dim)" stroke="var(--node-dim-line)"',new:'fill="var(--node-new)" stroke="var(--star)"',fog:'fill="none" stroke="var(--edge)" stroke-dasharray="4 4"'}[st];
+return `<g transform="translate(${x},${y})">${st==='lit'?'<circle r="38" fill="var(--star)" opacity=".22"/>':''}${mark==='task'?'<circle r="30" fill="none" stroke="#fff" stroke-width="3"/>':''}<circle r="22" ${c} stroke-width="3"/>${st==='lit'||st==='dim'?`<path d="${STAR}" fill="${st==='lit'?'var(--star-line)':'var(--node-dim-star)'}"/>`:''}${mark==='err'?'<g transform="translate(18,-18)"><circle r="12" fill="var(--danger)" stroke="#fff" stroke-width="2"/><text y="5" text-anchor="middle" style="font-size:14px">2</text></g>':''}${mark==='say'?'<g transform="translate(-18,-18)"><circle r="12" fill="#fff"/><text y="5" text-anchor="middle" style="font-size:13px;fill:var(--primary)">讲</text></g>':''}<text x="42" y="-2">${t}</text><text class="h" x="42" y="19">${h}</text></g>`};
+const N=[['lit','9加几','亮着，光圈越小越快变暗'],['dim','数的分与合','变暗了，该复习'],['new','8、7、6加几','学过，待点亮'],['fog','5、4、3、2加几','还没学'],['new','10以内的加减法','有光环：布置了任务','task'],['dim','通分','红圈：没订正的错题数','err'],['lit','约分','“讲”：讲解等家长评价','say']];
+const pos=[[90,205],[330,290],[330,125],[560,55],[560,225],[860,215],[860,75]],E=[[1,0],[1,4],[0,2],[2,3]];
+const curve=([a,b],p)=>{const [x,y]=p[a],[u,v]=p[b],m=(y+v)/2;return `<path d="M${x} ${y}C${x} ${m} ${u} ${m} ${u} ${v}" fill="none" stroke="var(--edge)" stroke-opacity=".5" stroke-width="3"/>`};
+$('#map').innerHTML=E.map(e=>curve(e,pos)).join('')+N.map((n,i)=>`<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="22" fill="var(--sky-2)"/>`+node(...pos[i],...n)).join('');
+$('#map2').innerHTML=N.map((n,i)=>node(46,50+i*76,...n)).join('');
+$('#sws').innerHTML=[['主色','按钮、链接、选中','--primary','#fff'],['浅底','卡片、次要按钮','--soft','var(--ink)'],['正文','白底上的字','--ink','#fff'],['次要文字','说明、时间','--muted','#fff'],['点亮和答对','三套配色都一样','--star','var(--star-ink)'],['好消息底色','答对提示','--star-soft','var(--star-ink)'],['出错和删除','三套配色都一样','--danger','#fff'],['要注意底色','答错提示','--danger-soft','var(--ink)']].map(([a,b,c,d])=>`<div style="background:var(${c});color:${d}">${a}<small>${b}</small></div>`).join('');
+$('#ty').innerHTML=[[6,'大数字、选项'],[5,'题目、页面标题'],[4,'一句话说明'],[3,'小标题、大按钮'],[2,'正文、按钮'],[1,'说明，最小就到这里']].map(([n,t])=>`<dt id="t${n}"></dt><dd style="font-size:var(--f${n})">${t}</dd>`).join('');
+const px=()=>{for(let n=1;n<7;n++)$('#t'+n).textContent=getComputedStyle(R.classList.contains('young')?document.body:R).getPropertyValue('--f'+n)};
+$('#sp').innerHTML=[4,8,12,16,24,32].map(n=>`<span><i style="width:${n}px;height:${n}px"></i>${n}</span>`).join('')+'<span>间距</span>';
+$('#rd').innerHTML=[[8,'输入框'],[14,'卡片'],[22,'弹层'],[28,'标签']].map(([n,t])=>`<span><i style="width:56px;height:56px;border-radius:${n}px"></i>${t}</span>`).join('')+'<span>圆角</span>';
+const mini={lit:'<circle cx="9" cy="9" r="8" fill="var(--star)" stroke="var(--star-line)"/>',dim:'<circle cx="9" cy="9" r="8" fill="var(--muted)"/><path d="M5 9h8" stroke="#fff" stroke-width="2"/>',new:'<circle cx="9" cy="9" r="6.5" fill="none" stroke="var(--primary)" stroke-width="3"/>',fog:'<circle cx="9" cy="9" r="7" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 3"/>'};
+$('#chips').innerHTML=[['lit','约分'],['dim','通分'],['new','同分母分数加减法'],['fog','混合运算']].map(([s,t])=>`<button class="chip"><svg viewBox="0 0 18 18" aria-hidden="true">${mini[s]}</svg>${t}</button>`).join('');
+$('#seg').innerHTML=[[9,'--star'],[3,'--primary'],[4,'--muted'],[4,'--line']].map(([n,c])=>`<i style="flex:${n};background:var(${c})"></i>`).join('');
+$('#pad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'←'].map(k=>k===''?'<span></span>':`<button${k==='←'?' aria-label="删掉一位"':''}>${k}</button>`).join('');
+const one=(box,attr)=>box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of box.children)x.setAttribute(attr,x===b);if(b.dataset.look)R.dataset.look=b.dataset.look});
+one($('#looks'),'aria-pressed');one($('#opts'),'aria-pressed');one($('#tabs'),'aria-selected');
+$('#yg').addEventListener('click',e=>{const on=R.classList.toggle('young');e.currentTarget.setAttribute('aria-pressed',on);px()});
+px();
+}
+</script>
+</body>
+</html>

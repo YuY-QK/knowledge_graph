@@ -1,0 +1,215 @@
+// 检查自带的知识点：填写完整、前置合理、都有题，写好的题和图没有问题，题型和插图参数正确，
+// 并且每个题型随机出 200 道，用独立的算法验算答案；换数的题也随机出很多道，解析里的算式另外算一遍。
+// 直接引用 TypeScript 源码，Node 22 要带 --experimental-strip-types 运行。
+import { existsSync, readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { ancestors, buildGraph, withVaried } from '../packages/core/src/index.ts';
+import { ownProblem, quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
+import { figureProblem } from './clean-figure.mjs';
+import { seeded } from './seeded.mjs';
+import { moreProblems } from './more-check.mjs';
+import { variedProblem } from './vary-check.mjs';
+import { verifyQuestion } from './verify-question.mjs';
+
+const ROUNDS = 200;
+const json = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
+const LABS = json('packages/content/labs.json');
+const LAB_IDS = new Set(LABS.flatMap(({ id, parts }) => parts.map((part) => `${id}/${part.id}`)));
+
+const text = (value) => typeof value === 'string' && value.trim() !== '';
+
+function fieldProblems(node) {
+  const bad = [];
+  if (!text(node.id)) bad.push('id');
+  for (const key of ['title', 'summary', 'example']) if (!text(node[key])) bad.push(key);
+  if (!Number.isInteger(node.book?.grade) || node.book.grade < 1 || node.book.grade > 9 || ![1, 2].includes(node.book.term)) bad.push('book');
+  if (!Array.isArray(node.requires) || !node.requires.every(text)) bad.push('requires');
+  if (!Array.isArray(node.keyPoints) || !node.keyPoints.length || !node.keyPoints.every(text)) bad.push('keyPoints');
+  if (!Array.isArray(node.quizzes)) bad.push('quizzes');
+  return bad;
+}
+
+/** 写好的题：能做、不重复，用到的图都有而且安全；每个知识点都要有题 */
+function givenProblems(nodes, questions, figures) {
+  const problems = [];
+  const seen = new Set();
+  const used = new Set();
+  const draw = (where, id) => {
+    if (id === undefined) return;
+    used.add(id);
+    if (!Object.hasOwn(figures, id)) problems.push(`${where}：没有图 ${id}`);
+  };
+  for (const node of nodes) {
+    draw(node.id, node.exampleFigure);
+    const given = questions[node.id] ?? [];
+    if (!given.length && !node.quizzes.length) problems.push(`${node.id}：一道题也没有`);
+    for (const question of given) {
+      const problem = ownProblem(question);
+      if (problem) problems.push(`${question.id}：${problem}`);
+      if (seen.has(question.id)) problems.push(`${question.id}：题目编号重复`);
+      seen.add(question.id);
+      draw(question.id, question.figure);
+      question.figures?.forEach((id) => draw(question.id, id));
+      if (question.figures && question.figures.length !== question.wrong.length + 1) problems.push(`${question.id}：选项的图和选项对不上`);
+    }
+  }
+  for (const id of Object.keys(questions)) if (!nodes.some((node) => node.id === id)) problems.push(`${id}：有题，没有这个知识点`);
+  for (const [id, svg] of Object.entries(figures)) {
+    const problem = figureProblem(svg);
+    if (problem) problems.push(`图 ${id}：${problem}`);
+    if (!used.has(id)) problems.push(`图 ${id}：没有用到`);
+  }
+  return problems;
+}
+
+/** 换数的题：原题都在，数怎么换都写得对 */
+function variedProblems(questions, varied) {
+  const byId = new Map(Object.values(questions).flat().map((question) => [question.id, question]));
+  return Object.entries(varied).flatMap(([id, made]) => {
+    const problem = byId.has(id) ? variedProblem(byId.get(id), made) : '换数的题找不到原题';
+    return problem ? [`${id}：${problem}`] : [];
+  });
+}
+
+/** 返回问题列表，空的表示通过。varied 是 questions 里能换数的那些，more 是另外多备的，labs 是能选的操作台编号 */
+export function checkContent(nodes, questions = {}, figures = {}, varied = {}, more = {}, labs = LAB_IDS) {
+  const problems = [];
+  for (const node of nodes) {
+    for (const key of fieldProblems(node)) problems.push(`${node.id}：${key} 没填或格式不对`);
+  }
+  if (problems.length) return problems;
+
+  const ids = new Set();
+  for (const { id } of nodes) {
+    if (ids.has(id)) problems.push(`${id}：编号重复`);
+    ids.add(id);
+  }
+  const both = Object.fromEntries([...new Set([...Object.keys(questions), ...Object.keys(more)])].map((id) => [id, [...(questions[id] ?? []), ...(more[id] ?? [])]]));
+  problems.push(...givenProblems(nodes, both, figures), ...variedProblems(questions, varied), ...moreProblems(questions, more));
+  const all = Object.fromEntries(Object.entries(both).map(([id, list]) => [id, withVaried(list, varied)]));
+  if (new Set(Object.values(all).flat().map(({ id }) => id)).size !== Object.values(all).flat().length) problems.push('另外加的换数题，编号和别的题重复');
+  const graph = buildGraph(nodes, []);
+  const why = { missing: '不存在', later: '比自己学得晚', cycle: '绕成了圈' };
+  for (const issue of graph.issues) problems.push(`${issue.node}：前置 ${issue.requires} ${why[issue.kind]}`);
+
+  for (const node of nodes) {
+    const report = (message) => problems.push(`${node.id}：${message}`);
+    if (node.visual) {
+      const { type, ...params } = node.visual;
+      const template = visualTemplates.get(type);
+      const result = template ? validate(template, params) : { ok: false, message: `没有插图 ${type}` };
+      if (!result.ok) report(`插图 ${result.message}`);
+    }
+    if (node.lab !== undefined && !labs.has(node.lab)) report(`没有操作台 ${node.lab}`);
+    const before = ancestors(graph, node.id);
+    node.quizzes.forEach((quiz, index) => {
+      const template = quizTemplates.get(quiz.template);
+      if (!template) return report(`没有题型 ${quiz.template}`);
+      for (const [mistake, { root, confusedWith }] of Object.entries(quiz.mistakes ?? {})) {
+        if (!template.mistakes.some((m) => m.id === mistake)) report(`题型 ${template.id} 没有错误 ${mistake}`);
+        if (root !== undefined && !before.has(root)) report(`错误 ${mistake} 的根源 ${root} 不在前置链上`);
+        if (confusedWith !== undefined && (!ids.has(confusedWith) || confusedWith === node.id)) {
+          report(`错误 ${mistake} 的易混知识点 ${confusedWith} 不存在或是自己`);
+        }
+      }
+      const result = validate(template, quiz.params);
+      if (!result.ok) return report(`题型 ${template.id}：${result.message}`);
+      const random = seeded(index + 1);
+      for (let i = 0; i < ROUNDS; i++) {
+        const question = template.generate(result.params, random);
+        const problem =
+          verifyQuestion(question) ??
+          (question.visual && !drawable(question.visual) ? '题目里的插图参数不对' : null) ??
+          (question.options.some((o) => o.mistake && !template.mistakes.some((m) => m.id === o.mistake)) ? '用了没定义的错误编号' : null);
+        if (problem) return report(`题型 ${template.id} 第 ${i + 1} 道：${problem}（${question.prompt}）`);
+      }
+    });
+  }
+  return problems;
+}
+
+/** 操作台的目录：编号和名字不重复，册别对。read 按编号给出那一页的内容，没有就返回 undefined */
+export function checkLabs(labs, read) {
+  const problems = [];
+  const titles = new Set();
+  labs.forEach(({ id, title, book, parts }, i) => {
+    const report = (message) => problems.push(`互动页面 ${id}：${message}`);
+    if (!text(id) || !text(title) || !Number.isInteger(book?.grade) || ![1, 2].includes(book.term) || !parts?.length) return report('没填全');
+    if (labs.findIndex((other) => other.id === id || other.title === title) !== i) report('编号或名字重复');
+    const page = read(id);
+    if (page === undefined) return report('没有这一页的文件');
+    for (const part of parts) {
+      if (!page.includes(`aria-labelledby="${part.id}-title"`)) report(`页面里没有 ${part.id}`);
+      if (!text(part.title) || titles.has(part.title)) report(`操作台的名字没填或重复：${part.title}`);
+      titles.add(part.title);
+    }
+  });
+  return problems;
+}
+
+/** 科学：和数学一样查一遍，另外都要写明是科学，编号、题号、图号不能和数学的重；仿真实验的目录写得对 */
+export function checkScience(nodes, questions, figures, math, labs = []) {
+  const ids = new Set(labs.flatMap(({ id, parts }) => parts.map((part) => `${id}/${part.id}`)));
+  const problems = [...checkContent(nodes, questions, figures, {}, {}, ids), ...checkPhet(labs, nodes)];
+  const taken = new Set(math.map(({ id }) => id));
+  for (const node of nodes) {
+    if (node.subject !== 'science') problems.push(`${node.id}：没写是科学`);
+    if (taken.has(node.id)) problems.push(`${node.id}：和数学的编号重复`);
+    if (!node.id.startsWith('sci-')) problems.push(`${node.id}：科学的编号要用 sci- 开头，免得和数学的重`);
+  }
+  for (const id of Object.keys(figures)) if (!id.startsWith('sci-')) problems.push(`图 ${id}：科学的图号要用 sci- 开头`);
+  return problems;
+}
+
+/** PhET 的仿真实验：写定了版本，直接打开第几页写对了，每个操作台给一个科学知识点用，名字不重复 */
+export function checkPhet(labs, nodes) {
+  const problems = [];
+  const titles = new Set();
+  const used = new Map();
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  labs.forEach(({ id, title, sim, version, book, parts }, i) => {
+    const report = (message) => problems.push(`仿真实验 ${id}：${message}`);
+    if (!text(id) || !text(title) || !/^[a-z-]+$/.test(sim ?? '') || !/^\d+\.\d+\.\d+$/.test(version ?? '') || !Number.isInteger(book?.grade) || ![1, 2].includes(book.term) || !parts?.length) {
+      return report('没填全，或者名字、版本的写法不对');
+    }
+    if (id !== `phet-${sim}` || labs.findIndex((other) => other.id === id || other.title === title) !== i) report('编号要写成 phet-仿真实验的名字，编号和名字不能重复');
+    for (const part of parts) {
+      if (!text(part.id) || !text(part.title) || titles.has(part.title)) report(`操作台的编号、名字没填或名字重复：${part.title}`);
+      titles.add(part.title);
+      if (part.screen !== undefined && !(Number.isInteger(part.screen) && part.screen >= 1)) report(`${part.id} 的页数要从 1 数`);
+      const node = byId.get(part.node);
+      if (!node) report(`${part.id} 给的知识点 ${part.node} 不存在`);
+      else if (node.lab !== `${id}/${part.id}`) report(`${part.node} 没有用上 ${part.id}，重新生成一次科学的内容`);
+      if (used.has(part.node)) report(`${part.node} 配了两个操作台`);
+      used.set(part.node, part.id);
+    }
+  });
+  return problems;
+}
+
+function drawable({ type, ...params }) {
+  const template = visualTemplates.get(type);
+  return Boolean(template) && validate(template, params).ok;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const nodes = json('packages/content/nodes.json');
+  const questions = json('packages/content/questions.json');
+  const varied = json('packages/content/varied.json');
+  const more = json('packages/content/more.json');
+  const page = (id) => {
+    const file = new URL(`../apps/web/labs/pages/${id}.html`, import.meta.url);
+    return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
+  };
+  const science = json('packages/content/science/nodes.json');
+  const scienceQuestions = json('packages/content/science/questions.json');
+  const scienceLabs = json('packages/content/science/labs.json');
+  const problems = [
+    ...checkContent(nodes, questions, json('packages/content/figures.json'), varied, more),
+    ...checkLabs(LABS, page),
+    ...checkScience(science, scienceQuestions, json('packages/content/science/figures.json'), nodes, scienceLabs),
+  ];
+  for (const problem of problems) console.error(problem);
+  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：数学 ${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台；科学 ${science.length} 个知识点，${Object.values(scienceQuestions).flat().length} 道写好的题，${scienceLabs.flatMap(({ parts }) => parts).length} 个仿真实验的操作台`);
+  process.exitCode = problems.length ? 1 : 0;
+}

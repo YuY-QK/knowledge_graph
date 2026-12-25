@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="六年级圆柱与圆锥互动课件：侧面展开、表面积、体积填层与圆锥三次倒满。"
+    />
+    <title>圆柱与圆锥｜看得见的数学</title>
+    <link rel="stylesheet" href="../assets/ordinary-lesson.css" />
+    <link rel="stylesheet" href="../assets/ordinary-upper-models.css" />
+  </head>
+  <body>
+    <div class="lesson-shell">
+      <a class="back-link" href="../目录.html">← 返回目录</a>
+      <header class="lesson-hero reveal">
+        <div>
+          <p class="lesson-kicker">六年级下册 · 圆柱与圆锥</p>
+          <h1>展开侧面看表面积，倒满三次看<em>三分之一</em></h1>
+          <p class="lesson-lead">
+            圆柱侧面沿高剪开是长方形，长等于底面周长、宽等于高；体积是底面积乘高。等底等高的圆锥装满三次，恰好倒满圆柱。
+          </p>
+        </div>
+        <div class="lesson-stamp">侧面展开<br />圆锥倒三次</div>
+      </header>
+      <main>
+        <section class="lesson-section reveal" aria-labelledby="net-title">
+          <div class="section-heading">
+            <div class="section-number">01</div>
+            <div>
+              <h2 id="net-title">圆柱侧面展开，长方形的长从哪里来？</h2>
+              <p>
+                沿圆柱的一条高剪开侧面，展开得到长方形；长是底面周长2πr，宽是圆柱高h，所以侧面积＝2πrh。
+              </p>
+            </div>
+          </div>
+          <div class="lab-grid">
+            <aside class="lab-controls">
+              <h3>侧面展开台</h3>
+              <p>直接点击右侧圆柱，在立体与展开图之间切换。</p>
+              <div class="control-tabs">
+                <button type="button" id="cylinderReset">恢复立体</button>
+              </div>
+              <div class="control-note">
+                圆柱表面积＝侧面积＋两个底面积＝2πrh＋2πr²。计算无盖圆柱时要按实际情况少算一个底面。
+              </div>
+            </aside>
+            <div class="lab-stage">
+              <div class="stage-topline">
+                <span>半径r＝2，高h＝5</span><b id="netStage">等待展开</b>
+              </div>
+              <div
+                class="stage-canvas"
+                data-direct-manipulation="cylinder-net-unfold"
+              >
+                <div class="upper-workbench">
+                  <div id="cylinderNetWorkbench">
+                    <div
+                      class="cylinder-model"
+                  data-cylinder-model
+                      role="button"
+                      tabindex="0"
+                      aria-label="点击展开圆柱"
+                    ></div>
+                  </div>
+                  <div class="formula-proof" id="surfaceFormula">
+                    侧面积＝2×3.14×2×5＝62.8
+                  </div>
+                </div>
+              </div>
+              <div class="stat-strip">
+                <div><span>底面周长</span><b>12.56</b></div>
+                <div><span>侧面积</span><b>62.8</b></div>
+                <div><span>表面积</span><b>87.92</b></div>
+              </div>
+              <div class="stage-message" id="netMessage">
+                点圆柱，观察两个圆与一个长方形。
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="lesson-section reveal" aria-labelledby="volume-title">
+          <div class="section-heading">
+            <div class="section-number">02</div>
+            <div>
+              <h2 id="volume-title">底面积铺一层，高决定有多少层</h2>
+              <p>
+                圆柱可以看成相同圆形底面沿高度叠起来，所以V柱＝底面积×高＝πr²h。
+              </p>
+            </div>
+          </div>
+          <div class="lab-grid">
+            <aside class="lab-controls">
+              <h3>逐层填充圆柱</h3>
+              <p>直接点击右侧每一层，把4层从下到上填满或取出。</p>
+              <div class="control-note">
+                每层底面积相同。半径扩大2倍，底面积扩大4倍；高不变时体积也扩大4倍。
+              </div>
+            </aside>
+            <div class="lab-stage">
+              <div class="stage-topline">
+                <span>每层底面积π×3²＝28.26</span><b id="volumeStage">0层</b>
+              </div>
+              <div
+                class="stage-canvas"
+                data-direct-manipulation="cylinder-volume-layers"
+              >
+                <div class="upper-workbench">
+                  <div class="volume-layers" id="cylinderLayers"></div>
+                  <div class="formula-proof" id="volumeFormula">
+                    V＝28.26×已填层数
+                  </div>
+                </div>
+              </div>
+              <div class="stat-strip">
+                <div><span>半径</span><b>3</b></div>
+                <div><span>总高度</span><b>4</b></div>
+                <div><span>装满体积</span><b>113.04</b></div>
+              </div>
+              <div class="stage-message" id="volumeMessage">
+                每点一层，就增加一份相同的底面积。
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="lesson-section reveal" aria-labelledby="cone-title">
+          <div class="section-heading">
+            <div class="section-number">03</div>
+            <div>
+              <h2 id="cone-title">等底等高，圆锥为什么只有圆柱的1/3？</h2>
+              <p>
+                用等底等高的圆锥容器向圆柱倒水，连续倒3次恰好装满，说明V锥＝1/3V柱＝1/3πr²h。
+              </p>
+            </div>
+          </div>
+          <div class="lab-grid">
+            <aside class="lab-controls">
+              <h3>三次倒满实验</h3>
+              <p>直接点击右侧三个三分之一水层，按顺序倒入圆柱。</p>
+              <div class="control-tabs">
+                <button type="button" id="pourReset">倒空重来</button>
+              </div>
+              <div class="control-note">
+                “三分之一”必须在等底等高条件下成立；如果底面积或高度不同，不能直接说任何圆锥都是任何圆柱的1/3。
+              </div>
+            </aside>
+            <div class="lab-stage">
+              <div class="stage-topline">
+                <span>圆锥与圆柱等底等高</span><b id="pourStage">已倒0次</b>
+              </div>
+              <div
+                class="stage-canvas"
+                data-direct-manipulation="cone-pour-volume"
+              >
+                <div class="upper-workbench">
+                  <div class="pour-meter" id="pourMeter">
+                    <button type="button" class="pour-third" data-pour="1">
+                      第1次</button
+                    ><button type="button" class="pour-third" data-pour="2">
+                      第2次</button
+                    ><button type="button" class="pour-third" data-pour="3">
+                      第3次
+                    </button>
+                  </div>
+                  <div class="formula-proof" id="pourFormula">0/3＝0</div>
+                </div>
+              </div>
+              <div class="stat-strip">
+                <div><span>已倒次数</span><b id="pourCount">0</b></div>
+                <div><span>圆柱装入</span><b id="pourFraction">0</b></div>
+                <div><span>圆锥体积</span><b>1/3圆柱</b></div>
+              </div>
+              <div class="stage-message" id="pourMessage">
+                每只圆锥装同样多的水，第三次刚好满。
+              </div>
+            </div>
+          </div>
+        </section>
+        <section
+          class="lesson-section reveal"
+          aria-labelledby="quiz-title"
+          data-quiz
+        >
+          <div class="section-heading">
+            <div class="section-number">04</div>
+            <div>
+              <h2 id="quiz-title">三关：侧面积、圆柱体积、圆锥体积</h2>
+              <p>π统一取3.14。</p>
+            </div>
+          </div>
+          <div class="challenge-grid">
+            <article
+              class="challenge-card"
+              data-answer="62.8"
+              data-explain="侧面积＝2πrh＝2×3.14×2×5＝62.8。"
+            >
+              <span class="challenge-level">LEVEL 1 · 侧面积</span>
+              <h3>圆柱r＝2、h＝5，侧面积是多少？</h3>
+              <p>底面周长乘高。</p>
+              <div class="answer-row">
+                <input inputmode="decimal" placeholder="填写面积" /><button
+                  class="check-answer"
+                  type="button"
+                >
+                  判断
+                </button>
+              </div>
+              <div class="answer-feedback"></div>
+              <button class="hint-toggle" type="button">给一点提示</button>
+              <div class="challenge-hint">2×3.14×2×5。</div>
+            </article>
+            <article
+              class="challenge-card"
+              data-answer="113.04"
+              data-explain="V＝πr²h＝3.14×3²×4＝113.04。"
+            >
+              <span class="challenge-level">LEVEL 2 · 圆柱体积</span>
+              <h3>圆柱r＝3、h＝4，体积是多少？</h3>
+              <p>底面积乘高。</p>
+              <div class="answer-row">
+                <input inputmode="decimal" placeholder="填写体积" /><button
+                  class="check-answer"
+                  type="button"
+                >
+                  判断
+                </button>
+              </div>
+              <div class="answer-feedback"></div>
+              <button class="hint-toggle" type="button">给一点提示</button>
+              <div class="challenge-hint">3.14×9×4。</div>
+            </article>
+            <article
+              class="challenge-card"
+              data-answer="37.68"
+              data-explain="等底等高圆锥体积是圆柱的1/3，113.04÷3＝37.68。"
+            >
+              <span class="challenge-level">LEVEL 3 · 圆锥体积</span>
+              <h3>与上一题圆柱等底等高的圆锥，体积是多少？</h3>
+              <p>除以3。</p>
+              <div class="answer-row">
+                <input inputmode="decimal" placeholder="填写体积" /><button
+                  class="check-answer"
+                  type="button"
+                >
+                  判断
+                </button>
+              </div>
+              <div class="answer-feedback"></div>
+              <button class="hint-toggle" type="button">给一点提示</button>
+              <div class="challenge-hint">113.04÷3。</div>
+            </article>
+          </div>
+          <div class="score-bar">
+            <strong>本页得分：<b data-score>0</b> / 3</strong
+            ><span data-score-text></span
+            ><button class="reset-quiz" type="button">重新作答</button>
+          </div>
+        </section>
+      </main>
+      <footer class="lesson-footer">
+        <span
+          ><b>一句话记住：</b
+          >展开侧面得2πrh，叠底面得πr²h，等底等高圆锥再除以3。</span
+        ><span>六年级下册 · 圆柱与圆锥</span>
+      </footer>
+    </div>
+    <script src="../assets/ordinary-lesson.js"></script>
+    <script>
+      (() => {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+        let unfolded = false;
+        function renderNet() {
+          $("cylinderNetWorkbench").innerHTML = unfolded
+              ? '<div class="cylinder-net-view" data-cylinder-model role="button" tabindex="0"><i class="cylinder-circle"></i><i class="cylinder-rectangle"></i><i class="cylinder-circle"></i></div>'
+              : '<div class="cylinder-model" data-cylinder-model role="button" tabindex="0" aria-label="点击展开圆柱"></div>';
+          $("netStage").textContent = unfolded ? "侧面已展开" : "等待展开";
+          $("netMessage").textContent = unfolded
+            ? "长方形长12.56、宽5，旁边两个圆是上下底面。"
+            : "点圆柱，观察两个圆与一个长方形。";
+        }
+        function toggleNet() {
+          unfolded = !unfolded;
+          renderNet();
+        }
+        $("cylinderNetWorkbench").addEventListener("click", (event) => {
+          if (event.target.closest("[data-cylinder-model]")) toggleNet();
+        });
+        $("cylinderNetWorkbench").addEventListener("keydown", (event) => {
+          if (
+            (event.key === "Enter" || event.key === " ") &&
+            event.target.closest("[data-cylinder-model]")
+          ) {
+            event.preventDefault();
+            toggleNet();
+          }
+        });
+        $("cylinderReset").addEventListener("click", () => {
+          unfolded = false;
+          renderNet();
+        });
+        let layers = Array(4).fill(false);
+        function renderLayers() {
+          $("cylinderLayers").innerHTML = layers
+            .map(
+              (filled, i) =>
+                `<button type="button" class="volume-layer${filled ? " filled" : ""}" data-cylinder-layer="${i}">第${4 - i}层</button>`,
+            )
+            .join("");
+          const count = layers.filter(Boolean).length;
+          $("volumeStage").textContent = `${count}层`;
+          $("volumeFormula").textContent =
+            `V＝28.26×${count}＝${(28.26 * count).toFixed(2)}`;
+          $("volumeMessage").textContent =
+            `已填${count}层，当前体积${(28.26 * count).toFixed(2)}。`;
+        }
+        $("cylinderLayers").addEventListener("click", (event) => {
+          const layer = event.target.closest("[data-cylinder-layer]");
+          if (!layer) return;
+          const i = Number(layer.dataset.cylinderLayer);
+          layers[i] = !layers[i];
+          renderLayers();
+        });
+        let pours = 0;
+        function renderPours() {
+          document
+            .querySelectorAll("[data-pour]")
+            .forEach((item, i) => item.classList.toggle("filled", i < pours));
+          $("pourStage").textContent = `已倒${pours}次`;
+          $("pourCount").textContent = pours;
+          $("pourFraction").textContent =
+            pours === 0 ? "0" : pours === 3 ? "1" : `${pours}/3`;
+          $("pourFormula").textContent =
+            pours === 3 ? "3/3＝1，圆柱装满" : `${pours}/3`;
+          $("pourMessage").textContent =
+            pours === 3
+              ? "三只等底等高圆锥的水刚好装满圆柱。"
+              : "继续点击下一层，每次增加圆柱容积的1/3。";
+        }
+        $("pourMeter").addEventListener("click", (event) => {
+          const third = event.target.closest("[data-pour]");
+          if (!third) return;
+          pours = Math.max(pours, Number(third.dataset.pour));
+          renderPours();
+        });
+        $("pourReset").addEventListener("click", () => {
+          pours = 0;
+          renderPours();
+        });
+        renderNet();
+        renderLayers();
+        renderPours();
+      })();
+    </script>
+    <script src="侧边目录.js"></script>
+  </body>
+</html>

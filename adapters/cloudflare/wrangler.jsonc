@@ -1,0 +1,32 @@
+// 不在这里写域名和账号编号，它们只填在 Cloudflare 后台
+{
+  "name": "knowledge-graph",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-08-01",
+  "send_metrics": false,
+  "assets": {
+    "directory": "../../apps/web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "RECORDS", "class_name": "RecordStoreObject" },
+      { "name": "BACKUPS", "class_name": "BackupStoreObject" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RecordStoreObject", "BackupStoreObject"] }],
+  "env": {
+    "develop": {
+      "name": "knowledge-graph-develop",
+      // 绑定不会从顶层继承，要再写一遍
+      "durable_objects": {
+        "bindings": [
+          { "name": "RECORDS", "class_name": "RecordStoreObject" },
+          { "name": "BACKUPS", "class_name": "BackupStoreObject" }
+        ]
+      }
+    }
+  }
+}
