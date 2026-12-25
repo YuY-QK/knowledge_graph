@@ -7,10 +7,28 @@
 .topbar h1 { flex: none; margin: 0; font-size: 22px; line-height: 1; }
 /* 学科紧跟在应用名右边，使用者靠右；放不下时使用者换到下一行 */
 .brand { flex: none; display: flex; align-items: center; gap: var(--s3); }
-.subject { flex: none; }
-.subject select { min-height: 44px; padding: 0 36px 0 var(--s4) !important; border: 0; border-radius: var(--rf); background-color: var(--sky-chip); background-image: var(--chevron-sky); background-position: right 8px center; background-size: 20px; box-shadow: inset 0 0 0 1px var(--sky-line); color: var(--sky-text); font-size: var(--f2); font-weight: 600; }
-.subject select:focus { border-color: transparent !important; box-shadow: inset 0 0 0 1px var(--sky-line), 0 0 0 3px var(--star) !important; }
-.subject option { background: var(--paper); color: var(--ink); }
+.subject { position: relative; flex: none; }
+/* 菜单打开时顶栏盖在册别条和面板上面 */
+.topbar:has(.subject-menu) { z-index: 4; }
+.subject-toggle { display: flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s2) 0 5px; border: 0; border-radius: var(--rf); background: var(--sky-chip); box-shadow: inset 0 0 0 1px var(--sky-line); color: var(--sky-text); font-size: var(--f2); font-weight: 600; cursor: pointer; transition: background-color .15s; }
+.subject-toggle:active, .subject-toggle[aria-expanded="true"] { background: var(--sky-press); }
+.subject-toggle:focus-visible { outline: 3px solid var(--star); outline-offset: 2px; }
+.subject-arrow { display: grid; color: var(--sky-hint); transition: transform .15s; }
+.subject-toggle[aria-expanded="true"] .subject-arrow { transform: rotate(180deg); }
+.subject-badge { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--rf); background: linear-gradient(var(--math-1), var(--math-2)); color: var(--subject-ink); }
+.subject-badge[data-subject="science"] { background: linear-gradient(var(--science-1), var(--science-2)); }
+.subject-badge .glyph { width: 20px; height: 20px; }
+.subject-menu { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; display: grid; gap: 2px; min-width: 200px; padding: 6px; border-radius: var(--r2); background: var(--sky-bar); box-shadow: inset 0 0 0 1px var(--sky-line), var(--e2); animation: subject-in .14s ease-out; }
+.subject-menu button { display: flex; align-items: center; gap: var(--s3); min-height: 52px; padding: 0 var(--s3) 0 7px; border: 0; border-radius: var(--r1); background: none; color: var(--sky-text); font-size: var(--f2); font-weight: 600; text-align: left; cursor: pointer; }
+.subject-menu button:active { background: var(--sky-press); }
+.subject-menu button:focus-visible { outline: 2px solid var(--star); outline-offset: -2px; }
+.subject-menu [aria-checked="true"] { background: var(--sky-chip); }
+.subject-menu [aria-checked="true"] > .glyph { color: var(--star); }
+.subject-name { display: grid; flex: 1; gap: 1px; }
+.subject-name small { color: var(--sky-hint); font-size: var(--f1); font-weight: 400; }
+@media (hover: hover) { .subject-toggle:hover, .subject-menu button:hover { background: var(--sky-press); } }
+@keyframes subject-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .subject-menu { animation: none; } .subject-arrow { transition: none; } }
 .logo { display: block; height: 1.35em; fill: var(--sky-text); }
 .who { display: flex; gap: 2px; overflow-x: auto; padding: 3px; border-radius: var(--rf); background: var(--sky-chip); box-shadow: inset 0 0 0 1px var(--sky-line); scrollbar-width: none; }
 .who button { position: relative; flex: none; display: flex; align-items: center; gap: var(--s2); min-height: 44px; min-width: 44px; padding: 0 var(--s4) 0 6px; border: 0; border-radius: var(--rf); background: none; color: var(--sky-hint); font-size: var(--f2); font-weight: 500; cursor: pointer; transition: background-color .15s, color .15s; }
@@ -20,7 +38,8 @@
   .topbar { gap: 6px var(--s2); }
   .topbar h1 { font-size: 19px; }
   .brand { gap: var(--s2); }
-  .subject select { padding: 0 28px 0 var(--s3) !important; background-position: right 6px center; background-size: 18px; }
+  .subject-toggle { gap: var(--s1); padding: 0 var(--s1) 0 var(--s3); }
+  .subject-toggle .subject-badge { display: none; }
   .who button { gap: 6px; padding: 0 var(--s3) 0 6px; }
   .who i { width: 28px; height: 28px; }
 }
@@ -29,7 +48,8 @@
   .topbar { gap: 6px var(--s2); }
   .topbar h1 { font-size: 16px; }
   .brand { gap: var(--s2); }
-  .subject select { padding: 0 24px 0 10px !important; background-position: right 4px center; background-size: 16px; font-size: var(--f1); }
+  .subject-toggle { gap: 2px; padding: 0 2px 0 12px; font-size: var(--f1); }
+  .subject-toggle .subject-badge { display: none; }
   .who button { gap: var(--s1); padding: 0 10px; }
   .who button:not(:last-child) i { display: none; }
   .who button:last-child { gap: 2px; padding-left: var(--s1); }

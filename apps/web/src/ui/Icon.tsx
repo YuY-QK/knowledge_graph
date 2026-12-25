@@ -16,6 +16,9 @@ const PATHS = {
   pencil: 'M4.5 19.5l1-4.2L16.2 4.6a1.8 1.8 0 0 1 2.6 0l.6.6a1.8 1.8 0 0 1 0 2.6L8.7 18.5zM14 6.8l3.2 3.2',
   undo: 'M8.5 5 4.5 9l4 4M4.5 9H14a5 5 0 0 1 0 10H8',
   grid: 'M5 5h5.4v5.4H5zM13.6 5H19v5.4h-5.4zM5 13.6h5.4V19H5zM13.6 13.6H19V19h-5.4z',
+  math: 'M4.5 7.5h5M7 5v5M14.5 7.5h5M5 15l4 4M9 15l-4 4M14.5 15.6h5M14.5 18.4h5',
+  flask: 'M9.5 4h5M10.5 4v5.2L5.6 17.6a1.7 1.7 0 0 0 1.5 2.6h9.8a1.7 1.7 0 0 0 1.5-2.6l-4.9-8.4V4M7.7 14.5h8.6',
+  down: 'm7 10 5 5 5-5',
 } as const;
 
 export type IconName = keyof typeof PATHS;

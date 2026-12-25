@@ -2,7 +2,7 @@ export { BigStar } from './BigStar.tsx';
 export { Button, type ButtonProps } from './Button.tsx';
 export { Checkbox } from './Checkbox.tsx';
 export { Field, type FieldControl } from './Field.tsx';
-export { Icon } from './Icon.tsx';
+export { Icon, type IconName } from './Icon.tsx';
 export { Mark } from './Mark.tsx';
 export { IconButton } from './IconButton.tsx';
 export { Notice } from './Notice.tsx';

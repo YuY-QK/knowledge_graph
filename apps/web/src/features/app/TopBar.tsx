@@ -1,6 +1,7 @@
-import { SUBJECTS, isSubject, type Kid, type Subject } from '@kg/core';
+import type { Kid, Subject } from '@kg/core';
 import { Icon, Mark } from '../../ui/index.ts';
 import { Logo } from './Logo.tsx';
+import { SubjectMenu } from './SubjectMenu.tsx';
 
 interface Props {
   kids: Kid[];
@@ -22,16 +23,7 @@ export function TopBar({ kids, current, waiting, subject, onSubject, onPick, onP
         <h1>
           <Logo />
         </h1>
-        <label class="subject">
-          <span class="sr">学科</span>
-          <select value={subject} onChange={(event) => isSubject(event.currentTarget.value) && onSubject(event.currentTarget.value)}>
-            {SUBJECTS.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SubjectMenu subject={subject} onSubject={onSubject} />
       </div>
       <nav class="who" aria-label="使用者">
         {kids.map((kid) => (

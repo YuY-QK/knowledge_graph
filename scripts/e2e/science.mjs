@@ -3,7 +3,18 @@
 import { appServer, backToMap, button, dialog, enterParent, finishQuiz, firstRun, openTitled, panel, prepare, startQuiz, step, tab, user } from './app-lib.mjs';
 import { chromium, inspect, report } from './lib.mjs';
 
-const subject = (page) => page.getByLabel('学科');
+const NAMES = { math: '数学', science: '科学' };
+const subject = (page) => ({
+  value: async () => {
+    const label = await page.locator('.subject-toggle').getAttribute('aria-label');
+    return Object.keys(NAMES).find((id) => label === `学科：${NAMES[id]}`);
+  },
+  choose: async (id) => {
+    await page.locator('.subject-toggle').click();
+    await page.getByRole('menuitemradio', { name: new RegExp(`^${NAMES[id]}`) }).click();
+    if ((await page.getByRole('menu').count()) > 0) throw new Error('选了学科以后菜单应该收起');
+  },
+});
 const star = (page, id) => page.locator(`[data-node="${id}"]`);
 /** PhET 的网址和它下载的东西 */
 const PHET = 'https://phet.colorado.edu/sims/html/';
@@ -28,9 +39,9 @@ await report('科学检查', async (add) => {
     const mathLit = await page.locator('.star-map .nd.lit').count();
 
     // 一开始是数学；换到科学，星图上只有科学的
-    expect((await subject(page).inputValue()) === 'math', '一开始应该是数学');
+    expect((await subject(page).value()) === 'math', '一开始应该是数学');
     expect((await star(page, 'p001').count()) === 1, '数学的星图上应该有 1到5各数的认识');
-    await subject(page).selectOption('science');
+    await subject(page).choose('science');
     await star(page, 'sci-p128').waitFor();
     expect((await star(page, 'p001').count()) === 0, '换到科学以后不应该还有数学的知识点');
     expect((await page.locator('.star-map .nd').count()) > 100, '四年级应该看得到一到四年级科学的知识点');
@@ -68,13 +79,13 @@ await report('科学检查', async (add) => {
     // 记得住：重新打开还是科学；换回数学，星星和科学的分开算
     await page.reload();
     await star(page, 'sci-p128').waitFor();
-    expect((await subject(page).inputValue()) === 'science', '重新打开应该还是科学');
-    await subject(page).selectOption('math');
+    expect((await subject(page).value()) === 'science', '重新打开应该还是科学');
+    await subject(page).choose('math');
     await star(page, 'p001').waitFor();
     expect((await page.locator('.star-map .nd.lit').count()) === mathLit, '数学的星星不应该因为做了科学的题而变');
 
     // 家长那边也只看这一科；设置里看得到存了几个仿真实验
-    await subject(page).selectOption('science');
+    await subject(page).choose('science');
     await star(page, 'sci-p128').waitFor();
     await enterParent(page);
     await tab(page, '设置').click();
