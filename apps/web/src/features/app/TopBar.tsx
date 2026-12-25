@@ -1,4 +1,4 @@
-import type { Kid } from '@kg/core';
+import { SUBJECTS, isSubject, type Kid, type Subject } from '@kg/core';
 import { Icon, Mark } from '../../ui/index.ts';
 import { Logo } from './Logo.tsx';
 
@@ -8,17 +8,31 @@ interface Props {
   current: string | null;
   /** 几个讲解等家长评价 */
   waiting: number;
+  subject: Subject;
+  onSubject: (subject: Subject) => void;
   onPick: (kid: string) => void;
   onParent: () => void;
 }
 
-/** 顶栏：应用名和使用者切换 */
-export function TopBar({ kids, current, waiting, onPick, onParent }: Props) {
+/** 顶栏：应用名、学科和使用者切换 */
+export function TopBar({ kids, current, waiting, subject, onSubject, onPick, onParent }: Props) {
   return (
     <header class="topbar">
-      <h1>
-        <Logo />
-      </h1>
+      <div class="brand">
+        <h1>
+          <Logo />
+        </h1>
+        <label class="subject">
+          <span class="sr">学科</span>
+          <select value={subject} onChange={(event) => isSubject(event.currentTarget.value) && onSubject(event.currentTarget.value)}>
+            {SUBJECTS.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <nav class="who" aria-label="使用者">
         {kids.map((kid) => (
           <button type="button" key={kid.id} aria-pressed={kid.id === current} onClick={() => onPick(kid.id)}>

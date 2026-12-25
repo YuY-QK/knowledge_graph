@@ -1,10 +1,13 @@
 import {
-  buildGraph, createKidView, foldProgress, readFamily, settle, withVaried,
-  type ActionContext, type Change, type Family, type Graph, type GivenQuestion, type Kid, type KidView, type LocalRecord, type NodeDoc, type VariedQuestion,
+  buildGraph, createKidView, foldProgress, readFamily, settle, subjectFamily, subjectGraph, withVaried,
+  type ActionContext, type Change, type Family, type Graph, type GivenQuestion, type Kid, type KidView, type LocalRecord, type NodeDoc, type Subject,
+  type VariedQuestion,
 } from '@kg/core';
 import nodes from '@kg/content/nodes.json';
 import more from '@kg/content/more.json';
 import questions from '@kg/content/questions.json';
+import scienceNodes from '@kg/content/science/nodes.json';
+import scienceQuestions from '@kg/content/science/questions.json';
 import varied from '@kg/content/varied.json';
 import { getMeta, loadRecords, onOtherWindowChange, putRecords, setMeta, writeChanges } from '../../data/family/db.ts';
 
@@ -19,10 +22,13 @@ let records = new Map<string, LocalRecord>();
 let device = '';
 const listeners = new Set<() => void>();
 const givenOf = (all: unknown, node: string) => (all as Record<string, GivenQuestion[]>)[node] ?? [];
-/** 自带的知识点，练习题放在里面：能换数的每次换数，换数没有意义的多备了一些轮着出 */
-export const PRESET = (nodes as NodeDoc[]).map((node): NodeDoc => ({
-  ...node, given: [...withVaried(givenOf(questions, node.id), varied as Record<string, VariedQuestion>), ...givenOf(more, node.id)],
-}));
+/** 自带的知识点，练习题放在里面。数学的能换数的每次换数，换数没有意义的多备了一些轮着出；科学的都是固定的选择题 */
+export const PRESET = [
+  ...(nodes as NodeDoc[]).map((node): NodeDoc => ({
+    ...node, given: [...withVaried(givenOf(questions, node.id), varied as Record<string, VariedQuestion>), ...givenOf(more, node.id)],
+  })),
+  ...(scienceNodes as NodeDoc[]).map((node): NodeDoc => ({ ...node, given: givenOf(scienceQuestions, node.id) })),
+];
 let graph = buildGraph(PRESET, []);
 
 const keyOf = ({ type, id }: { type: string; id: string }) => `${type}/${id}`;
@@ -30,7 +36,51 @@ const keyOf = ({ type, id }: { type: string; id: string }) => `${type}/${id}`;
 function publish(next: FamilyState): void {
   state = next;
   views.clear();
+  scopes.clear();
   listeners.forEach((listener) => listener());
+}
+
+/** 每个孩子在这台设备上上次看的学科，没选过是数学。换到这个孩子时先看这一科 */
+let subjects: Readonly<Record<string, Subject>> = {};
+
+export const subjectFor = (kid: string): Subject => subjects[kid] ?? 'math';
+
+/** 打开应用时用存着的，切换时用新的；存到这台设备上由调用的页面负责 */
+export function setSubjects(next: Readonly<Record<string, Subject>>): void {
+  subjects = next;
+  views.clear();
+  listeners.forEach((listener) => listener());
+}
+
+export const chooseSubject = (kid: string, subject: Subject): Readonly<Record<string, Subject>> => {
+  setSubjects({ ...subjects, [kid]: subject });
+  return subjects;
+};
+
+const scopes = new Map<Subject, { family: Family; graph: Graph }>();
+let viewing: Subject = 'math';
+
+/** 页面上正在看的学科：新建、录入、导入、导出都放在这个学科里 */
+export const viewingSubject = (): Subject => viewing;
+
+/** 页面每次画的时候告诉这里看的是哪个学科，返回这个学科的数据 */
+export function viewSubject(subject: Subject): { family: Family; graph: Graph } {
+  viewing = subject;
+  return scoped(subject);
+}
+
+/**
+ * 一个学科的数据：页面只看这些。存数据时（act）仍然用全部的，
+ * 免得删孩子、清空这些只删了一个学科的。
+ */
+export function scoped(subject: Subject): { family: Family; graph: Graph } {
+  if (state.status !== 'ready') throw new Error('数据还没有准备好');
+  let found = scopes.get(subject);
+  if (!found) {
+    found = { family: subjectFamily(state.family, state.graph, subject), graph: subjectGraph(state.graph, subject) };
+    scopes.set(subject, found);
+  }
+  return found;
 }
 
 /** 只有内容改了才重算图谱：做题、布置任务时星图不用重新排版 */
@@ -125,14 +175,15 @@ export const replaceRecords = (merge: (current: ReadonlyMap<string, LocalRecord>
 
 const views = new Map<string, { minute: number; view: KidView }>();
 
-/** 某个孩子的星图。同一分钟内、数据没变时用算好的 */
+/** 某个孩子在页面上正在看的学科里的星图。同一分钟内、数据没变时用算好的 */
 export function kidView(kid: Kid): KidView {
-  if (state.status !== 'ready') throw new Error('数据还没有准备好');
   const now = Date.now();
   const minute = Math.floor(now / 60_000);
-  const cached = views.get(kid.id);
+  const subject = viewing;
+  const key = `${kid.id}/${subject}`;
+  const cached = views.get(key);
   if (cached?.minute === minute) return cached.view;
-  const { family } = state;
+  const { family, graph } = scoped(subject);
   const view = createKidView({
     graph,
     grade: kid.grade,
@@ -143,6 +194,6 @@ export function kidView(kid: Kid): KidView {
     pace: family.rules.pace,
     now,
   });
-  views.set(kid.id, { minute, view });
+  views.set(key, { minute, view });
   return view;
 }

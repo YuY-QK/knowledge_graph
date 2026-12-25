@@ -1,7 +1,7 @@
 // 导入：先算出要改什么、哪里不对，给家长看过再存。同一份文档再导入一次，不会重复添加
 import {
   bookName, bookOrder, buildGraph, hideNode, lastOrder, readBook, same, titleProblem,
-  type Change, type Family, type Graph, type GraphNode, type Json, type NodeDoc, type NodePatch, type OwnQuestion, type QuestionDoc,
+  type Change, type Family, type Graph, type GraphNode, type Json, type NodeDoc, type NodePatch, type OwnQuestion, type QuestionDoc, type Subject,
 } from '@kg/core';
 import { ownProblem, tidyFractions } from '@kg/templates';
 import { findLabByTitle } from './labs.ts';
@@ -78,7 +78,13 @@ function splitNames(text: string, known: (name: string) => boolean): string[] {
 const lines = (text: string) => text.split(text.includes('\n') ? '\n' : /[;；]/).map((line) => tidyFractions(line.trim())).filter(Boolean);
 const newCounts = (): Counts => ({ added: 0, updated: 0, same: 0 });
 
-export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { preset: readonly NodeDoc[]; family: Family; graph: Graph; newId: () => string }): ImportPlan {
+/**
+ * graph 只有 subject 这一个学科的：名字只和这个学科的比，新加的知识点放在这个学科里。
+ * family 是全部的，撤销时要知道原来的改动。
+ */
+export function planImport(
+  sheets: Sheet[], { preset, family, graph, subject, newId }: { preset: readonly NodeDoc[]; family: Family; graph: Graph; subject: Subject; newId: () => string },
+): ImportPlan {
   const find = (name: string) => sheets.find((sheet) => plain(sheet.name) === name) ?? sheets.find((sheet) => sheet.name.includes(name));
   const [nodeSheet, questionSheet] = [find(NODE_SHEET), find(QUESTION_SHEET)];
   if (!nodeSheet && !questionSheet) throw new BadWorkbook(`找不到“${NODE_SHEET}”或“${QUESTION_SHEET}”这两张表，请用模板填写`);
@@ -133,6 +139,7 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
       id: before?.id ?? newId(), row, before,
       fields: {
         title: row.title,
+        ...(!before && { subject }),
         book: before && bookOrder(before.book) === bookOrder(book) ? before.book : book,
         ...(row.summary && { summary: tidyFractions(row.summary) }),
         ...(row.example && { example: tidyFractions(row.example) }),
@@ -171,7 +178,8 @@ export function planImport(sheets: Sheet[], { preset, family, graph, newId }: { 
   const known = new Set(graph.issues.map((issue) => JSON.stringify(issue)));
   const next = buildGraph(preset, [...merged.values()]);
   const titleOf = (id: string) => next.byId.get(id)?.title ?? id;
-  for (const issue of next.issues) {
+  // 别的学科本来就有的问题，和这次导入无关
+  for (const issue of next.issues.filter(({ node, requires }) => written.has(node) || written.has(requires))) {
     if (known.has(JSON.stringify(issue))) continue;
     const own = taken.find(({ id }) => id === issue.node);
     const row = (own ?? taken.find(({ id }) => id === issue.requires))?.row.row ?? 1;

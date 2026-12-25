@@ -9,7 +9,7 @@ if (spawnSync('npm', ['run', 'build', '--silent'], { cwd: root, stdio: 'inherit'
   process.exit(1);
 }
 
-const names = ['sizes', 'map', 'home', 'parent', 'content', 'templates', 'flow', 'explain', 'guard', 'offline', 'preview', 'pages', 'books', 'update', 'labs', 'placement', 'review'];
+const names = ['sizes', 'map', 'home', 'parent', 'content', 'templates', 'flow', 'explain', 'guard', 'offline', 'preview', 'pages', 'books', 'update', 'labs', 'placement', 'review', 'science'];
 const run = (name) =>
   new Promise((done) => {
     const child = spawn(process.execPath, ['--experimental-strip-types', '--disable-warning=ExperimentalWarning', `scripts/e2e/${name}.mjs`], { cwd: root });

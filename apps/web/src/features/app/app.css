@@ -2,20 +2,38 @@
 .app { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); height: 100vh; height: 100dvh; overflow: hidden; background: var(--sky); }
 
 /* 顶栏和册名后面垫一层夜色，星星往上移到这里就慢慢隐去 */
-.topbar { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--s2) var(--s4); padding: max(10px, env(safe-area-inset-top)) max(var(--s4), env(safe-area-inset-right)) 6px max(var(--s4), env(safe-area-inset-left)); color: var(--sky-text); }
+.topbar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px var(--s4); padding: max(10px, env(safe-area-inset-top)) max(var(--s4), env(safe-area-inset-right)) 6px max(var(--s4), env(safe-area-inset-left)); color: var(--sky-text); }
 .topbar::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -72px; background: var(--sky-fade); pointer-events: none; }
-.topbar h1 { flex: none; margin: 0 auto 0 0; font-size: 22px; line-height: 1; }
+.topbar h1 { flex: none; margin: 0; font-size: 22px; line-height: 1; }
+/* 学科紧跟在应用名右边，使用者靠右；放不下时使用者换到下一行 */
+.brand { flex: none; display: flex; align-items: center; gap: var(--s3); }
+.subject { flex: none; }
+.subject select { min-height: 44px; padding: 0 36px 0 var(--s4) !important; border: 0; border-radius: var(--rf); background-color: var(--sky-chip); background-image: var(--chevron-sky); background-position: right 8px center; background-size: 20px; box-shadow: inset 0 0 0 1px var(--sky-line); color: var(--sky-text); font-size: var(--f2); font-weight: 600; }
+.subject select:focus { border-color: transparent !important; box-shadow: inset 0 0 0 1px var(--sky-line), 0 0 0 3px var(--star) !important; }
+.subject option { background: var(--paper); color: var(--ink); }
 .logo { display: block; height: 1.35em; fill: var(--sky-text); }
 .who { display: flex; gap: 2px; overflow-x: auto; padding: 3px; border-radius: var(--rf); background: var(--sky-chip); box-shadow: inset 0 0 0 1px var(--sky-line); scrollbar-width: none; }
 .who button { position: relative; flex: none; display: flex; align-items: center; gap: var(--s2); min-height: 44px; min-width: 44px; padding: 0 var(--s4) 0 6px; border: 0; border-radius: var(--rf); background: none; color: var(--sky-hint); font-size: var(--f2); font-weight: 500; cursor: pointer; transition: background-color .15s, color .15s; }
 .who i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--rf); background: var(--sky-chip); font-size: var(--f1); font-style: normal; font-weight: 600; }
+/* 分屏一类的窄宽度先收紧一点，两个孩子加“家长”还排得下一行 */
+@media (min-width: 480px) and (max-width: 599px) {
+  .topbar { gap: 6px var(--s2); }
+  .topbar h1 { font-size: 19px; }
+  .brand { gap: var(--s2); }
+  .subject select { padding: 0 28px 0 var(--s3) !important; background-position: right 6px center; background-size: 18px; }
+  .who button { gap: 6px; padding: 0 var(--s3) 0 6px; }
+  .who i { width: 28px; height: 28px; }
+}
 /* 手机上去掉孩子的头像圆圈，给“家长”和等评价的个数留出位置 */
 @media (max-width: 479px) {
-  .topbar { gap: var(--s2); }
-  .who button { gap: var(--s1); padding: 0 var(--s3); }
+  .topbar { gap: 6px var(--s2); }
+  .topbar h1 { font-size: 16px; }
+  .brand { gap: var(--s2); }
+  .subject select { padding: 0 24px 0 10px !important; background-position: right 4px center; background-size: 16px; font-size: var(--f1); }
+  .who button { gap: var(--s1); padding: 0 10px; }
   .who button:not(:last-child) i { display: none; }
-  .who button:last-child { padding-left: var(--s2); }
-  .who button:last-child i { width: 24px; height: 24px; background: none; }
+  .who button:last-child { gap: 2px; padding-left: var(--s1); }
+  .who button:last-child i { width: 20px; height: 24px; background: none; }
 }
 .who [aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 600; }
 .who [aria-pressed="true"] i { background: linear-gradient(var(--star-1), var(--star-2)); color: var(--star-ink); }

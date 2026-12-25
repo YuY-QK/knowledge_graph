@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
-import { checkContent, checkLabs } from './check-content.mjs';
+import { checkContent, checkLabs, checkScience } from './check-content.mjs';
 import { ENOUGH, moreProblems } from './more-check.mjs';
 import { seeded } from './seeded.mjs';
 import { answerFor, applyMarks, fitsOriginal } from './vary-check.mjs';
@@ -141,6 +141,21 @@ describe('内容检查和独立验算', () => {
     const bad = moreProblems(questions, { p255: [first, { ...second, id: 'p254-x1', prompt: first.prompt, answer: first.answer, hint: '3 + 4 = 8' }] }).join('\n');
     for (const word of ['编号不是', '和别的题一样', '算式不对', '不够轮着出']) expect(bad).toContain(word);
     expect(moreProblems(questions, { p255: [first, second, ...rest] })).toEqual([]);
+  });
+
+  it('自带的科学内容没有问题；仿真实验的目录写错了查得出', () => {
+    const science = (name) => content(`science/${name}`);
+    const [all, own, drawn, labs] = ['nodes', 'questions', 'figures', 'labs'].map(science);
+    expect(checkScience(all, own, drawn, nodes, labs)).toEqual([]);
+    const [copy, wrong] = structuredClone([all, labs]);
+    copy[0].subject = undefined;
+    copy[1].id = 'p002';
+    wrong[0].version = 'latest';
+    wrong[1].parts[0].screen = 0;
+    wrong[2].parts[0].node = 'sci-p001';
+    wrong[3].parts[0].title = wrong[2].parts[0].title;
+    const bad = checkScience(copy, own, drawn, nodes, wrong).join('\n');
+    for (const word of ['没写是科学', '和数学的编号重复', 'sci- 开头', '版本的写法不对', '页数要从 1 数', '没有用上', '名字重复']) expect(bad).toContain(word);
   });
 
   it('操作台的目录：重名、没填全、少了文件、页面里没有都查得出', () => {

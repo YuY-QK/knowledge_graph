@@ -1,5 +1,6 @@
 import { ownTemplate, type Book, type GivenQuestion, type NodeDoc, type NodePatch, type QuestionDoc, type QuizSpec, type TemplateDoc } from './content.ts';
 import type { Family } from './family.ts';
+import { subjectOf } from './subject.ts';
 
 export interface GraphNode extends NodeDoc {
   /** 资料里写的前置；requires 是整理后真正生效的 */
@@ -23,7 +24,8 @@ export interface GraphNode extends NodeDoc {
 
 /** 整理图谱时没有采用的前置，用来提示家长 */
 export interface GraphIssue {
-  kind: 'missing' | 'later' | 'cycle';
+  /** subject：前置是别的学科的 */
+  kind: 'missing' | 'later' | 'cycle' | 'subject';
   node: string;
   requires: string;
 }
@@ -62,16 +64,16 @@ export const FILLED = ['summary', 'example', 'keyPoints', 'requires', 'quizzes']
 
 function adopt(preset: readonly NodeDoc[], patches: readonly NodePatch[]): { docs: NodeDoc[]; idOf: Map<string, string> } {
   const known = new Set(preset.map(({ id }) => id));
-  const key = (title: string, book: Book) => `${bookOrder(book)}/${title}`;
+  const key = (title: string, book: Book, subject: NodeDoc['subject']) => `${subjectOf({ subject })}/${bookOrder(book)}/${title}`;
   const added = new Map<string, string>();
   const idOf = new Map<string, string>();
   for (const { id, fields, of } of [...patches].sort((a, b) => (a.id < b.id ? 1 : -1))) {
     if (known.has(id)) continue;
     if (of !== undefined) idOf.set(of, id);
-    else if (fields.title && fields.book) added.set(key(fields.title, fields.book), id);
+    else if (fields.title && fields.book) added.set(key(fields.title, fields.book, fields.subject), id);
   }
-  for (const { id, title, book } of preset) {
-    const twin = added.get(key(title, book));
+  for (const { id, title, book, subject } of preset) {
+    const twin = added.get(key(title, book, subject));
     if (twin && !idOf.has(id)) idOf.set(id, twin);
   }
   return { docs: preset.map((doc) => (idOf.has(doc.id) ? { ...doc, id: idOf.get(doc.id)! } : doc)), idOf };
@@ -151,6 +153,11 @@ export function buildGraph(
     for (const id of node.declaredRequires) if (!byId.has(id)) issues.push({ kind: 'missing', node: node.id, requires: id });
     const found = new Set(node.declaredRequires.flatMap((id) => through(id, new Set([node.id]))));
     node.requires = [...found].filter((id) => {
+      // 每个学科是单独的一张图，找根源不跨学科
+      if (subjectOf(byId.get(id)!) !== subjectOf(node)) {
+        issues.push({ kind: 'subject', node: node.id, requires: id });
+        return false;
+      }
       if (bookOrder(byId.get(id)!.book) <= bookOrder(node.book)) return true;
       issues.push({ kind: 'later', node: node.id, requires: id });
       return false;
@@ -209,9 +216,10 @@ export function ancestors(graph: Graph, id: string): Set<string> {
 }
 
 /** 能不能把 requires 设成 node 的前置；book 是 node 打算放的册别 */
-export function requireProblem(graph: Graph, node: { id: string; book: Book }, requires: string): GraphIssue['kind'] | null {
+export function requireProblem(graph: Graph, node: { id: string; book: Book; subject?: NodeDoc['subject'] }, requires: string): GraphIssue['kind'] | null {
   const target = graph.byId.get(requires);
   if (!target) return 'missing';
+  if (subjectOf(target) !== subjectOf(node)) return 'subject';
   if (bookOrder(target.book) > bookOrder(node.book)) return 'later';
   if (requires === node.id || ancestors(graph, requires).has(node.id)) return 'cycle';
   return null;

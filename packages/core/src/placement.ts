@@ -1,10 +1,11 @@
 // 摸底：从一册书的知识点考起，答不上来就往前找，找出从哪里开始没学牢。规则见 PRD 6.9
 import type { ActionContext } from './actions.ts';
 import type { Change } from './changes.ts';
-import type { Book } from './content.ts';
+import type { Book, Subject } from './content.ts';
 import type { Family, Kid, Placement, PlacementAnswer } from './family.ts';
 import { ancestors, bookOrder, type Graph, type GraphNode } from './graph.ts';
 import { MAX_LEVEL, type Progress, type StarState } from './progress.ts';
+import { subjectGraph } from './subject.ts';
 
 /** 一轮最多几道题：一、二年级坐不住，少一点 */
 export const placementLimit = (grade: number): number => (grade <= 2 ? 12 : 20);
@@ -128,16 +129,20 @@ export function placementBook(graph: Graph, grade: number, progress: ReadonlyMap
   return (started ?? own.findLast((node) => node.book.grade < grade) ?? own[0] ?? graph.nodes[0])?.book ?? null;
 }
 
-export const openPlacement = (family: Family, kid: string): Placement | undefined => family.placements.findLast((one) => one.kid === kid && one.doneAt === null);
+/** 没做完的一次。每个学科各算各的；不写学科就是哪一科都算 */
+export const openPlacement = (family: Family, kid: string, subject?: Subject): Placement | undefined =>
+  family.placements.findLast((one) => one.kid === kid && one.doneAt === null && (subject === undefined || one.subject === subject));
 
 /** 最近做完的一次 */
 export const lastPlacement = (family: Family, kid: string): Placement | undefined =>
   family.placements.filter((one) => one.kid === kid && one.doneAt !== null).sort((a, b) => a.doneAt! - b.doneAt!).at(-1);
 
-/** 布置摸底。已经有没做完的就不重复布置 */
-export function startPlacement(ctx: ActionContext, family: Family, { kid, book }: { kid: Pick<Kid, 'id' | 'grade'>; book: Book }): Change[] {
-  if (openPlacement(family, kid.id)) return [];
-  const fields = { grade: book.grade, term: book.term, limit: placementLimit(kid.grade), answers: [], at: ctx.now, doneAt: null, appliedAt: null };
+/** 布置摸底。这个学科已经有没做完的就不重复布置 */
+export function startPlacement(
+  ctx: ActionContext, family: Family, { kid, book, subject }: { kid: Pick<Kid, 'id' | 'grade'>; book: Book; subject: Subject },
+): Change[] {
+  if (openPlacement(family, kid.id, subject)) return [];
+  const fields = { subject, grade: book.grade, term: book.term, limit: placementLimit(kid.grade), answers: [], at: ctx.now, doneAt: null, appliedAt: null };
   return [{ type: 'placement', id: ctx.newId(), kid: kid.id, fields }];
 }
 
@@ -150,7 +155,7 @@ export function answerPlacement(
   const placement = find(family, id);
   if (!placement || placement.doneAt !== null) return [];
   const answers = [...placement.answers, answer];
-  const done = placementState(graph, { ...placement, answers }, canAsk).next === null;
+  const done = placementState(subjectGraph(graph, placement.subject), { ...placement, answers }, canAsk).next === null;
   return [{ type: 'placement', id, kid: placement.kid, fields: { answers: answers.map((one) => ({ ...one })), ...(done && { doneAt: ctx.now }) } }];
 }
 
@@ -163,7 +168,7 @@ export function endPlacement(ctx: ActionContext, family: Family, id: string): Ch
 /** 还有说不准的，再加一轮题接着做。更新过星星的不能再接：那以后孩子可能又练过了 */
 export function extendPlacement(family: Family, kid: Pick<Kid, 'id' | 'grade'>, id: string): Change[] {
   const placement = find(family, id);
-  if (!placement || placement.doneAt === null || placement.appliedAt !== null || openPlacement(family, kid.id)) return [];
+  if (!placement || placement.doneAt === null || placement.appliedAt !== null || openPlacement(family, kid.id, placement.subject)) return [];
   return [{ type: 'placement', id, kid: kid.id, fields: { limit: placement.answers.length + placementLimit(kid.grade), doneAt: null } }];
 }
 

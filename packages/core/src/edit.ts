@@ -5,12 +5,13 @@ import { ownTemplate, type NodeDoc, type OwnQuestion, type QuizSpec, type Templa
 import type { Family, Link, LinkKind } from './family.ts';
 import { bookOrder, FILLED, requireProblem, type Graph, type GraphNode } from './graph.ts';
 import type { Json } from './records.ts';
+import { subjectGraph, subjectOf } from './subject.ts';
 
 export const MAX_TITLE = 16;
 
-/** 家长能改的字段。不写 lab 就是不动它，空的表示不用 */
-export type NodeInput = Pick<NodeDoc, 'title' | 'book' | 'requires' | 'summary' | 'example' | 'keyPoints' | 'quizzes' | 'lab'>;
-const FIELDS = ['title', 'book', 'requires', 'summary', 'example', 'keyPoints', 'quizzes', 'lab'] as const;
+/** 家长能改的字段。不写 lab 就是不动它，空的表示不用；不写 subject 就是数学，改的时候不动它 */
+export type NodeInput = Pick<NodeDoc, 'title' | 'book' | 'requires' | 'summary' | 'example' | 'keyPoints' | 'quizzes' | 'lab' | 'subject'>;
+const FIELDS = ['title', 'book', 'requires', 'summary', 'example', 'keyPoints', 'quizzes', 'lab', 'subject'] as const;
 
 export const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
@@ -24,11 +25,12 @@ export function titleProblem(graph: Graph, title: string, except?: string): stri
 }
 
 /** 前置和册别不合理时说明原因，说清楚是哪一个 */
-export function placeProblem(graph: Graph, id: string | undefined, input: Pick<NodeInput, 'book' | 'requires'>): string | null {
+export function placeProblem(graph: Graph, id: string | undefined, input: Pick<NodeInput, 'book' | 'requires' | 'subject'>): string | null {
   const titleOf = (one: string) => graph.byId.get(one)?.title ?? one;
   for (const need of input.requires) {
-    const problem = requireProblem(graph, { id: id ?? '', book: input.book }, need);
+    const problem = requireProblem(graph, { id: id ?? '', book: input.book, ...(input.subject && { subject: input.subject }) }, need);
     if (problem === 'missing') return '有一个前置已经不在了，请去掉它';
+    if (problem === 'subject') return `「${titleOf(need)}」是别的学科的，不能当前置`;
     if (problem === 'later') return `「${titleOf(need)}」比它还晚学，不能放在它前面`;
     if (problem === 'cycle') return `「${titleOf(need)}」本身就要先会它，不能反过来`;
   }
@@ -54,9 +56,12 @@ export function saveNode({ newId }: ActionContext, graph: Graph, input: { id?: s
     example: input.doc.example.trim(),
     keyPoints: input.doc.keyPoints.map((point) => point.trim()).filter(Boolean),
   };
-  const problem = titleProblem(graph, doc.title, input.id) ?? placeProblem(graph, input.id, doc);
-  if (problem) throw new Error(problem);
   const before = input.id === undefined ? undefined : graph.byId.get(input.id);
+  // 名字只要在同一个学科里不重复；改的时候学科不变
+  if (before) delete doc.subject;
+  const subject = subjectOf(before ?? doc);
+  const problem = titleProblem(subjectGraph(graph, subject), doc.title, input.id) ?? placeProblem(graph, input.id, { ...doc, subject });
+  if (problem) throw new Error(problem);
   const id = input.id ?? newId();
   const fields: Record<string, Json> = before ? {} : { order: lastOrder(graph) };
   for (const key of FIELDS) {

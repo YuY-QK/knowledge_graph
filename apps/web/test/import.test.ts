@@ -32,7 +32,7 @@ function device() {
     const family = readFamily(records.values());
     return { family, graph: buildGraph(preset, family.patches, family.questions) };
   };
-  const plan = (sheets: Sheet[]) => planImport(sheets, { preset, ...read(), newId: () => `new${n++}` });
+  const plan = (sheets: Sheet[]) => planImport(sheets, { preset, ...read(), subject: 'math', newId: () => `new${n++}` });
   const run = (sheets: Sheet[]) => {
     const found = plan(sheets);
     write(found.changes);

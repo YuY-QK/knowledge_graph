@@ -1,5 +1,6 @@
-import { bookName, currentTasks, hasOpenTask, lastPlacement, openPlacement, type Family, type Graph, type Kid, type KidView, type Task } from '@kg/core';
+import { bookName, currentTasks, hasOpenTask, lastPlacement, openPlacement, subjectName, type Family, type Graph, type Kid, type KidView, type Task } from '@kg/core';
 import { Button, Card, Notice, TaskRow } from '../../ui/index.ts';
+import { waitingElsewhere } from '../../usecases/family/explain.ts';
 import { cancel } from '../../usecases/family/parent.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
 import { isToday } from '../../usecases/family/store.ts';
@@ -61,6 +62,11 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
           <Button onClick={toPlacement}>看结果，更新星星</Button>
         </Notice>
       )}
+      {waitingElsewhere(kid.id).map(({ subject, count }) => (
+        <Notice key={subject}>
+          {subjectName(subject)}还有 {count} 个讲解等你评价，在左上角换到{subjectName(subject)}就能看到。
+        </Notice>
+      ))}
       <Reviews kid={kid.id} family={family} graph={graph} dispatch={dispatch} />
       <h3>今天布置的任务（{tasks.length + (placement ? 1 : 0)}）</h3>
       {tasks.length === 0 && !placement ? (

@@ -37,6 +37,12 @@ describe('星图排版', () => {
     expect(map.bands.map((b) => [b.grade, b.term])).toEqual(Array.from({ length: 12 }, (_, i) => [1 + Math.floor(i / 2), 1 + (i % 2)]));
     for (let i = 1; i < map.bands.length; i++) expect(map.bands[i]!.bottom).toBe(map.bands[i - 1]!.top);
   });
+  it('自带的科学知识点：一样不重叠、不出界', () => {
+    const science = JSON.parse(readFileSync(new URL('../../content/science/nodes.json', import.meta.url), 'utf8')) as NodeDoc[];
+    const sky = buildGraph(science, []);
+    expect(sky.issues).toEqual([]);
+    expect(check(sky, sky.nodes.map((n) => n.id)).bands).toHaveLength(12);
+  });
   it('只显示一部分、一颗、没有', () => {
     check(graph, ids.slice(0, 7));
     check(graph, [ids[0]!]);

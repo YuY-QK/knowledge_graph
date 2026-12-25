@@ -109,7 +109,9 @@ export type Action =
   | { type: 'openOverlay'; overlay: Exclude<Overlay, { type: 'none' }> }
   | { type: 'closeOverlay' }
   | { type: 'justLit'; node: string | null }
-  | { type: 'toggleMapOnly' };
+  | { type: 'toggleMapOnly' }
+  /** 换了学科：回到首页，星图重新对准 */
+  | { type: 'switchSubject' };
 
 export type Dispatch = (action: Action) => void;
 
@@ -165,5 +167,7 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, justLit: action.node };
     case 'toggleMapOnly':
       return { ...state, mapOnly: !state.mapOnly };
+    case 'switchSubject':
+      return { ...state, panel: { view: 'home' }, rootsOf: null, mistakeFor: null, justLit: null, book: null, filter: 'all', visit: state.visit + 1 };
   }
 }

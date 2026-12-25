@@ -71,8 +71,8 @@ function variedProblems(questions, varied) {
   });
 }
 
-/** 返回问题列表，空的表示通过。varied 是 questions 里能换数的那些，more 是另外多备的 */
-export function checkContent(nodes, questions = {}, figures = {}, varied = {}, more = {}) {
+/** 返回问题列表，空的表示通过。varied 是 questions 里能换数的那些，more 是另外多备的，labs 是能选的操作台编号 */
+export function checkContent(nodes, questions = {}, figures = {}, varied = {}, more = {}, labs = LAB_IDS) {
   const problems = [];
   for (const node of nodes) {
     for (const key of fieldProblems(node)) problems.push(`${node.id}：${key} 没填或格式不对`);
@@ -100,7 +100,7 @@ export function checkContent(nodes, questions = {}, figures = {}, varied = {}, m
       const result = template ? validate(template, params) : { ok: false, message: `没有插图 ${type}` };
       if (!result.ok) report(`插图 ${result.message}`);
     }
-    if (node.lab !== undefined && !LAB_IDS.has(node.lab)) report(`没有操作台 ${node.lab}`);
+    if (node.lab !== undefined && !labs.has(node.lab)) report(`没有操作台 ${node.lab}`);
     const before = ancestors(graph, node.id);
     node.quizzes.forEach((quiz, index) => {
       const template = quizTemplates.get(quiz.template);
@@ -147,6 +147,46 @@ export function checkLabs(labs, read) {
   return problems;
 }
 
+/** 科学：和数学一样查一遍，另外都要写明是科学，编号、题号、图号不能和数学的重；仿真实验的目录写得对 */
+export function checkScience(nodes, questions, figures, math, labs = []) {
+  const ids = new Set(labs.flatMap(({ id, parts }) => parts.map((part) => `${id}/${part.id}`)));
+  const problems = [...checkContent(nodes, questions, figures, {}, {}, ids), ...checkPhet(labs, nodes)];
+  const taken = new Set(math.map(({ id }) => id));
+  for (const node of nodes) {
+    if (node.subject !== 'science') problems.push(`${node.id}：没写是科学`);
+    if (taken.has(node.id)) problems.push(`${node.id}：和数学的编号重复`);
+    if (!node.id.startsWith('sci-')) problems.push(`${node.id}：科学的编号要用 sci- 开头，免得和数学的重`);
+  }
+  for (const id of Object.keys(figures)) if (!id.startsWith('sci-')) problems.push(`图 ${id}：科学的图号要用 sci- 开头`);
+  return problems;
+}
+
+/** PhET 的仿真实验：写定了版本，直接打开第几页写对了，每个操作台给一个科学知识点用，名字不重复 */
+export function checkPhet(labs, nodes) {
+  const problems = [];
+  const titles = new Set();
+  const used = new Map();
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  labs.forEach(({ id, title, sim, version, book, parts }, i) => {
+    const report = (message) => problems.push(`仿真实验 ${id}：${message}`);
+    if (!text(id) || !text(title) || !/^[a-z-]+$/.test(sim ?? '') || !/^\d+\.\d+\.\d+$/.test(version ?? '') || !Number.isInteger(book?.grade) || ![1, 2].includes(book.term) || !parts?.length) {
+      return report('没填全，或者名字、版本的写法不对');
+    }
+    if (id !== `phet-${sim}` || labs.findIndex((other) => other.id === id || other.title === title) !== i) report('编号要写成 phet-仿真实验的名字，编号和名字不能重复');
+    for (const part of parts) {
+      if (!text(part.id) || !text(part.title) || titles.has(part.title)) report(`操作台的编号、名字没填或名字重复：${part.title}`);
+      titles.add(part.title);
+      if (part.screen !== undefined && !(Number.isInteger(part.screen) && part.screen >= 1)) report(`${part.id} 的页数要从 1 数`);
+      const node = byId.get(part.node);
+      if (!node) report(`${part.id} 给的知识点 ${part.node} 不存在`);
+      else if (node.lab !== `${id}/${part.id}`) report(`${part.node} 没有用上 ${part.id}，重新生成一次科学的内容`);
+      if (used.has(part.node)) report(`${part.node} 配了两个操作台`);
+      used.set(part.node, part.id);
+    }
+  });
+  return problems;
+}
+
 function drawable({ type, ...params }) {
   const template = visualTemplates.get(type);
   return Boolean(template) && validate(template, params).ok;
@@ -161,8 +201,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const file = new URL(`../apps/web/labs/pages/${id}.html`, import.meta.url);
     return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
   };
-  const problems = [...checkContent(nodes, questions, json('packages/content/figures.json'), varied, more), ...checkLabs(LABS, page)];
+  const science = json('packages/content/science/nodes.json');
+  const scienceQuestions = json('packages/content/science/questions.json');
+  const scienceLabs = json('packages/content/science/labs.json');
+  const problems = [
+    ...checkContent(nodes, questions, json('packages/content/figures.json'), varied, more),
+    ...checkLabs(LABS, page),
+    ...checkScience(science, scienceQuestions, json('packages/content/science/figures.json'), nodes, scienceLabs),
+  ];
   for (const problem of problems) console.error(problem);
-  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台`);
+  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：数学 ${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台；科学 ${science.length} 个知识点，${Object.values(scienceQuestions).flat().length} 道写好的题，${scienceLabs.flatMap(({ parts }) => parts).length} 个仿真实验的操作台`);
   process.exitCode = problems.length ? 1 : 0;
 }

@@ -32,3 +32,24 @@ node --experimental-strip-types scripts/vary-questions.mjs
 `more.json` 和原项目无关，改了 `scripts/more-rules.mjs` 以后跑 `node --experimental-strip-types scripts/more-questions.mjs`；加 `--show` 只看不写。
 
 原项目更新以后再跑一次。第二行把能换数的题改成每次换数，推不对的写在 `scripts/vary-rules.mjs`；加 `--show 1,5` 只看一、五年级的样子，不写文件。只读它的 JSON，不运行它的代码。自动题型和操作台的配对沿用现有 `nodes.json` 里的。
+
+## 科学
+
+`science/` 里是小学科学（教科版）12 册、262 个知识点，也整理自 cn-math-taxonomy，提交 `a95ffba`（2026-12-23），**许可同样是 CC BY-NC 4.0**。原项目对照国家中小学智慧教育平台的目录核过课名；四下、五下、六下的新版还没发行，暂时按现在用的旧版目录，新书出来要再对一遍。
+
+- `science/nodes.json`：都写着 `subject: "science"`。编号是原项目的 `cns_p001` 换成 `sci-p001`，和数学的分开，以后不改。
+- `science/questions.json`：每个知识点 3 道选择题，另一道当例题。共 786 道。
+- `science/figures.json`：30 张题图。原项目另有 25 道题用了它没放进仓库的照片，题目不看图也能做，这里不带图。
+- `science/labs.json`：“做”这一步打开的 PhET 仿真实验，是我们自己配的，不是原项目的。16 个仿真实验、25 个操作台，每个写定版本号和直接打开第几页，`node` 是给哪个知识点用。仿真实验的许可也是 CC BY-NC 4.0，文件不放在仓库里，第一次打开时从 PhET 网站下载（技术设计 3.8）。
+
+和原项目不一样的地方：只取一到六年级；前置只留必须先会的，没有时用同一单元的上一课；「」换成“”。
+
+题目由原作者用 AI 写成，没有经过老师审核。抽查过题意都对，但有个毛病：**最长的那个选项正好是答案的占 57%**（随便猜是 25%），孩子可能靠挑最长的蒙对。
+
+重新生成：
+
+```bash
+node --experimental-strip-types scripts/science-from-taxonomy.mjs <原项目的 data 目录>
+```
+
+只读它的 JSON，不运行它的代码。改了 `science/labs.json` 里配给哪个知识点，也要重新生成一次；`npm run check:content` 会查对不对得上。

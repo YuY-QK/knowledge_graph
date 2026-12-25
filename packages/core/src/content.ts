@@ -1,5 +1,8 @@
 import type { Json } from './records.ts';
 
+/** 学科。没写的都是数学：加学科以前的内容和记录都是数学的 */
+export type Subject = 'math' | 'science';
+
 export interface Book {
   /** 1 到 9，7 到 9 是初中 */
   grade: number;
@@ -31,6 +34,8 @@ export interface QuizSpec {
 /** 一个知识点的资料。文字里的 {1/2} 表示竖着的分数 */
 export interface NodeDoc {
   id: string;
+  /** 没写是数学 */
+  subject?: Subject;
   title: string;
   book: Book;
   /** 前置知识点的编号 */

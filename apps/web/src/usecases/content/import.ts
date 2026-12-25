@@ -1,7 +1,7 @@
-import type { Change } from '@kg/core';
+import { subjectGraph, subjectName, type Change } from '@kg/core';
 import { getMeta, setMeta } from '../../data/family/db.ts';
 import { saveFile } from '../files.ts';
-import { act, familyState, localDay, PRESET } from '../family/store.ts';
+import { act, familyState, localDay, PRESET, scoped, viewingSubject } from '../family/store.ts';
 import { hideExtra, planImport, type ImportPlan } from './plan.ts';
 import { blankTemplate, exportContent } from './template.ts';
 import { planUndo, type Amount } from './undo.ts';
@@ -18,12 +18,13 @@ export async function readSheets(file: File): Promise<Sheet[]> {
   return readWorkbook(new Uint8Array(await file.arrayBuffer()));
 }
 
-/** 只算不存，给家长先看 */
+/** 只算不存，给家长先看。导入到页面上正在看的学科 */
 export function previewImport(sheets: Sheet[]): ImportPlan {
   const state = familyState();
   if (state.status !== 'ready') throw new Error('数据还没有准备好');
   let n = 0;
-  return planImport(sheets, { preset: PRESET, family: state.family, graph: state.graph, newId: () => `new-${n++}` });
+  const subject = viewingSubject();
+  return planImport(sheets, { preset: PRESET, family: state.family, graph: scoped(subject).graph, subject, newId: () => `new-${n++}` });
 }
 
 export interface LastImport extends Amount {
@@ -40,9 +41,10 @@ export const savedImport = async (): Promise<LastImport | null> => last ?? (awai
 /** hide：把那几册里文档没写到的藏起来 */
 export async function runImport(sheets: Sheet[], hide: boolean): Promise<ImportPlan> {
   let at = 0;
+  const subject = viewingSubject();
   const done = await act((ctx, family, graph) => {
     at = ctx.now;
-    const plan = planImport(sheets, { preset: PRESET, family, graph, newId: ctx.newId });
+    const plan = planImport(sheets, { preset: PRESET, family, graph: subjectGraph(graph, subject), subject, newId: ctx.newId });
     return hide ? { ...plan, ...hideExtra(plan) } : plan;
   });
   last = { at, nodes: done.nodes.added + done.nodes.updated, questions: done.questions.added + done.questions.updated, undo: done.undo };
@@ -63,8 +65,8 @@ export async function undoImport(): Promise<Amount> {
 
 export const saveTemplate = () => saveFile('知识星图-录入模板.xlsx', blankTemplate(), XLSX);
 
+/** 导出页面上正在看的学科 */
 export function saveContent() {
-  const state = familyState();
-  if (state.status !== 'ready') throw new Error('数据还没有准备好');
-  return saveFile(`知识星图-内容-${localDay(Date.now())}.xlsx`, exportContent(state.graph), XLSX);
+  const subject = viewingSubject();
+  return saveFile(`知识星图-${subjectName(subject)}-${localDay(Date.now())}.xlsx`, exportContent(scoped(subject).graph), XLSX);
 }

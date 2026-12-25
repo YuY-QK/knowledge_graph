@@ -1,6 +1,6 @@
 // 在页面里填表一次加很多个：和导入文档走同一套检查，也能撤销
 import { bookName, titleProblem, type Book } from '@kg/core';
-import { familyState } from '../family/store.ts';
+import { scoped, viewingSubject } from '../family/store.ts';
 import { previewImport, runImport } from './import.ts';
 import type { ImportPlan } from './plan.ts';
 import { NODE_COLUMNS, NODE_SHEET, QUESTION_COLUMNS, QUESTION_SHEET } from './template.ts';
@@ -35,9 +35,7 @@ function check(name: string, columns: Record<string, string>, rows: (Record<stri
 
 /** chain：每一个都要先会上一个 */
 export function checkNodes(book: Book, rows: readonly NodeRow[], chain: boolean): Entry {
-  const state = familyState();
-  if (state.status !== 'ready') throw new Error('数据还没有准备好');
-  const { graph } = state;
+  const { graph } = scoped(viewingSubject());
   const old = new Map<number, string>();
   let last = '';
   const filled = rows.map((row, i) => {

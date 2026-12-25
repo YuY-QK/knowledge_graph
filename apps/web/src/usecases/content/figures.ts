@@ -7,7 +7,11 @@ let figures: Figures | null = null;
 export const readyFigure = (id: string): string | undefined => figures?.[id];
 
 export async function loadFigure(id: string): Promise<string> {
-  figures ??= (await import('@kg/content/figures.json')).default as Figures;
+  if (!figures) {
+    // 数学、科学的图分两个文件放
+    const [math, science] = await Promise.all([import('@kg/content/figures.json'), import('@kg/content/science/figures.json')]);
+    figures = { ...(math.default as Figures), ...(science.default as Figures) };
+  }
   const figure = figures[id];
   if (figure === undefined) throw new Error(`没有题图 ${id}`);
   return figure;

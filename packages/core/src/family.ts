@@ -1,7 +1,8 @@
 import type { LocalRecord } from './changes.ts';
-import type { AnswerCase, Book, NodePatch, QuestionDoc, QuizSpec, TemplateBody, TemplateDoc, TemplateNumber, VisualSpec } from './content.ts';
+import type { AnswerCase, Book, NodePatch, Subject, QuestionDoc, QuizSpec, TemplateBody, TemplateDoc, TemplateNumber, VisualSpec } from './content.ts';
 import type { LearningEvent, Pace, PassRule } from './progress.ts';
 import type { Json } from './records.ts';
+import { SUBJECTS } from './subject.ts';
 
 export interface Kid {
   id: string;
@@ -81,6 +82,8 @@ export interface PlacementAnswer {
 export interface Placement {
   id: string;
   kid: string;
+  /** 加学科以前布置的没写，是数学 */
+  subject: Subject;
   book: Book;
   at: number;
   /** 一共最多几道题 */
@@ -235,6 +238,7 @@ function readPatch(id: string, f: Fields): NodePatch {
   const has = (key: string) => f[key] !== undefined && f[key] !== null;
   if (has('title')) fields.title = text(f, 'title');
   if (has('book')) fields.book = readBook(f, 'book');
+  if (has('subject')) fields.subject = oneOf(f, 'subject', SUBJECTS.map(({ id }) => id));
   if (has('requires')) fields.requires = strings(f, 'requires');
   if (has('summary')) fields.summary = text(f, 'summary');
   if (has('example')) fields.example = text(f, 'example');
@@ -309,7 +313,8 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
   read('placement', (id, kid, f) => {
     if (!known.has(kid)) return;
     family.placements.push({
-      id, kid, book: { grade: num(f, 'grade'), term: num(f, 'term') === 1 ? 1 : 2 }, at: num(f, 'at'), limit: num(f, 'limit'),
+      id, kid, subject: f['subject'] === undefined ? 'math' : oneOf(f, 'subject', SUBJECTS.map((one) => one.id)),
+      book: { grade: num(f, 'grade'), term: num(f, 'term') === 1 ? 1 : 2 }, at: num(f, 'at'), limit: num(f, 'limit'),
       answers: list(f, 'answers', readAnswer), doneAt: optional(f, 'doneAt', num), appliedAt: optional(f, 'appliedAt', num),
     });
   });

@@ -86,7 +86,7 @@ function NodeList({ kid, graph, dispatch }: { kid: Kid; graph: Graph; dispatch: 
             {graph.issues.map(({ kind, node, requires }) => (
               <li key={`${node}/${requires}`}>
                 「{titleOf(node)}」要先会「{titleOf(requires)}」：
-                {kind === 'missing' ? '那个知识点已经不在了' : kind === 'later' ? '那个知识点更晚才学' : '绕成了圈'}
+                {kind === 'missing' ? '那个知识点已经不在了' : kind === 'later' ? '那个知识点更晚才学' : kind === 'subject' ? '那个知识点是别的学科的' : '绕成了圈'}
               </li>
             ))}
           </ul>

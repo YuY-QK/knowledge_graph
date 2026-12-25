@@ -150,8 +150,8 @@ function device() {
 describe('布置、做、看结果', () => {
   it('没做完的只有一个；答一道存一道，考完了自己结束', () => {
     const d = device();
-    d.write(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five }));
-    expect(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five })).toEqual([]);
+    d.write(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five, subject: 'math' }));
+    expect(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five, subject: 'math' })).toEqual([]);
     const open = openPlacement(d.family(), d.kid.id)!;
     expect(open).toMatchObject({ book: five, answers: [], doneAt: null, appliedAt: null, limit: 20 });
     const last = d.say(() => 'right');
@@ -164,7 +164,7 @@ describe('布置、做、看结果', () => {
     // 家长原先以为前面的都会
     d.write(markLearned(d.ctx(), d.kid, ['a', 'b', 'c', 'd'].map((id) => ({ node: id, learned: true, nodeGrade: 1 }))));
     d.tick();
-    d.write(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five }));
+    d.write(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five, subject: 'math' }));
     const last = d.say((id) => (['a', 'b', 'g', 'h'].includes(id) ? 'right' : 'wrong'));
     expect(d.stars()).toContainEqual({ node: 'h', learned: true, level: 3 });
     expect(d.stars()).toContainEqual({ node: 'g', learned: true, level: 5 });
@@ -181,19 +181,19 @@ describe('布置、做、看结果', () => {
   });
   it('本来没学、又说不会的，还是没学；答错的算学过', () => {
     const d = device();
-    d.write(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five }));
+    d.write(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five, subject: 'math' }));
     const last = d.say(() => 'skip');
     expect(last.answers.length).toBeGreaterThan(0);
     expect(d.stars()).toEqual([]);
     d.write(deletePlacement(d.family(), last.id));
-    d.write(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five }));
+    d.write(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five, subject: 'math' }));
     d.say(() => 'wrong');
     expect(d.stars().every((one) => one.level === 0)).toBe(true);
     expect(d.stars().length).toBeGreaterThan(0);
   });
   it('摸底以后孩子又自己做题点亮的，不会被旧结果改回去', () => {
     const d = device();
-    d.write(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five }));
+    d.write(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five, subject: 'math' }));
     d.say(() => 'wrong');
     const weak = d.stars()[0]!.node;
     d.tick();
@@ -202,7 +202,7 @@ describe('布置、做、看结果', () => {
   });
   it('可以提前结束，再接着考一轮；更新过就不能再接', () => {
     const d = device();
-    d.write(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five }));
+    d.write(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five, subject: 'math' }));
     const { id } = openPlacement(d.family(), d.kid.id)!;
     d.write(answerPlacement(d.ctx(), d.family(), line, all, { id, answer: answer('h', 'wrong') }));
     d.write(endPlacement(d.ctx(), d.family(), id));

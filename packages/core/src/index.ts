@@ -67,7 +67,7 @@ export {
 export { labelWidth, layoutStarMap, type Point, type StarMapLayout } from './layout.ts';
 export {
   ownTemplate, withVaried,
-  type AnswerCase, type Book, type GivenQuestion, type MistakeMeaning, type NodeDoc, type NodePatch, type OwnQuestion, type QuestionDoc, type QuizSpec,
+  type AnswerCase, type Book, type GivenQuestion, type Subject, type MistakeMeaning, type NodeDoc, type NodePatch, type OwnQuestion, type QuestionDoc, type QuizSpec,
   type TemplateBody, type TemplateDoc, type TemplateInput, type TemplateNumber, type VariedQuestion, type VisualSpec,
 } from './content.ts';
 export { ancestors, bookOrder, buildGraph, requireProblem, settle, type Graph, type GraphIssue, type GraphNode } from './graph.ts';
@@ -116,6 +116,7 @@ export {
   type StarState,
   type Study,
 } from './progress.ts';
+export { isSubject, subjectFamily, subjectGraph, subjectName, subjectOf, SUBJECTS } from './subject.ts';
 export { interleave, MIXED_EACH, MIXED_LEAST, MIXED_NODES, mixedPool, pickToday } from './review.ts';
 export type { Option, Question, Random } from './question.ts';
 export type { Json, RecordKey, Stamp, StoredRecord } from './records.ts';

@@ -104,7 +104,7 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, step: pi
               }}
             >
               <Icon name="hand" />
-              {tried ? '再玩一次' : '打开操作台'}
+              {tried ? '再玩一次' : lab!.phet ? '打开实验' : '打开操作台'}
             </Button>
             {after}
           </div>
@@ -181,7 +181,7 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, step: pi
             <p>拖一拖、点一点，自己动手试出来。不算对错，想试几次都行。</p>
             {parent && (
               <Button variant="soft" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'lab', lab: lab!.id } })}>
-                打开操作台
+                {lab!.phet ? '打开实验' : '打开操作台'}
               </Button>
             )}
           </section>

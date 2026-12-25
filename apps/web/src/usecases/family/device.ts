@@ -1,3 +1,4 @@
+import type { Subject } from '@kg/core';
 import { getMeta, setMeta } from '../../data/family/db.ts';
 
 /** 只留在这台设备上的设置 */
@@ -10,6 +11,8 @@ export interface DeviceSettings {
   backupAt?: number;
   /** 左边上次看的是星图还是列表 */
   mapView?: 'stars' | 'grid';
+  /** 每个孩子上次看的学科，按孩子的编号记 */
+  subjects?: Record<string, Subject>;
 }
 
 export const loadDeviceSettings = async (): Promise<DeviceSettings> => ({ autoRead: true, ...(await getMeta<Partial<DeviceSettings>>('settings')) });

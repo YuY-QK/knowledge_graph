@@ -112,7 +112,7 @@ export async function firstRun(page, { name, grade, ticks }) {
 
 const squeeze = (text) => text.replace(/\s+/g, '');
 const content = (name) => JSON.parse(readFileSync(new URL(`../../packages/content/${name}.json`, import.meta.url), 'utf8'));
-const GIVEN = new Map(['questions', 'more'].flatMap((name) => Object.values(content(name)).flat()).map(({ prompt, answer }) => [squeeze(prompt), answer]));
+const GIVEN = new Map(['questions', 'more', 'science/questions'].flatMap((name) => Object.values(content(name)).flat()).map(({ prompt, answer }) => [squeeze(prompt), answer]));
 const VARIED = Object.values(content('varied')).filter(({ cases }) => !cases).map((made) => ({ ...made, prompt: squeeze(made.prompt) }));
 
 /** 正确答案：自带的题查得到，换了数的照它的写法算，模板出的从题干算（只认两个数的算式） */

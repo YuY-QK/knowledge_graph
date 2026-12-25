@@ -1,6 +1,7 @@
 import type { Family, Rules } from '@kg/core';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { Button, Notice, OptionGroup } from '../../ui/index.ts';
+import { savedPhet, savePhet } from '../../usecases/content/labs.ts';
 import { storeRule } from '../../usecases/family/parent.ts';
 import { speechSupported } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
@@ -91,6 +92,44 @@ function Reading() {
       </div>
       {!speechSupported() && <Notice>这台设备没有朗读声音，读题按钮不会显示。</Notice>}
       {save.error}
+      <PhetSection />
     </>
+  );
+}
+
+/** 科学的仿真实验不打进应用，第一次打开时下载。这里一次全存好，以后不连网也能打开 */
+function PhetSection() {
+  const [count, setCount] = useState<{ saved: number; total: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    savedPhet().then(setCount, () => {});
+  }, []);
+  if (!count) return null;
+  const all = count.saved === count.total;
+  const run = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await savePhet((saved) => setCount({ ...count, saved }));
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+      savedPhet().then(setCount, () => {});
+    }
+  };
+  return (
+    <div class="stack">
+      <p>
+        科学的仿真实验：{all ? `${count.total} 个都存好了，不连网也能打开。` : `存了 ${count.saved} 个，一共 ${count.total} 个。没存的第一次打开要连网。`}
+      </p>
+      {!all && (
+        <Button variant="soft" disabled={busy} onClick={() => void run()}>
+          {busy ? `正在下载，存好 ${count.saved} 个了……` : '全部存到这台设备（约 50 MB）'}
+        </Button>
+      )}
+      {failed && <Notice tone="bad">没有下载完。连上网再点一次，存好的不会重新下载。</Notice>}
+    </div>
   );
 }
