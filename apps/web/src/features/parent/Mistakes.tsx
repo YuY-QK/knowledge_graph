@@ -1,7 +1,7 @@
 import { bookOrder, causeCounts, type Family, type Graph, type GraphNode, type Kid, type KidView, type Mistake, type MistakeCause, type MistakeSource } from '@kg/core';
 import { tidyFractions } from '@kg/templates';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Button, Card, Field, Notice, OptionGroup, RichText, Tag } from '../../ui/index.ts';
+import { Button, Card, Field, Icon, Notice, OptionGroup, RichText, Tag } from '../../ui/index.ts';
 import { markFixed, removeMistake, storeCause, storeMistake } from '../../usecases/family/parent.ts';
 import type { Dispatch } from '../app/state.ts';
 import { CausePick } from '../common/CausePick.tsx';
@@ -45,6 +45,10 @@ export function Mistakes({ kid, family, graph, view, preset, dispatch }: Props) 
       ) : (
         <>
           <Causes list={list} kid={kid.id} />
+          <Button variant="soft" wide onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'print', kid: kid.id } })}>
+            <Icon name="print" />
+            打印错题
+          </Button>
           <div>
             {list.slice(0, limit).map((one) => (
               <Item key={one.id} one={one} node={graph.byId.get(one.node)!} dispatch={dispatch} />

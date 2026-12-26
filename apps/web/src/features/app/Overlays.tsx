@@ -17,6 +17,7 @@ import { ConnectSheet, NoteSheet } from '../parent/Connect.tsx';
 import { EraseSheet } from '../parent/Erase.tsx';
 import { PlacementQuiz } from '../placement/PlacementQuiz.tsx';
 import { PlacementSheet } from '../placement/PlacementSheet.tsx';
+import { PrintSheet } from '../print/PrintSheet.tsx';
 import { Quiz } from '../quiz/Quiz.tsx';
 import { addQuiz } from '../../usecases/content/edit.ts';
 import { findLab } from '../../usecases/content/labs.ts';
@@ -50,6 +51,10 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
     case 'assignToday': {
       const kid = kidOf(overlay.kid);
       return kid ? <AssignToday key="assignToday" kid={kid} family={family} graph={graph} onClose={close} /> : null;
+    }
+    case 'print': {
+      const kid = kidOf(overlay.kid);
+      return kid ? <PrintSheet key="print" kid={kid} family={family} graph={graph} onClose={close} /> : null;
     }
     case 'explain': {
       const kid = kidOf(overlay.kid);

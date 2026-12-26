@@ -1,6 +1,7 @@
 import type { Change, LocalRecord } from './changes.ts';
 import { restoreNode } from './edit.ts';
-import { DEFAULT_RULES, hasOpenTask, type Family, type Kid, type Lock, type MistakeCause, type MistakeSource, type Rules, type TaskKind } from './family.ts';
+import { DEFAULT_RULES, hasOpenTask, type Family, type Kid, type Lock, type MistakeCause, type MistakeQuestion, type MistakeSource, type Rules, type TaskKind } from './family.ts';
+import type { Json } from './records.ts';
 import { foldProgress, quizPassed, startLevel } from './progress.ts';
 
 /** 一次操作发生的时间和取新编号的办法，由外部传入 */
@@ -67,6 +68,8 @@ export interface WrongAnswer {
   fixed?: boolean;
   /** 孩子自己标的错因 */
   cause?: MistakeCause;
+  /** 题目的样子，打印时用 */
+  asked?: MistakeQuestion;
 }
 
 export interface QuizOutcome {
@@ -133,11 +136,11 @@ export function finishParts(ctx: ActionContext, family: Family, kid: string, par
 
 /** 中途退出：只记下已经做错的题 */
 export function abandonQuiz(ctx: ActionContext, { kid, node, wrong }: { kid: string; node: string; wrong: WrongAnswer[] }): Change[] {
-  return wrong.map(({ text, root, fixed, cause }) => ({
+  return wrong.map(({ text, root, fixed, cause, asked }) => ({
     type: 'mistake',
     id: ctx.newId(),
     kid,
-    fields: { node, source: 'quiz', text, root: root ?? null, cause: cause ?? null, at: ctx.now, fixedAt: fixed ? ctx.now : null },
+    fields: { node, source: 'quiz', text, root: root ?? null, cause: cause ?? null, at: ctx.now, fixedAt: fixed ? ctx.now : null, ...(asked && { asked: asked as unknown as Json }) },
   }));
 }
 

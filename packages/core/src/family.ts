@@ -27,6 +27,16 @@ export type MistakeSource = 'quiz' | 'homework' | 'exam' | 'note';
 /** 错因：不会；会做但算错了；看错了题 */
 export type MistakeCause = 'lost' | 'slip' | 'misread';
 
+/** 做错时题目的样子，打印出来能重做一遍 */
+export interface MistakeQuestion {
+  prompt: string;
+  /** 选择题的选项，按当时的先后；自己填的没有 */
+  options?: { value: string; figure?: string }[];
+  /** 题图的编号 */
+  figure?: string;
+  visual?: VisualSpec;
+}
+
 export interface Mistake {
   id: string;
   kid: string;
@@ -39,6 +49,8 @@ export interface Mistake {
   cause: MistakeCause | null;
   at: number;
   fixedAt: number | null;
+  /** 只有在应用里做错的有；早先存的没有 */
+  asked?: MistakeQuestion;
 }
 
 /** 当面讲：不用写字，家长听完再评价；写下来：打字、粘贴或家长代打 */
@@ -232,6 +244,21 @@ const readAnswer = (item: Json): PlacementAnswer | undefined => {
   return { ...(item as unknown as PlacementAnswer), sure: item['sure'] === true, final: item['final'] === true };
 };
 
+/** 只影响打印，读不出来就当没有，错题照样在 */
+function readAsked(value: Json | undefined): MistakeQuestion | undefined {
+  if (!record(value) || typeof value['prompt'] !== 'string') return undefined;
+  const { prompt, options, figure, visual } = value;
+  const choices = Array.isArray(options)
+    ? options.flatMap((item) => (record(item) && typeof item['value'] === 'string' ? [{ value: item['value'], ...(typeof item['figure'] === 'string' && { figure: item['figure'] }) }] : []))
+    : [];
+  return {
+    prompt,
+    ...(choices.length > 0 && { options: choices }),
+    ...(typeof figure === 'string' && { figure }),
+    ...(record(visual) && typeof visual['type'] === 'string' && { visual: visual as VisualSpec }),
+  };
+}
+
 /** 每个字段都可以没有；null 表示又改回了预置的 */
 function readPatch(id: string, f: Fields): NodePatch {
   const fields: NodePatch['fields'] = {};
@@ -297,9 +324,11 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
   });
   read('mistake', (id, kid, f) => {
     if (!known.has(kid)) return;
+    const asked = readAsked(f['asked']);
     family.mistakes.push({
       id, kid, node: text(f, 'node'), source: oneOf(f, 'source', ['quiz', 'homework', 'exam', 'note']), text: text(f, 'text'),
       root: optional(f, 'root', text), cause: optional<MistakeCause>(f, 'cause', (fields, key) => oneOf(fields, key, ['lost', 'slip', 'misread'])), at: num(f, 'at'), fixedAt: optional(f, 'fixedAt', num),
+      ...(asked && { asked }),
     });
   });
   read('explanation', (id, kid, f) => {

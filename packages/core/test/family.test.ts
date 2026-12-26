@@ -37,6 +37,19 @@ describe('改动', () => {
   });
 });
 
+describe('错题里存的题目样子', () => {
+  it('跟着错题存下来再读出来；读不懂的当没有，错题还在；没有的不多出一项', () => {
+    const d = device();
+    const asked = { prompt: '{1/2} 和 {1/3}', options: [{ value: '{1/2}' }, { value: '图', figure: 'f' }], figure: 'g', visual: { type: 'pie', parts: 2 } };
+    d.write(abandonQuiz(d.ctx(), { ...pick(d.kid), wrong: [{ text: '甲', asked }, { text: '乙' }] }));
+    expect(d.family().mistakes.map((one) => one.asked)).toEqual([asked, undefined]);
+    expect('asked' in d.family().mistakes[1]!).toBe(false);
+    d.write([{ type: 'mistake', id: d.family().mistakes[0]!.id, kid: d.kid, fields: { asked: { options: 3 } } }], 2);
+    expect(d.family().mistakes.map(({ text, asked }) => [text, asked])).toEqual([['甲', undefined], ['乙', undefined]]);
+    expect(d.family().unreadable).toEqual(0);
+  });
+});
+
 describe('孩子', () => {
   it('昵称去掉空格；改年级不动昵称和顺序；最多 6 个', () => {
     const d = device();

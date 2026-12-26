@@ -138,6 +138,7 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
       shown={shown}
       next={nextStar(books.find(({ order }) => order === bookOrder(node.book))!, view)}
       node={node}
+      inRelated={state.mapView === 'related'}
       step={state.panel.view === 'node' ? state.panel.step : null}
       showRoots={showRoots}
       dispatch={dispatch}
@@ -159,6 +160,7 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
           visit={state.visit}
           mapView={state.mapView}
           filter={state.filter}
+          theme={state.theme}
           layout={layout}
           graph={graph}
           view={view}

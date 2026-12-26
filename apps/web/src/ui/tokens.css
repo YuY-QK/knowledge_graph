@@ -9,6 +9,8 @@
   --band-line: rgba(201, 208, 251, .6); --band-grade: rgba(232, 236, 255, .85); --band-zone: rgba(120, 140, 255, .1); --cell: rgba(255, 255, 255, .07); --cell-line: rgba(201, 208, 251, .2); --cell-lit: rgba(255, 220, 74, .13); --cell-lit-line: rgba(255, 220, 74, .38);
   --hero: radial-gradient(90% 130% at 12% 0, #4a4fc4, transparent 62%), linear-gradient(150deg, #232c86, #10154b); --hero-text: #d6dbff;
   --node-dim: #5a66b4; --node-dim-line: #9aa5e0; --node-dim-star: #a9b2ea; --node-new: #55516a; --node-off: #2f3b8c;
+  /* 联想图里几组的颜色：蓝、绿、红、紫、橙、青、粉。黄色只留给点亮 */
+  --tone-1: #7fb0ff; --tone-2: #5fdcae; --tone-3: #ff9383; --tone-4: #c9a4ff; --tone-5: #ffab6b; --tone-6: #67d8ee; --tone-7: #f698d2;
   /* 面板 */
   --ground: #f3f4fb; --paper: #fff; --soft: #edeffc; --track: #e6e9f7; --line: #e3e6f3; --hair: rgba(40, 50, 120, .09); --field-line: #858cb1; --chain: #cbd1ee;
   --ink: #181d42; --muted: #5a6085;

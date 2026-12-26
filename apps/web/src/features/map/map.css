@@ -28,6 +28,8 @@
 .map-tools .view-switch [aria-pressed="true"] { background: var(--sky-press); box-shadow: inset 0 0 0 1px var(--sky-line); }
 .view-switch .glyph { width: 20px; height: 20px; }
 .view-switch + .icon { margin-left: var(--s1); }
+/* 手机上放不下图标，只留文字 */
+@media (max-width: 499px) { .map-tools { gap: 0; } .map-tools button { padding-inline: 8px; } .map-tools .view-switch button { padding: 0 8px; } .view-switch .glyph { display: none; } }
 
 /* 每一册一段：隔一册垫一层浅色，中间一条虚线；换年级的那条更粗更亮。
    线放大就变粗变清楚，缩小就变细变淡（--band-weight、--band-clear 由 useViewport 给）；册名一直一样大 */

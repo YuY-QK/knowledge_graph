@@ -5,6 +5,7 @@ import { isToday } from '../../usecases/family/store.ts';
 import type { Dispatch, MapView, StarFilter } from '../app/state.ts';
 import { changeSettings } from '../common/settings.ts';
 import { Books } from './Books.tsx';
+import { RelatedMap } from './RelatedMap.tsx';
 import { StarGrid } from './StarGrid.tsx';
 import { StarMap } from './StarMap.tsx';
 import { starInfos } from './stars.ts';
@@ -19,6 +20,8 @@ interface Props {
   visit: number;
   mapView: MapView;
   filter: StarFilter;
+  /** 联想图正在看的主题 */
+  theme: string | null;
   layout: StarMapLayout;
   graph: Graph;
   view: KidView;
@@ -39,11 +42,12 @@ interface Props {
 
 const VIEWS = [
   { value: 'stars', label: '星图', icon: 'constellation' },
+  { value: 'related', label: '联想', icon: 'related' },
   { value: 'grid', label: '列表', icon: 'grid' },
 ] as const;
 
-/** 左边这一大块：上面选册，下面是星图或列表，右下角换着看 */
-export function MapArea({ kid, visit, mapView, filter, layout, graph, view, books, book, next, picked, family, selected, paths, justLit, mapOnly, dispatch }: Props) {
+/** 左边这一大块：上面选册，下面是星图、联想图或列表，右下角换着看 */
+export function MapArea({ kid, visit, mapView, filter, theme, layout, graph, view, books, book, next, picked, family, selected, paths, justLit, mapOnly, dispatch }: Props) {
   const infos = starInfos({ kid, family, graph, view, next, selected, paths, justLit });
   // 有任务先看任务，没有就看下一颗；整册都点亮了，看最上面那颗
   const first = picked ? undefined : currentTasks(family, kid, isToday).find((task) => task.doneAt === null && graph.byId.get(task.node)?.hidden === false);
@@ -70,7 +74,7 @@ export function MapArea({ kid, visit, mapView, filter, layout, graph, view, book
     tools: (
       <>
         <button type="button" class="map-only-toggle" onClick={() => dispatch({ type: 'toggleMapOnly' })}>
-          {mapOnly ? '显示面板' : `只看${mapView === 'stars' ? '星图' : '列表'}`}
+          {mapOnly ? '显示面板' : `只看${VIEWS.find(({ value }) => value === mapView)!.label}`}
         </button>
         <span class="view-switch" role="group" aria-label="怎么看">
           {VIEWS.map(({ value, label, icon }) => (
@@ -83,6 +87,10 @@ export function MapArea({ kid, visit, mapView, filter, layout, graph, view, book
       </>
     ),
   };
+  if (mapView === 'related') {
+    const { target: _, top: __, ...rest } = shared;
+    return <RelatedMap {...rest} graph={graph} family={family} selected={selected} theme={theme} onTheme={(to) => dispatch({ type: 'pickTheme', theme: to })} />;
+  }
   return mapView === 'stars' ? (
     <StarMap {...shared} layout={layout} book={book.order} links={family.links} paths={paths} justLit={justLit} />
   ) : (

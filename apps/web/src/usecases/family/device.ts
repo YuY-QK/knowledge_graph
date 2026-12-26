@@ -10,7 +10,7 @@ export interface DeviceSettings {
   /** 上次下载备份的时间 */
   backupAt?: number;
   /** 左边上次看的是星图还是列表 */
-  mapView?: 'stars' | 'grid';
+  mapView?: 'stars' | 'related' | 'grid';
   /** 每个孩子上次看的学科，按孩子的编号记 */
   subjects?: Record<string, Subject>;
 }

@@ -25,6 +25,8 @@ interface Props {
   /** 同一册里下一颗要点亮的 */
   next: GraphNode | undefined;
   node: GraphNode;
+  /** 左边已经是联想图了，不用再给入口 */
+  inRelated: boolean;
   /** 自己点开的那一步；null 表示按星星的状态来 */
   step: Step | null;
   showRoots: boolean;
@@ -41,7 +43,7 @@ interface Props {
 }
 
 /** 知识卡片：学、做、练、讲、补五步，一次只看一步 */
-export function NodeCard({ kid, family, graph, view, shown, next, node, step: picked, showRoots, dispatch, parent }: Props) {
+export function NodeCard({ kid, family, graph, view, shown, next, node, inRelated, step: picked, showRoots, dispatch, parent }: Props) {
   const star = view.star(node.id);
   const quiz = hasQuiz(node);
   const mistakes = view.openMistakes(node.id);
@@ -139,6 +141,12 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, step: pi
           <Icon name="back" />
           返回
         </Button>
+        {!inRelated && (
+          <Button variant="text" onClick={() => dispatch({ type: 'showMap', view: 'related' })}>
+            <Icon name="related" />
+            联想
+          </Button>
+        )}
         {parent
           ? parent.head
           : kid.grade <= 2 &&

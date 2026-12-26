@@ -39,8 +39,8 @@ export const centerOn = (point: { x: number; y: number }, k: number, content: Si
 export const readScale = (content: Size, box: Size): number => between(box.width / content.width, 0.8, 1);
 
 /** 打开时：看得清就显示全图，否则对准目标 */
-export function openingView(target: { x: number; y: number } | undefined, content: Size, box: Size): View {
-  if (fitScale(content, box) >= 0.8 || !target) return fitView(content, box);
+export function openingView(target: { x: number; y: number } | undefined, content: Size, box: Size, least = 0.8): View {
+  if (fitScale(content, box) >= least || !target) return fitView(content, box);
   return centerOn(target, readScale(content, box), content, box);
 }
 

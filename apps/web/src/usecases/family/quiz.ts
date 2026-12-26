@@ -54,7 +54,14 @@ export const plain = (text: string) => text.replace(/\{([^{}/]*)\/([^{}/]*)\}/g,
 export function describeWrong(question: Question, chosen: Option): WrongAnswer {
   const answer = question.options.find((option) => option.correct)!;
   const text = `${plain(question.prompt)}${question.figure || answer.figure ? '（题里有图）' : ''}　${question.fill ? '填了' : '选了'} ${plain(chosen.value)}，正确答案是 ${plain(answer.value)}`;
-  return chosen.meaning?.root === undefined ? { text } : { text, root: chosen.meaning.root };
+  const { prompt, figure, visual, fill, options } = question;
+  const asked = {
+    prompt,
+    ...(!fill && { options: options.map((option) => ({ value: option.value, ...(option.figure && { figure: option.figure }) })) }),
+    ...(figure && { figure }),
+    ...(visual && { visual }),
+  };
+  return { text, asked, ...(chosen.meaning?.root !== undefined && { root: chosen.meaning.root }) };
 }
 
 /** 把 describeWrong 写的一句拆开，分行给孩子看。家长自己记的没有固定写法，拆不开就是 null */

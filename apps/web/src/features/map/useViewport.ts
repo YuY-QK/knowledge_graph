@@ -21,6 +21,8 @@ interface Options {
   /** 全图放不下时对准哪里 */
   target: Point | undefined;
   selected: Point | undefined;
+  /** 打开时，全图缩到多小以内就显示全图；不写是 0.8 */
+  least?: number;
 }
 
 export function useViewport(options: Options) {
@@ -83,9 +85,9 @@ export function useViewport(options: Options) {
   const refit = () => {
     const before = size.current;
     size.current = measure();
-    const { content, target, selected } = latest.current;
+    const { content, target, selected, least } = latest.current;
     if (!size.current.width || !size.current.height) return;
-    if (mode.current === 'opening') apply(openingView(selected ?? target, content, size.current));
+    if (mode.current === 'opening') apply(openingView(selected ?? target, content, size.current, least));
     else if (mode.current === 'fit') apply(fitView(content, size.current));
     else {
       const { x, y, k } = view.current;

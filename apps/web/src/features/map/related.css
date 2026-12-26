@@ -1,0 +1,50 @@
+/* 联想图：中间一颗，往外散开。每组一个颜色，组名写着字，不只靠颜色分 */
+.tone-before { --tone: var(--tone-1); }
+.tone-after { --tone: var(--tone-2); }
+.tone-mixed { --tone: var(--tone-3); }
+.tone-linked { --tone: var(--tone-4); }
+.tone-unit { --tone: var(--edge); }
+.tone-a { --tone: var(--tone-5); }
+.tone-b { --tone: var(--tone-6); }
+.tone-c { --tone: var(--tone-7); }
+.tone-d { --tone: var(--tone-1); }
+.tone-e { --tone: var(--tone-2); }
+
+.orbits circle { fill: url(#related-core); }
+.orbits ellipse { fill: none; stroke: var(--sky-line); stroke-width: 1.2; stroke-dasharray: 2 8; stroke-linecap: round; }
+.rays path { fill: none; stroke: var(--tone); stroke-opacity: .5; stroke-width: 1.6; stroke-dasharray: 1; animation: ray .7s ease-out .12s both; }
+.rays .trunk { stroke-opacity: .8; stroke-width: 2.6; animation-delay: 0s; animation-duration: .35s; }
+@keyframes ray { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* 从中间飞出来，到自己的位置 */
+.fly { animation: fly .5s var(--ease) both; }
+@keyframes fly { from { opacity: 0; transform: translate(var(--dx), var(--dy)); } to { opacity: 1; transform: none; } }
+
+.hub rect { fill: var(--sky-bar); stroke: var(--tone); stroke-width: 2; }
+.hub text { fill: var(--sky-text); font-size: 15px; font-weight: 600; text-anchor: middle; }
+.hub .more { fill: var(--sky-hint); font-size: 12px; font-weight: 500; }
+.hub.go { cursor: pointer; }
+.hub.go:active rect { fill: var(--sky-2); }
+.bubble { cursor: pointer; }
+.bubble:focus, .hub:focus { outline: none; }
+.bubble:focus-visible .hit, .hub:focus-visible rect { stroke: var(--star); stroke-width: 2.5; }
+.bubble .hit { fill: transparent; }
+.bubble circle { fill: var(--sky-bar); stroke: var(--tone); stroke-width: 2; }
+.bubble .done { fill: none; stroke: var(--star); stroke-width: 4; }
+.bubble text { fill: var(--sky-text); font-size: 17px; font-weight: 500; }
+.bubble .number { font-family: var(--round); font-size: 14px; font-weight: 600; text-anchor: middle; }
+
+.middle .nd { cursor: default; }
+.middle .nd .core, .middle .nd .halo { transform: scale(1.5); }
+.middle .nd .name { font-size: 17px; font-weight: 600; text-anchor: middle; }
+.sun circle { fill: var(--sky-2); stroke: var(--edge); stroke-width: 2; }
+.sun text { fill: var(--sky-text); font-size: 15px; font-weight: 600; text-anchor: middle; }
+.sun .big { font-size: 22px; }
+.sun .count { fill: var(--sky-hint); font-size: 13px; font-weight: 500; }
+[data-far] .hub text, [data-far] .bubble .name { visibility: hidden; }
+
+.books.crumbs button { align-items: center; gap: 2px; }
+.crumbs .glyph { width: 18px; height: 18px; }
+.crumbs .step-back { margin-left: auto; }
+.related .tip { position: absolute; left: max(var(--s5), env(safe-area-inset-left)); bottom: calc(var(--s4) + 14px); margin: 0; color: var(--sky-hint); font-size: var(--f1); font-weight: 500; pointer-events: none; }
+.related[data-far] .tip { display: none; }
+@media (max-width: 899px) { .related .tip { display: none; } }
