@@ -138,6 +138,20 @@ async function backups(page, app, expect) {
   await page.reload();
   await button(page, '添加孩子').waitFor();
   expect(await recordCount(page) > 0, '清空要留下删除标记');
+
+  // 新设备：不用先加孩子，在欢迎页就能恢复；备份里没有密码，接着设一个
+  const context = await page.context().browser().newContext({ viewport: { width: 1180, height: 820 } });
+  const fresh = await context.newPage();
+  await fresh.goto(page.url());
+  await button(fresh, '有备份文件，从备份恢复').click();
+  await dialog(fresh).locator('input[type="file"]').setInputFiles(join(app.temp, '好.txt'));
+  await button(dialog(fresh), '恢复').click();
+  await button(dialog(fresh), '设 4 位密码').click();
+  await typePin(fresh, PIN);
+  await typePin(fresh, PIN);
+  await panel(fresh).getByRole('tab', { name: /待办/ }).waitFor();
+  expect(await user(fresh, '小宝').count() === 1 && await user(fresh, '二宝').count() === 1, '在欢迎页恢复后，两个孩子都应该在');
+  await context.close();
 }
 
 await report('家长功能检查', async (add) => {

@@ -216,7 +216,7 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
       return node ? <NoteSheet key="note" node={node} onClose={close} /> : null;
     }
     case 'restore':
-      return <RestoreSheet key="restore" onClose={close} />;
+      return <RestoreSheet key="restore" needsPin={!family.lock && family.kids.length > 0} onPin={() => dispatch({ type: 'openOverlay', overlay: { type: 'pin', then: 'parent' } })} onClose={close} />;
     case 'erase':
       return <EraseSheet key="erase" family={family} kid={kidOf(overlay.kid)} onClose={close} />;
     case 'none':

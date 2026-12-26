@@ -67,7 +67,7 @@ export function BackupSection({ since, dispatch }: { since: number | undefined; 
 type Step = { type: 'pick'; problem?: string } | { type: 'preview'; backup: Backup; changed: number; deleted: number } | { type: 'done' };
 
 /** 从备份恢复：和现在的数据合并，不会冲掉后来的改动 */
-export function RestoreSheet({ onClose }: { onClose: () => void }) {
+export function RestoreSheet({ needsPin, onPin, onClose }: { /** 新设备上还没有 4 位密码：备份里不带，恢复完先设一个 */ needsPin: boolean; onPin: () => void; onClose: () => void }) {
   const [step, setStep] = useState<Step>({ type: 'pick' });
   const [revive, setRevive] = useState(false);
   const save = useSave();
@@ -113,8 +113,8 @@ export function RestoreSheet({ onClose }: { onClose: () => void }) {
         )}
         {step.type === 'done' && (
           <>
-            <Notice tone="good" title="恢复好了" />
-            <Button onClick={onClose}>去看看</Button>
+            <Notice tone="good" title="恢复好了">{needsPin && '备份里不带 4 位密码，请给这台设备设一个。'}</Notice>
+            {needsPin ? <Button onClick={onPin}>设 4 位密码</Button> : <Button onClick={onClose}>去看看</Button>}
           </>
         )}
       </div>

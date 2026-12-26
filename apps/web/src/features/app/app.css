@@ -91,7 +91,7 @@
 .start .banners { position: static; }
 .start .banners:empty { display: none; }
 .start .note { max-width: 420px; background: var(--paper); color: var(--ink); text-align: left; }
-.start-art { display: block; width: min(560px, 92vw); height: auto; margin-bottom: var(--s2); overflow: visible; }
+.start-art { display: block; width: min(560px, 92vw, 58vh); height: auto; margin-bottom: var(--s2); overflow: visible; }
 .start-art .line { fill: none; stroke: var(--edge); stroke-opacity: .4; stroke-width: 1.8; stroke-linecap: round; }
 .start-art .line.on { stroke: var(--star); stroke-opacity: .75; stroke-width: 2.4; }
 .start-art .off { fill: var(--node-off); stroke: var(--edge); stroke-width: 2; stroke-linejoin: round; }

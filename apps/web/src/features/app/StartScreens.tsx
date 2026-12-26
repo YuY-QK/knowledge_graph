@@ -87,13 +87,14 @@ export const Failed = () => (
 );
 
 /** 不传 onSync：这里不能同步 */
-export const Welcome = ({ banner, onAdd, onSync }: { banner: ComponentChildren; onAdd: () => void; onSync: (() => void) | undefined }) => (
+export const Welcome = ({ banner, onAdd, onRestore, onSync }: { banner: ComponentChildren; onAdd: () => void; onRestore: () => void; onSync: (() => void) | undefined }) => (
   <Start>
     <p>先添加一个孩子，就能看到星图了。</p>
     {banner}
     <Button variant="star" onClick={onAdd}>
       添加孩子
     </Button>
+    <Button variant="soft" onClick={onRestore}>有备份文件，从备份恢复</Button>
     {onSync && <Button variant="soft" onClick={onSync}>别的设备上已经有了，连上同步</Button>}
     <DeviceTestLink />
   </Start>
