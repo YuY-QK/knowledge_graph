@@ -3,6 +3,7 @@ import type { StoredRecord } from '@kg/core';
 import { Hono, type Context } from 'hono';
 import { derivePasswordHash } from './password-hash.ts';
 import type { RecordStore } from './ports.ts';
+import { sameText } from './same-text.ts';
 
 export interface CheckDeps {
   records: RecordStore;
@@ -156,14 +157,4 @@ function parseSync(body: unknown): { cursor: number; puts: Put[] } | undefined {
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-/** 固定时间比较：先各自取摘要，长度一致，逐字节比完才给结果 */
-async function sameText(a: string, b: string): Promise<boolean> {
-  const digest = async (text: string) =>
-    new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
-  const [x, y] = await Promise.all([digest(a), digest(b)]);
-  let difference = 0;
-  for (let i = 0; i < x.length; i++) difference |= x[i]! ^ y[i]!;
-  return difference === 0;
 }

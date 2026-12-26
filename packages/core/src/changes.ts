@@ -32,7 +32,9 @@ export function applyChange(before: LocalRecord | undefined, change: Change, sta
     // 内容当场清掉，只留编号，防止别的设备再传回来
     return { type: change.type, id: change.id, kid: change.kid, fields: {}, stamps: {}, deleted: true };
   }
-  const stamps = Object.fromEntries(Object.keys(change.fields).map((key) => [key, stamp]));
+  // 改的人看过原来的内容，所以一定算更晚：设备的钟往回调过，新改的也不会被旧的盖掉
+  const after = (old: Stamp | undefined): Stamp => (old && old.at >= stamp.at ? { ...stamp, at: old.at + 1 } : stamp);
+  const stamps = Object.fromEntries(Object.keys(change.fields).map((key) => [key, after(before?.stamps[key])]));
   return {
     type: change.type,
     id: change.id,

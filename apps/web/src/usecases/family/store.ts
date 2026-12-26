@@ -135,6 +135,17 @@ export const isToday = (at: number): boolean => localDay(at) === localDay(Date.n
 
 let queue: Promise<unknown> = Promise.resolve();
 
+/** 服务端的时间减去这台设备的。只用来算“谁改得晚”，学习记录的日期仍按设备上的 */
+let clockGap = 0;
+export const setClockGap = (gap: number): void => void (clockGap = gap);
+
+const changeListeners = new Set<() => void>();
+/** 这台设备上改了数据，同步用 */
+export function onLocalChange(listener: () => void): () => void {
+  changeListeners.add(listener);
+  return () => changeListeners.delete(listener);
+}
+
 /**
  * 做一次操作：根据最新的数据算出改动，存成功后才更新界面。
  * 存失败会抛错，调用的页面要告诉用户“没有存成功”，不能当作成功。
@@ -148,8 +159,9 @@ export function act<T extends Change[] | { changes: Change[] }>(
     const result = decide({ now, day: localDay(now), newId: () => crypto.randomUUID() }, state.family, state.graph, records.values());
     const changes = Array.isArray(result) ? result : result.changes;
     if (changes.length > 0) {
-      for (const record of await writeChanges(changes, { at: now, device })) records.set(keyOf(record), record);
+      for (const record of await writeChanges(changes, { at: now + clockGap, device })) records.set(keyOf(record), record);
       refresh(changes);
+      changeListeners.forEach((listener) => listener());
     }
     return result;
   };
@@ -171,6 +183,18 @@ export const replaceRecords = (merge: (current: ReadonlyMap<string, LocalRecord>
   enqueue(async () => {
     await putRecords(merge(records));
     await reload();
+    changeListeners.forEach((listener) => listener());
+  });
+
+/** 存同步拿回来的内容。write 返回变了的记录，没存就返回 null */
+export const takeSynced = (write: () => Promise<LocalRecord[] | null>): Promise<LocalRecord[] | null> =>
+  enqueue(async () => {
+    const changed = await write();
+    if (changed && changed.length > 0) {
+      for (const record of changed) records.set(keyOf(record), record);
+      refresh(changed);
+    }
+    return changed;
   });
 
 const views = new Map<string, { minute: number; view: KidView }>();

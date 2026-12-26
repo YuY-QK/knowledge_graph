@@ -1,11 +1,20 @@
-import { applyChange, type Change, type LocalRecord, type Stamp } from '@kg/core';
+import { applyChange, receive, sameRecord, type Change, type LocalRecord, type Stamp, type StoredRecord, type SyncPut } from '@kg/core';
 
 // 正式数据的本地库。每次改动和“待上传”标记在同一个事务里写，不会只存一半
 const RECORDS = 'records';
-/** 改过、还没传到服务端的记录；同步功能（M3）从这里取 */
+/** 改过、还没传到服务端的记录 */
 const OUTBOX = 'outbox';
 /** 只属于这台设备的设置 */
 const META = 'meta';
+/** 和服务端同步到哪了 */
+const PLACE = 'sync';
+
+interface Waiting {
+  type: string;
+  id: string;
+  /** 从备份里特意找回来的，服务端上删掉的也写回去 */
+  revive?: true;
+}
 
 let opening: Promise<IDBDatabase> | undefined;
 
@@ -64,6 +73,13 @@ async function transact<T>(stores: string[], mode: IDBTransactionMode, work: (tx
 export const loadRecords = (): Promise<LocalRecord[]> =>
   transact([RECORDS], 'readonly', (tx) => read(tx.objectStore(RECORDS).getAll()));
 
+/** 记下这条等着上传；以前记的“找回来”不能丢 */
+async function wait(tx: IDBTransaction, { type, id }: LocalRecord, revive = false): Promise<void> {
+  const outbox = tx.objectStore(OUTBOX);
+  const before = await read<Waiting | undefined>(outbox.get([type, id]));
+  outbox.put({ type, id, ...((revive || before?.revive) && { revive: true }) });
+}
+
 const channel = 'BroadcastChannel' in globalThis ? new BroadcastChannel('kg-records') : undefined;
 
 /** 一组改动要么全存，要么全不存；返回存好的记录。改动以库里最新的为准来合并，开着两个窗口也不会互相覆盖 */
@@ -77,7 +93,7 @@ export async function writeChanges(changes: readonly Change[], stamp: Stamp): Pr
       result.push(after);
       if (after === before) continue;
       records.put(after);
-      tx.objectStore(OUTBOX).put({ type: change.type, id: change.id });
+      await wait(tx, after);
     }
     return result;
   });
@@ -89,8 +105,9 @@ export async function writeChanges(changes: readonly Change[], stamp: Stamp): Pr
 export async function putRecords(list: readonly LocalRecord[]): Promise<void> {
   await transact([RECORDS, OUTBOX], 'readwrite', async (tx) => {
     for (const record of list) {
+      const before = await read<LocalRecord | undefined>(tx.objectStore(RECORDS).get([record.type, record.id]));
       tx.objectStore(RECORDS).put(record);
-      tx.objectStore(OUTBOX).put({ type: record.type, id: record.id });
+      await wait(tx, record, before?.deleted === true && !record.deleted);
     }
   });
   channel?.postMessage('changed');
@@ -108,3 +125,61 @@ export const setMeta = (key: string, value: unknown): Promise<void> =>
   transact([META], 'readwrite', async (tx) => {
     await read(tx.objectStore(META).put(value, key));
   });
+
+export interface Place {
+  epoch: string | null;
+  cursor: number;
+}
+const START: Place = { epoch: null, cursor: 0 };
+
+export const countWaiting = (): Promise<number> => transact([OUTBOX], 'readonly', (tx) => read<number>(tx.objectStore(OUTBOX).count()));
+
+/** 等着上传的前 limit 条，和同步到哪了 */
+export const readWaiting = (limit: number): Promise<{ place: Place; puts: SyncPut[] }> =>
+  transact([RECORDS, OUTBOX, META], 'readonly', async (tx) => {
+    const place = (await read<Place | undefined>(tx.objectStore(META).get(PLACE))) ?? START;
+    const waiting = await read<Waiting[]>(tx.objectStore(OUTBOX).getAll(null, limit));
+    const puts: SyncPut[] = [];
+    for (const { type, id, revive } of waiting) {
+      const record = await read<LocalRecord | undefined>(tx.objectStore(RECORDS).get([type, id]));
+      if (record) puts.push({ record, ...(revive && { revive }) });
+    }
+    return { place, puts };
+  });
+
+/** 从头对一遍：手里的全部重新上传 */
+export const restartSync = (): Promise<void> =>
+  transact([RECORDS, OUTBOX, META], 'readwrite', async (tx) => {
+    for (const record of await read<LocalRecord[]>(tx.objectStore(RECORDS).getAll())) await wait(tx, record);
+    tx.objectStore(META).put(START, PLACE);
+  });
+
+/**
+ * 存服务端的回复：传好的不再等着，收到的写进去，记下同步到哪了，一起成功或一起不算。
+ * 返回变了的记录；这期间别的窗口已经同步过（place 对不上）就整个不要，返回 null，重来一次也不会多出东西。
+ */
+export async function storeSynced(asked: Place, sent: readonly SyncPut[], received: readonly StoredRecord[], next: Place): Promise<LocalRecord[] | null> {
+  const changed = await transact([RECORDS, OUTBOX, META], 'readwrite', async (tx) => {
+    const [records, outbox, meta] = [tx.objectStore(RECORDS), tx.objectStore(OUTBOX), tx.objectStore(META)];
+    const place = (await read<Place | undefined>(meta.get(PLACE))) ?? START;
+    if (place.epoch !== asked.epoch || place.cursor !== asked.cursor) return null;
+    for (const { record } of sent) {
+      // 传的时候又改过的，留着下次再传
+      const now = await read<LocalRecord | undefined>(records.get([record.type, record.id]));
+      if (now && sameRecord(now, record)) outbox.delete([record.type, record.id]);
+    }
+    const result: LocalRecord[] = [];
+    for (const remote of received) {
+      const key = [remote.type, remote.id];
+      const mine = await read<LocalRecord | undefined>(records.get(key));
+      const after = receive(mine, remote, await read<Waiting | undefined>(outbox.get(key)));
+      if (mine && sameRecord(mine, after)) continue;
+      records.put(after);
+      result.push(after);
+    }
+    meta.put(next, PLACE);
+    return result;
+  });
+  if (changed && changed.length > 0) channel?.postMessage('changed');
+  return changed;
+}

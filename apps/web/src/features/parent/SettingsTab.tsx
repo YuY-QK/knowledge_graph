@@ -8,6 +8,7 @@ import type { Dispatch } from '../app/state.ts';
 import { changeSettings, settings } from '../common/settings.ts';
 import { useSave } from '../common/useSave.tsx';
 import { BackupSection, firstUse } from './Backup.tsx';
+import { SyncSection } from './Sync.tsx';
 
 /** 家长 · 设置 */
 export function SettingsTab({ family, dispatch }: { family: Family; dispatch: Dispatch }) {
@@ -15,6 +16,8 @@ export function SettingsTab({ family, dispatch }: { family: Family; dispatch: Di
     <>
       <RulesSection rules={family.rules} />
       <Reading />
+      <h3>多设备同步</h3>
+      <SyncSection dispatch={dispatch} />
       <h3>备份</h3>
       <BackupSection since={firstUse(family)} dispatch={dispatch} />
       <h3>其他</h3>

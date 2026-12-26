@@ -123,3 +123,4 @@ export { relatedTo, sortThemes, type RelatedGroup, type RelatedKind, type Theme,
 export { interleave, MIXED_EACH, MIXED_LEAST, MIXED_NODES, mixedPool, pickToday } from './review.ts';
 export type { Option, Question, Random } from './question.ts';
 export type { Json, RecordKey, Stamp, StoredRecord } from './records.ts';
+export { receive, sameRecord, SYNC_PUTS, SYNC_TEXT, SYNC_VERSION, takePuts, type SyncPut, type SyncRequest, type SyncResponse } from './sync.ts';

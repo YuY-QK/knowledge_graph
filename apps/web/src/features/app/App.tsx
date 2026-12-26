@@ -2,6 +2,7 @@ import { bookList, bookOrder, currentBook, layoutStarMap, nextStar, type Family,
 import { useEffect, useMemo, useReducer, useState } from 'preact/hooks';
 import { waitingFor } from '../../usecases/family/explain.ts';
 import { chooseSubject, kidView, setSubjects, subjectFor, viewSubject } from '../../usecases/family/store.ts';
+import { startSync, syncPossible, syncState } from '../../usecases/family/sync.ts';
 import { KidHome } from '../kid/KidHome.tsx';
 import { NodeCard } from '../kid/NodeCard.tsx';
 import { changeSettings, loadSettings, settings } from '../common/settings.ts';
@@ -26,6 +27,7 @@ export function App() {
   // 每个孩子选的学科在 store 里也记着一份，kidView 用；这里的用来让页面跟着换
   const [, setChosen] = useState<Readonly<Record<string, Subject>>>({});
   useMinuteTick();
+  useEffect(() => void startSync(), []);
 
   // 每次打开都从上次的孩子和他上次的学科开始，不进家长模式
   useEffect(() => {
@@ -97,7 +99,7 @@ export function App() {
           <Main key={subject} kid={kid} family={shown.family} graph={shown.graph} state={state} dispatch={dispatch} banners={banners} />
         </div>
       ) : (
-        <Welcome banner={banners} onAdd={addFirstKid} />
+        <Welcome banner={banners} onAdd={addFirstKid} onSync={syncPossible && !syncState().on ? () => dispatch({ type: 'openOverlay', overlay: { type: 'sync' } }) : undefined} />
       )}
       {/* 位置固定：添加第一个孩子时画面换了，弹层不能跟着重来 */}
       <Overlays state={state} family={shown.family} graph={shown.graph} dispatch={dispatch} enterKid={enterKid} />

@@ -4,6 +4,7 @@ import { Button, Field, Icon, Notice, OptionGroup, RichText, Sheet } from '../..
 import { submitExplain } from '../../usecases/family/explain.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
+import { useSync } from '../common/useSync.ts';
 import { useSave } from '../common/useSave.tsx';
 import { autoRead } from '../quiz/start.ts';
 import { EXPLAIN_IDEAS, explainAloud, explainPrompt } from './start.ts';
@@ -60,6 +61,7 @@ export function Explain({ kid, family, graph, node: id, dispatch }: Props) {
     }
   };
 
+  const sync = useSync();
   const sent = (
     <div class="explain-end">
       <h3 tabIndex={-1} ref={heading}>
@@ -79,6 +81,7 @@ export function Explain({ kid, family, graph, node: id, dispatch }: Props) {
       </div>
       <p class="hint">
         等一会儿也没关系：家长点上面的“家长”，{way === 'talk' ? '就能开始听' : '就能看到'}。
+        {sync.on && (sync.problem ? '现在没连上网，先存在这台设备上，联网后家长在别的设备上也能看到。' : '在别的设备上也能看到。')}
       </p>
     </div>
   );

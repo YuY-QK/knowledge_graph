@@ -64,6 +64,8 @@ export type Overlay =
   | { type: 'connect'; node: string }
   | { type: 'note'; node: string }
   | { type: 'restore' }
+  /** 填同步码 */
+  | { type: 'sync' }
   /** 不带 kid 是清空全部 */
   | { type: 'erase'; kid?: string };
 

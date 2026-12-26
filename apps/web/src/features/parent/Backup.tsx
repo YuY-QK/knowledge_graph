@@ -6,6 +6,7 @@ import type { Dispatch } from '../app/state.ts';
 import { describeWhen } from '../common/describe.ts';
 import { FileButton } from '../common/FileButton.tsx';
 import { changeSettings, settings } from '../common/settings.ts';
+import { useSync } from '../common/useSync.ts';
 import { useSave } from '../common/useSave.tsx';
 
 const DAY = 86_400_000;
@@ -45,10 +46,12 @@ export function BackupButton({ onSaved }: { onSaved?: () => void }) {
 
 export function BackupSection({ since, dispatch }: { since: number | undefined; dispatch: Dispatch }) {
   const [at, setAt] = useState(settings().backupAt);
+  const { on } = useSync();
   return (
     <>
       <Notice tone={backupDue(since) ? 'bad' : 'normal'}>
-        数据只存在这台设备上，设备丢了或清掉网站数据就没有了。{at ? `上次备份：${describeWhen(at, Date.now())}。` : '还没有下载过备份。'}建议每个月下载一次，存到网盘或电脑上。
+        {on ? '数据在这台设备和你的服务器上各有一份，但误删会同步到所有设备，还是要有备份。' : '数据只存在这台设备上，设备丢了或清掉网站数据就没有了。'}
+        {at ? `上次备份：${describeWhen(at, Date.now())}。` : '还没有下载过备份。'}建议每个月下载一次，存到网盘或电脑上。
       </Notice>
       <div class="stack">
         <BackupButton onSaved={() => setAt(settings().backupAt)} />
