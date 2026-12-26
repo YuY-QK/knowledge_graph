@@ -200,5 +200,6 @@ describe('几台设备', () => {
       expect(contents(to.rows.values()), `第 ${seed} 组`).toEqual(first);
       expect(devices.map(({ records }) => [...records.values()].filter(({ type }) => type === 'event').length), `第 ${seed} 组`).toEqual([events, events, events]);
     }
-  });
+    // 150 组，电脑忙的时候会超过默认的 5 秒
+  }, 30_000);
 });
