@@ -1,6 +1,6 @@
 // 科学：顶栏换学科，星图、首页、家长那边只看这一科；换了学科记得住；科学的题能做、能点亮；
 // “做”打开 PhET 的仿真实验：从 PhET 网站下载一次，直接打开选的那一页，框里不连网，下面写着出处
-import { appServer, backToMap, button, dialog, enterParent, finishQuiz, firstRun, openTitled, panel, prepare, startQuiz, step, tab, user } from './app-lib.mjs';
+import { appServer, backToMap, button, dialog, enterParent, finishQuiz, firstRun, openTitled, panel, toMap, prepare, startQuiz, step, tab, asKid, user } from './app-lib.mjs';
 import { chromium, inspect, report } from './lib.mjs';
 
 const NAMES = { math: '数学', science: '科学' };
@@ -78,6 +78,7 @@ await report('科学检查', async (add) => {
 
     // 记得住：重新打开还是科学；换回数学，星星和科学的分开算
     await page.reload();
+    await toMap(page);
     await star(page, 'sci-p128').waitFor();
     expect((await subject(page).value()) === 'science', '重新打开应该还是科学');
     await subject(page).choose('math');
@@ -92,7 +93,7 @@ await report('科学检查', async (add) => {
     await panel(page).getByText(/^科学的仿真实验：存了 1 个，一共 16 个/).waitFor();
     await tab(page, '内容').click();
     expect((await panel(page).getByText('点亮小灯泡', { exact: true }).count()) > 0 || (await panel(page).getByRole('searchbox').count()) > 0, '内容里应该能找到科学的知识点');
-    await user(page, '大宝').click();
+    await asKid(page, '大宝');
   } finally {
     await browser?.close();
     await app.remove();

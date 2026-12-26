@@ -20,6 +20,8 @@ interface Props {
   family: Family;
   graph: Graph;
   set: QuizSession;
+  /** 是今天路线里的一步 */
+  onRoute: boolean;
   dispatch: Dispatch;
 }
 
@@ -32,7 +34,7 @@ type Phase =
   | { type: 'result'; passed: string[]; formed: Constellation[] };
 
 /** 做题：一个知识点练一组，或者几个知识点混着复习 */
-export function Quiz({ kid, family, graph, set: first, dispatch }: Props) {
+export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Props) {
   const [set, setSet] = useState(first);
   /** 第几题；做错后补的那道还算原来那一题 */
   const [index, setIndex] = useState(0);
@@ -64,6 +66,8 @@ export function Quiz({ kid, family, graph, set: first, dispatch }: Props) {
   const bad = broken(set);
   const parts = bad ? [] : partsOf(set.asks, results, wrong);
   const close = () => dispatch({ type: 'closeOverlay' });
+  /** 看完结果 */
+  const leave = () => (onRoute ? dispatch({ type: 'goRoute' }) : close());
 
   useEffect(() => stopSpeaking, []);
   useEffect(() => question.current?.focus({ preventScroll: true }), [set, index, retry]);
@@ -98,7 +102,8 @@ export function Quiz({ kid, family, graph, set: first, dispatch }: Props) {
 
   const requestClose = () => {
     if (saving.current) return;
-    if (phase.type === 'result' || !parts.some((part) => part.done || part.wrong.length > 0)) return close();
+    if (phase.type === 'result') return leave();
+    if (!parts.some((part) => part.done || part.wrong.length > 0)) return close();
     void save(true);
   };
 
@@ -190,9 +195,10 @@ export function Quiz({ kid, family, graph, set: first, dispatch }: Props) {
           parts={parts}
           passed={phase.passed}
           formed={phase.formed}
+          onRoute={onRoute}
           onAgain={again}
           onOpen={(id, learn) => open(id, bookOrder(graph.byId.get(id)!.book), learn ? 'learn' : undefined)}
-          onClose={close}
+          onClose={leave}
         />
       ) : phase.type === 'result' && alone ? (
         <Result
@@ -205,13 +211,14 @@ export function Quiz({ kid, family, graph, set: first, dispatch }: Props) {
           mistakes={wrong.length}
           passed={phase.passed.length > 0}
           formed={phase.formed}
+          onRoute={onRoute}
           onAgain={again}
           onOpen={open}
           onBook={(book) => {
             close();
             dispatch({ type: 'pickBook', book });
           }}
-          onClose={close}
+          onClose={leave}
         />
       ) : phase.type === 'failed' && phase.closing ? (
         <div class="quiz-end">

@@ -3,7 +3,7 @@ import type { Book, Question } from '@kg/core';
 import type { StateName } from '../../ui/index.ts';
 import type { Asked } from '../../usecases/family/quiz.ts';
 
-export type ParentTab = 'todo' | 'mistakes' | 'content' | 'kids' | 'settings';
+export type ParentTab = 'report' | 'todo' | 'mistakes' | 'content' | 'kids' | 'settings';
 
 /** 现在是谁在用。家长的 kid 是正在看哪个孩子；about 是从哪个知识点来记错题的 */
 export type User = { role: 'kid'; kid: string } | { role: 'parent'; kid: string; tab: ParentTab; about?: string };
@@ -73,6 +73,10 @@ export interface AppState {
   user: User | null;
   panel: Panel;
   overlay: Overlay;
+  /** 孩子正在看“今天的路线”，不是星图 */
+  route: boolean;
+  /** 正在做路线里的一步，做完要回到路线 */
+  onRoute: boolean;
   /** 正在看哪个知识点的根源，星图上标出路径 */
   rootsOf: string | null;
   /** 从知识卡片点“记错题”时，先选好的知识点 */
@@ -110,6 +114,11 @@ export type Action =
   | { type: 'pickTheme'; theme: string | null }
   | { type: 'kidTab'; tab: KidTab }
   | { type: 'goHome' }
+  /** 孩子去今天的路线、去看星图 */
+  | { type: 'goRoute' }
+  | { type: 'goMap'; tab?: KidTab }
+  /** 开始做路线里的一步 */
+  | { type: 'startStep' }
   | { type: 'toggleRoots'; node: string }
   | { type: 'openOverlay'; overlay: Exclude<Overlay, { type: 'none' }> }
   | { type: 'closeOverlay' }
@@ -124,6 +133,8 @@ export const initialState: AppState = {
   user: null,
   panel: { view: 'home' },
   overlay: { type: 'none' },
+  route: true,
+  onRoute: false,
   rootsOf: null,
   mistakeFor: null,
   justLit: null,
@@ -151,12 +162,12 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, user: { ...state.user, tab: 'mistakes' }, panel: { view: 'home' }, rootsOf: null, mistakeFor: action.node };
     case 'openNode': {
       const rootsOf = state.rootsOf === action.node ? state.rootsOf : null;
-      return { ...state, panel: { view: 'node', node: action.node, step: action.step ?? null }, rootsOf, book: action.book ?? state.book, mapOnly: false };
+      return { ...state, panel: { view: 'node', node: action.node, step: action.step ?? null }, route: false, rootsOf, book: action.book ?? state.book, mapOnly: false };
     }
     case 'pickStep':
       return state.panel.view === 'node' ? { ...state, panel: { ...state.panel, step: action.step } } : state;
     case 'pickBook':
-      return { ...state, book: action.book, panel: { view: 'home' }, kidTab: 'stars', filter: 'all', rootsOf: null, visit: state.visit + 1 };
+      return { ...state, book: action.book, panel: { view: 'home' }, route: false, onRoute: false, kidTab: 'stars', filter: 'all', rootsOf: null, visit: state.visit + 1 };
     case 'showMap':
       return { ...state, mapView: action.view, filter: action.filter ?? 'all' };
     case 'pickTheme':
@@ -164,7 +175,13 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'kidTab':
       return { ...state, kidTab: action.tab };
     case 'goHome':
-      return { ...state, panel: { view: 'home' }, rootsOf: null };
+      return { ...state, panel: { view: 'home' }, onRoute: false, rootsOf: null };
+    case 'goRoute':
+      return { ...state, panel: { view: 'home' }, overlay: { type: 'none' }, route: true, onRoute: false, rootsOf: null };
+    case 'goMap':
+      return { ...state, panel: { view: 'home' }, route: false, onRoute: false, kidTab: action.tab ?? 'today', mapOnly: false, visit: state.visit + 1 };
+    case 'startStep':
+      return { ...state, onRoute: true };
     case 'toggleRoots':
       return { ...state, rootsOf: state.rootsOf === action.node ? null : action.node };
     case 'openOverlay':
@@ -176,6 +193,6 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'toggleMapOnly':
       return { ...state, mapOnly: !state.mapOnly };
     case 'switchSubject':
-      return { ...state, panel: { view: 'home' }, rootsOf: null, mistakeFor: null, justLit: null, book: null, filter: 'all', theme: null, visit: state.visit + 1 };
+      return { ...state, onRoute: false, panel: { view: 'home' }, rootsOf: null, mistakeFor: null, justLit: null, book: null, filter: 'all', theme: null, visit: state.visit + 1 };
   }
 }

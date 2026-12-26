@@ -5,6 +5,7 @@ import { OptionGroup, Tabs } from '../../ui/index.ts';
 import { waitingFor } from '../../usecases/family/explain.ts';
 import type { Dispatch, ParentTab } from '../app/state.ts';
 import { ContentTab, type ContentPart } from '../content/ContentTab.tsx';
+import { Report } from '../report/Report.tsx';
 import { Kids } from './Kids.tsx';
 import { Mistakes } from './Mistakes.tsx';
 import { SettingsTab } from './SettingsTab.tsx';
@@ -46,6 +47,7 @@ export function ParentPanel({ kid, family, graph, view, tab, mistakeFor, dispatc
         value={tab}
         onChange={(next) => dispatch({ type: 'parentTab', tab: next })}
         tabs={[
+          { value: 'report', label: '情况' },
           { value: 'todo', label: '待办' },
           { value: 'mistakes', label: '错题' },
           { value: 'content', label: '内容' },
@@ -55,6 +57,7 @@ export function ParentPanel({ kid, family, graph, view, tab, mistakeFor, dispatc
       />
       {card ??
         {
+          report: () => <Report key={kid.id} kid={kid} family={family} graph={graph} view={view} dispatch={dispatch} />,
           todo: () => <Todo key={kid.id} kid={kid} family={family} graph={graph} view={view} dispatch={dispatch} />,
           mistakes: () => <Mistakes key={`${kid.id}/${mistakeFor}`} kid={kid} family={family} graph={graph} view={view} preset={mistakeFor} dispatch={dispatch} />,
           content: () => <ContentTab kid={kid} family={family} graph={graph} part={part} onPart={setPart} dispatch={dispatch} />,

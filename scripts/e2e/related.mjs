@@ -1,6 +1,6 @@
 // 联想图：全部主题 → 一个主题 → 一颗星 → 和它有关的星，退回上一颗，换学科；几种尺寸都看一遍
 import { chromium, inspect, report } from './lib.mjs';
-import { appServer, enterParent, firstRun, panel, prepare, step, user } from './app-lib.mjs';
+import { appServer, enterParent, firstRun, panel, toMap, prepare, step, asKid, user } from './app-lib.mjs';
 
 const sizes = [
   { width: 1180, height: 820 },
@@ -120,10 +120,11 @@ await report('联想图检查', async (add) => {
         await dialog.waitFor({ state: 'detached' });
         await settled(page);
         expect((await map(page).locator('.hub').filter({ hasText: /容易弄混|家长连的/ }).count()) === 1 && (await star(page, '认识人民币').count()) === 1, `${from}：家长连的没有画出来`);
-        await user(page, '小宝').click();
+        await asKid(page, '小宝');
 
         await view(page, '联想').click();
         await page.reload();
+        await toMap(page);
         await map(page).waitFor();
         await page.getByRole('button', { name: /数学/ }).first().click();
         await page.getByRole('menuitemradio', { name: /科学/ }).click();

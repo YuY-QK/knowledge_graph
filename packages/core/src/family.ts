@@ -2,6 +2,7 @@ import type { LocalRecord } from './changes.ts';
 import type { AnswerCase, Book, NodePatch, Subject, QuestionDoc, QuizSpec, TemplateBody, TemplateDoc, TemplateNumber, VisualSpec } from './content.ts';
 import type { LearningEvent, Pace, PassRule } from './progress.ts';
 import type { Json } from './records.ts';
+import type { Route, RouteStep } from './route.ts';
 import { SUBJECTS } from './subject.ts';
 
 export interface Kid {
@@ -148,6 +149,7 @@ export interface Family {
   mistakes: Mistake[];
   explanations: Explanation[];
   placements: Placement[];
+  routes: Route[];
   /** 家长对知识点的改动 */
   patches: NodePatch[];
   questions: QuestionDoc[];
@@ -244,6 +246,12 @@ const readAnswer = (item: Json): PlacementAnswer | undefined => {
   return { ...(item as unknown as PlacementAnswer), sure: item['sure'] === true, final: item['final'] === true };
 };
 
+const readStep = (item: Json): RouteStep | undefined =>
+  record(item) && ['placement', 'review', 'mend', 'learn', 'explain'].includes(item['kind'] as string) && typeof item['at'] === 'number' &&
+  Array.isArray(item['nodes']) && item['nodes'].every((node) => typeof node === 'string')
+    ? { kind: item['kind'] as RouteStep['kind'], nodes: item['nodes'] as string[], at: item['at'], assigned: item['assigned'] === true }
+    : undefined;
+
 /** 只影响打印，读不出来就当没有，错题照样在 */
 function readAsked(value: Json | undefined): MistakeQuestion | undefined {
   if (!record(value) || typeof value['prompt'] !== 'string') return undefined;
@@ -295,7 +303,7 @@ function readChecks({ checks }: Fields): PointCheck[] {
 /** 把记录整理成全家数据。孩子已经不在的记录不算 */
 export function readFamily(records: Iterable<LocalRecord>): Family {
   const family: Family = {
-    kids: [], events: [], tasks: [], mistakes: [], explanations: [], placements: [], patches: [], questions: [], templates: [], links: [], notes: [],
+    kids: [], events: [], tasks: [], mistakes: [], explanations: [], placements: [], routes: [], patches: [], questions: [], templates: [], links: [], notes: [],
     rules: { ...DEFAULT_RULES }, lock: null, unreadable: 0,
   };
   const live = [...records].filter((record) => !record.deleted);
@@ -316,7 +324,9 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
   const known = new Set(family.kids.map((kid) => kid.id));
 
   read('event', (id, kid, f) => {
-    if (known.has(kid)) family.events.push({ id, kid, node: text(f, 'node'), at: num(f, 'at'), day: text(f, 'day'), effect: readEffect(f) });
+    if (!known.has(kid)) return;
+    const [total, right] = [optional(f, 'total', num), optional(f, 'right', num)];
+    family.events.push({ id, kid, node: text(f, 'node'), at: num(f, 'at'), day: text(f, 'day'), effect: readEffect(f), ...(total !== null && right !== null && { total, right }) });
   });
   read('task', (id, kid, f) => {
     if (!known.has(kid)) return;
@@ -346,6 +356,10 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
       book: { grade: num(f, 'grade'), term: num(f, 'term') === 1 ? 1 : 2 }, at: num(f, 'at'), limit: num(f, 'limit'),
       answers: list(f, 'answers', readAnswer), doneAt: optional(f, 'doneAt', num), appliedAt: optional(f, 'appliedAt', num),
     });
+  });
+  read('route', (id, kid, f) => {
+    if (!known.has(kid)) return;
+    family.routes.push({ id, kid, subject: oneOf(f, 'subject', SUBJECTS.map((one) => one.id)), day: text(f, 'day'), steps: list(f, 'steps', readStep), later: strings(f, 'later') });
   });
   read('node', (id, _, f) => family.patches.push(readPatch(id, f)));
   read('question', (id, _, f) => {

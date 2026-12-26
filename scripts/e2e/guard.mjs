@@ -2,7 +2,7 @@
 import { chromium, report } from './lib.mjs';
 import {
   answer, appServer, backToMap, button, dialog, enterParent, failWrites, fillKid, finishQuiz, firstRun, missTwice, nextButton,
-  openCard, panel, PIN, prepare, startQuiz, step, tab, typePin, user,
+  openCard, panel, PIN, prepare, startQuiz, step, tab, typePin, asKid, user,
   recordCount,
 } from './app-lib.mjs';
 
@@ -29,7 +29,7 @@ async function lockChecks(page, expect) {
   await page.clock.fastForward('01:01');
   await dialog(page).getByText(/错了太多次/).waitFor({ state: 'detached' });
   await typePin(page, PIN);
-  await tab(page, '待办').waitFor();
+  await tab(page, '待办').click();
 
   await page.clock.fastForward('04:00');
   expect(await inParent(page), '4 分钟不应该锁');
@@ -50,7 +50,7 @@ async function lockChecks(page, expect) {
 
   await enterParent(page);
   await page.reload();
-  await page.locator('.panel h2').waitFor();
+  await page.locator('.route-page').waitFor();
   expect(!(await inParent(page)), '重新打开应该从孩子开始');
 }
 
@@ -80,7 +80,7 @@ async function writeChecks(page, expect) {
   await dialog(page).waitFor({ state: 'detached' });
 
   // 做题：存不进去时答案留着，再试一次只记一次
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await button(panel(page), '开始').click();
   await missTwice(page);
   await nextButton(page).click();
@@ -144,7 +144,7 @@ async function writeChecks(page, expect) {
   await step(page, '练').click();
   await button(panel(page), `布置做题：${NODE}`).click();
   await button(panel(page), `已布置做题：${NODE}`).waitFor();
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await button(panel(page), '开始').click();
   await answer(page);
   const other = await page.context().newPage();

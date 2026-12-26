@@ -2,7 +2,7 @@
 import { join } from 'node:path';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium, report } from './lib.mjs';
-import { appServer, button, dialog, enterParent, failWrites, firstRun, nextButton, openTitled, panel, prepare, startQuiz, recordCount, step, tab, user } from './app-lib.mjs';
+import { appServer, button, dialog, enterParent, failWrites, firstRun, nextButton, openTitled, panel, prepare, startQuiz, recordCount, step, tab, asKid, user } from './app-lib.mjs';
 import { NODE_COLUMNS, QUESTION_COLUMNS } from '../../apps/web/src/usecases/content/template.ts';
 import { readWorkbook, writeWorkbook } from '../../apps/web/src/usecases/content/xlsx.ts';
 
@@ -193,7 +193,7 @@ async function run(page, app, expect) {
   await panel(page).getByText('今天布置的任务（0）').waitFor();
 
   // 孩子做导入的题：变数题每次换数，做对就点亮
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await openTitled(page, '凑十歌');
   await panel(page).getByRole('heading', { name: '凑十歌' }).waitFor();
   await startQuiz(page);

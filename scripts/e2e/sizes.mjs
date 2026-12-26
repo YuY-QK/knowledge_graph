@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium, inspect, report } from './lib.mjs';
 import {
-  answer, appServer, button, dialog, enterParent, fillKid, nextButton, panel, PIN, prepare, saveLearned, step, tab, typePin, user,
+  answer, appServer, button, dialog, enterParent, fillKid, nextButton, panel, toMap, PIN, prepare, saveLearned, step, tab, typePin, asKid, user,
 } from './app-lib.mjs';
 import { SAMPLE } from '../../apps/web/src/usecases/content/template.ts';
 import { readWorkbook, writeWorkbook } from '../../apps/web/src/usecases/content/xlsx.ts';
@@ -181,12 +181,13 @@ async function walk(page, look) {
   await fillKid(page, '一二三四五六七八', 1);
   await look('学到哪了');
   await saveLearned(page, ['6～10各数的认识', '5以内数的分与合', NODE]);
+  await toMap(page);
 
   await user(page, '家长').click();
   await dialog(page).getByText('忘了密码的找回功能还没做好').waitFor();
   await look('输密码');
   await typePin(page, PIN);
-  await tab(page, '待办').waitFor();
+  await tab(page, '待办').click();
   await look('待办');
   await button(panel(page), `布置做题：${NODE}`).click();
   await button(panel(page), `撤回：${NODE}`).waitFor();
@@ -221,7 +222,7 @@ async function walk(page, look) {
   await saveLearned(page);
   await look('两个孩子的孩子页');
 
-  await user(page, '一二三四五六七八').click();
+  await asKid(page, '一二三四五六七八');
   await look('孩子首页');
   await button(panel(page), '开始').first().click();
   await look('做题');
@@ -274,7 +275,7 @@ async function walk(page, look) {
   await panel(page).getByRole('button', { name: /^再练练，重新布置/ }).click();
   await panel(page).getByText('重新布置了').waitFor();
   await look('评价完的待办');
-  await user(page, '一二三四五六七八').click();
+  await asKid(page, '一二三四五六七八');
   await look('有评价结果的首页');
   await button(panel(page), '开始').click();
   await look('再讲一次');
@@ -297,7 +298,7 @@ async function walk(page, look) {
   await tab(page, '待办').click();
   await button(panel(page), `布置做题：${other}`).click();
   await button(panel(page), `撤回：${other}`).first().waitFor();
-  await user(page, '一二三四五六七八').click();
+  await asKid(page, '一二三四五六七八');
   await button(panel(page), '开始').last().click();
   await dialog(page).getByRole('group', { name: '把答案填在空格里' }).waitFor();
   await look('自己填');

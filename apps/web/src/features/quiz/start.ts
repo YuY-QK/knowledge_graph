@@ -29,6 +29,10 @@ export function newQuiz(kid: Kid, family: Family, node: GraphNode): QuizSession 
 export const newReview = (kid: Kid, family: Family, graph: Graph): QuizSession =>
   readFirst(kid, { node: null, problems: [], asks: createReview(reviewPool(kid.id, family, graph, kidView(kid))) });
 
+/** 路线里的复习：就考这几个 */
+export const startReviewOf = (dispatch: Dispatch, kid: Kid, nodes: readonly GraphNode[]): void =>
+  dispatch({ type: 'openOverlay', overlay: { type: 'quiz', kid: kid.id, set: readFirst(kid, { node: null, problems: [], asks: createReview(nodes) }) } });
+
 /** 只能在点按的事件处理里调用 */
 export const startQuiz = (dispatch: Dispatch, kid: Kid, family: Family, node: GraphNode): void =>
   dispatch({ type: 'openOverlay', overlay: { type: 'quiz', kid: kid.id, set: newQuiz(kid, family, node) } });

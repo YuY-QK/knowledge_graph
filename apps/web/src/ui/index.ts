@@ -23,3 +23,5 @@ export { PinPad } from './PinPad.tsx';
 export { Steps } from './Steps.tsx';
 export { Tabs } from './Tabs.tsx';
 export { ConfirmButton } from './ConfirmButton.tsx';
+export { Bars, type Bar } from './Bars.tsx';
+export { StepRail, type RailStep } from './StepRail.tsx';

@@ -191,6 +191,7 @@ async function flows(page, expect, size) {
   expect((await panel.getByText(`学会了 ${FIRST.length - LEFT.length} 颗，还差 ${LEFT.length} 颗`).count()) === 1, '首页应该写这一册学了多少');
   expect(!(await outside(page)).includes(LEFT[0]), '换册后应该对准这一册里下一颗要点亮的');
   await who.getByRole('button', { name: '大宝' }).click();
+  await page.getByRole('button', { name: '看星图', exact: true }).click();
   await page.getByRole('button', { name: '全图' }).click();
 
   // 键盘打开
@@ -259,6 +260,7 @@ async function flows(page, expect, size) {
 
   // 一年级
   await who.getByRole('button', { name: '小宝' }).click();
+  await page.getByRole('button', { name: '看星图', exact: true }).click();
   expect((await heading(page)) === '小宝，还有 1 个任务', '切换孩子后首页不对');
   await page.waitForFunction(() => document.documentElement.classList.contains('young')).catch(() => expect(false, '一年级应该用大字'));
   expect((await panel.getByRole('button', { name: '听一听' }).count()) === 1, '一年级应该有“听一听”');
@@ -269,7 +271,9 @@ async function flows(page, expect, size) {
   expect((await panel.getByRole('button', { name: '听一听' }).count()) === 1, '一年级的卡片应该有“听一听”');
   for (const problem of await page.evaluate(inspect)) expect(false, `一年级卡片${problem}`);
   await who.getByRole('button', { name: '大宝' }).click();
+  await page.getByRole('button', { name: '看星图', exact: true }).click();
   await who.getByRole('button', { name: '小宝' }).click();
+  await page.getByRole('button', { name: '看星图', exact: true }).click();
 
   // 弹层动作带着正确的孩子
   await panel.getByRole('button', { name: '开始' }).click();
@@ -279,6 +283,7 @@ async function flows(page, expect, size) {
 
   // 重新打开还是上次的孩子
   await page.reload();
+  await page.getByRole('button', { name: '看星图', exact: true }).click();
   await page.locator('.panel h2').waitFor();
   expect((await heading(page)).startsWith('小宝'), '重新打开应该从上次的孩子开始');
 
@@ -353,6 +358,7 @@ await report('星图检查', async (add) => {
     const enter = async (page) => {
       await page.evaluate(seed, { DAY, known: [...LEARNED] });
       await page.reload();
+      await page.getByRole('button', { name: '看星图', exact: true }).click();
       await page.locator('.nd').first().waitFor();
     };
 

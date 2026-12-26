@@ -20,6 +20,8 @@ interface Props {
   passed: boolean;
   /** 这次连成的星座 */
   formed: readonly Constellation[];
+  /** 路线里的一步：做完接着走，不推荐别的 */
+  onRoute: boolean;
   onAgain: () => void;
   /** 打开卡片；带上册别时，星图也换到那一册 */
   onOpen: (node: string, book?: number, step?: Step) => void;
@@ -28,7 +30,7 @@ interface Props {
   onClose: () => void;
 }
 
-export function Result({ kid, rule, graph, node, total, right, mistakes, passed, formed, onAgain, onOpen, onBook, onClose }: Props) {
+export function Result({ kid, rule, graph, node, total, right, mistakes, passed, formed, onRoute, onAgain, onOpen, onBook, onClose }: Props) {
   // 这时已经存好了，读到的是做完以后的星图
   const view = kidView(kid);
   const star = view.star(node.id);
@@ -62,6 +64,11 @@ export function Result({ kid, rule, graph, node, total, right, mistakes, passed,
           <Button variant="soft" onClick={() => onOpen(node.id, undefined, 'learn')}>
             回去再看看
           </Button>
+          {onRoute && (
+            <Button variant="soft" onClick={onClose}>
+              接着走路线
+            </Button>
+          )}
         </div>
       </div>
     );
@@ -83,18 +90,18 @@ export function Result({ kid, rule, graph, node, total, right, mistakes, passed,
         {book.finished ? `学完了，${book.nodes.length} 颗星全点亮过！` : `还差 ${book.nodes.length - book.done} 颗就学完了`}
       </p>
       <div class="quiz-buttons">
-        {next && (
+        {!onRoute && next && (
           <Button variant="star" wide onClick={() => onOpen(next.id, book.order)}>
             下一颗：{next.title}
           </Button>
         )}
-        {later && (
+        {!onRoute && later && (
           <Button variant="star" wide onClick={() => onBook(later.order)}>
             去看{bookName(later)}
           </Button>
         )}
-        <Button variant="soft" wide onClick={onClose}>
-          回星图看看
+        <Button variant={onRoute ? 'star' : 'soft'} wide onClick={onClose}>
+          {onRoute ? '接着走今天的路线' : '回星图看看'}
         </Button>
       </div>
     </div>

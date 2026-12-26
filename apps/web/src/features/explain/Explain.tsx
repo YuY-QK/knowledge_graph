@@ -17,11 +17,13 @@ interface Props {
   family: Family;
   graph: Graph;
   node: string;
+  /** 交了以后关掉 */
+  onFinish: () => void;
   dispatch: Dispatch;
 }
 
 /** 讲一讲：当面讲给家长听，或者写下来，交给家长评价 */
-export function Explain({ kid, family, graph, node: id, dispatch }: Props) {
+export function Explain({ kid, family, graph, node: id, onFinish, dispatch }: Props) {
   const node = graph.byId.get(id)!;
   const young = kid.grade <= 2;
   const [way, setWay] = useState<ExplainWay>(young ? 'talk' : 'text');
@@ -46,6 +48,7 @@ export function Explain({ kid, family, graph, node: id, dispatch }: Props) {
   const requestClose = () => {
     if (save.busy) return;
     if (step === 'telling' && written) return setStep('leaving');
+    if (step === 'sent') return onFinish();
     close();
   };
 
@@ -75,7 +78,7 @@ export function Explain({ kid, family, graph, node: id, dispatch }: Props) {
           <Icon name="lock" />
           家长来了
         </Button>
-        <Button variant="soft" onClick={close}>
+        <Button variant="soft" onClick={onFinish}>
           等一会儿
         </Button>
       </div>

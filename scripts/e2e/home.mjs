@@ -1,7 +1,7 @@
 // 孩子首页的三页（今天、星星、错题）、星图的分隔线和列表视图：往本机库里放一个二年级孩子，在几种尺寸下操作
 import { readFileSync } from 'node:fs';
 import { chromium, inspect, report } from './lib.mjs';
-import { appServer, button, dialog, panel, prepare } from './app-lib.mjs';
+import { appServer, button, dialog, panel, toMap, prepare } from './app-lib.mjs';
 
 const sizes = [
   { width: 1180, height: 820 },
@@ -207,6 +207,7 @@ async function flows(page, expect) {
 
   // 记住上次怎么看
   await page.reload();
+  await toMap(page);
   await page.locator('.panel h2').waitFor();
   expect((await cells.count()) === NODES.length, '重新打开应该还是列表');
   await button(views, '星图').click();
@@ -218,6 +219,7 @@ async function firstTask(page, expect) {
   const [first, second] = [inBook(6, 1)[0], inBook(1, 1)[0]];
   await page.evaluate(seed, { ...DATA, tasks: [first.id, second.id] });
   await page.reload();
+  await toMap(page);
   await page.locator('.nd').first().waitFor();
   const seen = await page.evaluate((ids) => {
     const area = document.querySelector('.star-map .stars').getBoundingClientRect();
@@ -250,6 +252,7 @@ await report('孩子首页和列表检查', async (add) => {
         await button(page, '添加孩子').waitFor();
         await page.evaluate(seed, DATA);
         await page.reload();
+        await toMap(page);
         await page.locator('.nd').first().waitFor();
         try {
           await flows(page, expect);

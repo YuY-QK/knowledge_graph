@@ -80,11 +80,22 @@ export async function typePin(page, pin) {
   for (const digit of pin) await button(dialog(page), digit).click();
 }
 
-/** 进家长模式 */
+/** 孩子打开先看到今天的路线，从这里去星图 */
+export async function toMap(page) {
+  await button(page, '看星图').click();
+  await panel(page).waitFor();
+}
+/** 换成这个孩子，看星图 */
+export async function asKid(page, name) {
+  await user(page, name).click();
+  await toMap(page);
+}
+
+/** 进家长模式，到“待办” */
 export async function enterParent(page, pin = PIN) {
   await user(page, '家长').click();
   await typePin(page, pin);
-  await panel(page).getByRole('tab', { name: '待办' }).waitFor();
+  await tab(page, '待办').click();
 }
 
 export async function fillKid(page, name, grade) {
@@ -108,6 +119,7 @@ export async function firstRun(page, { name, grade, ticks }) {
   await typePin(page, PIN);
   await fillKid(page, name, grade);
   await saveLearned(page, ticks);
+  await toMap(page);
 }
 
 const squeeze = (text) => text.replace(/\s+/g, '');

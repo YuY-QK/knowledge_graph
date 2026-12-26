@@ -30,6 +30,8 @@ interface Props {
   /** 自己点开的那一步；null 表示按星星的状态来 */
   step: Step | null;
   showRoots: boolean;
+  /** 从今天的路线来的，返回也回到路线 */
+  onRoute: boolean;
   dispatch: Dispatch;
   /** 家长模式：替换掉孩子的操作按钮，也不显示“听一听” */
   parent?: {
@@ -43,7 +45,7 @@ interface Props {
 }
 
 /** 知识卡片：学、做、练、讲、补五步，一次只看一步 */
-export function NodeCard({ kid, family, graph, view, shown, next, node, inRelated, step: picked, showRoots, dispatch, parent }: Props) {
+export function NodeCard({ kid, family, graph, view, shown, next, node, inRelated, step: picked, showRoots, onRoute, dispatch, parent }: Props) {
   const star = view.star(node.id);
   const quiz = hasQuiz(node);
   const mistakes = view.openMistakes(node.id);
@@ -137,9 +139,9 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, inRelate
   return (
     <article class="node-card">
       <div class="card-top">
-        <Button variant="text" onClick={() => dispatch({ type: 'goHome' })}>
+        <Button variant="text" onClick={() => dispatch({ type: onRoute ? 'goRoute' : 'goHome' })}>
           <Icon name="back" />
-          返回
+          {onRoute ? '回路线' : '返回'}
         </Button>
         {!inRelated && (
           <Button variant="text" onClick={() => dispatch({ type: 'showMap', view: 'related' })}>

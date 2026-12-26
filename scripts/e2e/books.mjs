@@ -1,7 +1,7 @@
 // 学完一册：最后一颗点亮后告诉孩子学完了，带到下一册；变暗的提醒复习
 import { chromium, inspect, report } from './lib.mjs';
 import { readFileSync } from 'node:fs';
-import { appServer, backToMap, button, dialog, finishQuiz, panel, prepare, startQuiz } from './app-lib.mjs';
+import { appServer, backToMap, button, dialog, finishQuiz, panel, toMap, prepare, startQuiz } from './app-lib.mjs';
 
 const DAY = 86_400_000;
 const BOOK = JSON.parse(readFileSync(new URL('../../packages/content/nodes.json', import.meta.url), 'utf8')).filter(({ book }) => book.grade === 1 && book.term === 1);
@@ -48,6 +48,7 @@ await report('学完一册检查', async (add) => {
     await button(page, '添加孩子').waitFor();
     await page.evaluate(seed, { DAY, nodes: BOOK.filter((node) => node !== LAST).map(({ id }) => id) });
     await page.reload();
+    await toMap(page);
     await page.locator('.panel h2').waitFor();
 
     expect(await has(panel(page), `学会了 ${TOTAL - 1} 颗，还差 1 颗`), '首页应该写还差几颗');
@@ -70,6 +71,7 @@ await report('学完一册检查', async (add) => {
     // 过些天再打开，先提醒复习
     await page.clock.fastForward(10 * DAY);
     await page.reload();
+    await toMap(page);
     await page.locator('.panel h2').waitFor();
     const faded = panel(page).getByRole('region', { name: '变暗了，来复习一下' });
     expect((await faded.count()) === 1, '有变暗的应该提醒复习');

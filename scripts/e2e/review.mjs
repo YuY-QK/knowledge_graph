@@ -2,7 +2,7 @@
 import { chromium, inspect, report } from './lib.mjs';
 import { readFileSync } from 'node:fs';
 import {
-  answer, appServer, backToMap, button, dialog, enterParent, failWrites, nextButton, panel, PIN, prepare, recordCount, tab, typePin, user,
+  answer, appServer, backToMap, button, dialog, enterParent, failWrites, nextButton, panel, toMap, PIN, prepare, recordCount, tab, typePin, asKid, user,
 } from './app-lib.mjs';
 
 const DAY = 86_400_000;
@@ -62,6 +62,7 @@ await report('混合复习检查', async (add) => {
     const at = Date.now() - 10 * DAY;
     await page.evaluate(seed, { at, day: new Date(at).toISOString().slice(0, 10), unit: UNIT.map(({ id }) => id), last: LAST.id });
     await page.reload();
+    await toMap(page);
     await page.locator('.panel h2').waitFor();
 
     // 没布置也能复习：只有变暗的，学过没点亮的不在里面
@@ -73,6 +74,7 @@ await report('混合复习检查', async (add) => {
     await typePin(page, PIN);
     await dialog(page).getByRole('heading', { name: '再输一次' }).waitFor();
     await typePin(page, PIN);
+    await tab(page, '待办').click();
     await button(panel(page), '一键布置今天的复习').click();
     const boxes = dialog(page).getByRole('checkbox');
     await boxes.first().waitFor();
@@ -94,7 +96,7 @@ await report('混合复习检查', async (add) => {
     await panel(page).getByRole('heading', { name: '今天布置的任务（3）' }).waitFor();
 
     // 孩子做：布置的排在最前，题目轮着来，答完才说考的是哪个
-    await user(page, '小宝').click();
+    await asKid(page, '小宝');
     await card.getByRole('button', { name: /^混着做/ }).click();
     expect((await dialog(page).getByText(/^考的是/).count()) === 0, '还没答就说了考的是哪个');
     await look(page, '混合复习');

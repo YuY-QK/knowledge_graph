@@ -2,7 +2,7 @@ import nodes from '@kg/content/nodes.json';
 import type { NodeDoc } from '@kg/core';
 import { useState } from 'preact/hooks';
 import {
-  Button, Card, Checkbox, Choices, Dots, Field, Figure, IconButton, Mark, NodeChip, Notice, OptionGroup, PinPad, RichText, Sheet, Steps, Tabs,
+  Bars, Button, Card, Checkbox, Choices, Dots, Field, Figure, IconButton, Mark, NodeChip, Notice, OptionGroup, PinPad, RichText, Sheet, StepRail, Steps, Tabs,
   Tag, TaskRow,
 } from '../../ui/index.ts';
 import './styleguide.css';
@@ -122,6 +122,21 @@ export function Styleguide() {
 
       <h2>标签页</h2>
       <Tabs label="家长页面" value={tab} onChange={setTab} tabs={[{ value: 'todo', label: '待办' }, { value: 'kids', label: '孩子' }]} />
+
+      <h2>路线进度条</h2>
+      <div style={{ padding: 'var(--s4)', background: 'var(--sky)' }}>
+        <StepRail
+          label="几步"
+          steps={[
+            { title: '复习旧星星', about: '3 颗快忘的', state: 'done', note: '做完了' },
+            { title: '补错题', about: '通分', state: 'now', note: '现在做这一步' },
+            { title: '学一颗新星', about: '约分', state: 'todo', note: '约 6 分钟' },
+          ]}
+        />
+      </div>
+
+      <h2>柱形图</h2>
+      <Bars label="每天几道" hint="一共 21 道" bars={[['周一', 12], ['周二', 0], ['今天', 9]].map(([label, value]) => ({ label: String(label), value: Number(value), mark: String(value || '没学'), about: `${label}：${value} 道` }))} />
 
       <h2>步骤条</h2>
       <Steps

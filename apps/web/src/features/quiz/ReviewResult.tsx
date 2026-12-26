@@ -12,6 +12,7 @@ interface Props {
   parts: readonly QuizPart[];
   passed: readonly string[];
   formed: readonly Constellation[];
+  onRoute: boolean;
   onAgain: () => void;
   /** learn：打开就看讲解 */
   onOpen: (node: string, learn: boolean) => void;
@@ -19,7 +20,7 @@ interface Props {
 }
 
 /** 混合复习的结果：哪几颗亮了，哪几颗还要再练 */
-export function ReviewResult({ kid, family, graph, parts, passed, formed, onAgain, onOpen, onClose }: Props) {
+export function ReviewResult({ kid, family, graph, parts, passed, formed, onRoute, onAgain, onOpen, onClose }: Props) {
   // 这时已经存好了，读到的是做完以后的星图
   const view = kidView(kid);
   const missed = parts.filter(({ node }) => !passed.includes(node)).map(({ node }) => node);
@@ -48,13 +49,13 @@ export function ReviewResult({ kid, family, graph, parts, passed, formed, onAgai
         </>
       )}
       <div class="quiz-buttons">
-        {more >= MIXED_LEAST && (
+        {!onRoute && more >= MIXED_LEAST && (
           <Button variant="soft" wide onClick={onAgain}>
             还有 {more} 颗该复习，再来一组
           </Button>
         )}
         <Button variant="star" wide onClick={onClose}>
-          回星图看看
+          {onRoute ? '接着走今天的路线' : '回星图看看'}
         </Button>
       </div>
     </div>

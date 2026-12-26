@@ -1,6 +1,6 @@
 // 同步：真的起服务，两台设备（两个独立的浏览器环境）互相看得到；断网、删除、码不对都试
 import { chromium, inspect, report } from './lib.mjs';
-import { appServer, button, dialog, enterParent, fillKid, finishQuiz, firstRun, openTitled, panel, prepare, recordCount, saveLearned, startQuiz, tab, typePin, user, PIN } from './app-lib.mjs';
+import { appServer, button, dialog, enterParent, fillKid, finishQuiz, firstRun, openTitled, panel, prepare, recordCount, saveLearned, startQuiz, tab, typePin, asKid, user, PIN } from './app-lib.mjs';
 
 const CODE = 'abcDEF123456';
 process.env.SYNC_CODE = CODE;
@@ -77,7 +77,7 @@ await report('同步检查', async (add) => {
     await enterParent(pc);
 
     // iPad 断网做题，电脑同时记错题；联网后一条不少
-    await user(pad, '小宝').click();
+    await asKid(pad, '小宝');
     await padContext.setOffline(true);
     await openTitled(pad, '10以内的加法');
     await startQuiz(pad);

@@ -2,7 +2,7 @@
 import { chromium, report } from './lib.mjs';
 import {
   answer, appServer, button, dialog, enterParent, failWrites, fillKid, firstRun, nextButton, openCard, panel, PIN, prepare, saveLearned, step, tab,
-  typePin, user, viewKid,
+  typePin, asKid, user, viewKid,
 } from './app-lib.mjs';
 
 const NODE = '10以内的加法';
@@ -35,7 +35,7 @@ async function talk(page, expect) {
   expect(await button(panel(page), '等家长来听').isDisabled(), '交了以后不能重复交');
   expect((await star(page).locator('.badge.explain').textContent()) === '讲', '星图上应该标着“讲”');
   expect((await star(page).getAttribute('aria-label')).includes('讲解等家长评价'), '读屏也要知道在等评价');
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await home(page).getByText(`${NODE}：讲好了，等家长来听`).waitFor();
 }
 
@@ -58,7 +58,7 @@ async function reviewTwice(page, expect) {
   await button(panel(page), `撤回：${NODE}`).waitFor();
   expect((await star(page).locator('.badge.explain').count()) === 0, '评价完“讲”应该去掉');
 
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await home(page).getByText(`家长听了你讲的「${NODE}」：还差一点点，再讲一次吧。`).waitFor();
   await button(home(page), '开始').click();
   await dialog(page).getByText('上次这几点还没讲到').waitFor();
@@ -69,7 +69,7 @@ async function reviewTwice(page, expect) {
   await review(page, '讲明白了').click();
   await panel(page).getByText(`「${NODE}」点亮了`).waitFor();
   expect((await classes(page)).includes('lit'), '讲明白了应该点亮');
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await home(page).getByText(`家长听了你讲的「${NODE}」：讲明白了，星星亮起来了！`).waitFor();
   await home(page).getByText('✓ 完成了').waitFor();
 }
@@ -172,7 +172,7 @@ async function mistakes(page, expect) {
   await button(panel(page), '记下来，找根源').waitFor();
 
   // 孩子全对一次，错题就算订正
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await openCard(page, ID);
   await step(page, '练').click();
   await button(panel(page), '再练一次').click();
@@ -191,7 +191,7 @@ async function secondKid(page, expect) {
   await button(panel(page), '添加孩子').click();
   await fillKid(page, '大宝', 5);
   await saveLearned(page);
-  await user(page, '大宝').click();
+  await asKid(page, '大宝');
   await openCard(page, 'letter');
   await step(page, '讲').click();
   await button(panel(page), '开始讲').click();
@@ -200,7 +200,7 @@ async function secondKid(page, expect) {
   await button(dialog(page), '讲完了，交给家长').click();
   await dialog(page).getByRole('heading', { name: '写好了，请家长来看吧！' }).waitFor();
   await button(dialog(page), '等一会儿').click();
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   expect((await home(page).getByText('讲好了').count()) === 0, '别的孩子的讲解不应该出现在这里');
   // 从小宝那里进家长模式，也看得出是大宝在等
   await enterParent(page);
@@ -217,7 +217,7 @@ async function secondKid(page, expect) {
   await panel(page).getByText('重新布置了').waitFor();
   expect((await classes(page, 'letter')).includes('ready'), '没学的讲过一次，应该算学过');
   // 一条都没勾，不能当成都没讲到
-  await user(page, '大宝').click();
+  await asKid(page, '大宝');
   await home(page).getByText('家长看了你讲的「用字母表示数」：还差一点点，再讲一次吧。').waitFor();
   await button(home(page), '开始').click();
   await dialog(page).getByRole('textbox').waitFor();

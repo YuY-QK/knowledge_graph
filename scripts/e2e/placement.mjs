@@ -1,7 +1,7 @@
 // 摸底：第一次使用就能布置；孩子断网做、中途停下再接着做、不说对错；家长看结果、更新星星、再摸一次、撤回
 import { readFileSync } from 'node:fs';
 import { chromium, inspect, report } from './lib.mjs';
-import { appServer, button, dialog, enterParent, failWrites, fillKid, panel, PIN, prepare, tab, typePin, user } from './app-lib.mjs';
+import { appServer, button, dialog, enterParent, failWrites, fillKid, panel, toMap, PIN, prepare, tab, typePin, asKid, user } from './app-lib.mjs';
 
 const SAVE_FAILED = '没有存成功，请再试一次';
 const home = (page) => panel(page).locator('.kid-home');
@@ -58,6 +58,7 @@ async function begin(page, expect) {
   await dialog(page).getByText('布置好了').waitFor();
   await button(dialog(page), '知道了').click();
   await dialog(page).waitFor({ state: 'detached' });
+  await toMap(page);
   await home(page).getByRole('heading', { name: '小宝，还有 1 个任务' }).waitFor();
 }
 
@@ -83,6 +84,7 @@ async function take(page, expect) {
   await button(dialog(page), '关闭').click();
   await dialog(page).waitFor({ state: 'detached' });
   await page.reload();
+  await toMap(page);
   await button(home(page), '接着做').click();
   await turn(page, 3);
   let right = 0;
@@ -140,7 +142,7 @@ async function again(page, expect) {
   await button(dialog(page), '再点一次，撤回').click();
   await dialog(page).getByText('星星已经按这次的结果更新了').waitFor();
   await button(dialog(page), '关闭').click();
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await home(page).waitFor();
   expect((await home(page).getByText('摸底').count()) === 0, '撤回了，首页不应该还有');
 }
@@ -158,7 +160,7 @@ async function careless(page, expect) {
   await dialog(page).getByLabel('从哪一册考起').selectOption({ label: '五年级上册' });
   await button(dialog(page), '布置给大宝').click();
   await button(dialog(page), '知道了').click();
-  await user(page, '大宝').click();
+  await asKid(page, '大宝');
   await button(home(page), '开始').click();
   const blank = dialog(page).getByRole('group', { name: '把答案填在空格里' });
   for (let n = 1; n <= 2; n++) {
