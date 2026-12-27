@@ -139,6 +139,15 @@
 .points { display: grid; gap: var(--s2); }
 .points li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--s3); padding: var(--s3) var(--s4) var(--s3) var(--s3); border-radius: var(--r2); background: var(--block); box-shadow: var(--block-shadow); line-height: 1.55; }
 .points .glyph { width: 28px; height: 28px; margin: -1px 0; padding: 4px; border-radius: var(--rf); background: var(--star-soft); color: var(--star-line); }
+/* 知识讲解：一整块，一栏一栏隔开；容易弄错的用浅黄底 */
+.lesson h3 { margin: 0 0 var(--s2); }
+.lesson dl { overflow: hidden; margin: 0; border-radius: calc(var(--r2) + 4px); background: var(--block); box-shadow: var(--block-shadow); }
+.lesson dl > div { padding: var(--s3) var(--s4); }
+.lesson dl > div + div { border-top: 1px solid var(--line); }
+.lesson dt { color: var(--primary); font-size: var(--f1); font-weight: 600; }
+.lesson dd { margin: 2px 0 0; line-height: 1.65; overflow-wrap: anywhere; }
+.lesson .pitfall { background: var(--star-soft); }
+.lesson .pitfall dt { color: var(--star-text); }
 /* 动手做的入口 */
 .bench { display: grid; justify-items: center; gap: var(--s2); padding: 28px var(--s5) var(--s5); background: var(--hero); color: var(--hero-text); text-align: center; }
 .bench > i { display: grid; place-items: center; width: 84px; height: 84px; margin-bottom: var(--s2); border-radius: var(--rf); background: var(--sky-chip); box-shadow: inset 0 0 0 1px var(--sky-line), 0 0 0 12px var(--sky-chip); color: var(--star); }

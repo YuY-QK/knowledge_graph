@@ -1,11 +1,12 @@
 import {
   buildGraph, createKidView, foldProgress, readFamily, settle, subjectFamily, subjectGraph, withVaried,
-  type ActionContext, type Change, type Family, type Graph, type GivenQuestion, type Kid, type KidView, type LocalRecord, type NodeDoc, type Subject,
+  type ActionContext, type Change, type Family, type Graph, type GivenQuestion, type Kid, type KidView, type LessonPart, type LocalRecord, type NodeDoc, type Subject,
   type VariedQuestion,
 } from '@kg/core';
 import nodes from '@kg/content/nodes.json';
 import more from '@kg/content/more.json';
 import questions from '@kg/content/questions.json';
+import scienceLessons from '@kg/content/science/lessons.json';
 import scienceNodes from '@kg/content/science/nodes.json';
 import scienceQuestions from '@kg/content/science/questions.json';
 import varied from '@kg/content/varied.json';
@@ -27,7 +28,10 @@ export const PRESET = [
   ...(nodes as NodeDoc[]).map((node): NodeDoc => ({
     ...node, given: [...withVaried(givenOf(questions, node.id), varied as Record<string, VariedQuestion>), ...givenOf(more, node.id)],
   })),
-  ...(scienceNodes as NodeDoc[]).map((node): NodeDoc => ({ ...node, given: givenOf(scienceQuestions, node.id) })),
+  ...(scienceNodes as NodeDoc[]).map((node): NodeDoc => ({
+    // 写好了知识讲解的，要点和关键词也用写好的
+    ...node, ...(scienceLessons as Record<string, { keyPoints: string[]; keywords: string[]; lesson: LessonPart[] }>)[node.id], given: givenOf(scienceQuestions, node.id),
+  })),
 ];
 let graph = buildGraph(PRESET, []);
 

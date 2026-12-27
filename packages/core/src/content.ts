@@ -31,6 +31,12 @@ export interface QuizSpec {
   mistakes?: Record<string, MistakeMeaning>;
 }
 
+/** 知识讲解里的一栏，如“是什么”“和什么有关” */
+export interface LessonPart {
+  title: string;
+  text: string;
+}
+
 /** 一个知识点的资料。文字里的 {1/2} 表示竖着的分数 */
 export interface NodeDoc {
   id: string;
@@ -44,6 +50,8 @@ export interface NodeDoc {
   example: string;
   /** 例题的图，题图的编号 */
   exampleFigure?: string;
+  /** 知识讲解：一栏一栏讲清楚。没写的不显示 */
+  lesson?: LessonPart[];
   /** 学会了就能做到的几件事 */
   keyPoints: string[];
   /** 讲一讲之前给孩子的关键词；没写的从说明里认 */

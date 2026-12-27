@@ -3,7 +3,7 @@
 // 直接引用 TypeScript 源码，Node 22 要带 --experimental-strip-types 运行。
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { ancestors, buildGraph, sampleTelling, tellingKeywords, withVaried } from '../packages/core/src/index.ts';
+import { ancestors, buildGraph, MAX_KEYWORDS, sampleTelling, tellingKeywords, withVaried } from '../packages/core/src/index.ts';
 import { ownProblem, quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
 import { figureProblem } from './clean-figure.mjs';
 import { seeded } from './seeded.mjs';
@@ -157,6 +157,36 @@ export function checkTerms(nodes, terms) {
   return problems;
 }
 
+/** 知识讲解：三到六栏、每栏不太长、每栏都写了出处，要点具体、不和别的知识点重复 */
+export function checkLessons(nodes, lessons, { sources, uses }) {
+  const problems = [];
+  const ids = new Set(nodes.map(({ id }) => id));
+  const points = new Map();
+  for (const [id, { keyPoints, keywords, lesson }] of Object.entries(lessons)) {
+    const report = (message) => problems.push(`知识讲解 ${id}：${message}`);
+    if (!ids.has(id)) report('没有这个知识点');
+    if (!(lesson?.length >= 3 && lesson.length <= 6)) report('要写三到六栏');
+    if (new Set(lesson.map(({ title }) => title)).size !== lesson.length) report('栏目名字重复');
+    lesson.forEach(({ title, text: body }, i) => {
+      if (!text(title) || [...title].length > 8) report(`栏目名字没写或太长：${title}`);
+      if (!text(body) || [...body].length > 90 || !/[。！？]$/.test(body) || /[「」]/.test(body)) report(`“${title}”没写、太长、没有句号，或者引号不对`);
+      const from = uses[id]?.[i];
+      if (!from?.length || from.some((key) => !sources[key])) report(`“${title}”没写出处`);
+    });
+    if (uses[id]?.length !== lesson.length) report('出处和栏目的数目对不上');
+    if (!(keyPoints?.length >= 2 && keyPoints.length <= 4)) report('要点要两到四条');
+    if (!(keywords?.length >= 3 && keywords.length <= MAX_KEYWORDS)) report('关键词要三到五个');
+    const said = [...lesson.map(({ text: body }) => body), ...keyPoints].join('\n');
+    for (const word of keywords) if (!said.includes(word)) report(`关键词“${word}”在讲解里没出现`);
+    for (const point of keyPoints) {
+      if (points.has(point)) report(`要点和 ${points.get(point)} 重复：${point}`);
+      points.set(point, id);
+    }
+  }
+  for (const [key, { name, where }] of Object.entries(sources)) if (!text(name) || !text(where)) problems.push(`出处 ${key} 没写全`);
+  return problems;
+}
+
 /** 科学：和数学一样查一遍，另外都要写明是科学，编号、题号、图号不能和数学的重；仿真实验的目录写得对 */
 export function checkScience(nodes, questions, figures, math, labs = []) {
   const ids = new Set(labs.flatMap(({ id, parts }) => parts.map((part) => `${id}/${part.id}`)));
@@ -214,14 +244,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const science = json('packages/content/science/nodes.json');
   const scienceQuestions = json('packages/content/science/questions.json');
   const scienceLabs = json('packages/content/science/labs.json');
+  const lessons = json('packages/content/science/lessons.json');
   const problems = [
     ...checkContent(nodes, questions, json('packages/content/figures.json'), varied, more),
     ...checkLabs(LABS, page),
     ...checkTerms(nodes, json('packages/content/terms.json').math),
-    ...checkTerms(science, json('packages/content/terms.json').science),
+    ...checkTerms(science.map((node) => ({ ...node, ...lessons[node.id] })), json('packages/content/terms.json').science),
+    ...checkLessons(science, lessons, json('packages/content/science/lesson-sources.json')),
     ...checkScience(science, scienceQuestions, json('packages/content/science/figures.json'), nodes, scienceLabs),
   ];
   for (const problem of problems) console.error(problem);
-  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：数学 ${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台；科学 ${science.length} 个知识点，${Object.values(scienceQuestions).flat().length} 道写好的题，${scienceLabs.flatMap(({ parts }) => parts).length} 个仿真实验的操作台`);
+  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：数学 ${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台；科学 ${science.length} 个知识点，${Object.values(scienceQuestions).flat().length} 道写好的题，${scienceLabs.flatMap(({ parts }) => parts).length} 个仿真实验的操作台，${Object.keys(lessons).length} 个写了知识讲解`);
   process.exitCode = problems.length ? 1 : 0;
 }

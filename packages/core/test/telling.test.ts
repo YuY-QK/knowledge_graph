@@ -36,6 +36,12 @@ describe('参考讲解', () => {
     expect(sampleTelling(node({ summary: '两个数合起来是十', example: '底面什么样？\n答案：是完全相同的圆' }))).toBe('「通分」是这样的：两个数合起来是十。\n举个例子：底面什么样？答案是完全相同的圆。');
     expect(sampleTelling(node({ summary: '', example: '对吗？\n答案：是的' }))).toBe('举个例子：对吗？是的。');
   });
+  it('有知识讲解的，一栏说一段，容易弄错的说明白；关键词也从里面找', () => {
+    const lesson = [{ title: '是什么', text: '两个数的分母不一样。' }, { title: '容易弄错', text: '别忘了分子。' }];
+    expect(sampleTelling(node({ lesson }))).toBe('两个数的分母不一样。\n容易弄错的是：别忘了分子。');
+    expect(sampleTelling(node({ lesson, telling: '我来讲。' }))).toBe('我来讲。');
+    expect(tellingKeywords(node({ summary: '会算。', lesson }), TERMS)).toEqual(['分母']);
+  });
   it('没有说明也没有例题就没有；家长写了就用家长的', () => {
     expect(sampleTelling(node({ summary: '' }))).toBe('');
     expect(sampleTelling(node({ telling: '我来讲。' }))).toBe('我来讲。');

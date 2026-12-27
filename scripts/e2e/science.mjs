@@ -47,6 +47,15 @@ await report('科学检查', async (add) => {
     expect((await page.locator('.star-map .nd').count()) > 100, '四年级应该看得到一到四年级科学的知识点');
     for (const problem of await page.evaluate(inspect)) add(`科学星图：${problem}`);
 
+    // 写了知识讲解的：一栏一栏列出来，讲一讲的关键词用写好的
+    await openTitled(page, '摩擦力的比较');
+    await panel(page).getByRole('heading', { name: '知识讲解' }).waitFor();
+    const parts = await panel(page).locator('.lesson dt').allInnerTexts();
+    expect(['是什么', '和什么有关', '容易弄错'].every((title) => parts.includes(title)), `摩擦力的讲解应该有定义和影响因素：${parts.join('、')}`);
+    await step(page, '讲').click();
+    await panel(page).getByRole('list', { name: '关键词提示' }).getByText('接触面').waitFor();
+    await button(panel(page), '返回').click();
+
     // 科学的题能做，做对了点亮
     await openTitled(page, '点亮小灯泡');
     expect((await step(page, '做').count()) === 1, '点亮小灯泡应该有“做”这一步');

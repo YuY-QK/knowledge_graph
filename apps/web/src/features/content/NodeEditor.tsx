@@ -78,8 +78,8 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
   };
   /** 空着时会用的 */
   const auto = {
-    keywords: keywordsOf({ title: doc.title, summary: doc.summary, example: doc.example, keyPoints: doc.keyPoints, subject: node ? subjectOf(node) : viewingSubject() }).join('、'),
-    telling: sampleTelling({ title: doc.title, summary: doc.summary, example: doc.example }),
+    keywords: keywordsOf({ title: doc.title, summary: doc.summary, example: doc.example, keyPoints: doc.keyPoints, ...(node?.lesson && { lesson: node.lesson }), subject: node ? subjectOf(node) : viewingSubject() }).join('、'),
+    telling: sampleTelling({ title: doc.title, summary: doc.summary, example: doc.example, ...(node?.lesson && { lesson: node.lesson }) }),
   };
   const badTitle = titleProblem(graph, doc.title, id);
   const badPlace = placeProblem(graph, id, doc);

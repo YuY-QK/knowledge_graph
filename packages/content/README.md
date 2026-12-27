@@ -42,6 +42,8 @@ node --experimental-strip-types scripts/vary-questions.mjs
 - `science/nodes.json`：都写着 `subject: "science"`。编号是原项目的 `cns_p001` 换成 `sci-p001`，和数学的分开，以后不改。
 - `science/questions.json`：每个知识点 3 道选择题，另一道当例题。共 786 道。
 - `science/figures.json`：30 张题图。原项目另有 25 道题用了它没放进仓库的照片，题目不看图也能做，这里不带图。
+- `science/lessons.json`：知识讲解，一栏一栏讲清楚（是什么、和什么有关、容易弄错……），连同具体的要点和关键词，打开应用时盖过 `nodes.json` 里的。原项目的科学只有一句说明，要点是 8 句通用的话，所以自己补。先做了五上“运动和力”7 个样板。文字是 AI 照资料写的，**没有老师审过**。
+- `science/lesson-sources.json`：上面每一栏的出处，`npm run check:content` 查有没有漏。除了课标条目和原项目的题目解析，别的网页只看过搜索结果里的摘句，没打开整页。
 - `science/labs.json`：“做”这一步打开的 PhET 仿真实验，是我们自己配的，不是原项目的。16 个仿真实验、25 个操作台，每个写定版本号和直接打开第几页，`node` 是给哪个知识点用。仿真实验的许可也是 CC BY-NC 4.0，文件不放在仓库里，第一次打开时从 PhET 网站下载（技术设计 3.8）。
 
 和原项目不一样的地方：只取一到六年级；前置只留必须先会的，没有时用同一单元的上一课；「」换成“”。

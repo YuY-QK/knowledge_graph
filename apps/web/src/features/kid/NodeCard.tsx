@@ -68,7 +68,7 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, inRelate
     family.events.some((event) => event.kid === kid.id && event.node === node.id && event.effect.type === 'pass' && event.id.startsWith('explain-') === explained);
 
   const readAloud = () =>
-    speak([node.title, status, node.summary, node.example && `例题：${readExample(node.example).question}`, ...node.keyPoints].filter(Boolean).join('。'));
+    speak([node.title, status, node.summary, ...(node.lesson ?? []).map(({ title, text }) => `${title}：${text}`), node.example && `例题：${readExample(node.example).question}`, ...node.keyPoints].filter(Boolean).join('。'));
 
   const doQuiz = (label: string, variant: 'star' | 'soft' = 'star') => (
     <Button variant={variant} wide onClick={() => startQuiz(dispatch, kid, family, node)}>

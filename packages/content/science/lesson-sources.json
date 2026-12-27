@@ -1,0 +1,33 @@
+{
+"sources": {
+"kb-li": {"name": "《义务教育科学课程标准（2022年版）》5～6年级 3.1 力是改变物体运动状态的原因", "where": "印刷页 36，经 cn-math-taxonomy 的课标条目 css-2022:3.WZ.01 转述"},
+"kb-gc": {"name": "《义务教育科学课程标准（2022年版）》5～6年级 13 工程设计与物化", "where": "印刷页 103，经 cn-math-taxonomy 的课标条目 css-2022:3.JG.02 转述"},
+"ti": {"name": "cn-math-taxonomy 这个知识点的题目和解析", "where": "packages/content/science/questions.json"},
+"xinban": {"name": "教科版科学五年级上册（2026 秋季新版）课程计划，芥末派", "where": "https://jiemopai.com/client/toc/course-plans/38fea781-9ab7-4a8d-b176-2703e537a181"},
+"xiaoche": {"name": "教科版《设计制作小车（一）》课件和教案", "where": "https://mip.21cnjy.com/P/17367190.html"},
+"saiche": {"name": "教科版五年级上册《设计制作小赛车》教案", "where": "https://zy.21cnjy.com/6436882"},
+"tigang": {"name": "教科版五年级上册《运动和力》单元知识点复习提纲", "where": "https://blog.sina.com.cn/s/blog_6d5bfefb0102wr72.html"},
+"lanche": {"name": "教科版五年级上册《我们的小缆车》教案", "where": "https://zy.21cnjy.com/6622454"},
+"shuzhi": {"name": "重力的方向为什么不能说成“垂直向下”", "where": "http://www.1010jiajiao.com/paper/timu/2463347.html"},
+"xiangpi": {"name": "教科版五年级上册《用橡皮筋作动力》教案", "where": "https://zy.21cnjy.com/6494480"},
+"jiaocan": {"name": "五年级上科学教参（运动和力）", "where": "https://www.sthjc.com/article20150104171222/aritcle54_3.html"},
+"fansi": {"name": "教科版科学五上《运动和力》单元教案课后反思", "where": "https://blog.sina.com.cn/s/blog_62b4e7930100mtzu.html"},
+"celi": {"name": "教科版五年级上册《测量力的大小》教案", "where": "https://blog.sina.com.cn/s/blog_75e671930102yqya.html"},
+"celi2": {"name": "《测量力的大小》网课讲义（量程、读数、提环）", "where": "https://m.163.com/dy/article/FT8K2JGI0518T45J.html"},
+"moca": {"name": "教科版五年级上册《运动与摩擦力》教案", "where": "https://zy.21cnjy.com/6442651"},
+"moca2": {"name": "《运动与摩擦力》课件（怎么用测力计测摩擦力）", "where": "https://max.book118.com/html/2019/0526/7124150043002030.shtm"},
+"zengjian": {"name": "增大或减小摩擦的方法解析，新东方在线", "where": "http://www.koolearn.com/baike/bk-98365.html"},
+"renjiao": {"name": "走出摩擦力认识的误区，人民教育出版社网站", "where": "http://old.pep.com.cn/czwl/xszx/tbxx/wlyd/yd8x/201111/t20111108_1079041.htm"},
+"yutu": {"name": "一只“兔子”的月球冒险记（玉兔号的筛网轮和棘爪），界面新闻", "where": "https://www.jiemian.com/article/788344.html"},
+"yutu2": {"name": "揭秘玉兔号月球车，中新网", "where": "https://www.chinanews.com.cn/mil/2013/12-04/5578806_4.shtml"}
+},
+"uses": {
+"sci-p150": [["xinban"], ["xiaoche", "ti"], ["kb-li", "ti"], ["xiaoche", "ti"]],
+"sci-p151": [["kb-li", "tigang"], ["lanche", "ti"], ["ti", "tigang"], ["tigang", "lanche"], ["shuzhi"]],
+"sci-p152": [["xiangpi", "ti"], ["xiangpi", "jiaocan"], ["xiangpi"], ["xiangpi", "ti"], ["ti"], ["fansi", "ti"]],
+"sci-p153": [["kb-li", "tigang", "celi"], ["tigang", "ti"], ["celi2", "celi", "ti"], ["celi2", "ti"]],
+"sci-p154": [["moca"], ["moca", "tigang", "ti"], ["moca2", "moca"], ["zengjian", "ti"], ["zengjian", "renjiao", "ti"]],
+"sci-p155": [["kb-gc", "ti"], ["yutu", "ti"], ["yutu", "yutu2"], ["kb-gc", "saiche", "ti"], ["xinban"]],
+"sci-p236": [["kb-gc", "ti"], ["xinban", "ti"], ["xinban"], ["kb-gc", "ti"], ["ti"]]
+}
+}

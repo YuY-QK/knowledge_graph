@@ -1,8 +1,8 @@
-import { readExample, type GraphNode } from '@kg/core';
+import { PITFALL, readExample, type GraphNode } from '@kg/core';
 import { Figure, Icon, RichText } from '../../ui/index.ts';
 import { Drawing } from '../common/Drawing.tsx';
 
-/** 学：是什么、一道例题、学会了能做什么 */
+/** 学：是什么、知识讲解、一道例题、学会了能做什么 */
 export function Learn({ node }: { node: GraphNode }) {
   const { question, solution } = readExample(node.example);
   return (
@@ -13,6 +13,21 @@ export function Learn({ node }: { node: GraphNode }) {
         </p>
       )}
       {node.visual && <Figure spec={node.visual} />}
+      {node.lesson && node.lesson.length > 0 && (
+        <section class="lesson">
+          <h3>知识讲解</h3>
+          <dl>
+            {node.lesson.map(({ title, text }) => (
+              <div key={title} class={title === PITFALL ? 'pitfall' : undefined}>
+                <dt>{title}</dt>
+                <dd>
+                  <RichText text={text} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       {question && (
         <section class="example">
           <h3>例题</h3>
