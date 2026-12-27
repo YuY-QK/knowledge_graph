@@ -774,5 +774,3968 @@
     "zh": "我们是好朋友。"
    }
   ]
+ },
+ {
+  "id": "eng-5a-u2-feelings",
+  "subject": "english",
+  "title": "说心情的词",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第2单元 My feelings",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "认识说心情的 7 个新词，其中 4 个要会拼。",
+  "example": "明天就去春游了，你的心情最可能是哪个词？\n答案：excited\nexcited 是兴奋的，等着一件开心的事，就是这种心情。",
+  "keyPoints": [
+   "听到、看到 7 个说心情的词，知道是什么意思",
+   "会拼 sad、worried、excited、angry",
+   "能说出自己今天的心情"
+  ],
+  "keywords": [
+   "sad",
+   "worried",
+   "excited",
+   "angry",
+   "afraid"
+  ],
+  "lesson": [
+   {
+    "title": "怎么记",
+    "text": "worried 有两个 r；excited 里 x 后面跟着 c；angry 中间是 gr，最后是 y。"
+   },
+   {
+    "title": "怎么用",
+    "text": "说心情，放在 am、is、are 或 feel 后面：I'm sad。She is angry。I feel worried。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "害怕什么，afraid 后面加 of：I'm afraid of dogs。不能只说 I afraid dogs。"
+   },
+   {
+    "title": "还会见到",
+    "text": "matter 常用在 What's the matter? 里，意思是怎么了。wrong 是错误的，反过来是 right。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "I'm excited today. We have a football game.\nMy friend is sad. He can't find his dog.\nI am not angry. I am worried.",
+  "words": [
+   {
+    "en": "sad",
+    "zh": "难过的",
+    "ipa": "sæd",
+    "example": {
+     "en": "The boy is sad.",
+     "zh": "这个男孩很难过。"
+    },
+    "spell": true,
+    "gap": "a"
+   },
+   {
+    "en": "worried",
+    "zh": "担心的",
+    "ipa": "ˈwʌrid",
+    "example": {
+     "en": "Mum is worried about me.",
+     "zh": "妈妈为我担心。"
+    },
+    "spell": true,
+    "gap": "or"
+   },
+   {
+    "en": "excited",
+    "zh": "兴奋的",
+    "ipa": "ɪkˈsaɪtɪd",
+    "example": {
+     "en": "We are excited about the trip.",
+     "zh": "要去旅行，我们很兴奋。"
+    },
+    "spell": true,
+    "gap": "ci"
+   },
+   {
+    "en": "angry",
+    "zh": "生气的",
+    "ipa": "ˈæŋgri",
+    "example": {
+     "en": "Please don't be angry.",
+     "zh": "请不要生气。"
+    },
+    "spell": true,
+    "gap": "gr"
+   },
+   {
+    "en": "afraid",
+    "zh": "害怕的",
+    "ipa": "əˈfreɪd",
+    "example": {
+     "en": "I am afraid of snakes.",
+     "zh": "我怕蛇。"
+    },
+    "gap": "ai"
+   },
+   {
+    "en": "matter",
+    "zh": "事情；问题",
+    "ipa": "ˈmætə(r)",
+    "example": {
+     "en": "What's the matter with your hand?",
+     "zh": "你的手怎么了？"
+    },
+    "gap": "er"
+   },
+   {
+    "en": "wrong",
+    "zh": "错误的",
+    "ipa": "rɒŋ",
+    "example": {
+     "en": "This answer is wrong.",
+     "zh": "这个答案是错的。"
+    },
+    "gap": "wr"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u2-together",
+  "subject": "english",
+  "title": "一起做事的词",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第2单元 My feelings",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "认识一起做项目、和人商量时用的 9 个新词，其中 2 个要会拼。",
+  "example": "两个朋友想法一样，用哪个词？\n答案：agree\nagree 是同意，I agree with you 就是我同意你的想法。",
+  "keyPoints": [
+   "听到、看到 9 个做项目用的词，知道是什么意思",
+   "会拼 parent、ask",
+   "会说 finish the project、ask for help"
+  ],
+  "keywords": [
+   "parent",
+   "ask",
+   "agree with",
+   "finish",
+   "both"
+  ],
+  "lesson": [
+   {
+    "title": "怎么记",
+    "text": "parent 是爸爸或妈妈里的一位，爸爸妈妈两个人要加 s：parents。centre 的末尾是 re。"
+   },
+   {
+    "title": "怎么搭配",
+    "text": "agree with 同意某个人，ask for help 请人帮忙，finish the project 完成项目，move to 搬到。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "both 说的是两个都，三个或更多用 all。"
+   },
+   {
+    "title": "写信用",
+    "text": "写信快结束时，先写 Yours，再写自己的名字。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "We have a school project.\nI ask my friend for help. We both like animals.\nWe can finish it on Friday.",
+  "words": [
+   {
+    "en": "project",
+    "zh": "项目；方案",
+    "ipa": "ˈprɒdʒekt",
+    "example": {
+     "en": "Our project is about birds.",
+     "zh": "我们的项目是关于鸟的。"
+    },
+    "gap": "je"
+   },
+   {
+    "en": "centre",
+    "zh": "中心",
+    "ipa": "ˈsentə(r)",
+    "example": {
+     "en": "The sports centre is near my home.",
+     "zh": "体育中心离我家很近。"
+    },
+    "gap": "re"
+   },
+   {
+    "en": "agree",
+    "zh": "同意",
+    "ipa": "əˈgriː",
+    "example": {
+     "en": "I agree with you.",
+     "zh": "我同意你的想法。"
+    },
+    "gap": "ee"
+   },
+   {
+    "en": "finish",
+    "zh": "完成",
+    "ipa": "ˈfɪnɪʃ",
+    "example": {
+     "en": "Let's finish our homework first.",
+     "zh": "我们先做完作业吧。"
+    },
+    "gap": "sh"
+   },
+   {
+    "en": "both",
+    "zh": "两者都",
+    "ipa": "bəʊθ",
+    "example": {
+     "en": "We both like music.",
+     "zh": "我们两个都喜欢音乐。"
+    },
+    "gap": "th"
+   },
+   {
+    "en": "parent",
+    "zh": "父亲；母亲",
+    "ipa": "ˈpeərənt",
+    "example": {
+     "en": "My parents are at work.",
+     "zh": "我的爸爸妈妈在上班。"
+    },
+    "spell": true,
+    "gap": "are"
+   },
+   {
+    "en": "ask",
+    "zh": "问",
+    "ipa": "ɑːsk",
+    "example": {
+     "en": "You can ask your teacher.",
+     "zh": "你可以问老师。"
+    },
+    "spell": true,
+    "gap": "sk"
+   },
+   {
+    "en": "move",
+    "zh": "搬家；移动",
+    "ipa": "muːv",
+    "example": {
+     "en": "They want to move to Beijing.",
+     "zh": "他们想搬到北京。"
+    },
+    "gap": "ve"
+   },
+   {
+    "en": "yours",
+    "zh": "您的（写在信的结尾）",
+    "ipa": "jɔːz",
+    "example": {
+     "en": "Please write Yours before your name.",
+     "zh": "请在名字前面写上 Yours。"
+    },
+    "gap": "ou"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u2-ee-ea",
+  "subject": "english",
+  "title": "ee 和 ea 的发音",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第2单元 My feelings",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "ee 和 ea 在单词里多半读 /iː/，和字母 E 的读音一样。",
+  "example": "哪两个词里都有 /iː/ 这个音：sheep、bread、speak？\n答案：sheep 和 speak\nbread 里的 ea 读 /e/，另外两个都读 /iː/。",
+  "keyPoints": [
+   "看到 ee、ea，会读长长的 /iː/",
+   "会拼 sheep、tea 这样的词",
+   "记住 bread 和 great 里的 ea 读得不一样"
+  ],
+  "keywords": [
+   "/iː/",
+   "ee",
+   "ea",
+   "bread",
+   "great"
+  ],
+  "lesson": [
+   {
+    "title": "怎么读",
+    "text": "ee 和 ea 都读 /iː/，和字母 E 的名字一样：嘴角往两边拉，像在微笑，声音拖长一点。"
+   },
+   {
+    "title": "怎么写",
+    "text": "同一个音有两种写法，听音分不出来，要一个词一个词地记：meet 写 ee，eat 写 ea。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "ee 差不多都读 /iː/。ea 有时会变：bread、head 里读 /e/，great 里读 /eɪ/。"
+   }
+  ],
+  "quizzes": [],
+  "table": [
+   [
+    "字母",
+    "读音",
+    "例词"
+   ],
+   [
+    "ee",
+    "/iː/",
+    "sheep　bee　meet　green"
+   ],
+   [
+    "ea",
+    "/iː/",
+    "tea　eat　speak　seat"
+   ],
+   [
+    "ea",
+    "/e/",
+    "bread　head"
+   ]
+  ],
+  "words": [
+   {
+    "en": "sheep",
+    "zh": "绵羊",
+    "ipa": "ʃiːp",
+    "example": {
+     "en": "The sheep is white.",
+     "zh": "这只绵羊是白色的。"
+    },
+    "spell": true,
+    "gap": "ee"
+   },
+   {
+    "en": "bee",
+    "zh": "蜜蜂",
+    "ipa": "biː",
+    "example": {
+     "en": "A bee is on the flower.",
+     "zh": "花上有一只蜜蜂。"
+    },
+    "spell": true,
+    "gap": "ee"
+   },
+   {
+    "en": "meet",
+    "zh": "遇见",
+    "ipa": "miːt",
+    "example": {
+     "en": "Let's meet at the school gate.",
+     "zh": "我们在校门口见面吧。"
+    },
+    "spell": true,
+    "gap": "ee"
+   },
+   {
+    "en": "green",
+    "zh": "绿色的",
+    "ipa": "griːn",
+    "example": {
+     "en": "The grass is green.",
+     "zh": "草是绿色的。"
+    },
+    "spell": true,
+    "gap": "ee"
+   },
+   {
+    "en": "tea",
+    "zh": "茶",
+    "ipa": "tiː",
+    "example": {
+     "en": "My grandpa likes tea.",
+     "zh": "我爷爷喜欢喝茶。"
+    },
+    "spell": true,
+    "gap": "ea"
+   },
+   {
+    "en": "eat",
+    "zh": "吃",
+    "ipa": "iːt",
+    "example": {
+     "en": "I eat an egg every day.",
+     "zh": "我每天吃一个鸡蛋。"
+    },
+    "spell": true,
+    "gap": "ea"
+   },
+   {
+    "en": "speak",
+    "zh": "说话",
+    "ipa": "spiːk",
+    "example": {
+     "en": "Can you speak English?",
+     "zh": "你会说英语吗？"
+    },
+    "spell": true,
+    "gap": "ea"
+   },
+   {
+    "en": "seat",
+    "zh": "座位",
+    "ipa": "siːt",
+    "example": {
+     "en": "This is my seat.",
+     "zh": "这是我的座位。"
+    },
+    "spell": true,
+    "gap": "ea"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u2-matter",
+  "subject": "english",
+  "title": "问别人怎么了",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第2单元 My feelings",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u2-feelings"
+  ],
+  "summary": "看到别人不开心，用 What's the matter? 问他怎么了。",
+  "example": "— You look sad. What's the matter?\n— ____（我找不到帽子了。）\n答案：I can't find my hat.\n问怎么了，就把原因说出来。",
+  "keyPoints": [
+   "会说 You look … 说别人看起来怎么样",
+   "会问 What's the matter?",
+   "会用 I'm …、I feel … 说自己的心情和原因"
+  ],
+  "keywords": [
+   "What's the matter?",
+   "You look",
+   "feel",
+   "原因"
+  ],
+  "lesson": [
+   {
+    "title": "什么时候用",
+    "text": "看到别人难过、担心，就关心地问一句 What's the matter? 意思是怎么了。"
+   },
+   {
+    "title": "怎么开头",
+    "text": "先说看到的样子：You look sad。look 后面直接跟形容词，不加 is。"
+   },
+   {
+    "title": "怎么回答",
+    "text": "说出原因：I can't find my hat。也可以先说心情：I'm worried。I feel sad。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "What's the matter? 前面有 the，不能丢。后面想加上人，用 with，如 What's the matter with him? 就是他怎么了。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "我看到朋友不开心，会说：You look sad. What's the matter?\n朋友告诉我原因：I can't find my book.\n我会说：Don't worry. I can help you.",
+  "table": [
+   [
+    "要说的",
+    "英语"
+   ],
+   [
+    "你看起来很难过",
+    "You look sad."
+   ],
+   [
+    "怎么了？",
+    "What's the matter?"
+   ],
+   [
+    "我很担心",
+    "I'm worried. / I feel worried."
+   ],
+   [
+    "说出原因",
+    "I can't find my dog."
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "What's the matter?",
+    "zh": "怎么了？"
+   },
+   {
+    "en": "You look sad today.",
+    "zh": "你今天看起来很难过。"
+   },
+   {
+    "en": "I can't find my schoolbag.",
+    "zh": "我找不到书包了。"
+   },
+   {
+    "en": "I'm so worried!",
+    "zh": "我太担心了！"
+   },
+   {
+    "en": "How does your brother feel?",
+    "zh": "你弟弟心情怎么样？"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u2-important",
+  "subject": "english",
+  "title": "说重要的事",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第2单元 My feelings",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u2-together"
+  ],
+  "summary": "用 It's important to … 说做某件事很重要，to 后面跟动词原来的样子。",
+  "example": "It's important to ____ to each other.（listen / listening）\n答案：listen\nto 后面用动词原来的样子，不加 s，也不加 ing。",
+  "keyPoints": [
+   "会用 It's important to … 说重要的事",
+   "会用 need to、want to、have to 说要做的事",
+   "记得这些 to 后面都跟动词原来的样子"
+  ],
+  "keywords": [
+   "It's important to",
+   "need to",
+   "have to",
+   "原来的样子"
+  ],
+  "lesson": [
+   {
+    "title": "什么时候用",
+    "text": "想说做某件事很重要，用 It's important to 加上这件事：It's important to share ideas。"
+   },
+   {
+    "title": "换个词",
+    "text": "把 important 换掉，就能说别的：It's good to read。It's fun to play chess。"
+   },
+   {
+    "title": "还有几个 to",
+    "text": "need to 需要做，want to 想做，have to 必须做。I need to talk to him 就是我需要和他谈谈。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "这些 to 后面跟动词原来的样子：说 need to go，不说 need to goes 或 need to going。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "It's important to listen to your friends. 听朋友说话很重要。\nI want to play, but I have to finish my homework first.\nto 后面的动词不用变。",
+  "table": [
+   [
+    "意思",
+    "例子"
+   ],
+   [
+    "……很重要",
+    "It's important to share."
+   ],
+   [
+    "需要做",
+    "I need to talk to Mike."
+   ],
+   [
+    "想要做",
+    "I want to help you."
+   ],
+   [
+    "必须做",
+    "We have to finish it today."
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "It's important to listen to each other.",
+    "zh": "听听彼此的想法很重要。"
+   },
+   {
+    "en": "I need to talk to my friend.",
+    "zh": "我需要和朋友谈谈。"
+   },
+   {
+    "en": "We have to finish it by Friday.",
+    "zh": "我们得在星期五之前完成它。"
+   },
+   {
+    "en": "They want to clean the park.",
+    "zh": "他们想打扫公园。"
+   },
+   {
+    "en": "It's good to share your ideas.",
+    "zh": "分享你的想法是件好事。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u2-advice",
+  "subject": "english",
+  "title": "给朋友出主意",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第2单元 My feelings",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u2-matter",
+   "eng-5a-u2-important",
+   "eng-5a-u1-can"
+  ],
+  "summary": "朋友有了烦恼，用 You can …、Why not …? 给他出主意。",
+  "example": "— I'm not good at maths.\n— Why not ____ your teacher for help?（ask / asking）\n答案：ask\nWhy not 后面直接跟动词原来的样子。",
+  "keyPoints": [
+   "会用 You can … 给别人出主意",
+   "会用 Why not …? 和 Let's …",
+   "能先关心，再听原因，最后出主意"
+  ],
+  "keywords": [
+   "You can",
+   "Why not",
+   "Let's",
+   "出主意"
+  ],
+  "lesson": [
+   {
+    "title": "先关心",
+    "text": "先问 What's the matter? 听朋友说完原因，再说 I'm sorry 或者 Don't worry。"
+   },
+   {
+    "title": "怎么出主意",
+    "text": "You can talk to him，你可以和他谈谈。Why not ask Miss Li? 为什么不问问李老师呢？"
+   },
+   {
+    "title": "一起做",
+    "text": "想和他一起做，用 Let's：Let's do both。we 已经藏在 Let's 里了，不用再说。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "You can、Why not、Let's 后面都跟动词原来的样子。觉得主意好，就说 Good idea! 好主意。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "A: You look sad. What's the matter?\nB: Tom is angry with me.\nA: You can talk to him. Why not say sorry?\nB: Good idea! Thank you.",
+  "sentences": [
+   {
+    "en": "Why not do both?",
+    "zh": "为什么不两个都做呢？"
+   },
+   {
+    "en": "You can ask your teacher for help.",
+    "zh": "你可以请老师帮忙。"
+   },
+   {
+    "en": "Let's work together.",
+    "zh": "我们一起做吧。"
+   },
+   {
+    "en": "He is angry with me.",
+    "zh": "他生我的气了。"
+   },
+   {
+    "en": "That's a good idea!",
+    "zh": "那是个好主意！"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u2-reading",
+  "subject": "english",
+  "title": "读懂别人的心情",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第2单元 My feelings",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u2-matter",
+   "eng-5a-u2-important"
+  ],
+  "summary": "读一封信、一小段话，找出人的心情，还有为什么会这样。",
+  "example": "Amy is sad. Her best friend moves to Shanghai.\nWhy is Amy sad?\n答案：Her best friend moves to Shanghai.\n问为什么，就看说心情的那一句，前后常写着原因。",
+  "keyPoints": [
+   "能找到短文里说心情的词",
+   "能找出这种心情的原因",
+   "能看出心情前后有什么变化"
+  ],
+  "keywords": [
+   "心情",
+   "原因",
+   "变化",
+   "but"
+  ],
+  "lesson": [
+   {
+    "title": "先找心情",
+    "text": "先在短文里圈出 happy、sad、worried、angry、excited 这样的词，看看说的是谁。"
+   },
+   {
+    "title": "再找原因",
+    "text": "原因常常就在旁边那一句。题目用 Why 问的，就是原因。"
+   },
+   {
+    "title": "看变化",
+    "text": "心情会变化。看到 but 和 now，心情多半变了，把前后两个心情词都找出来。"
+   },
+   {
+    "title": "写一写",
+    "text": "给朋友回信，照这个顺序写：说一句安慰的话，出一个主意，最后写 Yours 和名字。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "读信的时候，我先找说心情的词，再找原因。\nBen is sad. He can't find his dog.\n心情是 sad，原因是找不到狗。",
+  "passage": [
+   {
+    "en": "Ben moves to a new school.",
+    "zh": "本转到了一所新学校。"
+   },
+   {
+    "en": "He is worried because he has no friends there.",
+    "zh": "他很担心，因为他在那里没有朋友。"
+   },
+   {
+    "en": "He doesn't want to tell his parents.",
+    "zh": "他不想告诉爸爸妈妈。"
+   },
+   {
+    "en": "Lucy sees him. What's the matter?",
+    "zh": "露西看见了他。怎么了？"
+   },
+   {
+    "en": "Ben tells her about it.",
+    "zh": "本把这件事告诉了她。"
+   },
+   {
+    "en": "Don't worry, Ben. You can play with us!",
+    "zh": "别担心，本。你可以和我们一起玩！"
+   },
+   {
+    "en": "Now Ben is happy.",
+    "zh": "现在本很开心。"
+   },
+   {
+    "en": "He has many new friends.",
+    "zh": "他有了很多新朋友。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u3-days",
+  "subject": "english",
+  "title": "星期一到星期日",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第3单元 Work and play",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "认识一星期的七天，还有周末，七天都要会拼。",
+  "example": "Today is Tuesday. Tomorrow is ____.\n答案：Wednesday\nTuesday 是星期二，后面一天是星期三 Wednesday。",
+  "keyPoints": [
+   "按顺序说出七天的名字",
+   "会拼 Monday 到 Sunday，开头用大写",
+   "知道 weekend 是星期六和星期日"
+  ],
+  "keywords": [
+   "Monday",
+   "Wednesday",
+   "weekend",
+   "大写",
+   "on"
+  ],
+  "lesson": [
+   {
+    "title": "怎么记",
+    "text": "七天的末尾都是 day。Wednesday 里的 d 不发音，拼的时候别漏掉；Tuesday 中间是 ues，Thursday 中间是 urs。"
+   },
+   {
+    "title": "怎么写",
+    "text": "不管在句子的哪里，星期几的第一个字母都要大写。"
+   },
+   {
+    "title": "怎么用",
+    "text": "在星期几用 on：on Monday。每个星期一都这样，就加 s：on Mondays。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "英语国家常把 Sunday 当作一星期的第一天。在周末，课本上说 at the weekend。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "There are seven days in a week.\nI go to school from Monday to Friday.\nSaturday and Sunday are the weekend. I can play!",
+  "words": [
+   {
+    "en": "Monday",
+    "zh": "星期一",
+    "ipa": "ˈmʌndeɪ",
+    "example": {
+     "en": "We have art on Monday.",
+     "zh": "我们星期一有美术课。"
+    },
+    "spell": true,
+    "gap": "on"
+   },
+   {
+    "en": "Tuesday",
+    "zh": "星期二",
+    "ipa": "ˈtjuːzdeɪ",
+    "example": {
+     "en": "Today is Tuesday.",
+     "zh": "今天是星期二。"
+    },
+    "spell": true,
+    "gap": "ues"
+   },
+   {
+    "en": "Wednesday",
+    "zh": "星期三",
+    "ipa": "ˈwenzdeɪ",
+    "example": {
+     "en": "See you on Wednesday!",
+     "zh": "星期三见！"
+    },
+    "spell": true,
+    "gap": "nes"
+   },
+   {
+    "en": "Thursday",
+    "zh": "星期四",
+    "ipa": "ˈθɜːzdeɪ",
+    "example": {
+     "en": "I have PE on Thursday.",
+     "zh": "我星期四有体育课。"
+    },
+    "spell": true,
+    "gap": "urs"
+   },
+   {
+    "en": "Friday",
+    "zh": "星期五",
+    "ipa": "ˈfraɪdeɪ",
+    "example": {
+     "en": "Friday is my favourite day.",
+     "zh": "星期五是我最喜欢的一天。"
+    },
+    "spell": true,
+    "gap": "ri"
+   },
+   {
+    "en": "Saturday",
+    "zh": "星期六",
+    "ipa": "ˈsætədeɪ",
+    "example": {
+     "en": "We go to the zoo on Saturday.",
+     "zh": "我们星期六去动物园。"
+    },
+    "spell": true,
+    "gap": "tur"
+   },
+   {
+    "en": "Sunday",
+    "zh": "星期日",
+    "ipa": "ˈsʌndeɪ",
+    "example": {
+     "en": "I read books on Sunday.",
+     "zh": "我星期日看书。"
+    },
+    "spell": true,
+    "gap": "un"
+   },
+   {
+    "en": "weekend",
+    "zh": "周末",
+    "ipa": "ˌwiːkˈend",
+    "example": {
+     "en": "Have a nice weekend!",
+     "zh": "周末愉快！"
+    },
+    "gap": "ee"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u3-daily",
+  "subject": "english",
+  "title": "学习和玩的词",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第3单元 Work and play",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "认识说学习、说休息的 12 个新词，其中 lesson 要会拼。",
+  "example": "“看望爷爷奶奶”用英语怎么说？\n答案：visit my grandparents\nvisit 是看望，爷爷奶奶是两个人，grandparent 要加 s。",
+  "keyPoints": [
+   "听到、看到 12 个说学习和玩的词，知道是什么意思",
+   "会拼 lesson",
+   "分得清 usually 和 sometimes"
+  ],
+  "keywords": [
+   "lesson",
+   "usually",
+   "sometimes",
+   "evening",
+   "visit"
+  ],
+  "lesson": [
+   {
+    "title": "怎么记",
+    "text": "grandparent 是 grand 加 parent；sometimes 是 some 加 times，连起来写；lesson 有两个 s。"
+   },
+   {
+    "title": "怎么搭配",
+    "text": "have a piano lesson 上钢琴课，play ping-pong 打乒乓球，visit my grandparents 看望祖父母。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "晚上刚开始用 in the evening，夜里用 at night，一个用 in，一个用 at。"
+   },
+   {
+    "title": "怎么用",
+    "text": "because 后面说原因：I like Friday because I have PE。usually 是通常，sometimes 是有时。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "I usually have a piano lesson on Saturdays.\nIn the evening, I play ping-pong with my dad.\nSometimes we visit my grandparents.",
+  "words": [
+   {
+    "en": "subject",
+    "zh": "科目",
+    "ipa": "ˈsʌbdʒɪkt",
+    "example": {
+     "en": "My favourite subject is maths.",
+     "zh": "我最喜欢的科目是数学。"
+    },
+    "gap": "je"
+   },
+   {
+    "en": "because",
+    "zh": "因为",
+    "ipa": "bɪˈkɒz",
+    "example": {
+     "en": "I like PE because it is fun.",
+     "zh": "我喜欢体育课，因为很好玩。"
+    },
+    "gap": "au"
+   },
+   {
+    "en": "start",
+    "zh": "开始",
+    "ipa": "stɑːt",
+    "example": {
+     "en": "Let's start our class.",
+     "zh": "我们开始上课吧。"
+    },
+    "gap": "ar"
+   },
+   {
+    "en": "usually",
+    "zh": "通常",
+    "ipa": "ˈjuːʒuəli",
+    "example": {
+     "en": "I usually walk to school.",
+     "zh": "我通常走路上学。"
+    },
+    "gap": "ual"
+   },
+   {
+    "en": "sometimes",
+    "zh": "有时",
+    "ipa": "ˈsʌmtaɪmz",
+    "example": {
+     "en": "I sometimes cook with Mum.",
+     "zh": "我有时和妈妈一起做饭。"
+    },
+    "gap": "me"
+   },
+   {
+    "en": "lesson",
+    "zh": "一节课",
+    "ipa": "ˈlesn",
+    "example": {
+     "en": "I have a swimming lesson today.",
+     "zh": "我今天有一节游泳课。"
+    },
+    "spell": true,
+    "gap": "ss"
+   },
+   {
+    "en": "evening",
+    "zh": "晚上；傍晚",
+    "ipa": "ˈiːvnɪŋ",
+    "example": {
+     "en": "We take a walk in the evening.",
+     "zh": "我们傍晚去散步。"
+    },
+    "gap": "ve"
+   },
+   {
+    "en": "answer",
+    "zh": "回答",
+    "ipa": "ˈɑːnsə(r)",
+    "example": {
+     "en": "Please answer my question.",
+     "zh": "请回答我的问题。"
+    },
+    "gap": "sw"
+   },
+   {
+    "en": "ping-pong",
+    "zh": "乒乓球",
+    "ipa": "ˈpɪŋpɒŋ",
+    "example": {
+     "en": "My father plays ping-pong very well.",
+     "zh": "我爸爸乒乓球打得很好。"
+    },
+    "gap": "ong"
+   },
+   {
+    "en": "night",
+    "zh": "夜晚",
+    "ipa": "naɪt",
+    "example": {
+     "en": "The moon is bright at night.",
+     "zh": "夜里月亮很亮。"
+    },
+    "gap": "igh"
+   },
+   {
+    "en": "visit",
+    "zh": "看望；参观",
+    "ipa": "ˈvɪzɪt",
+    "example": {
+     "en": "I want to visit the Great Wall.",
+     "zh": "我想参观长城。"
+    },
+    "gap": "si"
+   },
+   {
+    "en": "grandparent",
+    "zh": "祖父；祖母",
+    "ipa": "ˈgrænpeərənt",
+    "example": {
+     "en": "My grandparents live in a village.",
+     "zh": "我的爷爷奶奶住在村子里。"
+    },
+    "gap": "and"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u3-ie-igh",
+  "subject": "english",
+  "title": "ie 和 igh 的发音",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第3单元 Work and play",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "ie 和 igh 在单词里多半读 /aɪ/，和字母 I 的读音一样。",
+  "example": "l__t（灯；光）读 /laɪt/，缺哪几个字母？\n答案：igh\nigh 三个字母合起来读 /aɪ/，gh 不发音。",
+  "keyPoints": [
+   "看到 ie、igh，会读 /aɪ/",
+   "会拼 pie、night 这样的词",
+   "记住 friend 里的 ie 读得不一样"
+  ],
+  "keywords": [
+   "/aɪ/",
+   "igh",
+   "gh",
+   "friend"
+  ],
+  "lesson": [
+   {
+    "title": "怎么读",
+    "text": "ie 和 igh 都读 /aɪ/，和字母 I 的名字一样：先张大嘴，再慢慢合小。"
+   },
+   {
+    "title": "怎么写",
+    "text": "ie 多在短词的末尾，如 pie、tie；igh 后面常跟着 t，如 light、night。gh 不发音，但是不能漏写。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "ie 有时会变：friend 里读 /e/，piece（一块）里读 /iː/。"
+   }
+  ],
+  "quizzes": [],
+  "table": [
+   [
+    "字母",
+    "多在哪里",
+    "例词"
+   ],
+   [
+    "ie",
+    "短词的末尾",
+    "pie　tie　lie"
+   ],
+   [
+    "igh",
+    "末尾，或 t 前面",
+    "high　light　night　right　tight"
+   ]
+  ],
+  "words": [
+   {
+    "en": "pie",
+    "zh": "馅饼",
+    "ipa": "paɪ",
+    "example": {
+     "en": "I like apple pie.",
+     "zh": "我喜欢苹果馅饼。"
+    },
+    "spell": true,
+    "gap": "ie"
+   },
+   {
+    "en": "tie",
+    "zh": "领带",
+    "ipa": "taɪ",
+    "example": {
+     "en": "Dad has a red tie.",
+     "zh": "爸爸有一条红领带。"
+    },
+    "spell": true,
+    "gap": "ie"
+   },
+   {
+    "en": "lie",
+    "zh": "躺",
+    "ipa": "laɪ",
+    "example": {
+     "en": "I lie on the grass.",
+     "zh": "我躺在草地上。"
+    },
+    "spell": true,
+    "gap": "ie"
+   },
+   {
+    "en": "high",
+    "zh": "高的",
+    "ipa": "haɪ",
+    "example": {
+     "en": "The mountain is very high.",
+     "zh": "这座山很高。"
+    },
+    "spell": true,
+    "gap": "igh"
+   },
+   {
+    "en": "light",
+    "zh": "灯；光",
+    "ipa": "laɪt",
+    "example": {
+     "en": "Please turn off the light.",
+     "zh": "请关灯。"
+    },
+    "spell": true,
+    "gap": "igh"
+   },
+   {
+    "en": "night",
+    "zh": "夜晚",
+    "ipa": "naɪt",
+    "example": {
+     "en": "Good night, Mum.",
+     "zh": "妈妈，晚安。"
+    },
+    "spell": true,
+    "gap": "igh"
+   },
+   {
+    "en": "right",
+    "zh": "正确的",
+    "ipa": "raɪt",
+    "example": {
+     "en": "Your answer is right.",
+     "zh": "你的答案是对的。"
+    },
+    "spell": true,
+    "gap": "igh"
+   },
+   {
+    "en": "tight",
+    "zh": "紧的",
+    "ipa": "taɪt",
+    "example": {
+     "en": "My shoes are too tight.",
+     "zh": "我的鞋太紧了。"
+    },
+    "spell": true,
+    "gap": "igh"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u3-timetable",
+  "subject": "english",
+  "title": "问星期几有什么课",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第3单元 Work and play",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u3-days"
+  ],
+  "summary": "用 What do you have on Mondays? 问有什么课，用 I have … 回答。",
+  "example": "— What do you have on Fridays?\n— I ____ art and PE.（have / has）\n答案：have\n前面是 I，用 have；前面是 he、she，才用 has。",
+  "keyPoints": [
+   "会问 What do you have on …?",
+   "会用 I have … 说出几门课",
+   "会问最喜欢哪一天，还会用 because 说原因"
+  ],
+  "keywords": [
+   "What do you have",
+   "I have",
+   "favourite",
+   "because",
+   "on"
+  ],
+  "lesson": [
+   {
+    "title": "什么时候用",
+    "text": "想知道别人星期几有什么课，就问 What do you have on Mondays? 每周都这样，星期后面加 s。"
+   },
+   {
+    "title": "怎么回答",
+    "text": "用 I have 加课的名字。课有好几门，最后两门中间加 and：I have Chinese, maths and PE。"
+   },
+   {
+    "title": "问最喜欢的",
+    "text": "What's your favourite day? 最喜欢哪一天？It's Friday。要说原因，用 because。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "课的名字前面不加 the，也不加 a：说 I have maths，不说 I have a maths。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "A: What's your favourite day at school?\nB: It's Wednesday, because I have music.\nA: What do you have on Fridays?\nB: I have maths, English and PE.",
+  "table": [
+   [
+    "问",
+    "答"
+   ],
+   [
+    "What do you have on Mondays?",
+    "I have Chinese and art."
+   ],
+   [
+    "What's your favourite day?",
+    "It's Friday."
+   ],
+   [
+    "Why?",
+    "Because I have PE."
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "What do you have on Mondays?",
+    "zh": "你星期一有什么课？"
+   },
+   {
+    "en": "I have maths and science.",
+    "zh": "我有数学课和科学课。"
+   },
+   {
+    "en": "What's your favourite day at school?",
+    "zh": "你在学校最喜欢星期几？"
+   },
+   {
+    "en": "Because I like singing.",
+    "zh": "因为我喜欢唱歌。"
+   },
+   {
+    "en": "Do you have music on Thursdays?",
+    "zh": "你星期四有音乐课吗？"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u3-verb-s",
+  "subject": "english",
+  "title": "动词加 s",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第3单元 Work and play",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u3-daily"
+  ],
+  "summary": "说他、她、它平时做什么，动词后面要加 s 或 es。",
+  "example": "Amy ____ TV on Sundays.（watch / watches）\n答案：watches\nAmy 是一个人，动词要变；watch 用 ch 结尾，加 es。",
+  "keyPoints": [
+   "知道什么时候动词要加 s",
+   "会变 do、watch、study、have",
+   "会用 doesn't 说不做的事"
+  ],
+  "keywords": [
+   "一个人",
+   "加 s",
+   "does",
+   "has",
+   "doesn't"
+  ],
+  "lesson": [
+   {
+    "title": "什么时候加",
+    "text": "做事的是他、她、它，或者是一个人、一样东西，说平时做的事，动词就要加 s：He reads。Mum cooks。"
+   },
+   {
+    "title": "怎么加",
+    "text": "多数直接加 s；用 s、x、sh、ch、o 结尾的加 es，如 watches、goes；辅音字母加 y 的，把 y 变成 i 再加 es，如 studies。"
+   },
+   {
+    "title": "要单独记",
+    "text": "have 变成 has。play 的 y 前面是 a，直接加 s：plays。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "用了 does、doesn't，后面的动词就变回原来的样子：She doesn't watch TV。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "I read books on Sundays.\nMy sister reads books, too. She has a piano lesson, but she doesn't like it.\nsister 是一个人，read 要加 s；用了 doesn't，like 就不加。",
+  "table": [
+   [
+    "怎么变",
+    "例子"
+   ],
+   [
+    "直接加 s",
+    "read → reads　play → plays"
+   ],
+   [
+    "加 es",
+    "watch → watches　go → goes　do → does"
+   ],
+   [
+    "y 变 i 加 es",
+    "study → studies　tidy → tidies"
+   ],
+   [
+    "单独记",
+    "have → has"
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "She does her homework on Saturday mornings.",
+    "zh": "她星期六上午做作业。"
+   },
+   {
+    "en": "He often watches TV at night.",
+    "zh": "他晚上经常看电视。"
+   },
+   {
+    "en": "My father has a football game today.",
+    "zh": "我爸爸今天有一场足球赛。"
+   },
+   {
+    "en": "Does she play ping-pong?",
+    "zh": "她打乒乓球吗？"
+   },
+   {
+    "en": "He doesn't like maths.",
+    "zh": "他不喜欢数学。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u3-weekend",
+  "subject": "english",
+  "title": "聊聊周末",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第3单元 Work and play",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u3-days",
+   "eng-5a-u3-daily"
+  ],
+  "summary": "用 What do you usually do at the weekend? 问周末做什么，用 usually、often、sometimes 回答。",
+  "example": "— What do you usually do at the weekend?\n— I often ____ my grandparents.（visit / visits）\n答案：visit\n前面是 I，动词用原来的样子。",
+  "keyPoints": [
+   "会问 What do you usually do at the weekend?",
+   "会用 usually、often、sometimes 说自己多久做一次",
+   "能和朋友聊周末的安排"
+  ],
+  "keywords": [
+   "usually",
+   "often",
+   "sometimes",
+   "at the weekend"
+  ],
+  "lesson": [
+   {
+    "title": "怎么问",
+    "text": "What do you usually do at the weekend? 第一个 do 帮着提问，第二个 do 才是做。"
+   },
+   {
+    "title": "怎么回答",
+    "text": "I often play football。usually、often 放在动词前面；sometimes 也可以放在句子最前面。"
+   },
+   {
+    "title": "多久一次",
+    "text": "从多到少：usually 通常，often 经常，sometimes 有时。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "at the weekend 是在周末，on Saturdays 是每个星期六，前面的小词不一样。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "A: What do you usually do at the weekend?\nB: I usually do my homework. I often play ping-pong.\nSometimes I visit my grandparents. What about you?",
+  "table": [
+   [
+    "多久",
+    "例子"
+   ],
+   [
+    "usually 通常",
+    "I usually read books."
+   ],
+   [
+    "often 经常",
+    "I often play football."
+   ],
+   [
+    "sometimes 有时",
+    "Sometimes I cook lunch."
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "What do you usually do at the weekend?",
+    "zh": "你周末通常做什么？"
+   },
+   {
+    "en": "I often play football with my friends.",
+    "zh": "我经常和朋友踢足球。"
+   },
+   {
+    "en": "Sometimes I visit my grandparents.",
+    "zh": "有时我去看望爷爷奶奶。"
+   },
+   {
+    "en": "Does your mother work on Sundays?",
+    "zh": "你妈妈星期日上班吗？"
+   },
+   {
+    "en": "I usually wash my clothes on Saturdays.",
+    "zh": "我通常星期六洗衣服。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u3-reading",
+  "subject": "english",
+  "title": "读懂一周安排",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第3单元 Work and play",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u3-timetable",
+   "eng-5a-u3-verb-s",
+   "eng-5a-u3-weekend"
+  ],
+  "summary": "读课表和日记，找出谁在哪一天做什么。",
+  "example": "Lily has a dancing lesson on Tuesdays and Thursdays.\nHow many dancing lessons does she have in a week?\n答案：Two.\n星期二一节，星期四一节，合起来两节。",
+  "keyPoints": [
+   "能找出哪一天做什么",
+   "能看懂 from … to …",
+   "能照样子写自己的一周"
+  ],
+  "keywords": [
+   "哪一天",
+   "from",
+   "to",
+   "安排"
+  ],
+  "lesson": [
+   {
+    "title": "怎么找",
+    "text": "题目问哪一天，就圈出短文里的星期；问做什么，就看那一天旁边的动词。"
+   },
+   {
+    "title": "画个表",
+    "text": "安排多的时候，画一张小表：左边写星期，右边写做的事，就不会看乱。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "from Monday to Friday 是从星期一到星期五，中间的几天都算，一共五天。"
+   },
+   {
+    "title": "写一写",
+    "text": "先写上学的日子，再写周末。用上 usually、often、sometimes，再说一说最喜欢哪一天。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "From Monday to Friday, I go to school.\nOn Wednesdays, I have a PE lesson.\nAt the weekend, I do my homework first. Then I play.",
+  "passage": [
+   {
+    "en": "Amy is very busy.",
+    "zh": "艾米很忙。"
+   },
+   {
+    "en": "She goes to school from Monday to Friday.",
+    "zh": "她星期一到星期五上学。"
+   },
+   {
+    "en": "On Tuesdays, she has a dancing lesson after school.",
+    "zh": "每个星期二放学后，她有一节舞蹈课。"
+   },
+   {
+    "en": "On Saturdays, she does her homework and tidies her room.",
+    "zh": "每个星期六，她做作业、整理房间。"
+   },
+   {
+    "en": "Sunday is her favourite day.",
+    "zh": "星期日是她最喜欢的一天。"
+   },
+   {
+    "en": "She doesn't have lessons on Sundays.",
+    "zh": "她星期日没有课。"
+   },
+   {
+    "en": "She usually visits her grandparents and has lunch with them.",
+    "zh": "她通常去看望爷爷奶奶，和他们一起吃午饭。"
+   },
+   {
+    "en": "She works hard and plays well!",
+    "zh": "她学得认真，玩得也开心！"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u4-healthy",
+  "subject": "english",
+  "title": "保持健康的词",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第4单元 Healthy habits",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "认识说健康、说习惯的 10 个新词，其中 3 个要会拼。",
+  "example": "医生说：You should ____ every day.（每天锻炼）\n答案：exercise\nexercise 是锻炼，说的是跑步、游泳这样的活动。",
+  "keyPoints": [
+   "听到、看到 10 个说健康的词，知道是什么意思",
+   "会拼 exercise、rest、less",
+   "会说 stay healthy、enough water"
+  ],
+  "keywords": [
+   "exercise",
+   "rest",
+   "less",
+   "stay healthy",
+   "enough"
+  ],
+  "lesson": [
+   {
+    "title": "怎么记",
+    "text": "exercise 开头是 ex，中间是 er；rest 和 test 只差第一个字母；less 末尾有两个 s。"
+   },
+   {
+    "title": "怎么搭配",
+    "text": "stay healthy 保持健康，stay at home 待在家里，enough sleep 充足的睡眠，a good habit 好习惯。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "enough 末尾的 gh 读 /f/。less 是更少的，反过来是 more：eat less candy, eat more vegetables。"
+   },
+   {
+    "title": "还会见到",
+    "text": "else 放在 what 后面：What else? 还有什么？if 是如果。flu 是流感，比一般的感冒厉害。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "I want to stay healthy.\nI exercise every day, and I drink enough water.\nI eat less candy. These are good habits.",
+  "words": [
+   {
+    "en": "stay",
+    "zh": "待；保持",
+    "ipa": "steɪ",
+    "example": {
+     "en": "Please stay at home today.",
+     "zh": "今天请待在家里。"
+    },
+    "gap": "ay"
+   },
+   {
+    "en": "should",
+    "zh": "应该",
+    "ipa": "ʃʊd",
+    "example": {
+     "en": "We should help each other.",
+     "zh": "我们应该互相帮助。"
+    },
+    "gap": "oul"
+   },
+   {
+    "en": "flu",
+    "zh": "流感",
+    "ipa": "fluː",
+    "example": {
+     "en": "He has the flu.",
+     "zh": "他得了流感。"
+    },
+    "gap": "u"
+   },
+   {
+    "en": "else",
+    "zh": "其他的；别的",
+    "ipa": "els",
+    "example": {
+     "en": "What else do you want?",
+     "zh": "你还想要别的什么？"
+    },
+    "gap": "se"
+   },
+   {
+    "en": "exercise",
+    "zh": "锻炼",
+    "ipa": "ˈeksəsaɪz",
+    "example": {
+     "en": "My parents exercise every morning.",
+     "zh": "我爸爸妈妈每天早上锻炼。"
+    },
+    "spell": true,
+    "gap": "er"
+   },
+   {
+    "en": "enough",
+    "zh": "足够的",
+    "ipa": "ɪˈnʌf",
+    "example": {
+     "en": "We have enough time.",
+     "zh": "我们有足够的时间。"
+    },
+    "gap": "ou"
+   },
+   {
+    "en": "if",
+    "zh": "如果",
+    "ipa": "ɪf",
+    "example": {
+     "en": "Call me if you need help.",
+     "zh": "如果需要帮忙，就给我打电话。"
+    },
+    "gap": "f"
+   },
+   {
+    "en": "habit",
+    "zh": "习惯",
+    "ipa": "ˈhæbɪt",
+    "example": {
+     "en": "Reading is a good habit.",
+     "zh": "阅读是个好习惯。"
+    },
+    "gap": "bi"
+   },
+   {
+    "en": "rest",
+    "zh": "休息",
+    "ipa": "rest",
+    "example": {
+     "en": "You need to rest now.",
+     "zh": "你现在需要休息。"
+    },
+    "spell": true,
+    "gap": "es"
+   },
+   {
+    "en": "less",
+    "zh": "更少的",
+    "ipa": "les",
+    "example": {
+     "en": "Eat less ice cream, please.",
+     "zh": "请少吃点冰激凌。"
+    },
+    "spell": true,
+    "gap": "ss"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u4-care",
+  "subject": "english",
+  "title": "爱护自己的词",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第4单元 Healthy habits",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "认识说爱护眼睛和牙齿的 11 个新词，其中 4 个要会拼。",
+  "example": "“一天两次”用英语怎么说？\n答案：twice a day\ntwice 是两次，a day 是每一天。",
+  "keyPoints": [
+   "听到、看到 11 个说眼睛和牙齿的词，知道是什么意思",
+   "会拼 phone、check、brush、tooth",
+   "知道 tooth 的复数是 teeth"
+  ],
+  "keywords": [
+   "phone",
+   "brush",
+   "tooth",
+   "teeth",
+   "twice"
+  ],
+  "lesson": [
+   {
+    "title": "怎么记",
+    "text": "phone 里的 ph 读 /f/；brush 末尾是 sh；hour 开头的 h 不发音，读起来像 our。"
+   },
+   {
+    "title": "怎么搭配",
+    "text": "brush your teeth 刷牙，take care of your eyes 爱护眼睛，watch a TV show 看电视节目，free time 空闲时间。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "一颗牙是 tooth，两颗以上是 teeth，不是 tooths。"
+   },
+   {
+    "title": "说次数",
+    "text": "一次是 once，两次是 twice，三次才说 three times。一小时是 an hour，不是 a hour。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "I take care of my teeth. I brush them twice a day.\nI don't check my phone at night.\nIn my free time, I play outside for an hour.",
+  "words": [
+   {
+    "en": "house",
+    "zh": "房子",
+    "ipa": "haʊs",
+    "example": {
+     "en": "Their house is very big.",
+     "zh": "他们的房子很大。"
+    },
+    "gap": "ou"
+   },
+   {
+    "en": "show",
+    "zh": "节目",
+    "ipa": "ʃəʊ",
+    "example": {
+     "en": "This TV show is great.",
+     "zh": "这个电视节目很棒。"
+    },
+    "gap": "ow"
+   },
+   {
+    "en": "phone",
+    "zh": "电话；手机",
+    "ipa": "fəʊn",
+    "example": {
+     "en": "My phone is on the desk.",
+     "zh": "我的手机在桌子上。"
+    },
+    "spell": true,
+    "gap": "ph"
+   },
+   {
+    "en": "then",
+    "zh": "那么；然后",
+    "ipa": "ðen",
+    "example": {
+     "en": "Wash your hands, and then eat.",
+     "zh": "先洗手，然后吃东西。"
+    },
+    "gap": "th"
+   },
+   {
+    "en": "take care of",
+    "zh": "爱护；照顾",
+    "ipa": "teɪk ˈkeər əv",
+    "example": {
+     "en": "I can take care of my little sister.",
+     "zh": "我能照顾妹妹。"
+    },
+    "gap": "care"
+   },
+   {
+    "en": "check",
+    "zh": "查看；检查",
+    "ipa": "tʃek",
+    "example": {
+     "en": "Please check your answers.",
+     "zh": "请检查你的答案。"
+    },
+    "spell": true,
+    "gap": "ck"
+   },
+   {
+    "en": "brush",
+    "zh": "刷",
+    "ipa": "brʌʃ",
+    "example": {
+     "en": "I brush my hair every morning.",
+     "zh": "我每天早上梳头。"
+    },
+    "spell": true,
+    "gap": "sh"
+   },
+   {
+    "en": "tooth",
+    "zh": "牙齿",
+    "ipa": "tuːθ",
+    "example": {
+     "en": "My little brother has a new tooth.",
+     "zh": "我弟弟长了一颗新牙。"
+    },
+    "spell": true,
+    "gap": "oo"
+   },
+   {
+    "en": "twice",
+    "zh": "两次",
+    "ipa": "twaɪs",
+    "example": {
+     "en": "I swim twice a week.",
+     "zh": "我一星期游泳两次。"
+    },
+    "gap": "ice"
+   },
+   {
+    "en": "hour",
+    "zh": "小时",
+    "ipa": "ˈaʊə(r)",
+    "example": {
+     "en": "We play for an hour.",
+     "zh": "我们玩一个小时。"
+    },
+    "gap": "ou"
+   },
+   {
+    "en": "free",
+    "zh": "空闲的",
+    "ipa": "friː",
+    "example": {
+     "en": "Are you free this Sunday?",
+     "zh": "你这个星期日有空吗？"
+    },
+    "gap": "ee"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u4-oa-ow",
+  "subject": "english",
+  "title": "oa 和 ow 的发音",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第4单元 Healthy habits",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "oa 和 ow 在单词里多半读 /əʊ/，和字母 O 的读音一样。",
+  "example": "sn__（雪）读 /snəʊ/，缺哪两个字母？\n答案：ow\n/əʊ/ 在单词末尾，多半写成 ow。",
+  "keyPoints": [
+   "看到 oa、ow，会读 /əʊ/",
+   "知道中间多写 oa、末尾多写 ow",
+   "记住 cow 和 down 里的 ow 读得不一样"
+  ],
+  "keywords": [
+   "/əʊ/",
+   "oa",
+   "ow",
+   "cow"
+  ],
+  "lesson": [
+   {
+    "title": "怎么读",
+    "text": "oa 和 ow 都读 /əʊ/，和字母 O 的名字一样：嘴巴从半开慢慢收圆、收小。"
+   },
+   {
+    "title": "怎么写",
+    "text": "在单词中间多写 oa，如 boat、road；在单词末尾多写 ow，如 snow、window。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "ow 还有一个读音 /aʊ/，如 cow、down、brown、now，要分开记。"
+   }
+  ],
+  "quizzes": [],
+  "table": [
+   [
+    "字母",
+    "读音",
+    "例词"
+   ],
+   [
+    "oa",
+    "/əʊ/",
+    "boat　coat　goat　road"
+   ],
+   [
+    "ow",
+    "/əʊ/",
+    "snow　slow　grow　window"
+   ],
+   [
+    "ow",
+    "/aʊ/",
+    "cow　down　brown"
+   ]
+  ],
+  "words": [
+   {
+    "en": "boat",
+    "zh": "小船",
+    "ipa": "bəʊt",
+    "example": {
+     "en": "The boat is on the lake.",
+     "zh": "小船在湖上。"
+    },
+    "spell": true,
+    "gap": "oa"
+   },
+   {
+    "en": "coat",
+    "zh": "外套",
+    "ipa": "kəʊt",
+    "example": {
+     "en": "Put on your coat, please.",
+     "zh": "请穿上外套。"
+    },
+    "spell": true,
+    "gap": "oa"
+   },
+   {
+    "en": "goat",
+    "zh": "山羊",
+    "ipa": "gəʊt",
+    "example": {
+     "en": "The goat eats grass.",
+     "zh": "山羊吃草。"
+    },
+    "spell": true,
+    "gap": "oa"
+   },
+   {
+    "en": "road",
+    "zh": "马路",
+    "ipa": "rəʊd",
+    "example": {
+     "en": "Look before you cross the road.",
+     "zh": "过马路前先看一看。"
+    },
+    "spell": true,
+    "gap": "oa"
+   },
+   {
+    "en": "snow",
+    "zh": "雪",
+    "ipa": "snəʊ",
+    "example": {
+     "en": "We can play in the snow.",
+     "zh": "我们可以在雪里玩。"
+    },
+    "spell": true,
+    "gap": "ow"
+   },
+   {
+    "en": "slow",
+    "zh": "慢的",
+    "ipa": "sləʊ",
+    "example": {
+     "en": "The old bus is slow.",
+     "zh": "这辆旧公共汽车很慢。"
+    },
+    "spell": true,
+    "gap": "ow"
+   },
+   {
+    "en": "grow",
+    "zh": "生长；种植",
+    "ipa": "grəʊ",
+    "example": {
+     "en": "Flowers grow in spring.",
+     "zh": "花儿在春天生长。"
+    },
+    "spell": true,
+    "gap": "ow"
+   },
+   {
+    "en": "window",
+    "zh": "窗户",
+    "ipa": "ˈwɪndəʊ",
+    "example": {
+     "en": "Please open the window.",
+     "zh": "请打开窗户。"
+    },
+    "spell": true,
+    "gap": "ow"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u4-should",
+  "subject": "english",
+  "title": "should 的用法",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第4单元 Healthy habits",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u4-healthy",
+   "eng-5a-u1-can"
+  ],
+  "summary": "should 是应该，shouldn't 是不应该，后面都跟动词原来的样子。",
+  "example": "She should ____ more water.（drink / drinks）\n答案：drink\nshould 和 can 一样，后面的动词不用变。",
+  "keyPoints": [
+   "会用 should、shouldn't 提建议",
+   "会问 What should I do? How can we …?",
+   "记得 should 后面用动词原来的样子"
+  ],
+  "keywords": [
+   "should",
+   "shouldn't",
+   "原来的样子",
+   "What should I do?"
+  ],
+  "lesson": [
+   {
+    "title": "什么时候用",
+    "text": "觉得别人该做什么，用 should；觉得不该做，用 shouldn't，它就是 should not 连起来写。"
+   },
+   {
+    "title": "怎么用",
+    "text": "后面跟动词原来的样子，前面是 he、she 也一样：He should rest。should 自己也不变。"
+   },
+   {
+    "title": "怎么问",
+    "text": "问自己该做什么，说 What should I do? 问有什么办法，说 How can we …? 如 How can we stay healthy? 怎样才能保持健康。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "should 后面没有 to：说 You should go，不说 You should to go。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "You should eat vegetables every day. 你应该每天吃蔬菜。\nYou shouldn't go to bed late. 你不应该睡得晚。\nshould 后面的动词不用变，也不加 to。",
+  "table": [
+   [
+    "意思",
+    "英语"
+   ],
+   [
+    "应该",
+    "You should exercise."
+   ],
+   [
+    "不应该",
+    "You shouldn't eat too much candy."
+   ],
+   [
+    "该做什么",
+    "What should I do?"
+   ],
+   [
+    "怎样才能",
+    "How can we stay healthy?"
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "How can we stay healthy?",
+    "zh": "我们怎样才能保持健康？"
+   },
+   {
+    "en": "We should drink enough water.",
+    "zh": "我们应该喝足够的水。"
+   },
+   {
+    "en": "You shouldn't eat too much candy.",
+    "zh": "你不应该吃太多糖果。"
+   },
+   {
+    "en": "What should I do then?",
+    "zh": "那我该做什么呢？"
+   },
+   {
+    "en": "He should rest his eyes.",
+    "zh": "他应该让眼睛休息一下。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u4-how-often",
+  "subject": "english",
+  "title": "说多久做一次",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第4单元 Healthy habits",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u4-care",
+   "eng-5a-u3-daily"
+  ],
+  "summary": "用 every day、twice a week 和 always、never 说多久做一次。",
+  "example": "“每天刷两次牙”，哪个说得对？\n答案：brush my teeth twice a day\n先说次数 twice，再说 a day，就是一天两次。",
+  "keyPoints": [
+   "会说 every day、once a week、twice a day",
+   "按多少排好 always、usually、often、sometimes、never",
+   "知道这些词放在句子的哪里"
+  ],
+  "keywords": [
+   "every day",
+   "twice a day",
+   "always",
+   "never"
+  ],
+  "lesson": [
+   {
+    "title": "说几次",
+    "text": "先说次数，再说 a day、a week：once a day 一天一次，twice a week 一周两次，three times a week 一周三次。"
+   },
+   {
+    "title": "说每天",
+    "text": "every day 每天，every morning 每天早上，every week 每周。这样的词多半放在句子末尾。"
+   },
+   {
+    "title": "从多到少",
+    "text": "always 总是，usually 通常，often 经常，sometimes 有时，never 从不。放在动词前面，放在 am、is、are 后面。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "never 自己就有不的意思，不用再加 don't：I never eat candy at night。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "I brush my teeth twice a day.\nI always have breakfast. I often play ping-pong.\nI never play on the phone at night.",
+  "table": [
+   [
+    "多久",
+    "英语"
+   ],
+   [
+    "每天",
+    "every day"
+   ],
+   [
+    "一天两次",
+    "twice a day"
+   ],
+   [
+    "一周三次",
+    "three times a week"
+   ],
+   [
+    "总是",
+    "always"
+   ],
+   [
+    "从不",
+    "never"
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "I brush my teeth twice a day.",
+    "zh": "我每天刷两次牙。"
+   },
+   {
+    "en": "She always eats breakfast.",
+    "zh": "她总是吃早饭。"
+   },
+   {
+    "en": "He never goes to bed late.",
+    "zh": "他从不晚睡。"
+   },
+   {
+    "en": "We have PE three times a week.",
+    "zh": "我们一周有三节体育课。"
+   },
+   {
+    "en": "I sleep ten hours every night.",
+    "zh": "我每天晚上睡十个小时。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u4-doctor",
+  "subject": "english",
+  "title": "聊聊健康习惯",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第4单元 Healthy habits",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u4-should",
+   "eng-5a-u4-care"
+  ],
+  "summary": "听别人说哪里不舒服，用 You should … 给他提建议。",
+  "example": "— My eyes are tired.\n— ____（让眼睛休息一下。）\n答案：You should rest your eyes.\n先听清楚是哪里不舒服，再说该怎么做。",
+  "keyPoints": [
+   "会说 My eyes are tired. I have a bad tooth.",
+   "能听懂问题，给出合适的建议",
+   "会问 Can I …? 请别人允许"
+  ],
+  "keywords": [
+   "You should",
+   "Can I",
+   "tired",
+   "建议"
+  ],
+  "lesson": [
+   {
+    "title": "说不舒服",
+    "text": "眼睛累了说 My eyes are tired。牙不好说 I have a bad tooth。感冒了说 I have a cold。"
+   },
+   {
+    "title": "提建议",
+    "text": "You should rest your eyes 你应该让眼睛休息。Don't check your phone in bed 不要在床上看手机。"
+   },
+   {
+    "title": "请求允许",
+    "text": "想做一件事，先问 Can I watch TV now? 同意说 Yes, you can。不同意说 I'm afraid not。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "I'm afraid not 不是说害怕，是客气地说恐怕不行。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "A: Mum, can I play on the phone?\nB: No, you can't. You should rest your eyes.\nA: What should I do then?\nB: Let's play outside.",
+  "sentences": [
+   {
+    "en": "Can I watch TV now?",
+    "zh": "我现在可以看电视吗？"
+   },
+   {
+    "en": "My eyes are tired.",
+    "zh": "我的眼睛累了。"
+   },
+   {
+    "en": "You should take care of your teeth.",
+    "zh": "你应该爱护牙齿。"
+   },
+   {
+    "en": "Don't check your phone in bed.",
+    "zh": "不要在床上看手机。"
+   },
+   {
+    "en": "Let's take a walk in the garden.",
+    "zh": "我们去花园里散步吧。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u4-reading",
+  "subject": "english",
+  "title": "读懂健康建议",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第4单元 Healthy habits",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u4-how-often",
+   "eng-5a-u4-should"
+  ],
+  "summary": "读一张问卷、一张海报，分清哪些是好习惯，哪些不是。",
+  "example": "Ben sleeps five hours a day. Is it a good habit?\n答案：No.\n小学生每天要睡够十个小时，五个小时太少了。",
+  "keyPoints": [
+   "能找出每个人的习惯",
+   "能分清好习惯和不好的习惯",
+   "能看懂海报上该做和不该做的事"
+  ],
+  "keywords": [
+   "好习惯",
+   "不好的习惯",
+   "数字",
+   "shouldn't"
+  ],
+  "lesson": [
+   {
+    "title": "分两边",
+    "text": "读的时候画两栏，一栏写好习惯，一栏写不好的习惯，每读一句就放进一栏。"
+   },
+   {
+    "title": "看数字",
+    "text": "twice、ten hours 这样的数字和次数很重要，问几次、几个小时，就去找它们。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "同一个人可能有好也有坏，看到 but 要当心：He exercises, but he sleeps late。"
+   },
+   {
+    "title": "写一写",
+    "text": "给家人写三条建议：两条用 You should，一条用 You shouldn't。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "Tom has some good habits. He eats vegetables every day.\nBut he plays on the phone at night. It's a bad habit.\nHe should go to bed early.",
+  "passage": [
+   {
+    "en": "My brother Jack has some good habits.",
+    "zh": "我弟弟杰克有一些好习惯。"
+   },
+   {
+    "en": "He brushes his teeth twice a day.",
+    "zh": "他每天刷两次牙。"
+   },
+   {
+    "en": "He often plays football with his friends.",
+    "zh": "他经常和朋友踢足球。"
+   },
+   {
+    "en": "But he has some bad habits, too.",
+    "zh": "但是他也有一些坏习惯。"
+   },
+   {
+    "en": "He doesn't like vegetables.",
+    "zh": "他不喜欢蔬菜。"
+   },
+   {
+    "en": "He often watches TV for three hours.",
+    "zh": "他经常一看电视就是三个小时。"
+   },
+   {
+    "en": "Mum says he should eat more vegetables.",
+    "zh": "妈妈说他应该多吃蔬菜。"
+   },
+   {
+    "en": "He shouldn't watch TV for so long.",
+    "zh": "他不应该看那么久的电视。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u5-food",
+  "subject": "english",
+  "title": "吃的和喝的",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第5单元 Food we eat",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "认识说食物、说饮料的 8 个新词，其中 5 个要会拼。",
+  "example": "春节常吃的饺子，用英语怎么说？\n答案：dumplings\n一个饺子是 dumpling，通常吃好几个，所以加 s。",
+  "keyPoints": [
+   "听到、看到 8 个说吃喝的词，知道是什么意思",
+   "会拼 beef、ice cream、dumpling、tea、hamburger",
+   "知道哪些食物能一个一个数"
+  ],
+  "keywords": [
+   "beef",
+   "ice cream",
+   "dumpling",
+   "hamburger",
+   "hungry"
+  ],
+  "lesson": [
+   {
+    "title": "怎么记",
+    "text": "beef 里是 ee，tea 里是 ea，都读 /iː/；hamburger 是 ham、bur、ger 三段；ice cream 是两个词。"
+   },
+   {
+    "title": "怎么数",
+    "text": "饺子、汉堡能一个一个数，可以加 s：dumplings、hamburgers。beef、tea 不能数，不加 s。"
+   },
+   {
+    "title": "怎么用",
+    "text": "hungry 是饿的，I'm hungry 就是我饿了。渴了是 thirsty，不要弄混。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "a little 是一点儿，后面跟不能数的东西：a little tea。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "I'm hungry. I want some dumplings and beef.\nMy sister likes hamburgers.\nWe can have a little ice cream after lunch.",
+  "words": [
+   {
+    "en": "hungry",
+    "zh": "饿的",
+    "ipa": "ˈhʌŋgri",
+    "example": {
+     "en": "I'm hungry. Let's eat.",
+     "zh": "我饿了，我们吃饭吧。"
+    },
+    "gap": "un"
+   },
+   {
+    "en": "beef",
+    "zh": "牛肉",
+    "ipa": "biːf",
+    "example": {
+     "en": "We have beef for dinner.",
+     "zh": "我们晚饭吃牛肉。"
+    },
+    "spell": true,
+    "gap": "ee"
+   },
+   {
+    "en": "ice cream",
+    "zh": "冰激凌",
+    "ipa": "ˌaɪs ˈkriːm",
+    "example": {
+     "en": "This ice cream is very cold.",
+     "zh": "这个冰激凌很凉。"
+    },
+    "spell": true,
+    "gap": "ea"
+   },
+   {
+    "en": "little",
+    "zh": "一点儿",
+    "ipa": "ˈlɪtl",
+    "example": {
+     "en": "Can I have a little water?",
+     "zh": "我可以喝一点儿水吗？"
+    },
+    "gap": "tt"
+   },
+   {
+    "en": "dumpling",
+    "zh": "饺子",
+    "ipa": "ˈdʌmplɪŋ",
+    "example": {
+     "en": "My grandma can make dumplings.",
+     "zh": "我奶奶会包饺子。"
+    },
+    "spell": true,
+    "gap": "um"
+   },
+   {
+    "en": "tea",
+    "zh": "茶",
+    "ipa": "tiː",
+    "example": {
+     "en": "Would you like some green tea?",
+     "zh": "你想喝点绿茶吗？"
+    },
+    "spell": true,
+    "gap": "ea"
+   },
+   {
+    "en": "hamburger",
+    "zh": "汉堡包",
+    "ipa": "ˈhæmbɜːgə(r)",
+    "example": {
+     "en": "The hamburger is too big for me.",
+     "zh": "这个汉堡包对我来说太大了。"
+    },
+    "spell": true,
+    "gap": "ur"
+   },
+   {
+    "en": "coconut",
+    "zh": "椰子",
+    "ipa": "ˈkəʊkənʌt",
+    "example": {
+     "en": "There is water in the coconut.",
+     "zh": "椰子里有水。"
+    },
+    "gap": "co"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u5-plants",
+  "subject": "english",
+  "title": "说植物和地方的词",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第5单元 Food we eat",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "认识说植物、说地方的 12 个新词，其中 seed、stem、root 要会拼。",
+  "example": "一株植物，长在土里的是哪一部分？\n答案：root\nroot 是根，stem 是茎，seed 是种子。",
+  "keyPoints": [
+   "听到、看到 12 个说植物和地方的词，知道是什么意思",
+   "会拼 seed、stem、root",
+   "能说出一株植物的几个部分"
+  ],
+  "keywords": [
+   "seed",
+   "stem",
+   "root",
+   "leaf",
+   "different"
+  ],
+  "lesson": [
+   {
+    "title": "植物的部分",
+    "text": "seed 种子，root 根，stem 茎，leaf 叶子，flower 花。种子先长出根和茎，再长叶、开花。"
+   },
+   {
+    "title": "怎么记",
+    "text": "seed 里是 ee，读 /iː/；root 里是 oo，读 /uː/；different 有两个 f。"
+   },
+   {
+    "title": "怎么搭配",
+    "text": "all over the world 全世界，in the lake 在湖里，in different ways 用不同的方法。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "一片叶子是 leaf，几片是 leaves。Mrs 用在结了婚的女士的姓前面，如 Mrs Green。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "A plant grows from a seed.\nIt has a root, a stem, leaves and flowers.\nPeople cook plants in many different ways.",
+  "words": [
+   {
+    "en": "Mrs",
+    "zh": "夫人；太太",
+    "ipa": "ˈmɪsɪz",
+    "example": {
+     "en": "Mrs Green has a big garden.",
+     "zh": "格林太太有一个大花园。"
+    },
+    "gap": "rs"
+   },
+   {
+    "en": "interesting",
+    "zh": "有趣的",
+    "ipa": "ˈɪntrəstɪŋ",
+    "example": {
+     "en": "This story is very interesting.",
+     "zh": "这个故事很有趣。"
+    },
+    "gap": "in"
+   },
+   {
+    "en": "seed",
+    "zh": "种子",
+    "ipa": "siːd",
+    "example": {
+     "en": "A little seed can be a big tree.",
+     "zh": "小小的种子能长成大树。"
+    },
+    "spell": true,
+    "gap": "ee"
+   },
+   {
+    "en": "pull",
+    "zh": "拔；拉",
+    "ipa": "pʊl",
+    "example": {
+     "en": "Don't pull the cat's tail.",
+     "zh": "不要拉猫的尾巴。"
+    },
+    "gap": "ll"
+   },
+   {
+    "en": "stem",
+    "zh": "茎",
+    "ipa": "stem",
+    "example": {
+     "en": "The flower has a long stem.",
+     "zh": "这朵花的茎很长。"
+    },
+    "spell": true,
+    "gap": "st"
+   },
+   {
+    "en": "root",
+    "zh": "根",
+    "ipa": "ruːt",
+    "example": {
+     "en": "The root is under the ground.",
+     "zh": "根在地下。"
+    },
+    "spell": true,
+    "gap": "oo"
+   },
+   {
+    "en": "lotus",
+    "zh": "莲；荷",
+    "ipa": "ˈləʊtəs",
+    "example": {
+     "en": "The lotus flowers are pink.",
+     "zh": "荷花是粉红色的。"
+    },
+    "gap": "us"
+   },
+   {
+    "en": "lake",
+    "zh": "湖",
+    "ipa": "leɪk",
+    "example": {
+     "en": "There are many fish in the lake.",
+     "zh": "湖里有很多鱼。"
+    },
+    "gap": "ke"
+   },
+   {
+    "en": "world",
+    "zh": "世界",
+    "ipa": "wɜːld",
+    "example": {
+     "en": "People all over the world drink tea.",
+     "zh": "全世界的人都喝茶。"
+    },
+    "gap": "or"
+   },
+   {
+    "en": "round",
+    "zh": "圆形的",
+    "ipa": "raʊnd",
+    "example": {
+     "en": "The earth is round.",
+     "zh": "地球是圆的。"
+    },
+    "gap": "ou"
+   },
+   {
+    "en": "different",
+    "zh": "不同的",
+    "ipa": "ˈdɪfrənt",
+    "example": {
+     "en": "We have different hobbies.",
+     "zh": "我们的爱好不同。"
+    },
+    "gap": "ff"
+   },
+   {
+    "en": "way",
+    "zh": "方法",
+    "ipa": "weɪ",
+    "example": {
+     "en": "This is a good way to learn English.",
+     "zh": "这是学英语的好方法。"
+    },
+    "gap": "ay"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u5-oo",
+  "subject": "english",
+  "title": "oo 的两个发音",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第5单元 Food we eat",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "oo 有两个读音：短的 /ʊ/ 和长的 /uː/。",
+  "example": "book 和 food 里的 oo 读音一样吗？\n答案：不一样\nbook 里读短的 /ʊ/，food 里读长的 /uː/。",
+  "keyPoints": [
+   "看到 oo，知道有长、短两个读音",
+   "知道 k 前面的 oo 多读短音",
+   "能把常见的 oo 单词分成两组"
+  ],
+  "keywords": [
+   "/ʊ/",
+   "/uː/",
+   "短",
+   "长"
+  ],
+  "lesson": [
+   {
+    "title": "怎么读",
+    "text": "短音 /ʊ/ 又短又轻，嘴巴放松；长音 /uː/ 要拖长，嘴唇收圆往前伸，像火车呜呜叫。"
+   },
+   {
+    "title": "怎么分",
+    "text": "oo 后面是 k，多半读短音：book、cook、look。在单词末尾读长音：zoo、too。"
+   },
+   {
+    "title": "要单独记",
+    "text": "good、foot 读短音；food、cool、school、spoon 读长音。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "有两个词谁也不像：blood 和 flood 里的 oo 读 /ʌ/。"
+   }
+  ],
+  "quizzes": [],
+  "table": [
+   [
+    "读音",
+    "例词"
+   ],
+   [
+    "短音 /ʊ/",
+    "book　cook　foot　good"
+   ],
+   [
+    "长音 /uː/",
+    "zoo　cool　school　spoon"
+   ]
+  ],
+  "words": [
+   {
+    "en": "book",
+    "zh": "书",
+    "ipa": "bʊk",
+    "example": {
+     "en": "I have a new book.",
+     "zh": "我有一本新书。"
+    },
+    "spell": true,
+    "gap": "oo"
+   },
+   {
+    "en": "cook",
+    "zh": "烹饪；厨师",
+    "ipa": "kʊk",
+    "example": {
+     "en": "I can cook noodles.",
+     "zh": "我会煮面条。"
+    },
+    "spell": true,
+    "gap": "oo"
+   },
+   {
+    "en": "foot",
+    "zh": "脚",
+    "ipa": "fʊt",
+    "example": {
+     "en": "My left foot is cold.",
+     "zh": "我的左脚很冷。"
+    },
+    "spell": true,
+    "gap": "oo"
+   },
+   {
+    "en": "good",
+    "zh": "好的",
+    "ipa": "gʊd",
+    "example": {
+     "en": "That's a good idea.",
+     "zh": "那是个好主意。"
+    },
+    "spell": true,
+    "gap": "oo"
+   },
+   {
+    "en": "zoo",
+    "zh": "动物园",
+    "ipa": "zuː",
+    "example": {
+     "en": "There are pandas in the zoo.",
+     "zh": "动物园里有大熊猫。"
+    },
+    "spell": true,
+    "gap": "oo"
+   },
+   {
+    "en": "cool",
+    "zh": "酷的；凉爽的",
+    "ipa": "kuːl",
+    "example": {
+     "en": "Your robot is so cool!",
+     "zh": "你的机器人真酷！"
+    },
+    "spell": true,
+    "gap": "oo"
+   },
+   {
+    "en": "school",
+    "zh": "学校",
+    "ipa": "skuːl",
+    "example": {
+     "en": "Our school is beautiful.",
+     "zh": "我们的学校很美。"
+    },
+    "spell": true,
+    "gap": "oo"
+   },
+   {
+    "en": "spoon",
+    "zh": "勺子",
+    "ipa": "spuːn",
+    "example": {
+     "en": "I eat soup with a spoon.",
+     "zh": "我用勺子喝汤。"
+    },
+    "spell": true,
+    "gap": "oo"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u5-would-like",
+  "subject": "english",
+  "title": "问想吃什么",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第5单元 Food we eat",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u5-food"
+  ],
+  "summary": "用 What would you like to eat? 问别人想吃什么，用 I'd like … 回答。",
+  "example": "— What would you like to drink?\n— ____ some tea.\n答案：I'd like\nI'd like 是 I would like 连起来写，意思是我想要。",
+  "keyPoints": [
+   "会问 What would you like to eat? to drink?",
+   "会用 I'd like … 说想要什么",
+   "分得清 I'd like 和 I like"
+  ],
+  "keywords": [
+   "What would you like",
+   "I'd like",
+   "I like",
+   "to eat"
+  ],
+  "lesson": [
+   {
+    "title": "什么时候用",
+    "text": "想知道别人这会儿想吃什么、喝什么，用 What would you like to eat? 喝的把 eat 换成 drink。"
+   },
+   {
+    "title": "怎么回答",
+    "text": "I'd like beef and rice。可以加 a、an、some：a hamburger，an apple，some soup。"
+   },
+   {
+    "title": "不用变",
+    "text": "would like 不管前面是谁都不变：She would like some tea，也说 She'd like some tea。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "I'd like tea 是我现在想喝茶；I like tea 是我平时喜欢喝茶。问的不同，答的也不同。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "A: What would you like to eat?\nB: I'd like some dumplings.\nA: What would you like to drink?\nB: I'd like some orange juice, please.",
+  "table": [
+   [
+    "意思",
+    "英语"
+   ],
+   [
+    "想吃什么？",
+    "What would you like to eat?"
+   ],
+   [
+    "想喝什么？",
+    "What would you like to drink?"
+   ],
+   [
+    "我想要……",
+    "I'd like some soup."
+   ],
+   [
+    "平时喜欢",
+    "I like soup."
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "What would you like to eat?",
+    "zh": "你想吃点什么？"
+   },
+   {
+    "en": "I'd like beef and rice.",
+    "zh": "我想吃牛肉和米饭。"
+   },
+   {
+    "en": "What would you like to drink?",
+    "zh": "你想喝点什么？"
+   },
+   {
+    "en": "She would like some green tea.",
+    "zh": "她想喝点绿茶。"
+   },
+   {
+    "en": "I'd like a cup of tea, please.",
+    "zh": "请给我一杯茶。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u5-come-from",
+  "subject": "english",
+  "title": "问从哪里来",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第5单元 Food we eat",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u5-plants",
+   "eng-5a-u3-verb-s"
+  ],
+  "summary": "用 Where does it come from? 问东西是哪里来的，用 It comes from … 回答。",
+  "example": "— Where ____ these apples come from?\n— They come from Shaanxi.（do / does）\n答案：do\napples 是好几个，用 do；只有一个或不能数的，用 does。",
+  "keyPoints": [
+   "会问 Where does it come from?",
+   "会用 It comes from … They come from … 回答",
+   "知道什么时候用 do，什么时候用 does"
+  ],
+  "keywords": [
+   "come from",
+   "comes from",
+   "does",
+   "do"
+  ],
+  "lesson": [
+   {
+    "title": "什么时候用",
+    "text": "想知道食物是哪里出产的，用 Where does it come from? 也可以问人是哪里来的，把 does it 换成 do you。"
+   },
+   {
+    "title": "怎么回答",
+    "text": "一样东西说 It comes from Hainan。好几个说 They come from Yunnan。只说地名也行。"
+   },
+   {
+    "title": "用哪一个",
+    "text": "一个的，还有 tea、milk 这样不能数的，用 does；好几个的，还有 you，用 do。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "前面用了 does，come 就不加 s：Where does the tea come from? 回答里才说 comes。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "A: Where does your tea come from?\nB: It comes from Yunnan.\nA: Where do these coconuts come from?\nB: They come from Hainan.",
+  "table": [
+   [
+    "问",
+    "答"
+   ],
+   [
+    "Where does it come from?",
+    "It comes from Hainan."
+   ],
+   [
+    "Where do they come from?",
+    "They come from Hainan."
+   ],
+   [
+    "Where does milk come from?",
+    "It comes from cows."
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "Where does your coconut come from?",
+    "zh": "你的椰子是哪里来的？"
+   },
+   {
+    "en": "It comes from Hainan.",
+    "zh": "它来自海南。"
+   },
+   {
+    "en": "Where do these apples come from?",
+    "zh": "这些苹果是哪里来的？"
+   },
+   {
+    "en": "They come from different places.",
+    "zh": "它们来自不同的地方。"
+   },
+   {
+    "en": "Our food comes from plants and animals.",
+    "zh": "我们的食物来自植物和动物。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u5-order",
+  "subject": "english",
+  "title": "点菜和招待朋友",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第5单元 Food we eat",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u5-would-like",
+   "eng-5a-u3-timetable"
+  ],
+  "summary": "用 Would you like some …? 招待别人，会接受，也会客气地拒绝。",
+  "example": "— Would you like some soup?\n— ____（好的，谢谢。）\n答案：Yes, please.\n想要就说 Yes, please；不想要就说 No, thanks。",
+  "keyPoints": [
+   "会用 Would you like some …? 招待别人",
+   "会答 Yes, please. 和 No, thanks.",
+   "会说自己最喜欢什么，还有为什么"
+  ],
+  "keywords": [
+   "Would you like some",
+   "Yes, please",
+   "No, thanks",
+   "favourite"
+  ],
+  "lesson": [
+   {
+    "title": "招待别人",
+    "text": "端上东西时问 Would you like some dumplings? 这样比 Do you want 更客气。"
+   },
+   {
+    "title": "怎么回答",
+    "text": "想要：Yes, please。不想要：No, thanks。还可以接着说想要什么：I'd like some rice。"
+   },
+   {
+    "title": "说最喜欢的",
+    "text": "What's your favourite fruit? Coconuts are my favourite。被问 Why? 就用 Because 说原因。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "这样招待别人的问句里用 some，不用 any，因为是真心想请对方吃。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "A: What would you like, Tom?\nB: I'd like beef noodles, please.\nA: Would you like some soup?\nB: No, thanks. Can I have some ice cream?",
+  "sentences": [
+   {
+    "en": "Would you like some soup?",
+    "zh": "你想喝点汤吗？"
+   },
+   {
+    "en": "Yes, please.",
+    "zh": "好的，谢谢。"
+   },
+   {
+    "en": "What's your favourite fruit?",
+    "zh": "你最喜欢什么水果？"
+   },
+   {
+    "en": "Why do you like coconuts?",
+    "zh": "你为什么喜欢椰子？"
+   },
+   {
+    "en": "Can I have some ice cream?",
+    "zh": "我可以吃点冰激凌吗？"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u5-reading",
+  "subject": "english",
+  "title": "读懂食物和植物",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第5单元 Food we eat",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u5-come-from",
+   "eng-5a-u5-would-like"
+  ],
+  "summary": "读介绍植物、介绍食物的短文，找出它长什么样、从哪里来、怎么吃。",
+  "example": "Potatoes grow under the ground. People cook them in many ways.\nWhere do potatoes grow?\n答案：Under the ground.\n问在哪里，就找表示地方的词。",
+  "keyPoints": [
+   "能找出植物长什么样、长在哪里",
+   "能按 first、then、next、finally 排好顺序",
+   "能照样子介绍一种食物"
+  ],
+  "keywords": [
+   "first",
+   "then",
+   "next",
+   "finally",
+   "顺序"
+  ],
+  "lesson": [
+   {
+    "title": "介绍植物",
+    "text": "这样的短文常说四件事：叫什么、长在哪里、什么样子、怎么吃。边读边圈。"
+   },
+   {
+    "title": "看顺序",
+    "text": "讲怎么种、怎么做，会用 first 首先、then 然后、next 接着、finally 最后，跟着它们排顺序。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "it 和 they 指的是前面说过的东西。读到它们，往前看一句，弄清指的是谁。"
+   },
+   {
+    "title": "写一写",
+    "text": "选一种水果或蔬菜，写它从哪里来、什么颜色、怎么吃，再写为什么喜欢它。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "First, I put a seed in the ground.\nThen, I give it some water.\nNext, the stem and the leaves grow.\nFinally, I can see the flowers.",
+  "passage": [
+   {
+    "en": "Bamboo is an interesting plant.",
+    "zh": "竹子是一种有趣的植物。"
+   },
+   {
+    "en": "It grows in many places in China.",
+    "zh": "它长在中国的很多地方。"
+   },
+   {
+    "en": "It is tall and green, and it grows very fast.",
+    "zh": "它又高又绿，长得很快。"
+   },
+   {
+    "en": "Young bamboo is good to eat.",
+    "zh": "嫩的竹子可以吃，味道很好。"
+   },
+   {
+    "en": "People cook it with meat.",
+    "zh": "人们把它和肉一起烧。"
+   },
+   {
+    "en": "Pandas love bamboo, too.",
+    "zh": "大熊猫也喜欢竹子。"
+   },
+   {
+    "en": "People also make chairs and beds with bamboo.",
+    "zh": "人们还用竹子做椅子和床。"
+   },
+   {
+    "en": "What a useful plant!",
+    "zh": "多么有用的植物啊！"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u6-views",
+  "subject": "english",
+  "title": "大自然的词",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第6单元 Nature and us",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "认识说大自然、说旅行的 11 个新词，其中 4 个要会拼。",
+  "example": "水从高高的山上落下来，叫什么？\n答案：waterfall\nwater 是水，fall 是落下，合起来就是瀑布。",
+  "keyPoints": [
+   "听到、看到 11 个说大自然的词，知道是什么意思",
+   "会拼 river、waterfall、forest、mountain",
+   "会说 go hiking、a famous mountain"
+  ],
+  "keywords": [
+   "river",
+   "waterfall",
+   "forest",
+   "mountain",
+   "go hiking"
+  ],
+  "lesson": [
+   {
+    "title": "怎么记",
+    "text": "waterfall 是 water 加 fall；mountain 里有 ou 和 ai；forest 里藏着 for 和 rest，共用一个 r。"
+   },
+   {
+    "title": "怎么搭配",
+    "text": "go hiking 去徒步，stay in a hotel 住旅馆，go on a trip 去旅行，bring some water 带些水来。"
+   },
+   {
+    "title": "怎么用",
+    "text": "famous 是有名的，放在东西前面：a famous mountain。nature 是大自然，前面不加 the。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "know 开头的 k 不发音，读起来和 no 一样。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "I love nature. I want to go hiking in the mountains.\nThere is a river and a big forest.\nWe can see a famous waterfall there.",
+  "words": [
+   {
+    "en": "river",
+    "zh": "河",
+    "ipa": "ˈrɪvə(r)",
+    "example": {
+     "en": "The river is long and clean.",
+     "zh": "这条河又长又干净。"
+    },
+    "spell": true,
+    "gap": "ve"
+   },
+   {
+    "en": "nature",
+    "zh": "大自然",
+    "ipa": "ˈneɪtʃə(r)",
+    "example": {
+     "en": "I love nature very much.",
+     "zh": "我非常喜欢大自然。"
+    },
+    "gap": "ture"
+   },
+   {
+    "en": "waterfall",
+    "zh": "瀑布",
+    "ipa": "ˈwɔːtəfɔːl",
+    "example": {
+     "en": "Look at that beautiful waterfall!",
+     "zh": "看那美丽的瀑布！"
+    },
+    "spell": true,
+    "gap": "all"
+   },
+   {
+    "en": "forest",
+    "zh": "森林",
+    "ipa": "ˈfɒrɪst",
+    "example": {
+     "en": "Bears live in the forest.",
+     "zh": "熊生活在森林里。"
+    },
+    "spell": true,
+    "gap": "re"
+   },
+   {
+    "en": "famous",
+    "zh": "著名的",
+    "ipa": "ˈfeɪməs",
+    "example": {
+     "en": "He is a famous football player.",
+     "zh": "他是著名的足球运动员。"
+    },
+    "gap": "ou"
+   },
+   {
+    "en": "mountain",
+    "zh": "高山",
+    "ipa": "ˈmaʊntən",
+    "example": {
+     "en": "There is snow on the mountain.",
+     "zh": "山上有雪。"
+    },
+    "spell": true,
+    "gap": "ou"
+   },
+   {
+    "en": "trip",
+    "zh": "旅行",
+    "ipa": "trɪp",
+    "example": {
+     "en": "Have a good trip!",
+     "zh": "旅途愉快！"
+    },
+    "gap": "ri"
+   },
+   {
+    "en": "hotel",
+    "zh": "旅馆",
+    "ipa": "həʊˈtel",
+    "example": {
+     "en": "Our hotel is near the lake.",
+     "zh": "我们的旅馆在湖边。"
+    },
+    "gap": "tel"
+   },
+   {
+    "en": "know",
+    "zh": "知道",
+    "ipa": "nəʊ",
+    "example": {
+     "en": "I know his name.",
+     "zh": "我知道他的名字。"
+    },
+    "gap": "kn"
+   },
+   {
+    "en": "go hiking",
+    "zh": "去徒步",
+    "ipa": "gəʊ ˈhaɪkɪŋ",
+    "example": {
+     "en": "We often go hiking in spring.",
+     "zh": "我们春天经常去徒步。"
+    },
+    "gap": "ki"
+   },
+   {
+    "en": "bring",
+    "zh": "带来",
+    "ipa": "brɪŋ",
+    "example": {
+     "en": "Please bring your books here.",
+     "zh": "请把你们的书带来。"
+    },
+    "gap": "ng"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u6-weather",
+  "subject": "english",
+  "title": "天气和安全的词",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第6单元 Nature and us",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "认识说坏天气、说安全的 12 个新词，其中 3 个要会拼。",
+  "example": "外面什么都看不清，白茫茫一片，是哪种天气？\n答案：fog\nfog 是雾，要慢慢走，小心车。",
+  "keyPoints": [
+   "听到、看到 12 个说天气的词，知道是什么意思",
+   "会拼 fog、flood、fire",
+   "会说 heavy rain、strong wind"
+  ],
+  "keywords": [
+   "fog",
+   "flood",
+   "fire",
+   "heavy rain",
+   "strong wind"
+  ],
+  "lesson": [
+   {
+    "title": "怎么记",
+    "text": "flood 里的 oo 读 /ʌ/，和 food 不一样；raincoat 是 rain 加 coat；dangerous 是 danger 加 ous。"
+   },
+   {
+    "title": "怎么搭配",
+    "text": "大雨是 heavy rain，大雪是 heavy snow；大风是 strong wind，不说 heavy wind。"
+   },
+   {
+    "title": "怎么用",
+    "text": "close the window 关窗户。before 后面说一件事：Wash your hands before lunch 午饭前洗手。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "umbrella 前面用 an。fine 说天气，是晴朗的；说人，是身体好的。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "There is a strong wind outside. It's dangerous.\nClose the windows, please.\nTake an umbrella before you go out. There will be heavy rain.",
+  "words": [
+   {
+    "en": "wind",
+    "zh": "风",
+    "ipa": "wɪnd",
+    "example": {
+     "en": "The wind is strong today.",
+     "zh": "今天风很大。"
+    },
+    "gap": "in"
+   },
+   {
+    "en": "fog",
+    "zh": "雾",
+    "ipa": "fɒg",
+    "example": {
+     "en": "I can't see the road in the fog.",
+     "zh": "雾里我看不见路。"
+    },
+    "spell": true,
+    "gap": "og"
+   },
+   {
+    "en": "flood",
+    "zh": "洪水",
+    "ipa": "flʌd",
+    "example": {
+     "en": "The flood is very dangerous.",
+     "zh": "洪水很危险。"
+    },
+    "spell": true,
+    "gap": "oo"
+   },
+   {
+    "en": "fire",
+    "zh": "火；火灾",
+    "ipa": "ˈfaɪə(r)",
+    "example": {
+     "en": "Don't play with fire.",
+     "zh": "不要玩火。"
+    },
+    "spell": true,
+    "gap": "ire"
+   },
+   {
+    "en": "heavy",
+    "zh": "大的；严重的",
+    "ipa": "ˈhevi",
+    "example": {
+     "en": "There is heavy snow in winter.",
+     "zh": "冬天有大雪。"
+    },
+    "gap": "ea"
+   },
+   {
+    "en": "dangerous",
+    "zh": "危险的",
+    "ipa": "ˈdeɪndʒərəs",
+    "example": {
+     "en": "It's dangerous to swim in this river.",
+     "zh": "在这条河里游泳很危险。"
+    },
+    "gap": "ous"
+   },
+   {
+    "en": "fine",
+    "zh": "晴朗的",
+    "ipa": "faɪn",
+    "example": {
+     "en": "It is a fine day today.",
+     "zh": "今天是晴朗的一天。"
+    },
+    "gap": "ne"
+   },
+   {
+    "en": "close",
+    "zh": "关闭",
+    "ipa": "kləʊz",
+    "example": {
+     "en": "Please close the door.",
+     "zh": "请关门。"
+    },
+    "gap": "se"
+   },
+   {
+    "en": "umbrella",
+    "zh": "雨伞",
+    "ipa": "ʌmˈbrelə",
+    "example": {
+     "en": "Take an umbrella with you.",
+     "zh": "带上雨伞吧。"
+    },
+    "gap": "um"
+   },
+   {
+    "en": "raincoat",
+    "zh": "雨衣",
+    "ipa": "ˈreɪnkəʊt",
+    "example": {
+     "en": "My raincoat is yellow.",
+     "zh": "我的雨衣是黄色的。"
+    },
+    "gap": "oa"
+   },
+   {
+    "en": "worry",
+    "zh": "担心",
+    "ipa": "ˈwʌri",
+    "example": {
+     "en": "Don't worry about me.",
+     "zh": "别为我担心。"
+    },
+    "gap": "or"
+   },
+   {
+    "en": "before",
+    "zh": "在……之前",
+    "ipa": "bɪˈfɔː(r)",
+    "example": {
+     "en": "Finish your homework before dinner.",
+     "zh": "晚饭前做完作业。"
+    },
+    "gap": "ore"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u6-al-au-aw",
+  "subject": "english",
+  "title": "al、au、aw 的发音",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第6单元 Nature and us",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "al、au、aw 在单词里多半读 /ɔː/，三种写法，一个声音。",
+  "example": "dr__（画画）读 /drɔː/，缺哪两个字母？\n答案：aw\n/ɔː/ 在单词末尾，多半写成 aw。",
+  "keyPoints": [
+   "看到 al、au、aw，会读 /ɔː/",
+   "知道末尾多写 aw",
+   "记住 walk 里的 l 不发音"
+  ],
+  "keywords": [
+   "/ɔː/",
+   "al",
+   "au",
+   "aw",
+   "walk"
+  ],
+  "lesson": [
+   {
+    "title": "怎么读",
+    "text": "/ɔː/ 是长音：嘴唇收圆，微微往前伸，声音拖长。三种写法都读这个音。"
+   },
+   {
+    "title": "怎么写",
+    "text": "后面还有 l 的多写 al，如 tall、ball；在单词末尾多写 aw，如 draw、saw；au 常在开头，如 autumn。"
+   },
+   {
+    "title": "不发音的字母",
+    "text": "walk、talk 里的 l 不发音；autumn 末尾的 n 不发音。拼写时都不能漏。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "aunt（姑姑、阿姨）里的 au 读 /ɑː/，要单独记。"
+   }
+  ],
+  "quizzes": [],
+  "table": [
+   [
+    "字母",
+    "例词"
+   ],
+   [
+    "al",
+    "tall　ball　small　walk"
+   ],
+   [
+    "au",
+    "autumn　August"
+   ],
+   [
+    "aw",
+    "draw　saw"
+   ]
+  ],
+  "words": [
+   {
+    "en": "tall",
+    "zh": "高的",
+    "ipa": "tɔːl",
+    "example": {
+     "en": "My brother is tall.",
+     "zh": "我哥哥个子很高。"
+    },
+    "spell": true,
+    "gap": "al"
+   },
+   {
+    "en": "ball",
+    "zh": "球",
+    "ipa": "bɔːl",
+    "example": {
+     "en": "Pass me the ball, please.",
+     "zh": "请把球传给我。"
+    },
+    "spell": true,
+    "gap": "al"
+   },
+   {
+    "en": "small",
+    "zh": "小的",
+    "ipa": "smɔːl",
+    "example": {
+     "en": "The mouse is small.",
+     "zh": "老鼠很小。"
+    },
+    "spell": true,
+    "gap": "al"
+   },
+   {
+    "en": "walk",
+    "zh": "走路；散步",
+    "ipa": "wɔːk",
+    "example": {
+     "en": "I walk to school with Tom.",
+     "zh": "我和汤姆一起走路上学。"
+    },
+    "spell": true,
+    "gap": "al"
+   },
+   {
+    "en": "autumn",
+    "zh": "秋天",
+    "ipa": "ˈɔːtəm",
+    "example": {
+     "en": "The leaves are yellow in autumn.",
+     "zh": "秋天叶子变黄了。"
+    },
+    "spell": true,
+    "gap": "au"
+   },
+   {
+    "en": "August",
+    "zh": "八月",
+    "ipa": "ˈɔːgəst",
+    "example": {
+     "en": "It is very hot in August.",
+     "zh": "八月很热。"
+    },
+    "spell": true,
+    "gap": "Au"
+   },
+   {
+    "en": "draw",
+    "zh": "画画",
+    "ipa": "drɔː",
+    "example": {
+     "en": "I like to draw animals.",
+     "zh": "我喜欢画动物。"
+    },
+    "spell": true,
+    "gap": "aw"
+   },
+   {
+    "en": "saw",
+    "zh": "看见（see 的过去式）",
+    "ipa": "sɔː",
+    "example": {
+     "en": "I saw a bird in the tree.",
+     "zh": "我看见树上有一只鸟。"
+    },
+    "spell": true,
+    "gap": "aw"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u6-is-there",
+  "subject": "english",
+  "title": "Is there 的用法",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第6单元 Nature and us",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u6-views"
+  ],
+  "summary": "用 Is there …? 问有没有一个，用 Are there …? 问有没有好几个。",
+  "example": "— ____ there a lake in the park?\n— Yes, there is.（Is / Are）\n答案：Is\na lake 是一个湖，用 Is；好几个才用 Are。",
+  "keyPoints": [
+   "会问 Is there a …? Are there any …?",
+   "会答 Yes, there is. No, there aren't.",
+   "会用 There is、There are 介绍一个地方"
+  ],
+  "keywords": [
+   "Is there",
+   "Are there",
+   "any",
+   "There is"
+  ],
+  "lesson": [
+   {
+    "title": "什么时候用",
+    "text": "说某个地方有什么，用 There is、There are。问有没有，把 is、are 放到最前面。"
+   },
+   {
+    "title": "用哪一个",
+    "text": "一个的，还有 water 这样不能数的，用 is；好几个的用 are，问的时候常加 any，如 any rivers。"
+   },
+   {
+    "title": "怎么回答",
+    "text": "用 Is there 问，就答 there is 或 there isn't；用 Are there 问，就答 there are 或 there aren't。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "说地方有什么用 there is，说人有什么用 have：I have a map。不说 There have。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "A: Is there a waterfall in the forest?\nB: Yes, there is.\nA: Are there any bears?\nB: No, there aren't. But there are many birds.",
+  "table": [
+   [
+    "意思",
+    "一个",
+    "好几个"
+   ],
+   [
+    "有",
+    "There is a lake.",
+    "There are two lakes."
+   ],
+   [
+    "有吗",
+    "Is there a lake?",
+    "Are there any lakes?"
+   ],
+   [
+    "有的",
+    "Yes, there is.",
+    "Yes, there are."
+   ],
+   [
+    "没有",
+    "No, there isn't.",
+    "No, there aren't."
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "Is there a waterfall in the forest?",
+    "zh": "森林里有瀑布吗？"
+   },
+   {
+    "en": "Are there any mountains in the park?",
+    "zh": "公园里有山吗？"
+   },
+   {
+    "en": "There are many rivers in the park.",
+    "zh": "公园里有很多河。"
+   },
+   {
+    "en": "There is a small hotel near the lake.",
+    "zh": "湖边有一家小旅馆。"
+   },
+   {
+    "en": "Yes, there are.",
+    "zh": "是的，有。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u6-will-be",
+  "subject": "english",
+  "title": "There will be",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第6单元 Nature and us",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u6-weather",
+   "eng-5a-u6-is-there"
+  ],
+  "summary": "用 There will be … 说以后会有什么，比如明天的天气。",
+  "example": "There ____ heavy rain tomorrow.（will be / is）\n答案：will be\ntomorrow 是明天，还没到，用 will be。",
+  "keyPoints": [
+   "会用 There will be … 说明天的天气",
+   "记得 will 后面用 be，不用 is、are",
+   "认得 tomorrow、this afternoon 这样的时间"
+  ],
+  "keywords": [
+   "There will be",
+   "will",
+   "be",
+   "tomorrow"
+  ],
+  "lesson": [
+   {
+    "title": "什么时候用",
+    "text": "说以后会有什么，用 There will be：There will be strong winds tomorrow 明天会有大风。"
+   },
+   {
+    "title": "怎么用",
+    "text": "will 后面用动词原来的样子，所以用 be。一个、好几个都一样，不用分 is 和 are。"
+   },
+   {
+    "title": "看时间",
+    "text": "看到 tomorrow 明天、next week 下星期、this evening 今天晚上，多半要用 will。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "说没有，用 There won't be，won't 就是 will not。不说 There will is，也不说 There will are。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "今天：There is a strong wind today.\n明天：There will be heavy rain tomorrow.\nwill 后面用 be，不管是一个还是好几个。",
+  "table": [
+   [
+    "时间",
+    "例子"
+   ],
+   [
+    "现在",
+    "There is heavy rain today."
+   ],
+   [
+    "以后",
+    "There will be heavy rain tomorrow."
+   ],
+   [
+    "以后没有",
+    "There won't be any rain tomorrow."
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "There will be heavy rain tomorrow.",
+    "zh": "明天会有大雨。"
+   },
+   {
+    "en": "There will be fog in the morning.",
+    "zh": "早上会有雾。"
+   },
+   {
+    "en": "It will be a fine day.",
+    "zh": "那会是个晴天。"
+   },
+   {
+    "en": "There won't be any wind this afternoon.",
+    "zh": "今天下午不会有风。"
+   },
+   {
+    "en": "There will be a music show next week.",
+    "zh": "下星期会有一场音乐演出。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u6-safe-trip",
+  "subject": "english",
+  "title": "出门前聊天气",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第6单元 Nature and us",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u6-will-be",
+   "eng-5a-u4-should"
+  ],
+  "summary": "出门以前先问天气，再说该带什么、该做什么、不该做什么。",
+  "example": "— There will be heavy rain this afternoon.\n— ____（那我们应该带上雨伞。）\n答案：Then we should take an umbrella.\n先听是什么天气，再想该怎么办。",
+  "keyPoints": [
+   "会说天气不好时该怎么办",
+   "会用 Don't … 提醒别人注意安全",
+   "会安慰别人 Don't worry."
+  ],
+  "keywords": [
+   "预报",
+   "umbrella",
+   "dangerous",
+   "安全"
+  ],
+  "lesson": [
+   {
+    "title": "先看天气",
+    "text": "出门以前先看天气预报：Check the weather before you go。"
+   },
+   {
+    "title": "该怎么办",
+    "text": "下大雨带 umbrella 和 raincoat；刮大风要 close the windows，待在屋里；有雾要慢慢走。"
+   },
+   {
+    "title": "提醒别人",
+    "text": "叫别人不要做，用 Don't 开头：Don't swim in the river。It's dangerous。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "有洪水的时候不要靠近河，着了火不要坐电梯。安全最要紧，先找大人帮忙。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "A: Can we go hiking tomorrow?\nB: I'm afraid not. There will be strong winds. It's dangerous.\nA: What should we do then?\nB: We should stay at home. Don't worry. It will be fine on Sunday.",
+  "sentences": [
+   {
+    "en": "Check the weather before you go.",
+    "zh": "出发前看看天气。"
+   },
+   {
+    "en": "We should stay in the hotel.",
+    "zh": "我们应该待在旅馆里。"
+   },
+   {
+    "en": "Don't swim in the river.",
+    "zh": "不要在河里游泳。"
+   },
+   {
+    "en": "Please close the windows.",
+    "zh": "请关上窗户。"
+   },
+   {
+    "en": "Don't worry, it will be fine tomorrow.",
+    "zh": "别担心，明天会是晴天。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u6-reading",
+  "subject": "english",
+  "title": "读懂公园和天气",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第6单元 Nature and us",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u6-is-there",
+   "eng-5a-u6-will-be"
+  ],
+  "summary": "读公园介绍和天气预报，找出那里有什么、天气怎么样、该注意什么。",
+  "example": "Tomorrow there will be fog in the morning and it will be sunny in the afternoon.\nWhen should we go to the mountain?\n答案：In the afternoon.\n早上有雾看不清，下午天晴了再去。",
+  "keyPoints": [
+   "能找出一个地方有什么",
+   "能看懂天气预报说的是哪一天",
+   "能找出安全提醒"
+  ],
+  "keywords": [
+   "There is",
+   "tomorrow",
+   "天气",
+   "提醒"
+  ],
+  "lesson": [
+   {
+    "title": "找景色",
+    "text": "介绍地方的短文，圈出 There is、There are 后面的词，就知道那里有什么。"
+   },
+   {
+    "title": "看天气",
+    "text": "天气预报会说好几天。先圈 today 和 tomorrow，再看后面写的是哪种天气。"
+   },
+   {
+    "title": "找提醒",
+    "text": "看到 should、shouldn't、Don't、be careful，后面就是安全提醒。"
+   },
+   {
+    "title": "写一写",
+    "text": "写一封欢迎信：先说欢迎，再说这里有什么、能做什么，最后提醒大家注意天气。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "Welcome to our park!\nThere is a lake and there are many birds.\nThere will be heavy rain tomorrow. Please bring an umbrella.",
+  "passage": [
+   {
+    "en": "Welcome to Green Mountain Park!",
+    "zh": "欢迎来到绿山公园！"
+   },
+   {
+    "en": "There is a big forest and a long river here.",
+    "zh": "这里有一大片森林和一条长长的河。"
+   },
+   {
+    "en": "There are many birds in the trees.",
+    "zh": "树上有很多鸟。"
+   },
+   {
+    "en": "You can go hiking and take pictures.",
+    "zh": "你可以徒步、拍照。"
+   },
+   {
+    "en": "In spring, there is often fog in the morning.",
+    "zh": "春天的早上经常有雾。"
+   },
+   {
+    "en": "Please walk slowly and be careful.",
+    "zh": "请慢慢走，注意安全。"
+   },
+   {
+    "en": "Don't swim in the river.",
+    "zh": "不要在河里游泳。"
+   },
+   {
+    "en": "Have a great day!",
+    "zh": "祝你玩得开心！"
+   }
+  ]
  }
 ]

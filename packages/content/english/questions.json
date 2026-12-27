@@ -590,5 +590,2905 @@
    "hint": "He is good at drawing.",
    "passage": "We have a new classmate. His name is Jack. He is tall and quiet. He is good at drawing, and he can make robots, too. He can't speak Chinese. Can you help him?"
   }
+ ],
+ "eng-5a-u2-feelings": [
+  {
+   "id": "eng-5a-u2-feelings-1",
+   "prompt": "Ben can't find his cat. He is very ____.",
+   "answer": "sad",
+   "wrong": [
+    "excited",
+    "happy",
+    "clever"
+   ],
+   "hint": "猫不见了，心里难过。"
+  },
+  {
+   "id": "eng-5a-u2-feelings-2",
+   "prompt": "I'm afraid ____ big dogs.",
+   "answer": "of",
+   "wrong": [
+    "to",
+    "at",
+    "in"
+   ],
+   "hint": "“害怕……”是 be afraid of。"
+  },
+  {
+   "id": "eng-5a-u2-feelings-3",
+   "prompt": "right（正确的）反过来是哪个？",
+   "answer": "wrong",
+   "wrong": [
+    "angry",
+    "worried",
+    "sad"
+   ],
+   "hint": "正确的反过来是错误的 wrong。"
+  },
+  {
+   "id": "eng-5a-u2-feelings-4",
+   "prompt": "明天要考试，你还没复习，心情最可能是哪个？",
+   "answer": "worried",
+   "wrong": [
+    "excited",
+    "happy",
+    "quiet"
+   ],
+   "hint": "怕考不好，就是担心 worried。"
+  }
+ ],
+ "eng-5a-u2-together": [
+  {
+   "id": "eng-5a-u2-together-1",
+   "prompt": "I don't agree ____ him.",
+   "answer": "with",
+   "wrong": [
+    "to",
+    "at",
+    "of"
+   ],
+   "hint": "“同意某个人”是 agree with。"
+  },
+  {
+   "id": "eng-5a-u2-together-2",
+   "prompt": "我的爸爸和妈妈，合起来怎么说？",
+   "answer": "my parents",
+   "wrong": [
+    "my parent",
+    "my grandparents",
+    "my friends"
+   ],
+   "hint": "爸爸、妈妈两个人，parent 要加 s。"
+  },
+  {
+   "id": "eng-5a-u2-together-3",
+   "prompt": "Amy likes cats. Lily likes cats, too. They ____ like cats.",
+   "answer": "both",
+   "wrong": [
+    "ask",
+    "move",
+    "finish"
+   ],
+   "hint": "两个人都喜欢，用 both。"
+  },
+  {
+   "id": "eng-5a-u2-together-4",
+   "prompt": "“请人帮忙”用英语怎么说？",
+   "answer": "ask for help",
+   "wrong": [
+    "ask help to",
+    "help for ask",
+    "ask of help"
+   ],
+   "hint": "ask for 是向别人要，ask for help 就是请人帮忙。"
+  }
+ ],
+ "eng-5a-u2-ee-ea": [
+  {
+   "id": "eng-5a-u2-ee-ea-1",
+   "prompt": "哪个词里的 ea 和另外三个读得不一样？",
+   "answer": "bread",
+   "wrong": [
+    "tea",
+    "seat",
+    "speak"
+   ],
+   "hint": "bread 读 /bred/，ea 读 /e/，其他三个读 /iː/。"
+  },
+  {
+   "id": "eng-5a-u2-ee-ea-2",
+   "prompt": "哪个词里没有 /iː/ 这个音？",
+   "answer": "great",
+   "wrong": [
+    "green",
+    "meet",
+    "eat"
+   ],
+   "hint": "great 读 /greɪt/，ea 读 /eɪ/。"
+  },
+  {
+   "id": "eng-5a-u2-ee-ea-3",
+   "prompt": "听一听，选出听到的单词。",
+   "answer": "sheep",
+   "wrong": [
+    "ship",
+    "shop"
+   ],
+   "hint": "sheep 里的 ee 读长音 /iː/；ship 里的 i 读短音 /ɪ/，shop 里的 o 读 /ɒ/。",
+   "say": "sheep"
+  },
+  {
+   "id": "eng-5a-u2-ee-ea-4",
+   "prompt": "听一听，选出听到的单词。",
+   "answer": "seat",
+   "wrong": [
+    "sit",
+    "set"
+   ],
+   "hint": "seat 里的 ea 读长音 /iː/；sit 里的 i 读短音 /ɪ/，set 里的 e 读 /e/。",
+   "say": "seat"
+  },
+  {
+   "id": "eng-5a-u2-ee-ea-5",
+   "prompt": "tr__（树）读 /triː/，缺哪两个字母？",
+   "answer": "ee",
+   "wrong": [
+    "ai",
+    "oa",
+    "ay"
+   ],
+   "hint": "树是 tree，ee 读 /iː/。"
+  },
+  {
+   "id": "eng-5a-u2-ee-ea-6",
+   "prompt": "t__cher（老师）缺哪两个字母？",
+   "answer": "ea",
+   "wrong": [
+    "ee",
+    "ie",
+    "ai"
+   ],
+   "hint": "老师是 teacher，这里的 /iː/ 写成 ea。"
+  },
+  {
+   "id": "eng-5a-u2-ee-ea-7",
+   "prompt": "哪个词里也有 /iː/ 这个音？",
+   "answer": "he",
+   "wrong": [
+    "her",
+    "hen",
+    "hat"
+   ],
+   "hint": "he 读 /hiː/，末尾的 e 读 /iː/。"
+  }
+ ],
+ "eng-5a-u2-matter": [
+  {
+   "id": "eng-5a-u2-matter-1",
+   "prompt": "What's ____ matter?",
+   "answer": "the",
+   "wrong": [
+    "a",
+    "your",
+    "is"
+   ],
+   "hint": "这是固定的说法：What's the matter?"
+  },
+  {
+   "id": "eng-5a-u2-matter-2",
+   "prompt": "You ____ worried. What's the matter?",
+   "answer": "look",
+   "wrong": [
+    "looks",
+    "are look",
+    "looking"
+   ],
+   "hint": "look 后面直接跟形容词；前面是 you，look 不加 s。"
+  },
+  {
+   "id": "eng-5a-u2-matter-3",
+   "prompt": "— What's the matter, Tom?\n— ____",
+   "answer": "I can't find my ruler.",
+   "wrong": [
+    "Yes, I am.",
+    "My name is Tom.",
+    "I'm good at maths."
+   ],
+   "hint": "问怎么了，要说出原因。"
+  },
+  {
+   "id": "eng-5a-u2-matter-4",
+   "prompt": "— ____\n— My cat is sick.",
+   "answer": "What's the matter?",
+   "wrong": [
+    "What's your cat's name?",
+    "What can you do?",
+    "Where is your cat?"
+   ],
+   "hint": "回答说的是猫生病了，问的就是怎么了。"
+  },
+  {
+   "id": "eng-5a-u2-matter-5",
+   "prompt": "She ____ angry. 她觉得生气。",
+   "answer": "feels",
+   "wrong": [
+    "feel",
+    "feeling",
+    "is feel"
+   ],
+   "hint": "前面是 she，feel 要加 s。"
+  },
+  {
+   "id": "eng-5a-u2-matter-6",
+   "prompt": "朋友说 I'm sad. 你先说哪句最好？",
+   "answer": "What's the matter?",
+   "wrong": [
+    "That's great!",
+    "See you tomorrow.",
+    "You are wrong."
+   ],
+   "hint": "朋友难过，先问问怎么了。"
+  },
+  {
+   "id": "eng-5a-u2-matter-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "My dog is sick.",
+   "wrong": [
+    "Yes, it is.",
+    "I'm ten years old.",
+    "It's a dog."
+   ],
+   "hint": "问的是怎么了，要说出原因。",
+   "say": "You look sad. What's the matter?"
+  },
+  {
+   "id": "eng-5a-u2-matter-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "I'm very happy.",
+   "wrong": [
+    "I'm eleven.",
+    "I'm in the park.",
+    "I'm a student."
+   ],
+   "hint": "问的是心情，要说心情怎么样。",
+   "say": "How do you feel today?"
+  }
+ ],
+ "eng-5a-u2-important": [
+  {
+   "id": "eng-5a-u2-important-1",
+   "prompt": "It's important ____ help each other.",
+   "answer": "to",
+   "wrong": [
+    "for",
+    "at",
+    "of"
+   ],
+   "hint": "固定的说法：It's important to 加上要做的事。"
+  },
+  {
+   "id": "eng-5a-u2-important-2",
+   "prompt": "I need to ____ to my teacher.",
+   "answer": "talk",
+   "wrong": [
+    "talks",
+    "talking",
+    "to talk"
+   ],
+   "hint": "need to 后面用动词原来的样子。"
+  },
+  {
+   "id": "eng-5a-u2-important-3",
+   "prompt": "He wants ____ home.",
+   "answer": "to go",
+   "wrong": [
+    "go",
+    "going",
+    "to goes"
+   ],
+   "hint": "“想做什么”是 want to，后面跟动词原来的样子。"
+  },
+  {
+   "id": "eng-5a-u2-important-4",
+   "prompt": "“我们必须在星期一之前完成。”中的“在星期一之前”是哪个？",
+   "answer": "by Monday",
+   "wrong": [
+    "at Monday",
+    "of Monday",
+    "to Monday"
+   ],
+   "hint": "by 加时间，意思是不晚于这个时间。"
+  },
+  {
+   "id": "eng-5a-u2-important-5",
+   "prompt": "“互相、彼此”用英语怎么说？",
+   "answer": "each other",
+   "wrong": [
+    "other each",
+    "every other",
+    "both other"
+   ],
+   "hint": "each other 是互相，如 help each other。"
+  },
+  {
+   "id": "eng-5a-u2-important-6",
+   "prompt": "It's fun ____ a kite.",
+   "answer": "to fly",
+   "wrong": [
+    "fly",
+    "flies",
+    "to flying"
+   ],
+   "hint": "It's 加形容词，再加 to 和动词原来的样子。"
+  },
+  {
+   "id": "eng-5a-u2-important-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Yes, you do.",
+   "wrong": [
+    "Yes, you are.",
+    "Yes, he does.",
+    "I'm sorry."
+   ],
+   "hint": "用 Do I 问，就用 you do 答。",
+   "say": "Do I need to finish it today?"
+  },
+  {
+   "id": "eng-5a-u2-important-8",
+   "prompt": "两个朋友想法不一样，哪句话最能帮上忙？",
+   "answer": "It's important to listen to each other.",
+   "wrong": [
+    "Don't talk to each other any more today.",
+    "It's important to be angry.",
+    "You are both wrong. Go home."
+   ],
+   "hint": "想法不一样，先听听对方怎么说。"
+  }
+ ],
+ "eng-5a-u2-advice": [
+  {
+   "id": "eng-5a-u2-advice-1",
+   "prompt": "Why not ____ to your mother?",
+   "answer": "talk",
+   "wrong": [
+    "talking",
+    "to talk",
+    "talks"
+   ],
+   "hint": "Why not 后面直接跟动词原来的样子。"
+  },
+  {
+   "id": "eng-5a-u2-advice-2",
+   "prompt": "My brother is angry ____ me.",
+   "answer": "with",
+   "wrong": [
+    "to",
+    "for",
+    "of"
+   ],
+   "hint": "“生某个人的气”是 be angry with。"
+  },
+  {
+   "id": "eng-5a-u2-advice-3",
+   "prompt": "— I can't do this project.\n— ____",
+   "answer": "Don't worry. I can help you.",
+   "wrong": [
+    "Yes, you can't.",
+    "I'm good at it. Bye!",
+    "That's great! I'm so happy."
+   ],
+   "hint": "朋友遇到困难，先安慰，再帮忙。"
+  },
+  {
+   "id": "eng-5a-u2-advice-4",
+   "prompt": "— ____\n— Good idea! Let's go.",
+   "answer": "Why not go to the park?",
+   "wrong": [
+    "What's the matter?",
+    "Where is the park?",
+    "Is this your park?"
+   ],
+   "hint": "回答说好主意，前面那句就是在出主意。"
+  },
+  {
+   "id": "eng-5a-u2-advice-5",
+   "prompt": "Let's ____ both projects!",
+   "answer": "do",
+   "wrong": [
+    "to do",
+    "doing",
+    "does"
+   ],
+   "hint": "Let's 后面跟动词原来的样子。"
+  },
+  {
+   "id": "eng-5a-u2-advice-6",
+   "prompt": "朋友因为和同学吵架很难过，哪个主意最好？",
+   "answer": "You can say sorry and talk to him.",
+   "wrong": [
+    "You can shout at him now.",
+    "Don't talk to him any more.",
+    "You can take his schoolbag."
+   ],
+   "hint": "吵架了，好好谈一谈，说声对不起。"
+  },
+  {
+   "id": "eng-5a-u2-advice-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Good idea!",
+   "wrong": [
+    "Yes, I am.",
+    "I'm sorry, I'm ten.",
+    "It's Tom's."
+   ],
+   "hint": "别人出了主意，觉得好就说 Good idea!",
+   "say": "Why not ask Miss White for help?"
+  },
+  {
+   "id": "eng-5a-u2-advice-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "You can ask for help.",
+   "wrong": [
+    "You are ten.",
+    "You are welcome.",
+    "You look happy."
+   ],
+   "hint": "说的是数学太难，要给一个主意。",
+   "say": "Maths is too hard for me. What can I do?"
+  }
+ ],
+ "eng-5a-u2-reading": [
+  {
+   "id": "eng-5a-u2-reading-1",
+   "prompt": "Who writes the letter?",
+   "answer": "Jack.",
+   "wrong": [
+    "Tom.",
+    "Miss Li.",
+    "Sam."
+   ],
+   "hint": "信的最后，Yours 后面写的是写信的人。",
+   "passage": "Dear Tom, I am worried. We have a big football game on Sunday, but I am not good at running. I don't want to tell my team. What can I do? Yours, Jack"
+  },
+  {
+   "id": "eng-5a-u2-reading-2",
+   "prompt": "How does Jack feel?",
+   "answer": "Worried.",
+   "wrong": [
+    "Angry.",
+    "Excited.",
+    "Happy."
+   ],
+   "hint": "第一句就说了：I am worried.",
+   "passage": "Dear Tom, I am worried. We have a big football game on Sunday, but I am not good at running. I don't want to tell my team. What can I do? Yours, Jack"
+  },
+  {
+   "id": "eng-5a-u2-reading-3",
+   "prompt": "Jack 为什么这样？",
+   "answer": "星期天有比赛，他跑得不好",
+   "wrong": [
+    "他找不到足球了",
+    "他和队友吵架了",
+    "他星期天不能去比赛"
+   ],
+   "hint": "We have a big football game on Sunday, but I am not good at running.",
+   "passage": "Dear Tom, I am worried. We have a big football game on Sunday, but I am not good at running. I don't want to tell my team. What can I do? Yours, Jack"
+  },
+  {
+   "id": "eng-5a-u2-reading-4",
+   "prompt": "Tom 回信，哪个主意最合适？",
+   "answer": "You can run with me every day.",
+   "wrong": [
+    "You can play the piano.",
+    "Don't talk to me.",
+    "You can go to bed on Sunday."
+   ],
+   "hint": "Jack 跑步不好，可以陪他一起练。",
+   "passage": "Dear Tom, I am worried. We have a big football game on Sunday, but I am not good at running. I don't want to tell my team. What can I do? Yours, Jack"
+  },
+  {
+   "id": "eng-5a-u2-reading-5",
+   "prompt": "How does Nana feel in the morning?",
+   "answer": "Sad.",
+   "wrong": [
+    "Excited.",
+    "Angry.",
+    "Worried."
+   ],
+   "hint": "In the morning, she is sad.",
+   "passage": "Today is Nana's birthday. In the morning, she is sad. No one says \"Happy birthday\" to her. After school, she goes home. Her parents and friends are all there! There is a big cake, too. Nana is so excited!"
+  },
+  {
+   "id": "eng-5a-u2-reading-6",
+   "prompt": "Nana 早上为什么难过？",
+   "answer": "没有人祝她生日快乐",
+   "wrong": [
+    "她没有蛋糕吃",
+    "朋友不来上学",
+    "她生病了"
+   ],
+   "hint": "No one says \"Happy birthday\" to her.",
+   "passage": "Today is Nana's birthday. In the morning, she is sad. No one says \"Happy birthday\" to her. After school, she goes home. Her parents and friends are all there! There is a big cake, too. Nana is so excited!"
+  },
+  {
+   "id": "eng-5a-u2-reading-7",
+   "prompt": "What is at Nana's home?",
+   "answer": "A big cake.",
+   "wrong": [
+    "A new bike.",
+    "A little dog.",
+    "A school project."
+   ],
+   "hint": "There is a big cake, too.",
+   "passage": "Today is Nana's birthday. In the morning, she is sad. No one says \"Happy birthday\" to her. After school, she goes home. Her parents and friends are all there! There is a big cake, too. Nana is so excited!"
+  },
+  {
+   "id": "eng-5a-u2-reading-8",
+   "prompt": "Nana 的心情是怎么变化的？",
+   "answer": "先难过，后来兴奋",
+   "wrong": [
+    "先兴奋，后来难过",
+    "先生气，后来害怕",
+    "一直很难过"
+   ],
+   "hint": "早上 sad，放学回家以后 so excited。",
+   "passage": "Today is Nana's birthday. In the morning, she is sad. No one says \"Happy birthday\" to her. After school, she goes home. Her parents and friends are all there! There is a big cake, too. Nana is so excited!"
+  },
+  {
+   "id": "eng-5a-u2-reading-9",
+   "prompt": "What does Sam want to do?",
+   "answer": "Clean the park.",
+   "wrong": [
+    "Help the old people.",
+    "Go to the zoo.",
+    "Play football."
+   ],
+   "hint": "Sam wants to clean the park.",
+   "passage": "Mike and Sam have a school project. Mike wants to help the old people. Sam wants to clean the park. They don't agree with each other, and Sam is angry. Miss Li says, \"It's important to listen. Why not do both?\" Now they work together."
+  },
+  {
+   "id": "eng-5a-u2-reading-10",
+   "prompt": "Miss Li 出的主意是什么？",
+   "answer": "两件事都做",
+   "wrong": [
+    "只打扫公园",
+    "换一个人来做",
+    "两件事都不做"
+   ],
+   "hint": "Why not do both? both 是两个都。",
+   "passage": "Mike and Sam have a school project. Mike wants to help the old people. Sam wants to clean the park. They don't agree with each other, and Sam is angry. Miss Li says, \"It's important to listen. Why not do both?\" Now they work together."
+  },
+  {
+   "id": "eng-5a-u2-reading-11",
+   "prompt": "最后 Mike 和 Sam 怎么样了？",
+   "answer": "一起做项目",
+   "wrong": [
+    "各做各的",
+    "还在生气",
+    "不做了"
+   ],
+   "hint": "Now they work together.",
+   "passage": "Mike and Sam have a school project. Mike wants to help the old people. Sam wants to clean the park. They don't agree with each other, and Sam is angry. Miss Li says, \"It's important to listen. Why not do both?\" Now they work together."
+  }
+ ],
+ "eng-5a-u3-days": [
+  {
+   "id": "eng-5a-u3-days-1",
+   "prompt": "Wednesday 前面一天是哪天？",
+   "answer": "Tuesday",
+   "wrong": [
+    "Thursday",
+    "Monday",
+    "Friday"
+   ],
+   "hint": "星期三前面是星期二 Tuesday。"
+  },
+  {
+   "id": "eng-5a-u3-days-2",
+   "prompt": "We have music ____ Friday.",
+   "answer": "on",
+   "wrong": [
+    "in",
+    "at",
+    "to"
+   ],
+   "hint": "在星期几用 on。"
+  },
+  {
+   "id": "eng-5a-u3-days-3",
+   "prompt": "哪两天是 weekend？",
+   "answer": "Saturday and Sunday",
+   "wrong": [
+    "Friday and Saturday",
+    "Sunday and Monday",
+    "Monday and Friday"
+   ],
+   "hint": "周末是星期六和星期日。"
+  },
+  {
+   "id": "eng-5a-u3-days-4",
+   "prompt": "哪个写得对？",
+   "answer": "Thursday",
+   "wrong": [
+    "thursday",
+    "Thurday",
+    "ThursDay"
+   ],
+   "hint": "第一个字母大写，中间的 s 不能漏。"
+  },
+  {
+   "id": "eng-5a-u3-days-5",
+   "prompt": "Today is Sunday. Tomorrow is ____.",
+   "answer": "Monday",
+   "wrong": [
+    "Saturday",
+    "Tuesday",
+    "Friday"
+   ],
+   "hint": "星期日的明天是星期一。"
+  }
+ ],
+ "eng-5a-u3-daily": [
+  {
+   "id": "eng-5a-u3-daily-1",
+   "prompt": "I like Sunday ____ I can play with my dog.",
+   "answer": "because",
+   "wrong": [
+    "sometimes",
+    "usually",
+    "visit"
+   ],
+   "hint": "后面说的是原因，用 because。"
+  },
+  {
+   "id": "eng-5a-u3-daily-2",
+   "prompt": "We can see many stars ____ night.",
+   "answer": "at",
+   "wrong": [
+    "in",
+    "on",
+    "to"
+   ],
+   "hint": "在夜里是 at night。"
+  },
+  {
+   "id": "eng-5a-u3-daily-3",
+   "prompt": "Chinese、maths、English 都是什么？",
+   "answer": "subjects",
+   "wrong": [
+    "lessons of music",
+    "answers",
+    "grandparents"
+   ],
+   "hint": "语文、数学、英语都是科目 subject。"
+  },
+  {
+   "id": "eng-5a-u3-daily-4",
+   "prompt": "finish（完成）反过来是哪个？",
+   "answer": "start",
+   "wrong": [
+    "visit",
+    "answer",
+    "move"
+   ],
+   "hint": "完成反过来是开始 start。"
+  }
+ ],
+ "eng-5a-u3-ie-igh": [
+  {
+   "id": "eng-5a-u3-ie-igh-1",
+   "prompt": "哪个词里的 ie 和另外三个读得不一样？",
+   "answer": "friend",
+   "wrong": [
+    "pie",
+    "tie",
+    "lie"
+   ],
+   "hint": "friend 读 /frend/，ie 读 /e/，其他三个读 /aɪ/。"
+  },
+  {
+   "id": "eng-5a-u3-ie-igh-2",
+   "prompt": "哪个词里没有 /aɪ/ 这个音？",
+   "answer": "piece",
+   "wrong": [
+    "high",
+    "light",
+    "tie"
+   ],
+   "hint": "piece 读 /piːs/，ie 读 /iː/。"
+  },
+  {
+   "id": "eng-5a-u3-ie-igh-3",
+   "prompt": "听一听，选出听到的单词。",
+   "answer": "light",
+   "wrong": [
+    "late",
+    "let"
+   ],
+   "hint": "light 里的 igh 读 /aɪ/；late 里的 a 读 /eɪ/，let 里的 e 读 /e/。",
+   "say": "light"
+  },
+  {
+   "id": "eng-5a-u3-ie-igh-4",
+   "prompt": "听一听，选出听到的单词。",
+   "answer": "tie",
+   "wrong": [
+    "tight",
+    "tea"
+   ],
+   "hint": "tie 后面没有 /t/ 的音；tea 里的 ea 读 /iː/。",
+   "say": "tie"
+  },
+  {
+   "id": "eng-5a-u3-ie-igh-5",
+   "prompt": "br__t（明亮的）读 /braɪt/，缺哪几个字母？",
+   "answer": "igh",
+   "wrong": [
+    "ay",
+    "ee",
+    "oa"
+   ],
+   "hint": "t 前面的 /aɪ/，这里写成 igh。"
+  },
+  {
+   "id": "eng-5a-u3-ie-igh-6",
+   "prompt": "light 里哪两个字母不发音？",
+   "answer": "gh",
+   "wrong": [
+    "ig",
+    "li",
+    "ht"
+   ],
+   "hint": "igh 合起来读 /aɪ/，gh 自己不出声。"
+  },
+  {
+   "id": "eng-5a-u3-ie-igh-7",
+   "prompt": "哪个词里也有 /aɪ/ 这个音？",
+   "answer": "bike",
+   "wrong": [
+    "big",
+    "bag",
+    "bee"
+   ],
+   "hint": "bike 里的 i 读 /aɪ/，最后的 e 不发音。"
+  }
+ ],
+ "eng-5a-u3-timetable": [
+  {
+   "id": "eng-5a-u3-timetable-1",
+   "prompt": "What do you have ____ Tuesdays?",
+   "answer": "on",
+   "wrong": [
+    "in",
+    "at",
+    "for"
+   ],
+   "hint": "在星期几用 on。"
+  },
+  {
+   "id": "eng-5a-u3-timetable-2",
+   "prompt": "— ____\n— I have Chinese, art and PE.",
+   "answer": "What do you have on Fridays?",
+   "wrong": [
+    "What's your favourite day?",
+    "What day is it today?",
+    "Do you have art?"
+   ],
+   "hint": "回答说了几门课，问的就是有什么课。"
+  },
+  {
+   "id": "eng-5a-u3-timetable-3",
+   "prompt": "— What's your favourite day?\n— ____",
+   "answer": "It's Wednesday.",
+   "wrong": [
+    "It's maths.",
+    "I'm Wednesday.",
+    "Yes, I do."
+   ],
+   "hint": "问的是最喜欢哪一天，要回答星期几。"
+  },
+  {
+   "id": "eng-5a-u3-timetable-4",
+   "prompt": "— Why do you like Mondays?\n— ____ I have science.",
+   "answer": "Because",
+   "wrong": [
+    "And",
+    "But",
+    "Or"
+   ],
+   "hint": "用 Why 问原因，就用 Because 回答。"
+  },
+  {
+   "id": "eng-5a-u3-timetable-5",
+   "prompt": "— Do you have English on Mondays?\n— ____",
+   "answer": "Yes, I do.",
+   "wrong": [
+    "Yes, I am.",
+    "Yes, I have on.",
+    "No, I'm not."
+   ],
+   "hint": "用 Do 问，就用 do 答。"
+  },
+  {
+   "id": "eng-5a-u3-timetable-6",
+   "prompt": "“我最喜欢的科目是美术。”用英语怎么说？",
+   "answer": "My favourite subject is art.",
+   "wrong": [
+    "My favourite day is art.",
+    "I favourite art subject.",
+    "Art is favourite my subject."
+   ],
+   "hint": "科目是 subject，favourite 放在它前面。"
+  },
+  {
+   "id": "eng-5a-u3-timetable-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "I have music and PE.",
+   "wrong": [
+    "I'm in Class One.",
+    "It's Thursday.",
+    "Yes, I have."
+   ],
+   "hint": "问的是星期四有什么课。",
+   "say": "What do you have on Thursdays?"
+  },
+  {
+   "id": "eng-5a-u3-timetable-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "It's Friday.",
+   "wrong": [
+    "It's English.",
+    "It's my book.",
+    "It's fun."
+   ],
+   "hint": "问的是最喜欢星期几，要回答哪一天。",
+   "say": "What's your favourite day at school?"
+  }
+ ],
+ "eng-5a-u3-verb-s": [
+  {
+   "id": "eng-5a-u3-verb-s-1",
+   "prompt": "My mother ____ dinner every day.",
+   "answer": "cooks",
+   "wrong": [
+    "cook",
+    "cooking",
+    "cookes"
+   ],
+   "hint": "mother 是一个人，cook 直接加 s。"
+  },
+  {
+   "id": "eng-5a-u3-verb-s-2",
+   "prompt": "Tom ____ to school on Mondays.",
+   "answer": "goes",
+   "wrong": [
+    "go",
+    "gos",
+    "going"
+   ],
+   "hint": "go 用 o 结尾，加 es。"
+  },
+  {
+   "id": "eng-5a-u3-verb-s-3",
+   "prompt": "She ____ a piano lesson on Sundays.",
+   "answer": "has",
+   "wrong": [
+    "have",
+    "haves",
+    "is have"
+   ],
+   "hint": "have 前面是 she，变成 has。"
+  },
+  {
+   "id": "eng-5a-u3-verb-s-4",
+   "prompt": "He doesn't ____ TV in the evening.",
+   "answer": "watch",
+   "wrong": [
+    "watches",
+    "watching",
+    "watchs"
+   ],
+   "hint": "有了 doesn't，后面的动词用原来的样子。"
+  },
+  {
+   "id": "eng-5a-u3-verb-s-5",
+   "prompt": "study 加上 es，怎么写？",
+   "answer": "studies",
+   "wrong": [
+    "studys",
+    "studyes",
+    "studis"
+   ],
+   "hint": "辅音字母加 y 的，把 y 变成 i，再加 es。"
+  },
+  {
+   "id": "eng-5a-u3-verb-s-6",
+   "prompt": "My parents ____ books at night.",
+   "answer": "read",
+   "wrong": [
+    "reads",
+    "reading",
+    "is read"
+   ],
+   "hint": "parents 是两个人，动词不加 s。"
+  },
+  {
+   "id": "eng-5a-u3-verb-s-7",
+   "prompt": "— Does your brother play football?\n— Yes, he ____.",
+   "answer": "does",
+   "wrong": [
+    "do",
+    "is",
+    "plays"
+   ],
+   "hint": "用 Does 问，就用 does 答。"
+  },
+  {
+   "id": "eng-5a-u3-verb-s-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "She plays the pipa.",
+   "wrong": [
+    "She's my sister.",
+    "I play the pipa.",
+    "Yes, she does."
+   ],
+   "hint": "问的是你姐姐做什么，要说 She，动词加 s。",
+   "say": "What does your sister do on Sundays?"
+  },
+  {
+   "id": "eng-5a-u3-verb-s-9",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "No, he doesn't.",
+   "wrong": [
+    "No, he isn't.",
+    "No, I don't.",
+    "No, he can't."
+   ],
+   "hint": "用 Does 问，就用 doesn't 答；father 用 he。",
+   "say": "Does your father work on Saturdays?"
+  }
+ ],
+ "eng-5a-u3-weekend": [
+  {
+   "id": "eng-5a-u3-weekend-1",
+   "prompt": "What do you usually ____ at the weekend?",
+   "answer": "do",
+   "wrong": [
+    "does",
+    "doing",
+    "are"
+   ],
+   "hint": "前面有 do you，后面的 do 用原来的样子。"
+  },
+  {
+   "id": "eng-5a-u3-weekend-2",
+   "prompt": "I play football ____ the weekend.",
+   "answer": "at",
+   "wrong": [
+    "to",
+    "of",
+    "for"
+   ],
+   "hint": "课本上“在周末”说 at the weekend。"
+  },
+  {
+   "id": "eng-5a-u3-weekend-3",
+   "prompt": "哪个说的次数最多？",
+   "answer": "usually",
+   "wrong": [
+    "sometimes",
+    "often"
+   ],
+   "hint": "usually 通常，比 often 经常、sometimes 有时都多。"
+  },
+  {
+   "id": "eng-5a-u3-weekend-4",
+   "prompt": "— What do you do on Sundays?\n— ____",
+   "answer": "I often cook for my family.",
+   "wrong": [
+    "I'm a cook.",
+    "Yes, I do.",
+    "It's Sunday today. I'm happy."
+   ],
+   "hint": "问的是星期日做什么，要说一件事。"
+  },
+  {
+   "id": "eng-5a-u3-weekend-5",
+   "prompt": "— ____\n— Yes, she does. She works in a hospital.",
+   "answer": "Does your mother work on Sundays?",
+   "wrong": [
+    "What does your mother do?",
+    "Is your mother at home?",
+    "Do you work on Sundays?"
+   ],
+   "hint": "回答是 Yes, she does，问句要用 Does 开头。"
+  },
+  {
+   "id": "eng-5a-u3-weekend-6",
+   "prompt": "“整理我的房间”用英语怎么说？",
+   "answer": "tidy my room",
+   "wrong": [
+    "wash my room up",
+    "tidy room my",
+    "do my room homework"
+   ],
+   "hint": "整理是 tidy。"
+  },
+  {
+   "id": "eng-5a-u3-weekend-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "I read books and play chess.",
+   "wrong": [
+    "I'm fine, thank you. And you?",
+    "It's Saturday.",
+    "Yes, I do."
+   ],
+   "hint": "问的是周末通常做什么。",
+   "say": "What do you usually do at the weekend?"
+  },
+  {
+   "id": "eng-5a-u3-weekend-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "No, I don't.",
+   "wrong": [
+    "No, I'm not.",
+    "No, it isn't.",
+    "No, she doesn't."
+   ],
+   "hint": "用 Do you 问，就用 I don't 答。",
+   "say": "Do you often watch TV at night?"
+  }
+ ],
+ "eng-5a-u3-reading": [
+  {
+   "id": "eng-5a-u3-reading-1",
+   "prompt": "Tom likes making robots. When can he go to the club?",
+   "answer": "On Monday.",
+   "wrong": [
+    "On Tuesday.",
+    "On Thursday.",
+    "On Friday."
+   ],
+   "hint": "Monday: Robot Club.",
+   "passage": "Our Clubs. Monday: Robot Club. Tuesday: Music Club. Wednesday: Football Club. Thursday: Chess Club. Friday: Art Club. All clubs start at 4:00 in the afternoon. Come and join us!"
+  },
+  {
+   "id": "eng-5a-u3-reading-2",
+   "prompt": "Which club is on Thursday?",
+   "answer": "The Chess Club.",
+   "wrong": [
+    "The Art Club.",
+    "The Music Club.",
+    "The Football Club."
+   ],
+   "hint": "Thursday: Chess Club.",
+   "passage": "Our Clubs. Monday: Robot Club. Tuesday: Music Club. Wednesday: Football Club. Thursday: Chess Club. Friday: Art Club. All clubs start at 4:00 in the afternoon. Come and join us!"
+  },
+  {
+   "id": "eng-5a-u3-reading-3",
+   "prompt": "社团几点开始？",
+   "answer": "下午四点",
+   "wrong": [
+    "上午四点",
+    "下午三点",
+    "晚上七点"
+   ],
+   "hint": "All clubs start at 4:00 in the afternoon.",
+   "passage": "Our Clubs. Monday: Robot Club. Tuesday: Music Club. Wednesday: Football Club. Thursday: Chess Club. Friday: Art Club. All clubs start at 4:00 in the afternoon. Come and join us!"
+  },
+  {
+   "id": "eng-5a-u3-reading-4",
+   "prompt": "喜欢画画的同学该哪天去？",
+   "answer": "星期五",
+   "wrong": [
+    "星期二",
+    "星期三",
+    "星期四"
+   ],
+   "hint": "画画是 Art，在 Friday。",
+   "passage": "Our Clubs. Monday: Robot Club. Tuesday: Music Club. Wednesday: Football Club. Thursday: Chess Club. Friday: Art Club. All clubs start at 4:00 in the afternoon. Come and join us!"
+  },
+  {
+   "id": "eng-5a-u3-reading-5",
+   "prompt": "Why does Leo like Thursday best?",
+   "answer": "He has PE and science.",
+   "wrong": [
+    "He goes fishing.",
+    "He has no lessons.",
+    "He helps his father."
+   ],
+   "hint": "because 后面就是原因：I have PE and science.",
+   "passage": "My name is Leo. I like Thursday best because I have PE and science. After school I play ping-pong with Tom. I don't like Mondays. We have no PE on Mondays. At the weekend I often help my father in the garden. Sometimes we go fishing."
+  },
+  {
+   "id": "eng-5a-u3-reading-6",
+   "prompt": "What does Leo do after school on Thursday?",
+   "answer": "He plays ping-pong.",
+   "wrong": [
+    "He goes fishing.",
+    "He reads books.",
+    "He plays football."
+   ],
+   "hint": "After school I play ping-pong with Tom.",
+   "passage": "My name is Leo. I like Thursday best because I have PE and science. After school I play ping-pong with Tom. I don't like Mondays. We have no PE on Mondays. At the weekend I often help my father in the garden. Sometimes we go fishing."
+  },
+  {
+   "id": "eng-5a-u3-reading-7",
+   "prompt": "Leo 周末经常做什么？",
+   "answer": "帮爸爸在花园里干活",
+   "wrong": [
+    "和 Tom 打乒乓球",
+    "上科学课",
+    "一个人去钓鱼"
+   ],
+   "hint": "At the weekend I often help my father in the garden.",
+   "passage": "My name is Leo. I like Thursday best because I have PE and science. After school I play ping-pong with Tom. I don't like Mondays. We have no PE on Mondays. At the weekend I often help my father in the garden. Sometimes we go fishing."
+  },
+  {
+   "id": "eng-5a-u3-reading-8",
+   "prompt": "What lessons does Sue have on Saturdays?",
+   "answer": "Maths, English and piano.",
+   "wrong": [
+    "Maths, art and PE.",
+    "English, music and art.",
+    "Piano, PE and Chinese."
+   ],
+   "hint": "she has three lessons: maths, English and piano.",
+   "passage": "Sue works too hard. From Monday to Friday she does her homework in the evening. On Saturdays she has three lessons: maths, English and piano. On Sundays she reads and writes all day. She never plays with her friends. She is very tired."
+  },
+  {
+   "id": "eng-5a-u3-reading-9",
+   "prompt": "How does Sue feel?",
+   "answer": "Tired.",
+   "wrong": [
+    "Excited.",
+    "Angry.",
+    "Happy."
+   ],
+   "hint": "最后一句：She is very tired.",
+   "passage": "Sue works too hard. From Monday to Friday she does her homework in the evening. On Saturdays she has three lessons: maths, English and piano. On Sundays she reads and writes all day. She never plays with her friends. She is very tired."
+  },
+  {
+   "id": "eng-5a-u3-reading-10",
+   "prompt": "给 Sue 出个主意，哪个最好？",
+   "answer": "You can play with your friends at the weekend.",
+   "wrong": [
+    "You can have five lessons on Sundays.",
+    "Don't go to bed at night.",
+    "You can do more homework."
+   ],
+   "hint": "她只学习不玩，太累了，要玩一玩。",
+   "passage": "Sue works too hard. From Monday to Friday she does her homework in the evening. On Saturdays she has three lessons: maths, English and piano. On Sundays she reads and writes all day. She never plays with her friends. She is very tired."
+  }
+ ],
+ "eng-5a-u4-healthy": [
+  {
+   "id": "eng-5a-u4-healthy-1",
+   "prompt": "more（更多的）反过来是哪个？",
+   "answer": "less",
+   "wrong": [
+    "enough",
+    "else",
+    "rest"
+   ],
+   "hint": "更多的反过来是更少的 less。"
+  },
+  {
+   "id": "eng-5a-u4-healthy-2",
+   "prompt": "I'm tired. I need to ____.",
+   "answer": "rest",
+   "wrong": [
+    "exercise",
+    "move",
+    "flu"
+   ],
+   "hint": "累了，需要休息 rest。"
+  },
+  {
+   "id": "eng-5a-u4-healthy-3",
+   "prompt": "“充足的睡眠”用英语怎么说？",
+   "answer": "enough sleep",
+   "wrong": [
+    "sleep enough of",
+    "less sleep",
+    "sleep habit"
+   ],
+   "hint": "enough 放在东西的前面。"
+  },
+  {
+   "id": "eng-5a-u4-healthy-4",
+   "prompt": "Washing your hands before meals is a good ____.",
+   "answer": "habit",
+   "wrong": [
+    "flu",
+    "lesson",
+    "project"
+   ],
+   "hint": "饭前洗手是好习惯。"
+  }
+ ],
+ "eng-5a-u4-care": [
+  {
+   "id": "eng-5a-u4-care-1",
+   "prompt": "I brush my ____ every morning.",
+   "answer": "teeth",
+   "wrong": [
+    "tooth",
+    "tooths",
+    "teeths"
+   ],
+   "hint": "刷的不止一颗牙，用复数 teeth。"
+  },
+  {
+   "id": "eng-5a-u4-care-2",
+   "prompt": "I run ____ a week, on Monday and Friday.",
+   "answer": "twice",
+   "wrong": [
+    "once",
+    "three times",
+    "an hour"
+   ],
+   "hint": "星期一和星期五，一共两次。"
+  },
+  {
+   "id": "eng-5a-u4-care-3",
+   "prompt": "There are sixty minutes in ____.",
+   "answer": "an hour",
+   "wrong": [
+    "a hour",
+    "a day",
+    "a week"
+   ],
+   "hint": "六十分钟是一小时；hour 的 h 不发音，前面用 an。"
+  },
+  {
+   "id": "eng-5a-u4-care-4",
+   "prompt": "“照顾我的小狗”用英语怎么说？",
+   "answer": "take care of my dog",
+   "wrong": [
+    "take my dog care",
+    "care my dog of",
+    "take care my dog"
+   ],
+   "hint": "take care of 三个词连着用，后面跟照顾谁。"
+  }
+ ],
+ "eng-5a-u4-oa-ow": [
+  {
+   "id": "eng-5a-u4-oa-ow-1",
+   "prompt": "哪个词里的 ow 和另外三个读得不一样？",
+   "answer": "cow",
+   "wrong": [
+    "snow",
+    "slow",
+    "grow"
+   ],
+   "hint": "cow 读 /kaʊ/，ow 读 /aʊ/，其他三个读 /əʊ/。"
+  },
+  {
+   "id": "eng-5a-u4-oa-ow-2",
+   "prompt": "哪个词里没有 /əʊ/ 这个音？",
+   "answer": "down",
+   "wrong": [
+    "road",
+    "window",
+    "coat"
+   ],
+   "hint": "down 读 /daʊn/，ow 读 /aʊ/。"
+  },
+  {
+   "id": "eng-5a-u4-oa-ow-3",
+   "prompt": "听一听，选出听到的单词。",
+   "answer": "goat",
+   "wrong": [
+    "get",
+    "got"
+   ],
+   "hint": "goat 里的 oa 读 /əʊ/；get 里的 e 读 /e/，got 里的 o 读 /ɒ/。",
+   "say": "goat"
+  },
+  {
+   "id": "eng-5a-u4-oa-ow-4",
+   "prompt": "听一听，选出听到的单词。",
+   "answer": "slow",
+   "wrong": [
+    "low",
+    "snow"
+   ],
+   "hint": "slow 开头有 /s/ 和 /l/ 两个音。",
+   "say": "slow"
+  },
+  {
+   "id": "eng-5a-u4-oa-ow-5",
+   "prompt": "s__p（肥皂）读 /səʊp/，缺哪两个字母？",
+   "answer": "oa",
+   "wrong": [
+    "ow",
+    "ou",
+    "oo"
+   ],
+   "hint": "/əʊ/ 在单词中间，多半写成 oa。"
+  },
+  {
+   "id": "eng-5a-u4-oa-ow-6",
+   "prompt": "yell__（黄色）末尾缺哪两个字母？",
+   "answer": "ow",
+   "wrong": [
+    "oa",
+    "oe",
+    "ou"
+   ],
+   "hint": "/əʊ/ 在单词末尾，多半写成 ow。"
+  },
+  {
+   "id": "eng-5a-u4-oa-ow-7",
+   "prompt": "哪个词里也有 /əʊ/ 这个音？",
+   "answer": "nose",
+   "wrong": [
+    "not",
+    "nut",
+    "now"
+   ],
+   "hint": "nose 里的 o 读 /əʊ/，最后的 e 不发音。"
+  }
+ ],
+ "eng-5a-u4-should": [
+  {
+   "id": "eng-5a-u4-should-1",
+   "prompt": "You should ____ to bed early.",
+   "answer": "go",
+   "wrong": [
+    "goes",
+    "to go",
+    "going"
+   ],
+   "hint": "should 后面用动词原来的样子，也不加 to。"
+  },
+  {
+   "id": "eng-5a-u4-should-2",
+   "prompt": "She ____ play on the phone at night.",
+   "answer": "shouldn't",
+   "wrong": [
+    "shoulds",
+    "not should",
+    "doesn't should"
+   ],
+   "hint": "不应该，用 shouldn't。"
+  },
+  {
+   "id": "eng-5a-u4-should-3",
+   "prompt": "You ____ wash your hands before dinner.",
+   "answer": "should",
+   "wrong": [
+    "shouldn't",
+    "can't",
+    "are"
+   ],
+   "hint": "饭前要洗手，是应该做的事。"
+  },
+  {
+   "id": "eng-5a-u4-should-4",
+   "prompt": "— How can I keep my teeth healthy?\n— ____",
+   "answer": "You should eat less candy.",
+   "wrong": [
+    "You should eat more candy.",
+    "You shouldn't brush them.",
+    "Yes, you can."
+   ],
+   "hint": "少吃糖，牙齿才健康。"
+  },
+  {
+   "id": "eng-5a-u4-should-5",
+   "prompt": "“你不应该迟到。”用英语怎么说？",
+   "answer": "You shouldn't be late.",
+   "wrong": [
+    "You don't should be late.",
+    "You should be not late to.",
+    "You shouldn't to be late."
+   ],
+   "hint": "shouldn't 后面直接跟动词原来的样子。"
+  },
+  {
+   "id": "eng-5a-u4-should-6",
+   "prompt": "He should ____ every day.",
+   "answer": "exercise",
+   "wrong": [
+    "exercises",
+    "exercising",
+    "to exercise"
+   ],
+   "hint": "前面是 he，should 后面的动词也不加 s。"
+  },
+  {
+   "id": "eng-5a-u4-should-7",
+   "prompt": "在图书馆里，哪句话说得对？",
+   "answer": "We should be quiet.",
+   "wrong": [
+    "We should run fast.",
+    "We shouldn't read books.",
+    "We should eat here."
+   ],
+   "hint": "图书馆里应该安静。"
+  },
+  {
+   "id": "eng-5a-u4-should-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "You should drink some water.",
+   "wrong": [
+    "You are welcome.",
+    "I'm thirsty, too. Thank you.",
+    "Yes, you should."
+   ],
+   "hint": "说自己很渴，问该做什么，要给一个建议。",
+   "say": "I'm very thirsty. What should I do?"
+  },
+  {
+   "id": "eng-5a-u4-should-9",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "No, we shouldn't.",
+   "wrong": [
+    "No, we aren't.",
+    "No, he shouldn't.",
+    "No, we don't."
+   ],
+   "hint": "用 Should we 问，就用 we shouldn't 答。",
+   "say": "Should we run in the classroom?"
+  }
+ ],
+ "eng-5a-u4-how-often": [
+  {
+   "id": "eng-5a-u4-how-often-1",
+   "prompt": "哪个次数最少？",
+   "answer": "never",
+   "wrong": [
+    "always",
+    "often",
+    "sometimes"
+   ],
+   "hint": "never 是从不，一次也没有。"
+  },
+  {
+   "id": "eng-5a-u4-how-often-2",
+   "prompt": "“一周两次”用英语怎么说？",
+   "answer": "twice a week",
+   "wrong": [
+    "two a week",
+    "a week twice of",
+    "twice week"
+   ],
+   "hint": "两次是 twice，后面加 a week。"
+  },
+  {
+   "id": "eng-5a-u4-how-often-3",
+   "prompt": "Tom has breakfast every day. He ____ has breakfast.",
+   "answer": "always",
+   "wrong": [
+    "never",
+    "sometimes",
+    "twice"
+   ],
+   "hint": "每天都吃，就是总是 always。"
+  },
+  {
+   "id": "eng-5a-u4-how-often-4",
+   "prompt": "I exercise on Monday, Wednesday and Friday. I exercise ____ a week.",
+   "answer": "three times",
+   "wrong": [
+    "twice",
+    "once",
+    "three time"
+   ],
+   "hint": "一周三天，是三次；times 要加 s。"
+  },
+  {
+   "id": "eng-5a-u4-how-often-5",
+   "prompt": "She ____ late for school. She is a good student.",
+   "answer": "is never",
+   "wrong": [
+    "isn't never",
+    "doesn't never",
+    "never"
+   ],
+   "hint": "never 放在 is 后面，它自己就有不的意思。"
+  },
+  {
+   "id": "eng-5a-u4-how-often-6",
+   "prompt": "I drink milk ____ morning.",
+   "answer": "every",
+   "wrong": [
+    "always",
+    "twice",
+    "often"
+   ],
+   "hint": "每天早上是 every morning。"
+  },
+  {
+   "id": "eng-5a-u4-how-often-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Twice a day.",
+   "wrong": [
+    "At seven o'clock.",
+    "I'm sorry.",
+    "Yes, I do."
+   ],
+   "hint": "问的是一天刷几次牙。",
+   "say": "How many times a day do you brush your teeth?"
+  },
+  {
+   "id": "eng-5a-u4-how-often-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Yes, every day.",
+   "wrong": [
+    "Yes, I am.",
+    "Yes, you can.",
+    "It's milk."
+   ],
+   "hint": "问的是平时喝不喝牛奶。",
+   "say": "Do you often drink milk?"
+  }
+ ],
+ "eng-5a-u4-doctor": [
+  {
+   "id": "eng-5a-u4-doctor-1",
+   "prompt": "— I can't see clearly.\n— ____",
+   "answer": "You should see a doctor.",
+   "wrong": [
+    "You should watch more TV.",
+    "You should eat candy.",
+    "You can read in bed."
+   ],
+   "hint": "看不清楚，应该去看医生。"
+  },
+  {
+   "id": "eng-5a-u4-doctor-2",
+   "prompt": "— Can I play computer games now?\n— ____ It's time for bed.",
+   "answer": "No, you can't.",
+   "wrong": [
+    "Yes, you can.",
+    "No, I can't.",
+    "Yes, please."
+   ],
+   "hint": "该睡觉了，不能玩；问的是 Can I，回答用 you。"
+  },
+  {
+   "id": "eng-5a-u4-doctor-3",
+   "prompt": "— Can we go out now?\n— I'm afraid not. 是什么意思？",
+   "answer": "恐怕不行",
+   "wrong": [
+    "我很害怕",
+    "可以出去",
+    "我不想去"
+   ],
+   "hint": "I'm afraid not 是客气地说不行。"
+  },
+  {
+   "id": "eng-5a-u4-doctor-4",
+   "prompt": "— ____\n— You should brush them twice a day.",
+   "answer": "How can I take care of my teeth?",
+   "wrong": [
+    "How can I rest my eyes?",
+    "What time do you go to bed?",
+    "Where can I buy a toothbrush?"
+   ],
+   "hint": "them 指的是牙齿，问的是怎样爱护牙齿。"
+  },
+  {
+   "id": "eng-5a-u4-doctor-5",
+   "prompt": "眼睛累了，哪个做法最好？",
+   "answer": "look at the green trees",
+   "wrong": [
+    "watch a TV show",
+    "play on the phone",
+    "read in bed"
+   ],
+   "hint": "看看远处的绿树，眼睛能休息。"
+  },
+  {
+   "id": "eng-5a-u4-doctor-6",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "You should stay at home and rest.",
+   "wrong": [
+    "You should go swimming with me.",
+    "You are very tall.",
+    "I like cold water."
+   ],
+   "hint": "说自己感冒了，要在家休息。",
+   "say": "I have a bad cold."
+  },
+  {
+   "id": "eng-5a-u4-doctor-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Yes, you can.",
+   "wrong": [
+    "Yes, I am.",
+    "Yes, she can.",
+    "I'm at home."
+   ],
+   "hint": "用 Can I 问，就用 you can 答。",
+   "say": "Can I play in the garden?"
+  },
+  {
+   "id": "eng-5a-u4-doctor-8",
+   "prompt": "“我牙不好。”用英语怎么说？",
+   "answer": "I have a bad tooth.",
+   "wrong": [
+    "I have a bad teeth.",
+    "I am a bad tooth.",
+    "My tooth has bad."
+   ],
+   "hint": "一颗牙是 tooth，前面用 a。"
+  }
+ ],
+ "eng-5a-u4-reading": [
+  {
+   "id": "eng-5a-u4-reading-1",
+   "prompt": "How long should you play outside every day?",
+   "answer": "Two hours.",
+   "wrong": [
+    "Thirty minutes.",
+    "Three hours.",
+    "Ten hours."
+   ],
+   "hint": "Play outside for two hours every day.",
+   "passage": "Take care of your eyes! 1. Rest your eyes after you read for thirty minutes. 2. Play outside for two hours every day. 3. Don't read in bed. 4. Get enough sleep. Your eyes are your good friends!"
+  },
+  {
+   "id": "eng-5a-u4-reading-2",
+   "prompt": "看书看了三十分钟，应该做什么？",
+   "answer": "让眼睛休息",
+   "wrong": [
+    "接着看书",
+    "躺到床上看",
+    "看一会儿电视"
+   ],
+   "hint": "Rest your eyes after you read for thirty minutes.",
+   "passage": "Take care of your eyes! 1. Rest your eyes after you read for thirty minutes. 2. Play outside for two hours every day. 3. Don't read in bed. 4. Get enough sleep. Your eyes are your good friends!"
+  },
+  {
+   "id": "eng-5a-u4-reading-3",
+   "prompt": "What shouldn't you do?",
+   "answer": "Read in bed.",
+   "wrong": [
+    "Get enough sleep.",
+    "Play outside.",
+    "Rest your eyes."
+   ],
+   "hint": "Don't read in bed.",
+   "passage": "Take care of your eyes! 1. Rest your eyes after you read for thirty minutes. 2. Play outside for two hours every day. 3. Don't read in bed. 4. Get enough sleep. Your eyes are your good friends!"
+  },
+  {
+   "id": "eng-5a-u4-reading-4",
+   "prompt": "How often does Lucy swim?",
+   "answer": "Twice a week.",
+   "wrong": [
+    "Once a week.",
+    "Twice a day.",
+    "Every day."
+   ],
+   "hint": "I swim twice a week.",
+   "passage": "Name: Lucy. Do you eat breakfast? Yes, every day. Do you exercise? Yes, I swim twice a week. How many hours do you sleep? Ten hours. Do you eat candy? Yes, I eat too much candy. I have a bad tooth."
+  },
+  {
+   "id": "eng-5a-u4-reading-5",
+   "prompt": "Which is Lucy's bad habit?",
+   "answer": "She eats too much candy.",
+   "wrong": [
+    "She sleeps ten hours.",
+    "She eats breakfast.",
+    "She swims."
+   ],
+   "hint": "I eat too much candy. 糖吃多了，牙也坏了。",
+   "passage": "Name: Lucy. Do you eat breakfast? Yes, every day. Do you exercise? Yes, I swim twice a week. How many hours do you sleep? Ten hours. Do you eat candy? Yes, I eat too much candy. I have a bad tooth."
+  },
+  {
+   "id": "eng-5a-u4-reading-6",
+   "prompt": "What should Lucy do?",
+   "answer": "Eat less candy.",
+   "wrong": [
+    "Sleep less.",
+    "Eat less breakfast.",
+    "Watch more TV."
+   ],
+   "hint": "她糖吃得太多，应该少吃。",
+   "passage": "Name: Lucy. Do you eat breakfast? Yes, every day. Do you exercise? Yes, I swim twice a week. How many hours do you sleep? Ten hours. Do you eat candy? Yes, I eat too much candy. I have a bad tooth."
+  },
+  {
+   "id": "eng-5a-u4-reading-7",
+   "prompt": "How old is Grandpa Li?",
+   "answer": "Seventy.",
+   "wrong": [
+    "Sixty.",
+    "Seventeen.",
+    "Sixteen."
+   ],
+   "hint": "第一句：Grandpa Li is seventy.",
+   "passage": "Grandpa Li is seventy, but he is very strong. He gets up at six and takes a walk every morning. He always eats vegetables and fish. He never eats too much. In the evening, he plays Chinese chess with his friends. \"Be happy every day,\" he says."
+  },
+  {
+   "id": "eng-5a-u4-reading-8",
+   "prompt": "What does Grandpa Li do every morning?",
+   "answer": "He takes a walk.",
+   "wrong": [
+    "He plays chess.",
+    "He goes swimming.",
+    "He watches TV."
+   ],
+   "hint": "takes a walk every morning.",
+   "passage": "Grandpa Li is seventy, but he is very strong. He gets up at six and takes a walk every morning. He always eats vegetables and fish. He never eats too much. In the evening, he plays Chinese chess with his friends. \"Be happy every day,\" he says."
+  },
+  {
+   "id": "eng-5a-u4-reading-9",
+   "prompt": "李爷爷什么时候下棋？",
+   "answer": "晚上",
+   "wrong": [
+    "早上",
+    "中午",
+    "下午"
+   ],
+   "hint": "In the evening, he plays Chinese chess.",
+   "passage": "Grandpa Li is seventy, but he is very strong. He gets up at six and takes a walk every morning. He always eats vegetables and fish. He never eats too much. In the evening, he plays Chinese chess with his friends. \"Be happy every day,\" he says."
+  },
+  {
+   "id": "eng-5a-u4-reading-10",
+   "prompt": "李爷爷从来不做什么？",
+   "answer": "吃得太多",
+   "wrong": [
+    "吃鱼",
+    "早起",
+    "散步"
+   ],
+   "hint": "He never eats too much.",
+   "passage": "Grandpa Li is seventy, but he is very strong. He gets up at six and takes a walk every morning. He always eats vegetables and fish. He never eats too much. In the evening, he plays Chinese chess with his friends. \"Be happy every day,\" he says."
+  }
+ ],
+ "eng-5a-u5-food": [
+  {
+   "id": "eng-5a-u5-food-1",
+   "prompt": "I'm ____. I want some noodles.",
+   "answer": "hungry",
+   "wrong": [
+    "thirsty",
+    "angry",
+    "excited"
+   ],
+   "hint": "想吃面条，说明饿了。angry 是生气的，样子很像，要看清。"
+  },
+  {
+   "id": "eng-5a-u5-food-2",
+   "prompt": "哪个是喝的？",
+   "answer": "tea",
+   "wrong": [
+    "beef",
+    "dumpling",
+    "hamburger"
+   ],
+   "hint": "tea 是茶，另外三个是吃的。"
+  },
+  {
+   "id": "eng-5a-u5-food-3",
+   "prompt": "— Do you want some milk?\n— Yes, just a ____.",
+   "answer": "little",
+   "wrong": [
+    "hungry",
+    "lot",
+    "many"
+   ],
+   "hint": "“就一点儿”是 just a little。"
+  },
+  {
+   "id": "eng-5a-u5-food-4",
+   "prompt": "哪个词可以在后面加 s，说好几个？",
+   "answer": "hamburger",
+   "wrong": [
+    "beef",
+    "tea",
+    "rice"
+   ],
+   "hint": "汉堡能一个一个数；牛肉、茶、米饭都不能。"
+  }
+ ],
+ "eng-5a-u5-plants": [
+  {
+   "id": "eng-5a-u5-plants-1",
+   "prompt": "Carrots are orange. We eat the ____ of the plant.",
+   "answer": "root",
+   "wrong": [
+    "seed",
+    "flower",
+    "leaf"
+   ],
+   "hint": "胡萝卜长在土里，吃的是根。"
+  },
+  {
+   "id": "eng-5a-u5-plants-2",
+   "prompt": "The moon looks ____ tonight. It's like a ball.",
+   "answer": "round",
+   "wrong": [
+    "different",
+    "little",
+    "hungry"
+   ],
+   "hint": "像球一样，是圆的。"
+  },
+  {
+   "id": "eng-5a-u5-plants-3",
+   "prompt": "the same（相同的）反过来是哪个？",
+   "answer": "different",
+   "wrong": [
+    "interesting",
+    "round",
+    "famous"
+   ],
+   "hint": "相同的反过来是不同的 different。"
+  },
+  {
+   "id": "eng-5a-u5-plants-4",
+   "prompt": "“全世界”用英语怎么说？",
+   "answer": "all over the world",
+   "wrong": [
+    "all the world over in",
+    "over all world",
+    "in all world"
+   ],
+   "hint": "固定的说法：all over the world。"
+  }
+ ],
+ "eng-5a-u5-oo": [
+  {
+   "id": "eng-5a-u5-oo-1",
+   "prompt": "哪个词里的 oo 和另外三个读得不一样？",
+   "answer": "food",
+   "wrong": [
+    "book",
+    "look",
+    "good"
+   ],
+   "hint": "food 读 /fuːd/，是长音；其他三个读短音 /ʊ/。"
+  },
+  {
+   "id": "eng-5a-u5-oo-2",
+   "prompt": "哪个词里的 oo 和 zoo 里的读得一样？",
+   "answer": "school",
+   "wrong": [
+    "foot",
+    "cook",
+    "good"
+   ],
+   "hint": "zoo 和 school 都读长音 /uː/。"
+  },
+  {
+   "id": "eng-5a-u5-oo-3",
+   "prompt": "哪个词里的 oo 和 book 里的读得一样？",
+   "answer": "foot",
+   "wrong": [
+    "cool",
+    "too",
+    "spoon"
+   ],
+   "hint": "book 和 foot 都读短音 /ʊ/。"
+  },
+  {
+   "id": "eng-5a-u5-oo-4",
+   "prompt": "听一听，选出听到的单词。",
+   "answer": "cook",
+   "wrong": [
+    "cool",
+    "cake"
+   ],
+   "hint": "cook 末尾是 /k/，oo 读短音；cool 末尾是 /l/，oo 读长音。",
+   "say": "cook"
+  },
+  {
+   "id": "eng-5a-u5-oo-5",
+   "prompt": "听一听，选出听到的单词。",
+   "answer": "food",
+   "wrong": [
+    "foot",
+    "feet"
+   ],
+   "hint": "food 里的 oo 读长音 /uː/；foot 里读短音 /ʊ/，feet 里的 ee 读 /iː/。",
+   "say": "food"
+  },
+  {
+   "id": "eng-5a-u5-oo-6",
+   "prompt": "哪一组里的 oo 读音一样？",
+   "answer": "moon, room",
+   "wrong": [
+    "moon, book",
+    "good, food",
+    "foot, noodle"
+   ],
+   "hint": "moon 和 room 都读长音 /uː/。"
+  }
+ ],
+ "eng-5a-u5-would-like": [
+  {
+   "id": "eng-5a-u5-would-like-1",
+   "prompt": "— What would you like to eat?\n— ____",
+   "answer": "I'd like some noodles.",
+   "wrong": [
+    "I like cooking.",
+    "Yes, I would.",
+    "I'd like some tea."
+   ],
+   "hint": "问的是想吃什么；茶是喝的，不合适。"
+  },
+  {
+   "id": "eng-5a-u5-would-like-2",
+   "prompt": "What would you like ____ drink?",
+   "answer": "to",
+   "wrong": [
+    "for",
+    "at",
+    "of"
+   ],
+   "hint": "would like 后面跟动作，中间要有 to。"
+  },
+  {
+   "id": "eng-5a-u5-would-like-3",
+   "prompt": "He ____ like some beef.",
+   "answer": "would",
+   "wrong": [
+    "woulds",
+    "is",
+    "does"
+   ],
+   "hint": "would 不管前面是谁都不变。"
+  },
+  {
+   "id": "eng-5a-u5-would-like-4",
+   "prompt": "“我平时喜欢吃鱼。”是哪一句？",
+   "answer": "I like fish.",
+   "wrong": [
+    "I'd like some fish.",
+    "I would like fish now.",
+    "I am like fish."
+   ],
+   "hint": "平时喜欢用 I like；I'd like 是现在想要。"
+  },
+  {
+   "id": "eng-5a-u5-would-like-5",
+   "prompt": "I'd like ____ apple, please.",
+   "answer": "an",
+   "wrong": [
+    "a",
+    "some",
+    "two"
+   ],
+   "hint": "apple 开头读元音，前面用 an。"
+  },
+  {
+   "id": "eng-5a-u5-would-like-6",
+   "prompt": "— ____\n— I'd like some juice.",
+   "answer": "What would you like to drink?",
+   "wrong": [
+    "What would you like to eat?",
+    "What do you do?",
+    "Do you like juice?"
+   ],
+   "hint": "回答的是果汁，问的就是想喝什么。"
+  },
+  {
+   "id": "eng-5a-u5-would-like-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "I'd like a hamburger.",
+   "wrong": [
+    "I'm not a cook.",
+    "It's twelve o'clock.",
+    "I'd like to go home."
+   ],
+   "hint": "问的是午饭想吃什么。",
+   "say": "What would you like for lunch?"
+  },
+  {
+   "id": "eng-5a-u5-would-like-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Some water, please.",
+   "wrong": [
+    "Some rice, please.",
+    "Yes, I like it.",
+    "A hamburger, please."
+   ],
+   "hint": "问的是想喝什么，rice 和 hamburger 是吃的。",
+   "say": "What would you like to drink?"
+  }
+ ],
+ "eng-5a-u5-come-from": [
+  {
+   "id": "eng-5a-u5-come-from-1",
+   "prompt": "Where ____ milk come from?",
+   "answer": "does",
+   "wrong": [
+    "do",
+    "is",
+    "are"
+   ],
+   "hint": "milk 不能数，用 does。"
+  },
+  {
+   "id": "eng-5a-u5-come-from-2",
+   "prompt": "The tea ____ from Yunnan.",
+   "answer": "comes",
+   "wrong": [
+    "come",
+    "coming",
+    "is come"
+   ],
+   "hint": "tea 不能数，当作一样东西，come 要加 s。"
+  },
+  {
+   "id": "eng-5a-u5-come-from-3",
+   "prompt": "Where do these oranges ____ from?",
+   "answer": "come",
+   "wrong": [
+    "comes",
+    "coming",
+    "came to"
+   ],
+   "hint": "前面有了 do，come 用原来的样子。"
+  },
+  {
+   "id": "eng-5a-u5-come-from-4",
+   "prompt": "— ____\n— They come from Xinjiang.",
+   "answer": "Where do the grapes come from?",
+   "wrong": [
+    "Where does the grape go?",
+    "What would you like?",
+    "Do you like grapes?"
+   ],
+   "hint": "回答用 They，问的是好几个。"
+  },
+  {
+   "id": "eng-5a-u5-come-from-5",
+   "prompt": "Eggs come from ____.",
+   "answer": "chickens",
+   "wrong": [
+    "cows",
+    "trees",
+    "lakes"
+   ],
+   "hint": "鸡蛋是鸡下的。"
+  },
+  {
+   "id": "eng-5a-u5-come-from-6",
+   "prompt": "Where are you from? 还可以怎么问？",
+   "answer": "Where do you come from?",
+   "wrong": [
+    "Where do you go?",
+    "Where are you come from?",
+    "Where does you come from?"
+   ],
+   "hint": "be from 和 come from 意思一样；用 come from 时，you 前面用 do。"
+  },
+  {
+   "id": "eng-5a-u5-come-from-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "It comes from Hangzhou.",
+   "wrong": [
+    "They come from Hangzhou.",
+    "It's very good.",
+    "I go to Hangzhou."
+   ],
+   "hint": "问的是一样东西，用 It comes from。",
+   "say": "Where does this tea come from?"
+  },
+  {
+   "id": "eng-5a-u5-come-from-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "They come from plants.",
+   "wrong": [
+    "It comes from plants.",
+    "They are plants.",
+    "I like plants."
+   ],
+   "hint": "carrots 是好几个，用 They。",
+   "say": "Where do carrots come from?"
+  }
+ ],
+ "eng-5a-u5-order": [
+  {
+   "id": "eng-5a-u5-order-1",
+   "prompt": "— Would you like some dumplings?\n— ____ I'm full.",
+   "answer": "No, thanks.",
+   "wrong": [
+    "Yes, please.",
+    "Yes, I am.",
+    "No, I can't."
+   ],
+   "hint": "I'm full 是吃饱了，要客气地说不用。"
+  },
+  {
+   "id": "eng-5a-u5-order-2",
+   "prompt": "— Would you like some tea?\n— ____ I'm thirsty.",
+   "answer": "Yes, please.",
+   "wrong": [
+    "No, thanks.",
+    "Yes, I do.",
+    "Yes, it is."
+   ],
+   "hint": "口渴了，想喝，就说 Yes, please。"
+  },
+  {
+   "id": "eng-5a-u5-order-3",
+   "prompt": "Would you like ____ more rice?",
+   "answer": "some",
+   "wrong": [
+    "a",
+    "many",
+    "an"
+   ],
+   "hint": "rice 不能数，招待别人时用 some。"
+  },
+  {
+   "id": "eng-5a-u5-order-4",
+   "prompt": "— ____\n— Because it's sweet.",
+   "answer": "Why do you like this cake?",
+   "wrong": [
+    "What's your favourite cake?",
+    "Where is my cake?",
+    "Would you like some cake?"
+   ],
+   "hint": "用 Because 回答，问的就是为什么。"
+  },
+  {
+   "id": "eng-5a-u5-order-5",
+   "prompt": "My favourite food ____ noodles. 该填哪个？",
+   "answer": "is",
+   "wrong": [
+    "are",
+    "like",
+    "do"
+   ],
+   "hint": "说的是我最喜欢的食物，当作一样，用 is。"
+  },
+  {
+   "id": "eng-5a-u5-order-6",
+   "prompt": "在餐馆里，服务员最可能说哪句？",
+   "answer": "What would you like, please?",
+   "wrong": [
+    "What's the matter with the menu?",
+    "I'd like to eat now.",
+    "Where do you live?"
+   ],
+   "hint": "服务员要问客人想要什么。"
+  },
+  {
+   "id": "eng-5a-u5-order-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Yes, please.",
+   "wrong": [
+    "Yes, I am.",
+    "I'm not a cook.",
+    "You're welcome."
+   ],
+   "hint": "别人请你吃蛋糕，想要就说 Yes, please。",
+   "say": "Would you like some cake?"
+  },
+  {
+   "id": "eng-5a-u5-order-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Bananas are my favourite.",
+   "wrong": [
+    "I'd like some milk.",
+    "Because they are sweet.",
+    "They come from Yunnan."
+   ],
+   "hint": "问的是最喜欢什么水果。",
+   "say": "What's your favourite fruit?"
+  }
+ ],
+ "eng-5a-u5-reading": [
+  {
+   "id": "eng-5a-u5-reading-1",
+   "prompt": "What does the child make?",
+   "answer": "A fruit salad.",
+   "wrong": [
+    "A cake.",
+    "Noodles.",
+    "A cup of tea."
+   ],
+   "hint": "第一句：Today I make a fruit salad.",
+   "passage": "Today I make a fruit salad. First, I wash my hands and the fruit. Then, I cut the apples and bananas. Next, I put them in a big bowl. Finally, I put some milk on them. My mother says, \"It's so good!\""
+  },
+  {
+   "id": "eng-5a-u5-reading-2",
+   "prompt": "洗完手和水果，接着做什么？",
+   "answer": "切水果",
+   "wrong": [
+    "倒牛奶",
+    "放进碗里",
+    "端给妈妈"
+   ],
+   "hint": "Then, I cut the apples and bananas.",
+   "passage": "Today I make a fruit salad. First, I wash my hands and the fruit. Then, I cut the apples and bananas. Next, I put them in a big bowl. Finally, I put some milk on them. My mother says, \"It's so good!\""
+  },
+  {
+   "id": "eng-5a-u5-reading-3",
+   "prompt": "What is in the salad?",
+   "answer": "Apples, bananas and milk.",
+   "wrong": [
+    "Apples, oranges and tea.",
+    "Bananas, rice and milk.",
+    "Apples, beef and milk."
+   ],
+   "hint": "把切的水果和最后加的牛奶合起来。",
+   "passage": "Today I make a fruit salad. First, I wash my hands and the fruit. Then, I cut the apples and bananas. Next, I put them in a big bowl. Finally, I put some milk on them. My mother says, \"It's so good!\""
+  },
+  {
+   "id": "eng-5a-u5-reading-4",
+   "prompt": "Where does rice grow?",
+   "answer": "In water.",
+   "wrong": [
+    "On trees.",
+    "In a bowl.",
+    "Under the bed."
+   ],
+   "hint": "It grows in water.",
+   "passage": "Rice is important food in China. It grows in water. First, people put the seeds in the ground. Then, the young plants grow. They are green. In autumn, they are yellow. People make rice cakes and noodles with rice, too."
+  },
+  {
+   "id": "eng-5a-u5-reading-5",
+   "prompt": "What colour is rice in autumn?",
+   "answer": "Yellow.",
+   "wrong": [
+    "Green.",
+    "White.",
+    "Red."
+   ],
+   "hint": "In autumn, they are yellow.",
+   "passage": "Rice is important food in China. It grows in water. First, people put the seeds in the ground. Then, the young plants grow. They are green. In autumn, they are yellow. People make rice cakes and noodles with rice, too."
+  },
+  {
+   "id": "eng-5a-u5-reading-6",
+   "prompt": "They are green. 这里的 they 指的是什么？",
+   "answer": "小稻苗",
+   "wrong": [
+    "种子",
+    "米糕",
+    "种稻的人"
+   ],
+   "hint": "往前看一句：the young plants grow。",
+   "passage": "Rice is important food in China. It grows in water. First, people put the seeds in the ground. Then, the young plants grow. They are green. In autumn, they are yellow. People make rice cakes and noodles with rice, too."
+  },
+  {
+   "id": "eng-5a-u5-reading-7",
+   "prompt": "What can people make with rice?",
+   "answer": "Rice cakes and noodles.",
+   "wrong": [
+    "Hamburgers and tea.",
+    "Milk and juice.",
+    "Beef and soup."
+   ],
+   "hint": "People make rice cakes and noodles with rice, too.",
+   "passage": "Rice is important food in China. It grows in water. First, people put the seeds in the ground. Then, the young plants grow. They are green. In autumn, they are yellow. People make rice cakes and noodles with rice, too."
+  },
+  {
+   "id": "eng-5a-u5-reading-8",
+   "prompt": "Which is 15 yuan?",
+   "answer": "Dumplings.",
+   "wrong": [
+    "Beef noodles.",
+    "The hamburger.",
+    "Ice cream."
+   ],
+   "hint": "Dumplings: 15 yuan.",
+   "passage": "Welcome to Happy Restaurant! Beef noodles: 20 yuan. Dumplings: 15 yuan. Hamburger: 18 yuan. Tea: 5 yuan. Ice cream: 8 yuan. Children can have a free ice cream on Sundays. We are open from 10:00 to 21:00."
+  },
+  {
+   "id": "eng-5a-u5-reading-9",
+   "prompt": "一碗牛肉面和一杯茶，一共多少元？",
+   "answer": "25 元",
+   "wrong": [
+    "20 元",
+    "23 元",
+    "28 元"
+   ],
+   "hint": "牛肉面 20 元，茶 5 元，合起来 25 元。",
+   "passage": "Welcome to Happy Restaurant! Beef noodles: 20 yuan. Dumplings: 15 yuan. Hamburger: 18 yuan. Tea: 5 yuan. Ice cream: 8 yuan. Children can have a free ice cream on Sundays. We are open from 10:00 to 21:00."
+  },
+  {
+   "id": "eng-5a-u5-reading-10",
+   "prompt": "小朋友哪天去，可以吃到不要钱的冰激凌？",
+   "answer": "星期日",
+   "wrong": [
+    "星期一",
+    "星期五",
+    "星期六"
+   ],
+   "hint": "free ice cream on Sundays，这里的 free 是不要钱的。",
+   "passage": "Welcome to Happy Restaurant! Beef noodles: 20 yuan. Dumplings: 15 yuan. Hamburger: 18 yuan. Tea: 5 yuan. Ice cream: 8 yuan. Children can have a free ice cream on Sundays. We are open from 10:00 to 21:00."
+  }
+ ],
+ "eng-5a-u6-views": [
+  {
+   "id": "eng-5a-u6-views-1",
+   "prompt": "There are many tall trees in the ____.",
+   "answer": "forest",
+   "wrong": [
+    "river",
+    "hotel",
+    "waterfall"
+   ],
+   "hint": "有很多大树的地方是森林。"
+  },
+  {
+   "id": "eng-5a-u6-views-2",
+   "prompt": "On our trip, we sleep in a ____.",
+   "answer": "hotel",
+   "wrong": [
+    "river",
+    "waterfall",
+    "trip"
+   ],
+   "hint": "旅行时住在旅馆里。"
+  },
+  {
+   "id": "eng-5a-u6-views-3",
+   "prompt": "哪个词开头的字母不发音？",
+   "answer": "know",
+   "wrong": [
+    "bring",
+    "nature",
+    "famous"
+   ],
+   "hint": "know 的 k 不发音，读 /nəʊ/。"
+  },
+  {
+   "id": "eng-5a-u6-views-4",
+   "prompt": "The Great Wall is very ____. Everyone knows it.",
+   "answer": "famous",
+   "wrong": [
+    "worried",
+    "hungry",
+    "round"
+   ],
+   "hint": "人人都知道，就是有名的 famous。"
+  }
+ ],
+ "eng-5a-u6-weather": [
+  {
+   "id": "eng-5a-u6-weather-1",
+   "prompt": "The wind is strong. Please ____ the window.",
+   "answer": "close",
+   "wrong": [
+    "open",
+    "bring",
+    "worry"
+   ],
+   "hint": "风大，要把窗户关上。"
+  },
+  {
+   "id": "eng-5a-u6-weather-2",
+   "prompt": "“大雨”用英语怎么说？",
+   "answer": "heavy rain",
+   "wrong": [
+    "big rain",
+    "strong rain",
+    "many rain"
+   ],
+   "hint": "说雨大、雪大，用 heavy。"
+  },
+  {
+   "id": "eng-5a-u6-weather-3",
+   "prompt": "It's raining. Take ____ umbrella.",
+   "answer": "an",
+   "wrong": [
+    "a",
+    "some",
+    "two"
+   ],
+   "hint": "umbrella 开头读元音，前面用 an。"
+  },
+  {
+   "id": "eng-5a-u6-weather-4",
+   "prompt": "safe（安全的）反过来是哪个？",
+   "answer": "dangerous",
+   "wrong": [
+    "heavy",
+    "fine",
+    "famous"
+   ],
+   "hint": "安全的反过来是危险的 dangerous。"
+  },
+  {
+   "id": "eng-5a-u6-weather-5",
+   "prompt": "after（在……之后）反过来是哪个？",
+   "answer": "before",
+   "wrong": [
+    "because",
+    "close",
+    "under"
+   ],
+   "hint": "之后反过来是之前 before。"
+  }
+ ],
+ "eng-5a-u6-al-au-aw": [
+  {
+   "id": "eng-5a-u6-al-au-aw-1",
+   "prompt": "哪个词里没有 /ɔː/ 这个音？",
+   "answer": "aunt",
+   "wrong": [
+    "autumn",
+    "draw",
+    "tall"
+   ],
+   "hint": "aunt 读 /ɑːnt/，au 读 /ɑː/。"
+  },
+  {
+   "id": "eng-5a-u6-al-au-aw-2",
+   "prompt": "walk 里哪个字母不发音？",
+   "answer": "l",
+   "wrong": [
+    "w",
+    "a",
+    "k"
+   ],
+   "hint": "walk 读 /wɔːk/，l 不出声。"
+  },
+  {
+   "id": "eng-5a-u6-al-au-aw-3",
+   "prompt": "听一听，选出听到的单词。",
+   "answer": "tall",
+   "wrong": [
+    "tail",
+    "tell"
+   ],
+   "hint": "tall 里的 al 读 /ɔː/；tail 里的 ai 读 /eɪ/，tell 里的 e 读 /e/。",
+   "say": "tall"
+  },
+  {
+   "id": "eng-5a-u6-al-au-aw-4",
+   "prompt": "听一听，选出听到的单词。",
+   "answer": "ball",
+   "wrong": [
+    "bell",
+    "bowl"
+   ],
+   "hint": "ball 里的 al 读 /ɔː/；bell 里的 e 读 /e/，bowl 里的 ow 读 /əʊ/。",
+   "say": "ball"
+  },
+  {
+   "id": "eng-5a-u6-al-au-aw-5",
+   "prompt": "t__k（说话）读 /tɔːk/，缺哪两个字母？",
+   "answer": "al",
+   "wrong": [
+    "aw",
+    "au",
+    "or"
+   ],
+   "hint": "talk 和 walk 一样，写 al，l 不发音。"
+  },
+  {
+   "id": "eng-5a-u6-al-au-aw-6",
+   "prompt": "str__berry（草莓）缺哪两个字母？",
+   "answer": "aw",
+   "wrong": [
+    "al",
+    "au",
+    "ow"
+   ],
+   "hint": "草莓是 strawberry，中间的 /ɔː/ 写成 aw。"
+  },
+  {
+   "id": "eng-5a-u6-al-au-aw-7",
+   "prompt": "哪一组里的词都有 /ɔː/ 这个音？",
+   "answer": "small, saw",
+   "wrong": [
+    "small, name",
+    "draw, day",
+    "walk, wait"
+   ],
+   "hint": "name、day、wait 里都是 /eɪ/。"
+  }
+ ],
+ "eng-5a-u6-is-there": [
+  {
+   "id": "eng-5a-u6-is-there-1",
+   "prompt": "____ there any birds in the tree?",
+   "answer": "Are",
+   "wrong": [
+    "Is",
+    "Do",
+    "Have"
+   ],
+   "hint": "birds 是好几只，用 Are。"
+  },
+  {
+   "id": "eng-5a-u6-is-there-2",
+   "prompt": "There ____ some water in the bottle.",
+   "answer": "is",
+   "wrong": [
+    "are",
+    "have",
+    "has"
+   ],
+   "hint": "water 不能数，用 is。"
+  },
+  {
+   "id": "eng-5a-u6-is-there-3",
+   "prompt": "— Is there a river in the village?\n— ____",
+   "answer": "No, there isn't.",
+   "wrong": [
+    "No, it isn't.",
+    "No, there aren't.",
+    "No, I'm not."
+   ],
+   "hint": "用 Is there 问，就用 there is 或 there isn't 答。"
+  },
+  {
+   "id": "eng-5a-u6-is-there-4",
+   "prompt": "Are there ____ fish in the lake?",
+   "answer": "any",
+   "wrong": [
+    "a",
+    "an",
+    "much"
+   ],
+   "hint": "问有没有好几条鱼，用 any。"
+  },
+  {
+   "id": "eng-5a-u6-is-there-5",
+   "prompt": "— ____\n— Yes, there are. They are very high.",
+   "answer": "Are there any mountains there?",
+   "wrong": [
+    "Is there a mountain there?",
+    "Do you like mountains?",
+    "Where are the mountains?"
+   ],
+   "hint": "回答是 Yes, there are，问句要用 Are there。"
+  },
+  {
+   "id": "eng-5a-u6-is-there-6",
+   "prompt": "“公园里有一座桥。”用英语怎么说？",
+   "answer": "There is a bridge in the park.",
+   "wrong": [
+    "The park there has a bridge.",
+    "There have a bridge in the park.",
+    "There are a bridge in the park."
+   ],
+   "hint": "说地方有一样东西，用 There is。"
+  },
+  {
+   "id": "eng-5a-u6-is-there-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Yes, there is.",
+   "wrong": [
+    "Yes, there are.",
+    "Yes, it is.",
+    "Yes, I do."
+   ],
+   "hint": "用 Is there 问，就用 there is 答。",
+   "say": "Is there a lake in the nature park?"
+  },
+  {
+   "id": "eng-5a-u6-is-there-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "No, there aren't.",
+   "wrong": [
+    "No, there isn't.",
+    "No, they can't.",
+    "No, we don't."
+   ],
+   "hint": "用 Are there 问，就用 there aren't 答。",
+   "say": "Are there any tigers in this forest?"
+  }
+ ],
+ "eng-5a-u6-will-be": [
+  {
+   "id": "eng-5a-u6-will-be-1",
+   "prompt": "There will ____ strong winds tonight.",
+   "answer": "be",
+   "wrong": [
+    "is",
+    "are",
+    "have"
+   ],
+   "hint": "will 后面用动词原来的样子 be。"
+  },
+  {
+   "id": "eng-5a-u6-will-be-2",
+   "prompt": "It ____ sunny tomorrow.",
+   "answer": "will be",
+   "wrong": [
+    "is be",
+    "will",
+    "was"
+   ],
+   "hint": "tomorrow 是明天，用 will be。"
+  },
+  {
+   "id": "eng-5a-u6-will-be-3",
+   "prompt": "There ____ a lot of snow now. Look outside!",
+   "answer": "is",
+   "wrong": [
+    "will be",
+    "are",
+    "will"
+   ],
+   "hint": "now 是现在，snow 不能数，用 is。"
+  },
+  {
+   "id": "eng-5a-u6-will-be-4",
+   "prompt": "“明天不会下雨。”用英语怎么说？",
+   "answer": "There won't be any rain tomorrow.",
+   "wrong": [
+    "There isn't be rain tomorrow.",
+    "There will be rain tomorrow.",
+    "There not will be rain tomorrow."
+   ],
+   "hint": "不会有，用 There won't be。"
+  },
+  {
+   "id": "eng-5a-u6-will-be-5",
+   "prompt": "哪个时间要用 will？",
+   "answer": "next Sunday",
+   "wrong": [
+    "every Sunday",
+    "now",
+    "on Sundays"
+   ],
+   "hint": "下个星期日还没到，用 will。"
+  },
+  {
+   "id": "eng-5a-u6-will-be-6",
+   "prompt": "There will be two ____ next month.",
+   "answer": "football games",
+   "wrong": [
+    "football game",
+    "a football game",
+    "football gaming"
+   ],
+   "hint": "two 是两场，game 要加 s。"
+  },
+  {
+   "id": "eng-5a-u6-will-be-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "It will be cloudy.",
+   "wrong": [
+    "It is Monday.",
+    "I will be ten.",
+    "It's my umbrella."
+   ],
+   "hint": "问的是明天的天气。",
+   "say": "What will the weather be like tomorrow?"
+  },
+  {
+   "id": "eng-5a-u6-will-be-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Yes. Take your raincoat.",
+   "wrong": [
+    "Yes. Open the windows.",
+    "No. I like rain.",
+    "Yes. It's a hotel."
+   ],
+   "hint": "会下大雨，要带雨衣。",
+   "say": "Will there be heavy rain this afternoon?"
+  }
+ ],
+ "eng-5a-u6-safe-trip": [
+  {
+   "id": "eng-5a-u6-safe-trip-1",
+   "prompt": "There is a flood. What should you do?",
+   "answer": "Go to a high place.",
+   "wrong": [
+    "Swim in the river.",
+    "Play near the water.",
+    "Go fishing."
+   ],
+   "hint": "洪水来了，要到高的地方去。"
+  },
+  {
+   "id": "eng-5a-u6-safe-trip-2",
+   "prompt": "— There is a strong wind outside.\n— ____",
+   "answer": "Then we should close the windows.",
+   "wrong": [
+    "Then we should fly a kite.",
+    "Then we should go boating.",
+    "Then we should open the door."
+   ],
+   "hint": "风很大，要关好窗户，待在屋里。"
+  },
+  {
+   "id": "eng-5a-u6-safe-trip-3",
+   "prompt": "____ play with fire. It's dangerous.",
+   "answer": "Don't",
+   "wrong": [
+    "Do",
+    "Not",
+    "No"
+   ],
+   "hint": "叫别人不要做，用 Don't 开头。"
+  },
+  {
+   "id": "eng-5a-u6-safe-trip-4",
+   "prompt": "— ____\n— I'm afraid not. There will be heavy snow.",
+   "answer": "Can we go hiking tomorrow?",
+   "wrong": [
+    "Is there a hotel here?",
+    "What day is it tomorrow?",
+    "Do you like snow?"
+   ],
+   "hint": "I'm afraid not 是恐怕不行，前面是在问能不能去。"
+  },
+  {
+   "id": "eng-5a-u6-safe-trip-5",
+   "prompt": "去爬山，哪样最该带？",
+   "answer": "enough water",
+   "wrong": [
+    "a big TV",
+    "a piano",
+    "some fire"
+   ],
+   "hint": "爬山容易渴，要带够水。"
+  },
+  {
+   "id": "eng-5a-u6-safe-trip-6",
+   "prompt": "朋友因为下雨不能去玩，很难过，你说哪句最好？",
+   "answer": "Don't worry. We can go next week.",
+   "wrong": [
+    "That's great! I like rain.",
+    "Go out now.",
+    "You are wrong."
+   ],
+   "hint": "先安慰，再说一个办法。"
+  },
+  {
+   "id": "eng-5a-u6-safe-trip-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Take an umbrella.",
+   "wrong": [
+    "Close your book.",
+    "Drink some tea.",
+    "Go swimming."
+   ],
+   "hint": "外面在下雨，要出门，得带伞。",
+   "say": "It's raining, but I have to go out. What should I do?"
+  },
+  {
+   "id": "eng-5a-u6-safe-trip-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "No, it's dangerous.",
+   "wrong": [
+    "Yes, it's fun.",
+    "No, it's a river.",
+    "Yes, there is."
+   ],
+   "hint": "有大雾，开得快很危险。",
+   "say": "There is heavy fog. Should we drive fast?"
+  }
+ ],
+ "eng-5a-u6-reading": [
+  {
+   "id": "eng-5a-u6-reading-1",
+   "prompt": "What will the weather be like in Shanghai tomorrow?",
+   "answer": "There will be heavy rain.",
+   "wrong": [
+    "It will be sunny.",
+    "It will be cloudy.",
+    "There will be strong winds."
+   ],
+   "hint": "上海今天多云，明天有大雨，要看清是哪一天。",
+   "passage": "Good morning! This is the weather report. In Beijing, it is sunny today, but there will be strong winds tomorrow. In Shanghai, it is cloudy today, and there will be heavy rain tomorrow. In Hainan, it is hot and sunny today and tomorrow. Have a nice day!"
+  },
+  {
+   "id": "eng-5a-u6-reading-2",
+   "prompt": "How is the weather in Beijing today?",
+   "answer": "Sunny.",
+   "wrong": [
+    "Windy.",
+    "Cloudy.",
+    "Rainy."
+   ],
+   "hint": "it is sunny today，大风是明天。",
+   "passage": "Good morning! This is the weather report. In Beijing, it is sunny today, but there will be strong winds tomorrow. In Shanghai, it is cloudy today, and there will be heavy rain tomorrow. In Hainan, it is hot and sunny today and tomorrow. Have a nice day!"
+  },
+  {
+   "id": "eng-5a-u6-reading-3",
+   "prompt": "明天想去海边玩，去哪里最合适？",
+   "answer": "海南",
+   "wrong": [
+    "北京",
+    "上海",
+    "都不合适"
+   ],
+   "hint": "海南今天和明天都是又热又晴。",
+   "passage": "Good morning! This is the weather report. In Beijing, it is sunny today, but there will be strong winds tomorrow. In Shanghai, it is cloudy today, and there will be heavy rain tomorrow. In Hainan, it is hot and sunny today and tomorrow. Have a nice day!"
+  },
+  {
+   "id": "eng-5a-u6-reading-4",
+   "prompt": "明天在上海出门，最该带什么？",
+   "answer": "umbrella",
+   "wrong": [
+    "kite",
+    "football",
+    "sunglasses"
+   ],
+   "hint": "明天上海有大雨，要带伞。",
+   "passage": "Good morning! This is the weather report. In Beijing, it is sunny today, but there will be strong winds tomorrow. In Shanghai, it is cloudy today, and there will be heavy rain tomorrow. In Hainan, it is hot and sunny today and tomorrow. Have a nice day!"
+  },
+  {
+   "id": "eng-5a-u6-reading-5",
+   "prompt": "What is famous in White River Park?",
+   "answer": "The waterfall.",
+   "wrong": [
+    "The hotel.",
+    "The shop.",
+    "The lake."
+   ],
+   "hint": "There is a famous waterfall in the park.",
+   "passage": "Dear visitors, welcome to White River Park! There is a famous waterfall in the park. There are no hotels here, but there is a small shop. You can buy water and raincoats there. The best time to visit is autumn. In summer, there are sometimes floods. Please check the weather before you come!"
+  },
+  {
+   "id": "eng-5a-u6-reading-6",
+   "prompt": "Is there a hotel in the park?",
+   "answer": "No, there isn't.",
+   "wrong": [
+    "Yes, there is.",
+    "Yes, there are.",
+    "No, it isn't."
+   ],
+   "hint": "There are no hotels here；用 Is there 问，就用 there isn't 答。",
+   "passage": "Dear visitors, welcome to White River Park! There is a famous waterfall in the park. There are no hotels here, but there is a small shop. You can buy water and raincoats there. The best time to visit is autumn. In summer, there are sometimes floods. Please check the weather before you come!"
+  },
+  {
+   "id": "eng-5a-u6-reading-7",
+   "prompt": "When is the best time to visit?",
+   "answer": "In autumn.",
+   "wrong": [
+    "In spring.",
+    "In summer.",
+    "In winter."
+   ],
+   "hint": "The best time to visit is autumn.",
+   "passage": "Dear visitors, welcome to White River Park! There is a famous waterfall in the park. There are no hotels here, but there is a small shop. You can buy water and raincoats there. The best time to visit is autumn. In summer, there are sometimes floods. Please check the weather before you come!"
+  },
+  {
+   "id": "eng-5a-u6-reading-8",
+   "prompt": "夏天去那里，为什么要先看天气？",
+   "answer": "有时会有洪水",
+   "wrong": [
+    "会下大雪",
+    "商店不开门",
+    "瀑布没有水"
+   ],
+   "hint": "In summer, there are sometimes floods.",
+   "passage": "Dear visitors, welcome to White River Park! There is a famous waterfall in the park. There are no hotels here, but there is a small shop. You can buy water and raincoats there. The best time to visit is autumn. In summer, there are sometimes floods. Please check the weather before you come!"
+  },
+  {
+   "id": "eng-5a-u6-reading-9",
+   "prompt": "How many waterfalls do they see?",
+   "answer": "Two.",
+   "wrong": [
+    "One.",
+    "Three.",
+    "None."
+   ],
+   "hint": "They see a lake and two waterfalls.",
+   "passage": "Tom and his father go hiking on Saturday. In the morning, it is fine. They see a lake and two waterfalls. In the afternoon, the wind is very strong and it starts to rain. Father says, \"It's dangerous. We should go back to the hotel.\" Tom is sad, but he knows his father is right."
+  },
+  {
+   "id": "eng-5a-u6-reading-10",
+   "prompt": "他们下午为什么回旅馆？",
+   "answer": "风大又下雨，很危险",
+   "wrong": [
+    "Tom 累了",
+    "天已经黑了",
+    "他们没有水了"
+   ],
+   "hint": "the wind is very strong and it starts to rain.",
+   "passage": "Tom and his father go hiking on Saturday. In the morning, it is fine. They see a lake and two waterfalls. In the afternoon, the wind is very strong and it starts to rain. Father says, \"It's dangerous. We should go back to the hotel.\" Tom is sad, but he knows his father is right."
+  },
+  {
+   "id": "eng-5a-u6-reading-11",
+   "prompt": "How does Tom feel at last?",
+   "answer": "Sad.",
+   "wrong": [
+    "Angry.",
+    "Excited.",
+    "Hungry."
+   ],
+   "hint": "Tom is sad, but he knows his father is right.",
+   "passage": "Tom and his father go hiking on Saturday. In the morning, it is fine. They see a lake and two waterfalls. In the afternoon, the wind is very strong and it starts to rain. Father says, \"It's dangerous. We should go back to the hotel.\" Tom is sad, but he knows his father is right."
+  }
  ]
 }

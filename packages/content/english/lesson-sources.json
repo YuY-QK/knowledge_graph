@@ -2,7 +2,7 @@
  "sources": {
   "words": {
    "name": "人教版五年级上册词汇表（2024 年版课标新教材）",
-   "where": "第 1 单元单词，音标和中文释义"
+   "where": "第 1 到第 6 单元的单词、音标和中文释义"
   },
   "unit": {
    "name": "人教版五年级上册第 1 单元 Different friends",
@@ -11,6 +11,46 @@
   "sound": {
    "name": "人教版五年级上册第 1 单元字母组合发音",
    "where": "ai、ay 读 /eɪ/；again、says 是例外"
+  },
+  "unit2": {
+   "name": "人教版五年级上册第 2 单元 My feelings",
+   "where": "单元的话题、句型和语法点；例句和题目是另外写的"
+  },
+  "sound2": {
+   "name": "人教版五年级上册第 2 单元字母组合发音",
+   "where": "ee、ea 读 /iː/；bread、great 是例外"
+  },
+  "unit3": {
+   "name": "人教版五年级上册第 3 单元 Work and play",
+   "where": "单元的话题、句型和语法点；例句和题目是另外写的"
+  },
+  "sound3": {
+   "name": "人教版五年级上册第 3 单元字母组合发音",
+   "where": "ie、igh 读 /aɪ/；friend、piece 是例外"
+  },
+  "unit4": {
+   "name": "人教版五年级上册第 4 单元 Healthy habits",
+   "where": "单元的话题、句型和语法点；例句和题目是另外写的"
+  },
+  "sound4": {
+   "name": "人教版五年级上册第 4 单元字母组合发音",
+   "where": "oa、ow 读 /əʊ/；ow 还读 /aʊ/"
+  },
+  "unit5": {
+   "name": "人教版五年级上册第 5 单元 Food we eat",
+   "where": "单元的话题、句型和语法点；例句和题目是另外写的"
+  },
+  "sound5": {
+   "name": "人教版五年级上册第 5 单元字母组合发音",
+   "where": "oo 读 /ʊ/ 或 /uː/；blood、flood 是例外"
+  },
+  "unit6": {
+   "name": "人教版五年级上册第 6 单元 Nature and us",
+   "where": "单元的话题、句型和语法点；例句和题目是另外写的"
+  },
+  "sound6": {
+   "name": "人教版五年级上册第 6 单元字母组合发音",
+   "where": "al、au、aw 读 /ɔː/；aunt 是例外"
   }
  },
  "uses": {
@@ -111,6 +151,527 @@
    ],
    [
     "unit"
+   ]
+  ],
+  "eng-5a-u2-feelings": [
+   [
+    "words",
+    "unit2"
+   ],
+   [
+    "words",
+    "unit2"
+   ],
+   [
+    "words",
+    "unit2"
+   ],
+   [
+    "words",
+    "unit2"
+   ]
+  ],
+  "eng-5a-u2-together": [
+   [
+    "words",
+    "unit2"
+   ],
+   [
+    "words",
+    "unit2"
+   ],
+   [
+    "words",
+    "unit2"
+   ],
+   [
+    "words",
+    "unit2"
+   ]
+  ],
+  "eng-5a-u2-ee-ea": [
+   [
+    "sound2"
+   ],
+   [
+    "sound2"
+   ],
+   [
+    "sound2"
+   ]
+  ],
+  "eng-5a-u2-matter": [
+   [
+    "unit2"
+   ],
+   [
+    "unit2"
+   ],
+   [
+    "unit2"
+   ],
+   [
+    "unit2"
+   ]
+  ],
+  "eng-5a-u2-important": [
+   [
+    "unit2"
+   ],
+   [
+    "unit2"
+   ],
+   [
+    "unit2"
+   ],
+   [
+    "unit2"
+   ]
+  ],
+  "eng-5a-u2-advice": [
+   [
+    "unit2"
+   ],
+   [
+    "unit2"
+   ],
+   [
+    "unit2"
+   ],
+   [
+    "unit2"
+   ]
+  ],
+  "eng-5a-u2-reading": [
+   [
+    "unit2"
+   ],
+   [
+    "unit2"
+   ],
+   [
+    "unit2"
+   ],
+   [
+    "unit2"
+   ]
+  ],
+  "eng-5a-u3-days": [
+   [
+    "words",
+    "unit3"
+   ],
+   [
+    "words",
+    "unit3"
+   ],
+   [
+    "words",
+    "unit3"
+   ],
+   [
+    "words",
+    "unit3"
+   ]
+  ],
+  "eng-5a-u3-daily": [
+   [
+    "words",
+    "unit3"
+   ],
+   [
+    "words",
+    "unit3"
+   ],
+   [
+    "words",
+    "unit3"
+   ],
+   [
+    "words",
+    "unit3"
+   ]
+  ],
+  "eng-5a-u3-ie-igh": [
+   [
+    "sound3"
+   ],
+   [
+    "sound3"
+   ],
+   [
+    "sound3"
+   ]
+  ],
+  "eng-5a-u3-timetable": [
+   [
+    "unit3"
+   ],
+   [
+    "unit3"
+   ],
+   [
+    "unit3"
+   ],
+   [
+    "unit3"
+   ]
+  ],
+  "eng-5a-u3-verb-s": [
+   [
+    "unit3"
+   ],
+   [
+    "unit3"
+   ],
+   [
+    "unit3"
+   ],
+   [
+    "unit3"
+   ]
+  ],
+  "eng-5a-u3-weekend": [
+   [
+    "unit3"
+   ],
+   [
+    "unit3"
+   ],
+   [
+    "unit3"
+   ],
+   [
+    "unit3"
+   ]
+  ],
+  "eng-5a-u3-reading": [
+   [
+    "unit3"
+   ],
+   [
+    "unit3"
+   ],
+   [
+    "unit3"
+   ],
+   [
+    "unit3"
+   ]
+  ],
+  "eng-5a-u4-healthy": [
+   [
+    "words",
+    "unit4"
+   ],
+   [
+    "words",
+    "unit4"
+   ],
+   [
+    "words",
+    "unit4"
+   ],
+   [
+    "words",
+    "unit4"
+   ]
+  ],
+  "eng-5a-u4-care": [
+   [
+    "words",
+    "unit4"
+   ],
+   [
+    "words",
+    "unit4"
+   ],
+   [
+    "words",
+    "unit4"
+   ],
+   [
+    "words",
+    "unit4"
+   ]
+  ],
+  "eng-5a-u4-oa-ow": [
+   [
+    "sound4"
+   ],
+   [
+    "sound4"
+   ],
+   [
+    "sound4"
+   ]
+  ],
+  "eng-5a-u4-should": [
+   [
+    "unit4"
+   ],
+   [
+    "unit4"
+   ],
+   [
+    "unit4"
+   ],
+   [
+    "unit4"
+   ]
+  ],
+  "eng-5a-u4-how-often": [
+   [
+    "unit4"
+   ],
+   [
+    "unit4"
+   ],
+   [
+    "unit4"
+   ],
+   [
+    "unit4"
+   ]
+  ],
+  "eng-5a-u4-doctor": [
+   [
+    "unit4"
+   ],
+   [
+    "unit4"
+   ],
+   [
+    "unit4"
+   ],
+   [
+    "unit4"
+   ]
+  ],
+  "eng-5a-u4-reading": [
+   [
+    "unit4"
+   ],
+   [
+    "unit4"
+   ],
+   [
+    "unit4"
+   ],
+   [
+    "unit4"
+   ]
+  ],
+  "eng-5a-u5-food": [
+   [
+    "words",
+    "unit5"
+   ],
+   [
+    "words",
+    "unit5"
+   ],
+   [
+    "words",
+    "unit5"
+   ],
+   [
+    "words",
+    "unit5"
+   ]
+  ],
+  "eng-5a-u5-plants": [
+   [
+    "words",
+    "unit5"
+   ],
+   [
+    "words",
+    "unit5"
+   ],
+   [
+    "words",
+    "unit5"
+   ],
+   [
+    "words",
+    "unit5"
+   ]
+  ],
+  "eng-5a-u5-oo": [
+   [
+    "sound5"
+   ],
+   [
+    "sound5"
+   ],
+   [
+    "sound5"
+   ],
+   [
+    "sound5"
+   ]
+  ],
+  "eng-5a-u5-would-like": [
+   [
+    "unit5"
+   ],
+   [
+    "unit5"
+   ],
+   [
+    "unit5"
+   ],
+   [
+    "unit5"
+   ]
+  ],
+  "eng-5a-u5-come-from": [
+   [
+    "unit5"
+   ],
+   [
+    "unit5"
+   ],
+   [
+    "unit5"
+   ],
+   [
+    "unit5"
+   ]
+  ],
+  "eng-5a-u5-order": [
+   [
+    "unit5"
+   ],
+   [
+    "unit5"
+   ],
+   [
+    "unit5"
+   ],
+   [
+    "unit5"
+   ]
+  ],
+  "eng-5a-u5-reading": [
+   [
+    "unit5"
+   ],
+   [
+    "unit5"
+   ],
+   [
+    "unit5"
+   ],
+   [
+    "unit5"
+   ]
+  ],
+  "eng-5a-u6-views": [
+   [
+    "words",
+    "unit6"
+   ],
+   [
+    "words",
+    "unit6"
+   ],
+   [
+    "words",
+    "unit6"
+   ],
+   [
+    "words",
+    "unit6"
+   ]
+  ],
+  "eng-5a-u6-weather": [
+   [
+    "words",
+    "unit6"
+   ],
+   [
+    "words",
+    "unit6"
+   ],
+   [
+    "words",
+    "unit6"
+   ],
+   [
+    "words",
+    "unit6"
+   ]
+  ],
+  "eng-5a-u6-al-au-aw": [
+   [
+    "sound6"
+   ],
+   [
+    "sound6"
+   ],
+   [
+    "sound6"
+   ],
+   [
+    "sound6"
+   ]
+  ],
+  "eng-5a-u6-is-there": [
+   [
+    "unit6"
+   ],
+   [
+    "unit6"
+   ],
+   [
+    "unit6"
+   ],
+   [
+    "unit6"
+   ]
+  ],
+  "eng-5a-u6-will-be": [
+   [
+    "unit6"
+   ],
+   [
+    "unit6"
+   ],
+   [
+    "unit6"
+   ],
+   [
+    "unit6"
+   ]
+  ],
+  "eng-5a-u6-safe-trip": [
+   [
+    "unit6"
+   ],
+   [
+    "unit6"
+   ],
+   [
+    "unit6"
+   ],
+   [
+    "unit6"
+   ]
+  ],
+  "eng-5a-u6-reading": [
+   [
+    "unit6"
+   ],
+   [
+    "unit6"
+   ],
+   [
+    "unit6"
+   ],
+   [
+    "unit6"
    ]
   ]
  }

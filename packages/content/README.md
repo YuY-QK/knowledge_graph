@@ -63,7 +63,7 @@ node --experimental-strip-types scripts/science-from-taxonomy.mjs <原项目的 
 
 ## 英语
 
-`english/` 是我们自己写的，不来自 cn-math-taxonomy（它的五年级上册还是旧课本的内容）。照人教版 2024 年新教材，现在只有五年级上册第 1 单元，是样板。
+`english/` 是我们自己写的，不来自 cn-math-taxonomy（它的五年级上册还是旧课本的内容）。照人教版 2024 年新教材，现在有五年级上册全部 6 个单元。
 
 - `english/nodes.json`：知识点，连同单词、句子、短文、小表格、讲解、要点和关键词。单词、音标和“要会拼”照课本词汇表，中文意思有的改短了；例句和短文自己写。
 - `english/questions.json`：写好的题。单词和句子的题自动出，不写在这里。`say` 是要读的，`passage` 是要读的短文。
@@ -71,4 +71,4 @@ node --experimental-strip-types scripts/science-from-taxonomy.mjs <原项目的 
 
 没有老师审过。教材扫描件、原书的题目和插图不放进仓库：仓库是公开的。
 
-加一个单元：照第 1 单元写 `nodes.json` 和 `questions.json`，在 `themes.json`、`terms.json` 的 `english` 里补上用到的词，跑 `npm run check:content`，它会把每个词、每句话能出的题都验一遍。不用写代码。
+加一个单元：照已有的单元写 `nodes.json` 和 `questions.json`，在 `themes.json`、`terms.json` 的 `english` 里补上用到的词，跑 `npm run check:content`，它会把每个词、每句话能出的题都验一遍。不用写代码。

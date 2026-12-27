@@ -105,7 +105,7 @@ export function Drill({ node, onClose, onQuiz }: { node: GraphNode; onClose: () 
             </h3>
             {speechSupported() && <Listen onPlay={(slow) => sayEnglish(item.en, slow)} />}
             {spelling ? (
-              <SpellIn key={asking.turn} mask={asking.question.letters!} result={chosen && chosen.correct} onFill={answer} />
+              <SpellIn key={asking.turn} mask={asking.question.letters!} capital={/^[A-Z]/.test(item.en)} result={chosen && chosen.correct} onFill={answer} />
             ) : (
               <WordOrder key={asking.turn} tiles={asking.question.tiles!} end={/[.?!]*$/.exec(item.en)![0]} result={chosen && chosen.correct} onFill={answer} />
             )}

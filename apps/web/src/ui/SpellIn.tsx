@@ -4,6 +4,8 @@ import { Icon } from './Icon.tsx';
 interface Props {
   /** 要填的字母写成 _，别的照样显示，如 l_v_ly */
   mask: string;
+  /** 第一个字母要大写，如 Monday：和手机上的键盘一样自动变大写 */
+  capital?: boolean;
   /** 答完了：对还是错；没答是 null。答完就不能再改 */
   result: boolean | null;
   /** 拼好的整个词 */
@@ -13,7 +15,7 @@ interface Props {
 const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 
 /** 拼单词：一格一个字母，下面是字母键盘。不用系统键盘，免得它自动改正，也免得挡住题目 */
-export function SpellIn({ mask, result, onFill }: Props) {
+export function SpellIn({ mask, capital = false, result, onFill }: Props) {
   const chars = [...mask];
   const slots = chars.flatMap((char, at) => (char === '_' ? [at] : []));
   const [shown, setShown] = useState({ typed: slots.map(() => ''), active: 0 });
@@ -31,7 +33,7 @@ export function SpellIn({ mask, result, onFill }: Props) {
 
   const press = (letter: string) => {
     const { typed, active } = live.current;
-    const next = typed.with(active, letter);
+    const next = typed.with(active, capital && slots[active] === 0 ? letter.toUpperCase() : letter);
     // 跳到后面第一个空格；后面都填了就找前面的
     const empty = next.findIndex((one, at) => at > active && !one);
     change(next, empty >= 0 ? empty : next.includes('') ? next.indexOf('') : active);

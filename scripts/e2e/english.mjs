@@ -6,13 +6,16 @@ import { chromium, inspect, report } from './lib.mjs';
 
 const json = (name) => JSON.parse(readFileSync(new URL(`../../packages/content/english/${name}.json`, import.meta.url), 'utf8'));
 const nodes = json('nodes');
-const given = Object.values(json('questions')).flat();
-const all = nodes.flatMap(({ words = [], sentences = [] }) => [...words, ...sentences]);
+const questions = json('questions');
 const spoken = (page) => page.evaluate(() => window.spoken);
 const plain = (text) => text.replace(/\s+/g, '');
 
-/** 正确答案：听的看刚才读了什么，别的看题干 */
-async function rightAnswer(page) {
+/** 几页同时做题 */
+const PAGES = 4;
+
+/** 正确答案：听的看刚才读了什么，别的看题干。只在这个知识点里找，同一个词在别处的中文可能不一样 */
+async function rightAnswer(page, { id, words = [], sentences = [] }) {
+  const [given, all] = [questions[id], [...words, ...sentences]];
   const prompt = (await dialog(page).locator('.question').innerText()).trim();
   const heard = (await spoken(page)).at(-1);
   if (prompt === '听一听，选出这句话的意思。') return all.find(({ en }) => en === heard).zh;
@@ -28,12 +31,16 @@ async function rightAnswer(page) {
 }
 
 /** 答当前这一题，返回是哪一种。right 为 false 时故意答错 */
-async function solve(page, right = true) {
-  const answer = await rightAnswer(page);
+async function solve(page, node, right = true) {
+  const answer = await rightAnswer(page, node);
   const box = dialog(page);
   if (await box.locator('.letters').count()) {
     const cells = await box.locator('.letters > *').evaluateAll((list) => list.map((one) => one.tagName === 'BUTTON'));
     for (const [i, blank] of cells.entries()) if (blank) await button(box, right ? answer[i].toLowerCase() : 'q').click();
+    if (cells[0] && right && answer[0] !== answer[0].toLowerCase()) {
+      const first = (await box.locator('.letters button').first().innerText()).trim();
+      if (first !== answer[0]) throw new Error(`${answer} 的第一个字母应该自动大写，现在是 ${first}`);
+    }
     await button(box, '拼好了').click();
     return 'spell';
   }
@@ -52,15 +59,42 @@ async function solve(page, right = true) {
 }
 
 /** 做完一组，每一题都查一遍排版；返回用到了哪几种答题方式 */
-async function finish(page, add) {
+async function finish(page, node, add) {
   const ways = new Set();
   await dialog(page).locator('.question').waitFor();
   for (;;) {
     for (const problem of await page.evaluate(inspect)) add(`${await dialog(page).locator('.question').innerText()}：${problem}`);
-    ways.add(await solve(page));
+    ways.add(await solve(page, node));
     const last = (await nextButton(page).innerText()) === '看结果';
     await nextButton(page).click();
     if (last) break;
+  }
+  return ways;
+}
+
+/** 打开应用，建一个五年级的孩子，换到英语 */
+async function openEnglish(browser, base, add) {
+  const page = await (await browser.newContext({ viewport: { width: 1180, height: 820 } })).newPage();
+  await prepare(page, add);
+  await page.goto(base);
+  await firstRun(page, { name: '小试', grade: 5, ticks: [] });
+  await page.locator('.subject-toggle').click();
+  await page.getByRole('menuitemradio', { name: /^英语/ }).click();
+  await page.locator('[data-node="eng-5a-u1-friends"]').waitFor();
+  return page;
+}
+
+/** 这几颗都能做完、点亮；返回用到了哪几种答题方式 */
+async function light(page, list, add) {
+  const ways = new Set();
+  for (const node of list) {
+    if (await button(panel(page), '返回').count()) await button(panel(page), '返回').click();
+    await openTitled(page, node.title);
+    for (const problem of await page.evaluate(inspect)) add(`${node.title}：${problem}`);
+    await startQuiz(page);
+    for (const way of await finish(page, node, add)) ways.add(way);
+    await backToMap(page).click();
+    if (!(await page.locator(`[data-node="${node.id}"]`).getAttribute('class')).includes('lit')) add(`${node.title} 做对了应该点亮`);
   }
   return ways;
 }
@@ -71,13 +105,7 @@ await report('英语检查', async (add) => {
   let browser;
   try {
     browser = await chromium.launch();
-    const page = await (await browser.newContext({ viewport: { width: 1180, height: 820 } })).newPage();
-    await prepare(page, add);
-    await page.goto(app.base);
-    await firstRun(page, { name: '小试', grade: 5, ticks: [] });
-    await page.locator('.subject-toggle').click();
-    await page.getByRole('menuitemradio', { name: /^英语/ }).click();
-    await page.locator('[data-node="eng-5a-u1-friends"]').waitFor();
+    const page = await openEnglish(browser, app.base, add);
     expect((await page.locator('.star-map .nd').count()) === nodes.length, '英语星图上的知识点数目不对');
 
     // 学：单词卡点了就读英语
@@ -113,38 +141,39 @@ await report('英语检查', async (add) => {
 
     // 练：做完接着做题，做对点亮
     await button(dialog(page), '去做题').click();
-    let ways = await finish(page, add);
+    const ways = await finish(page, nodes[0], add);
     expect(ways.has('spell') && ways.has('pick'), `单词应该又要认又要拼：${[...ways].join('、')}`);
     await backToMap(page).click();
     expect((await page.locator('[data-node="eng-5a-u1-friends"]').getAttribute('class')).includes('lit'), '做对了应该点亮');
 
-    // 别的几颗也都能做完；句子的要排
-    ways = new Set();
-    for (const { title, id } of nodes.slice(1)) {
-      if (await button(panel(page), '返回').count()) await button(panel(page), '返回').click();
-      await openTitled(page, title);
-      for (const problem of await page.evaluate(inspect)) add(`${title}：${problem}`);
-      await startQuiz(page);
-      for (const way of await finish(page, add)) ways.add(way);
-      await backToMap(page).click();
-      expect((await page.locator(`[data-node="${id}"]`).getAttribute('class')).includes('lit'), `${title} 做对了应该点亮`);
-    }
+    // 别的也都能做完：分给几页同时做
+    const rest = nodes.slice(1);
+    const used = await Promise.all(
+      Array.from({ length: PAGES }, async (_, i) => {
+        const other = await openEnglish(browser, app.base, add);
+        const seen = await light(other, rest.filter((_, at) => at % PAGES === i), add);
+        await other.context().close();
+        return [...seen];
+      }),
+    );
+    expect(used.flat().includes('order'), '句子应该要排');
 
     // 拼错了：告诉正确的，换一种问法再考；记进错题，写明拼成了什么
     await button(panel(page), '返回').click();
-    await openTitled(page, 'ai 和 ay 的发音');
+    const sounds = nodes.find(({ title }) => title === 'ai 和 ay 的发音');
+    await openTitled(page, sounds.title);
     await startQuiz(page);
     while ((await dialog(page).locator('.letters').count()) === 0) {
-      await solve(page);
+      await solve(page, sounds);
       if ((await nextButton(page).innerText()) === '看结果') throw new Error('一整组都没有拼写题');
       await nextButton(page).click();
     }
-    const missed = await rightAnswer(page);
-    await solve(page, false);
+    const missed = await rightAnswer(page, sounds);
+    await solve(page, sounds, false);
     await dialog(page).getByText(missed).first().waitFor();
     await button(dialog(page), '再来一道同类的').click();
-    expect((await rightAnswer(page)) === missed, `拼错 ${missed}，应该再考它一次`);
-    await solve(page, false);
+    expect((await rightAnswer(page, sounds)) === missed, `拼错 ${missed}，应该再考它一次`);
+    await solve(page, sounds, false);
     await nextButton(page).click();
     await button(dialog(page), '关闭').click();
     await step(page, '补').click();

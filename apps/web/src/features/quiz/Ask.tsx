@@ -32,8 +32,9 @@ export function Ask({ question, kid, heading }: { question: Question; kid: Kid; 
 export function Write({ question, kid, result, onAnswer }: { question: Question; kid: Kid; result: boolean | null; onAnswer: (option: Option) => void }) {
   const { letters, tiles } = question;
   const english = (value: string) => onAnswer(judgeEnglish(question, value));
-  if (letters !== undefined) return <SpellIn mask={letters} result={result} onFill={english} />;
-  if (tiles) return <WordOrder tiles={tiles} end={/[.?!]*$/.exec(question.options.find(({ correct }) => correct)!.value)![0]} result={result} onFill={english} />;
+  const right = question.options.find(({ correct }) => correct)?.value ?? '';
+  if (letters !== undefined) return <SpellIn mask={letters} capital={/^[A-Z]/.test(right)} result={result} onFill={english} />;
+  if (tiles) return <WordOrder tiles={tiles} end={/[.?!]*$/.exec(right)![0]} result={result} onFill={english} />;
   /** 大小对、写法还差一点的先不算答，说一句让孩子改 */
   const fill = (typed: string[]): string | null => {
     const judged = judgeFill(question, typed);
