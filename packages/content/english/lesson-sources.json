@@ -1,0 +1,117 @@
+{
+ "sources": {
+  "words": {
+   "name": "人教版五年级上册词汇表（2024 年版课标新教材）",
+   "where": "第 1 单元单词，音标和中文释义"
+  },
+  "unit": {
+   "name": "人教版五年级上册第 1 单元 Different friends",
+   "where": "单元的话题、句型和语法点；例句和题目是另外写的"
+  },
+  "sound": {
+   "name": "人教版五年级上册第 1 单元字母组合发音",
+   "where": "ai、ay 读 /eɪ/；again、says 是例外"
+  }
+ },
+ "uses": {
+  "eng-5a-u1-friends": [
+   [
+    "words",
+    "unit"
+   ],
+   [
+    "words",
+    "unit"
+   ],
+   [
+    "words",
+    "unit"
+   ]
+  ],
+  "eng-5a-u1-skills": [
+   [
+    "words",
+    "unit"
+   ],
+   [
+    "words",
+    "unit"
+   ],
+   [
+    "words",
+    "unit"
+   ],
+   [
+    "words",
+    "unit"
+   ]
+  ],
+  "eng-5a-u1-ai-ay": [
+   [
+    "sound"
+   ],
+   [
+    "sound"
+   ],
+   [
+    "sound"
+   ]
+  ],
+  "eng-5a-u1-like": [
+   [
+    "unit"
+   ],
+   [
+    "unit"
+   ],
+   [
+    "unit"
+   ],
+   [
+    "unit"
+   ]
+  ],
+  "eng-5a-u1-can": [
+   [
+    "unit"
+   ],
+   [
+    "unit"
+   ],
+   [
+    "unit"
+   ],
+   [
+    "unit"
+   ]
+  ],
+  "eng-5a-u1-good-at": [
+   [
+    "unit"
+   ],
+   [
+    "unit"
+   ],
+   [
+    "unit"
+   ],
+   [
+    "unit"
+   ]
+  ],
+  "eng-5a-u1-reading": [
+   [
+    "unit"
+   ],
+   [
+    "unit"
+   ],
+   [
+    "unit"
+   ],
+   [
+    "unit"
+   ]
+  ]
+ }
+}

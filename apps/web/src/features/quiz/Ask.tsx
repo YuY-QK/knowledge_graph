@@ -1,0 +1,48 @@
+import type { Kid, Option, Question } from '@kg/core';
+import { answerPieces, judgeEnglish, judgeFill } from '@kg/templates';
+import type { Ref } from 'preact';
+import { Button, Figure, FillIn, Icon, Listen, RichText, SpellIn, WordOrder } from '../../ui/index.ts';
+import { sayEnglish, speak, speechSupported } from '../../usecases/speech.ts';
+import { Drawing } from '../common/Drawing.tsx';
+import { autoRead, showDot } from './start.ts';
+
+/** 题目：短文、题干、听的按钮和图。做题和摸底都用 */
+export function Ask({ question, kid, heading }: { question: Question; kid: Kid; heading: Ref<HTMLParagraphElement> }) {
+  const { prompt, passage, say, visual, figure } = question;
+  return (
+    <>
+      {passage && <p class="passage">{passage}</p>}
+      <p class="question" tabIndex={-1} ref={heading}>
+        <RichText text={prompt} />
+      </p>
+      {speechSupported() && say !== undefined && <Listen onPlay={(slow) => sayEnglish(say, slow)} tip="没有声音？看看静音开关和音量。" />}
+      {kid.grade <= 2 && speechSupported() && say === undefined && (
+        <Button variant="soft" onClick={() => speak(prompt)}>
+          <Icon name="sound" />
+          再听一遍
+        </Button>
+      )}
+      {visual && <Figure spec={visual} />}
+      {figure && <Drawing id={figure} />}
+    </>
+  );
+}
+
+/** 自己写答案：填数、拼单词、连词成句。result 是答完的对错 */
+export function Write({ question, kid, result, onAnswer }: { question: Question; kid: Kid; result: boolean | null; onAnswer: (option: Option) => void }) {
+  const { letters, tiles } = question;
+  const english = (value: string) => onAnswer(judgeEnglish(question, value));
+  if (letters !== undefined) return <SpellIn mask={letters} result={result} onFill={english} />;
+  if (tiles) return <WordOrder tiles={tiles} end={/[.?!]*$/.exec(question.options.find(({ correct }) => correct)!.value)![0]} result={result} onFill={english} />;
+  /** 大小对、写法还差一点的先不算答，说一句让孩子改 */
+  const fill = (typed: string[]): string | null => {
+    const judged = judgeFill(question, typed);
+    if ('option' in judged) {
+      onAnswer(judged.option);
+      return null;
+    }
+    if (autoRead(kid)) speak(judged.again);
+    return judged.again;
+  };
+  return <FillIn pieces={answerPieces(question)} dot={showDot(kid, question)} minus={question.signed === true} result={result} onFill={fill} />;
+}

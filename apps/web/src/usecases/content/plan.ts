@@ -1,6 +1,6 @@
 // 导入：先算出要改什么、哪里不对，给家长看过再存。同一份文档再导入一次，不会重复添加
 import {
-  bookName, bookOrder, buildGraph, hideNode, lastOrder, readBook, readLesson, same, splitKeywords, titleProblem,
+  bookName, bookOrder, buildGraph, hideNode, lastOrder, readBook, readLesson, readSentences, readWords, same, sentencesText, splitKeywords, titleProblem, wordsText,
   type Change, type Family, type Graph, type GraphNode, type Json, type NodeDoc, type NodePatch, type OwnQuestion, type QuestionDoc, type Subject,
 } from '@kg/core';
 import { ownProblem, tidyFractions } from '@kg/templates';
@@ -134,6 +134,11 @@ export function planImport(
     const keywords = splitKeywords(tidyFractions(row.keywords));
     const { lesson, problem: badLesson } = readLesson(tidyFractions(row.lesson));
     if (badLesson) nodeWarning(row.row, `${badLesson}。讲解先不改`);
+    // 文字没变的不算改；例句这些表里不写的照旧
+    const { words, problem: badWords } = readWords(row.words, before?.words);
+    const { sentences, problem: badSentences } = readSentences(row.sentences);
+    if (badWords) nodeWarning(row.row, `${badWords}。单词先不改`);
+    if (badSentences) nodeWarning(row.row, `${badSentences}。句子先不改`);
     let lab = row.lab === NO_LAB ? '' : row.lab ? findLabByTitle(row.lab) : undefined;
     // 以前的表格写的是整页，自带的已经配好了更准的操作台
     if (lab && !lab.includes('/') && before?.original) lab = before.lab;
@@ -151,6 +156,8 @@ export function planImport(
         ...(keywords.length && { keywords }),
         ...(row.telling && { telling: tidyFractions(row.telling) }),
         ...(lab !== undefined && { lab }),
+        ...(words.length > 0 && !badWords && wordsText(words) !== wordsText(before?.words) && { words }),
+        ...(sentences.length > 0 && !badSentences && sentencesText(sentences) !== sentencesText(before?.sentences) && { sentences }),
       },
     });
   }

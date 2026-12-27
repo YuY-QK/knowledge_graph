@@ -278,4 +278,17 @@ describe('导入', () => {
     const { graph } = d.read();
     expect(d.plan(await readWorkbook(exportContent(graph)))).toMatchObject({ changes: [], errors: [], warnings: [], nodes: { same: 5 }, questions: { same: 3 } });
   });
+
+  it('单词和句子：填了就写进去，写错了说一声；没改过的再导入不算改', async () => {
+    const d = device();
+    const words: Sheet = { name: '知识点', rows: [['名字', '哪一册', '单词', '句子'], ['动物', '五上', '*cat 猫\ndog 狗', 'It is a cat. 它是一只猫。']], dates: new Set() };
+    d.run([words]);
+    const made = () => [...d.read().graph.byId.values()].find(({ title }) => title === '动物')!;
+    expect(made()).toMatchObject({ words: [{ en: 'cat', zh: '猫', spell: true }, { en: 'dog', zh: '狗' }], sentences: [{ en: 'It is a cat.', zh: '它是一只猫。' }] });
+    expect(d.plan([words]).changes).toEqual([]);
+    expect(d.plan(await readWorkbook(exportContent(d.read().graph))).changes).toEqual([]);
+    const broken = d.plan([{ ...words, rows: [words.rows[0]!, ['动物', '五上', 'cat', '']] }]);
+    expect(broken.warnings[0]!.message).toContain('单词第 1 行');
+    expect(broken.changes).toEqual([]);
+  });
 });

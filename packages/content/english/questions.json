@@ -1,0 +1,594 @@
+{
+ "eng-5a-u1-friends": [
+  {
+   "id": "eng-5a-u1-friends-1",
+   "prompt": "Lily reads every day. She is very ____.",
+   "answer": "hard-working",
+   "wrong": [
+    "young",
+    "tall",
+    "small"
+   ],
+   "hint": "每天都读书，说明很勤奋。"
+  },
+  {
+   "id": "eng-5a-u1-friends-2",
+   "prompt": "old 的反义词是哪个？",
+   "answer": "young",
+   "wrong": [
+    "tall",
+    "kind",
+    "lovely"
+   ],
+   "hint": "old 是年老的，反过来是年轻的 young。"
+  },
+  {
+   "id": "eng-5a-u1-friends-3",
+   "prompt": "“帮助他”用英语怎么说？",
+   "answer": "help him",
+   "wrong": [
+    "help he",
+    "help his",
+    "him help"
+   ],
+   "hint": "放在动词后面的“他”用 him。"
+  },
+  {
+   "id": "eng-5a-u1-friends-4",
+   "prompt": "He plays football in our team. He is a football ____.",
+   "answer": "player",
+   "wrong": [
+    "play",
+    "team",
+    "ball"
+   ],
+   "hint": "play 后面加 er，就是做这件事的人。"
+  }
+ ],
+ "eng-5a-u1-skills": [
+  {
+   "id": "eng-5a-u1-skills-1",
+   "prompt": "“跳绳”用英语怎么说？",
+   "answer": "jump rope",
+   "wrong": [
+    "play rope",
+    "jump robot",
+    "rope jump"
+   ],
+   "hint": "先说动作 jump，再说绳子 rope。"
+  },
+  {
+   "id": "eng-5a-u1-skills-2",
+   "prompt": "The dog is ____ the house. 狗在房子前面。",
+   "answer": "in front of",
+   "wrong": [
+    "in front",
+    "front of in",
+    "at front"
+   ],
+   "hint": "“在……前面”是三个词：in front of。"
+  },
+  {
+   "id": "eng-5a-u1-skills-3",
+   "prompt": "difficult（困难的）反过来是哪个？",
+   "answer": "easy",
+   "wrong": [
+    "young",
+    "clever",
+    "wonderful"
+   ],
+   "hint": "困难的反过来是容易的 easy。"
+  },
+  {
+   "id": "eng-5a-u1-skills-4",
+   "prompt": "____ is a game for two people.",
+   "answer": "Chess",
+   "wrong": [
+    "Rope",
+    "Piano",
+    "Science"
+   ],
+   "hint": "两个人玩的游戏，是下国际象棋。"
+  }
+ ],
+ "eng-5a-u1-ai-ay": [
+  {
+   "id": "eng-5a-u1-ai-ay-1",
+   "prompt": "哪个词里的 ai 和另外三个读得不一样？",
+   "answer": "again",
+   "wrong": [
+    "rain",
+    "wait",
+    "train"
+   ],
+   "hint": "again 读 /əˈgen/，ai 读 /e/，其他三个读 /eɪ/。"
+  },
+  {
+   "id": "eng-5a-u1-ai-ay-2",
+   "prompt": "哪个词里的 ay 和另外三个读得不一样？",
+   "answer": "says",
+   "wrong": [
+    "day",
+    "play",
+    "way"
+   ],
+   "hint": "say 读 /seɪ/，says 却读 /sez/。"
+  },
+  {
+   "id": "eng-5a-u1-ai-ay-3",
+   "prompt": "听一听，选出听到的单词。",
+   "answer": "tail",
+   "wrong": [
+    "tall",
+    "tell"
+   ],
+   "hint": "tail 里的 ai 读 /eɪ/；tall 里的 a 读 /ɔː/，tell 里的 e 读 /e/。",
+   "say": "tail"
+  },
+  {
+   "id": "eng-5a-u1-ai-ay-4",
+   "prompt": "听一听，选出听到的单词。",
+   "answer": "wait",
+   "wrong": [
+    "white",
+    "wet"
+   ],
+   "hint": "wait 里的 ai 读 /eɪ/；white 里的 i 读 /aɪ/，wet 里的 e 读 /e/。",
+   "say": "wait"
+  },
+  {
+   "id": "eng-5a-u1-ai-ay-5",
+   "prompt": "st__（停留）读 /steɪ/，缺哪两个字母？",
+   "answer": "ay",
+   "wrong": [
+    "ai",
+    "ey",
+    "ea"
+   ],
+   "hint": "/eɪ/ 在单词末尾，多半写成 ay。"
+  },
+  {
+   "id": "eng-5a-u1-ai-ay-6",
+   "prompt": "sn__l（蜗牛）读 /sneɪl/，缺哪两个字母？",
+   "answer": "ai",
+   "wrong": [
+    "ay",
+    "ei",
+    "ea"
+   ],
+   "hint": "/eɪ/ 在单词中间，多半写成 ai。"
+  },
+  {
+   "id": "eng-5a-u1-ai-ay-7",
+   "prompt": "哪个词里也有 /eɪ/ 这个音？",
+   "answer": "name",
+   "wrong": [
+    "cat",
+    "apple",
+    "car"
+   ],
+   "hint": "name 里的 a 读 /eɪ/，最后的 e 不发音。"
+  }
+ ],
+ "eng-5a-u1-like": [
+  {
+   "id": "eng-5a-u1-like-1",
+   "prompt": "他是什么样的人？\n____ he like?",
+   "answer": "What's",
+   "wrong": [
+    "What does",
+    "Who's",
+    "Where's"
+   ],
+   "hint": "问人怎么样，用 What's he like? What does he like? 是问他喜欢什么。"
+  },
+  {
+   "id": "eng-5a-u1-like-2",
+   "prompt": "What does he like? 问的是什么？",
+   "answer": "他喜欢什么",
+   "wrong": [
+    "他是什么样的人",
+    "他长得像谁",
+    "他叫什么名字"
+   ],
+   "hint": "有 does，like 就是“喜欢”。"
+  },
+  {
+   "id": "eng-5a-u1-like-3",
+   "prompt": "— What's Tom like?\n— ____",
+   "answer": "He's tall and strong.",
+   "wrong": [
+    "He likes playing football.",
+    "Yes, he is.",
+    "His name is Tom."
+   ],
+   "hint": "问的是 Tom 是什么样的人，要说他的特点。"
+  },
+  {
+   "id": "eng-5a-u1-like-4",
+   "prompt": "— Is Lucy clever?\n— ____",
+   "answer": "Yes, she is.",
+   "wrong": [
+    "Yes, she does.",
+    "No, she is.",
+    "Yes, he is."
+   ],
+   "hint": "用 Is 问，就用 is 答；Lucy 是女孩，用 she。"
+  },
+  {
+   "id": "eng-5a-u1-like-5",
+   "prompt": "He is tall ____ strong.",
+   "answer": "and",
+   "wrong": [
+    "to",
+    "of",
+    "at"
+   ],
+   "hint": "两个特点中间用 and 连起来。"
+  },
+  {
+   "id": "eng-5a-u1-like-6",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "She's young.",
+   "wrong": [
+    "She likes music.",
+    "Yes, she is.",
+    "She's my sister."
+   ],
+   "hint": "问的是妹妹是什么样的人，要说她的特点。",
+   "say": "What's your sister like?"
+  },
+  {
+   "id": "eng-5a-u1-like-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "No, he isn't.",
+   "wrong": [
+    "No, he doesn't.",
+    "No, she isn't.",
+    "He's my brother."
+   ],
+   "hint": "用 Is 问，就用 is 答；brother 是男孩，用 he。",
+   "say": "Is your brother quiet?"
+  },
+  {
+   "id": "eng-5a-u1-like-8",
+   "prompt": "— ____\n— She's very kind.",
+   "answer": "What's she like?",
+   "wrong": [
+    "What does she like?",
+    "Who is she?",
+    "Is she kind?"
+   ],
+   "hint": "回答说的是她的特点，问的就是她是什么样的人。"
+  }
+ ],
+ "eng-5a-u1-can": [
+  {
+   "id": "eng-5a-u1-can-1",
+   "prompt": "She can ____ football.",
+   "answer": "play",
+   "wrong": [
+    "plays",
+    "playing",
+    "to play"
+   ],
+   "hint": "can 后面用动词原来的样子。"
+  },
+  {
+   "id": "eng-5a-u1-can-2",
+   "prompt": "He ____ swim very fast.",
+   "answer": "can",
+   "wrong": [
+    "cans",
+    "can to",
+    "is can"
+   ],
+   "hint": "can 不管跟着谁都不变，后面直接跟动词。"
+  },
+  {
+   "id": "eng-5a-u1-can-3",
+   "prompt": "— Can you make a robot?\n— No, ____.",
+   "answer": "I can't",
+   "wrong": [
+    "I don't",
+    "I'm not",
+    "I can"
+   ],
+   "hint": "用 can 问，就用 can 或 can't 答；前面有 No，要用 can't。"
+  },
+  {
+   "id": "eng-5a-u1-can-4",
+   "prompt": "“弹钢琴”课本上怎么说？",
+   "answer": "play the piano",
+   "wrong": [
+    "play a piano",
+    "play piano the",
+    "do the piano"
+   ],
+   "hint": "弹乐器用 play，乐器前面加 the。"
+  },
+  {
+   "id": "eng-5a-u1-can-5",
+   "prompt": "“下中国象棋”用英语怎么说？",
+   "answer": "play Chinese chess",
+   "wrong": [
+    "play the Chinese chess",
+    "make Chinese chess",
+    "play chess Chinese"
+   ],
+   "hint": "棋类前面不加 the。"
+  },
+  {
+   "id": "eng-5a-u1-can-6",
+   "prompt": "“我不会唱歌。”用英语怎么说？",
+   "answer": "I can't sing.",
+   "wrong": [
+    "I don't can sing.",
+    "I not can sing.",
+    "I can sing not."
+   ],
+   "hint": "不会，直接把 can 换成 can't。"
+  },
+  {
+   "id": "eng-5a-u1-can-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "I can sing.",
+   "wrong": [
+    "Yes, I can.",
+    "I'm fine.",
+    "I like singing."
+   ],
+   "hint": "问的是你会做什么，要说一件会做的事。",
+   "say": "What can you do?"
+  },
+  {
+   "id": "eng-5a-u1-can-8",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Yes, she can.",
+   "wrong": [
+    "Yes, she does.",
+    "Yes, he can.",
+    "Yes, she is."
+   ],
+   "hint": "用 Can 问，就用 can 答；sister 是女孩，用 she。",
+   "say": "Can your sister dance?"
+  },
+  {
+   "id": "eng-5a-u1-can-9",
+   "prompt": "— ____\n— I can draw pictures.",
+   "answer": "What can you do?",
+   "wrong": [
+    "Can you draw?",
+    "What do you like?",
+    "Can you sing?"
+   ],
+   "hint": "回答的是会做什么，不是 Yes 或 No。"
+  }
+ ],
+ "eng-5a-u1-good-at": [
+  {
+   "id": "eng-5a-u1-good-at-1",
+   "prompt": "She is good ____ science.",
+   "answer": "at",
+   "wrong": [
+    "in",
+    "on",
+    "to"
+   ],
+   "hint": "“擅长”是固定的说法：be good at。"
+  },
+  {
+   "id": "eng-5a-u1-good-at-2",
+   "prompt": "Tom is good at ____.",
+   "answer": "swimming",
+   "wrong": [
+    "swim",
+    "swims",
+    "to swim"
+   ],
+   "hint": "at 后面跟动作，动词要加 ing。"
+  },
+  {
+   "id": "eng-5a-u1-good-at-3",
+   "prompt": "— Is Amy good at singing?\n— ____",
+   "answer": "Yes, she is.",
+   "wrong": [
+    "Yes, she can.",
+    "Yes, she does.",
+    "Yes, he is."
+   ],
+   "hint": "用 Is 问，就用 is 答。"
+  },
+  {
+   "id": "eng-5a-u1-good-at-4",
+   "prompt": "— ____\n— Yes, he is. He can run fast.",
+   "answer": "Is Leo good at sports?",
+   "wrong": [
+    "Can Leo run fast?",
+    "What's Leo like?",
+    "What can Leo do?"
+   ],
+   "hint": "回答是 Yes, he is，问句要用 Is 开头。"
+  },
+  {
+   "id": "eng-5a-u1-good-at-5",
+   "prompt": "新同学说：I can't speak Chinese. 你说哪句最好？",
+   "answer": "I can help you.",
+   "wrong": [
+    "You are not clever.",
+    "I can't help you.",
+    "Yes, you can."
+   ],
+   "hint": "朋友有不会的，就帮帮他。"
+  },
+  {
+   "id": "eng-5a-u1-good-at-6",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Making robots.",
+   "wrong": [
+    "Yes, he is.",
+    "He's very tall.",
+    "He's from Australia."
+   ],
+   "hint": "问的是他擅长什么，要说一件事。",
+   "say": "What is he good at?"
+  },
+  {
+   "id": "eng-5a-u1-good-at-7",
+   "prompt": "听一听，选出合适的回答。",
+   "answer": "Yes, I am.",
+   "wrong": [
+    "Yes, I do.",
+    "Yes, he is.",
+    "I'm a player."
+   ],
+   "hint": "用 Are you 问，就用 I am 答。",
+   "say": "Are you good at football?"
+  },
+  {
+   "id": "eng-5a-u1-good-at-8",
+   "prompt": "I ____ good at drawing.",
+   "answer": "am",
+   "wrong": [
+    "is",
+    "can",
+    "do"
+   ],
+   "hint": "be good at 里的 be 跟着人变：I 用 am。"
+  }
+ ],
+ "eng-5a-u1-reading": [
+  {
+   "id": "eng-5a-u1-reading-1",
+   "prompt": "What is Lily like?",
+   "answer": "Young and lovely.",
+   "wrong": [
+    "Tall and strong.",
+    "Clever and quiet.",
+    "Young and strong."
+   ],
+   "hint": "找 is 后面的词：Lily is young and lovely。",
+   "passage": "My friend Lily is young and lovely. She is good at music. She can play the piano and the pipa. She can't play football, but she likes to watch it."
+  },
+  {
+   "id": "eng-5a-u1-reading-2",
+   "prompt": "What can Lily play?",
+   "answer": "The piano.",
+   "wrong": [
+    "Football.",
+    "Chess.",
+    "The erhu."
+   ],
+   "hint": "找 can play 后面：the piano and the pipa。",
+   "passage": "My friend Lily is young and lovely. She is good at music. She can play the piano and the pipa. She can't play football, but she likes to watch it."
+  },
+  {
+   "id": "eng-5a-u1-reading-3",
+   "prompt": "Lily 和足球，哪句说得对？",
+   "answer": "她不会踢，但是喜欢看",
+   "wrong": [
+    "她踢得很好",
+    "她不会踢，也不喜欢看",
+    "她想当足球运动员"
+   ],
+   "hint": "She can't play football, but she likes to watch it. but 后面的意思转弯了。",
+   "passage": "My friend Lily is young and lovely. She is good at music. She can play the piano and the pipa. She can't play football, but she likes to watch it."
+  },
+  {
+   "id": "eng-5a-u1-reading-4",
+   "prompt": "Lily 擅长什么？",
+   "answer": "音乐",
+   "wrong": [
+    "足球",
+    "画画",
+    "下棋"
+   ],
+   "hint": "She is good at music.",
+   "passage": "My friend Lily is young and lovely. She is good at music. She can play the piano and the pipa. She can't play football, but she likes to watch it."
+  },
+  {
+   "id": "eng-5a-u1-reading-5",
+   "prompt": "Who can jump rope very fast?",
+   "answer": "Tom.",
+   "wrong": [
+    "Amy.",
+    "May.",
+    "Robo."
+   ],
+   "hint": "Tom is a jumping star. He can jump rope very fast.",
+   "passage": "Come to our wonderful show! Tom is a jumping star. He can jump rope very fast. Amy and May can dance. Robo is a clever robot. It can play chess with you. See you on Friday!"
+  },
+  {
+   "id": "eng-5a-u1-reading-6",
+   "prompt": "What can Robo do?",
+   "answer": "Play chess.",
+   "wrong": [
+    "Jump rope.",
+    "Dance.",
+    "Sing."
+   ],
+   "hint": "Robo 是机器人：It can play chess with you.",
+   "passage": "Come to our wonderful show! Tom is a jumping star. He can jump rope very fast. Amy and May can dance. Robo is a clever robot. It can play chess with you. See you on Friday!"
+  },
+  {
+   "id": "eng-5a-u1-reading-7",
+   "prompt": "演出在哪一天？",
+   "answer": "星期五",
+   "wrong": [
+    "星期一",
+    "星期四",
+    "星期日"
+   ],
+   "hint": "最后一句：See you on Friday!",
+   "passage": "Come to our wonderful show! Tom is a jumping star. He can jump rope very fast. Amy and May can dance. Robo is a clever robot. It can play chess with you. See you on Friday!"
+  },
+  {
+   "id": "eng-5a-u1-reading-8",
+   "prompt": "这段话是用来做什么的？",
+   "answer": "请大家来看演出",
+   "wrong": [
+    "教大家跳绳",
+    "介绍新同学",
+    "卖机器人"
+   ],
+   "hint": "第一句就说 Come to our wonderful show!",
+   "passage": "Come to our wonderful show! Tom is a jumping star. He can jump rope very fast. Amy and May can dance. Robo is a clever robot. It can play chess with you. See you on Friday!"
+  },
+  {
+   "id": "eng-5a-u1-reading-9",
+   "prompt": "What is Jack like?",
+   "answer": "Tall and quiet.",
+   "wrong": [
+    "Young and lovely.",
+    "Tall and strong.",
+    "Quiet and short."
+   ],
+   "hint": "He is tall and quiet.",
+   "passage": "We have a new classmate. His name is Jack. He is tall and quiet. He is good at drawing, and he can make robots, too. He can't speak Chinese. Can you help him?"
+  },
+  {
+   "id": "eng-5a-u1-reading-10",
+   "prompt": "Jack 需要大家帮他什么？",
+   "answer": "说中文",
+   "wrong": [
+    "画画",
+    "做机器人",
+    "踢足球"
+   ],
+   "hint": "He can't speak Chinese. 不会的才需要帮忙。",
+   "passage": "We have a new classmate. His name is Jack. He is tall and quiet. He is good at drawing, and he can make robots, too. He can't speak Chinese. Can you help him?"
+  },
+  {
+   "id": "eng-5a-u1-reading-11",
+   "prompt": "What is Jack good at?",
+   "answer": "Drawing.",
+   "wrong": [
+    "Speaking Chinese.",
+    "Singing.",
+    "Football."
+   ],
+   "hint": "He is good at drawing.",
+   "passage": "We have a new classmate. His name is Jack. He is tall and quiet. He is good at drawing, and he can make robots, too. He can't speak Chinese. Can you help him?"
+  }
+ ]
+}

@@ -9,8 +9,8 @@
 - `varied.json`：上面那些练习里能换数的 509 道，改成每次换数的写法，按题的编号记。
 - `more.json`：我们自己加的 259 道练习，给 20 个换数没有意义的知识点（方位、图形、概念）轮着出，不是原项目的。
 - `figures.json`：题目里的图。
-- `themes.json`：两科的主题和认主题的词，联想图用（技术设计 5.9），是我们自己写的，不是原项目的。
-- `terms.json`：两科的词表，讲一讲的关键词提示从说明里认这些词（技术设计 5.11），也是我们自己写的。
+- `themes.json`：各科的主题和认主题的词，联想图用（技术设计 5.9），是我们自己写的，不是原项目的。
+- `terms.json`：各科的词表，讲一讲的关键词提示从说明里认这些词（技术设计 5.11），也是我们自己写的。
 - `labs.json`：操作台的目录，页面本身在 `apps/web/labs`，是另一个项目，MIT 许可。
 
 ## 和原项目不一样的地方
@@ -60,3 +60,15 @@ node --experimental-strip-types scripts/science-from-taxonomy.mjs <原项目的 
 ```
 
 只读它的 JSON，不运行它的代码。改了 `science/labs.json` 里配给哪个知识点，也要重新生成一次；`npm run check:content` 会查对不对得上。
+
+## 英语
+
+`english/` 是我们自己写的，不来自 cn-math-taxonomy（它的五年级上册还是旧课本的内容）。照人教版 2024 年新教材，现在只有五年级上册第 1 单元，是样板。
+
+- `english/nodes.json`：知识点，连同单词、句子、短文、小表格、讲解、要点和关键词。单词、音标和“要会拼”照课本词汇表，中文意思有的改短了；例句和短文自己写。
+- `english/questions.json`：写好的题。单词和句子的题自动出，不写在这里。`say` 是要读的，`passage` 是要读的短文。
+- `english/lesson-sources.json`：讲解每一栏的出处。
+
+没有老师审过。教材扫描件、原书的题目和插图不放进仓库：仓库是公开的。
+
+加一个单元：照第 1 单元写 `nodes.json` 和 `questions.json`，在 `themes.json`、`terms.json` 的 `english` 里补上用到的词，跑 `npm run check:content`，它会把每个词、每句话能出的题都验一遍。不用写代码。

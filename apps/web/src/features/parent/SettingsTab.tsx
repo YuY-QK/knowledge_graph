@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Button, Notice, OptionGroup } from '../../ui/index.ts';
 import { savedPhet, savePhet } from '../../usecases/content/labs.ts';
 import { storeRule } from '../../usecases/family/parent.ts';
-import { speechSupported } from '../../usecases/speech.ts';
+import { sayEnglish, speechSupported, type Accent } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
 import { changeSettings, settings } from '../common/settings.ts';
 import { useSave } from '../common/useSave.tsx';
@@ -72,9 +72,13 @@ function RulesSection({ rules }: { rules: Rules }) {
 
 function Reading() {
   const [autoRead, setAutoRead] = useState(settings().autoRead);
+  const [accent, setAccent] = useState<Accent>(settings().accent ?? 'us');
   const save = useSave();
   const change = async (value: 'on' | 'off') => {
     if (await save.run(() => changeSettings({ autoRead: value === 'on' }))) setAutoRead(value === 'on');
+  };
+  const changeAccent = async (value: Accent) => {
+    if (await save.run(() => changeSettings({ accent: value }))) setAccent(value);
   };
   return (
     <>
@@ -92,7 +96,24 @@ function Reading() {
             ]}
           />
         </div>
+        <div class="setting">
+          <span>英语发音</span>
+          <OptionGroup
+            label="英语发音"
+            value={accent}
+            onChange={(value) => void changeAccent(value)}
+            options={[
+              { value: 'us', label: '美音' },
+              { value: 'gb', label: '英音' },
+            ]}
+          />
+        </div>
       </div>
+      {speechSupported() && (
+        <Button variant="soft" onClick={() => sayEnglish("What's he like? He's clever and hard-working.")}>
+          听一句英语试试
+        </Button>
+      )}
       {!speechSupported() && <Notice>这台设备没有朗读声音，读题按钮不会显示。</Notice>}
       {save.error}
       <PhetSection />

@@ -7,7 +7,7 @@ import { hasQuiz } from '../../usecases/family/quiz.ts';
 import { reportOf } from '../../usecases/family/report.ts';
 import { todayRoute } from '../../usecases/family/route.ts';
 import type { Dispatch } from '../app/state.ts';
-import { bookName, CAUSE_NAME, describeReason, describeWhen } from '../common/describe.ts';
+import { bookName, causeName, describeReason, describeWhen } from '../common/describe.ts';
 import { useSave } from '../common/useSave.tsx';
 import { describeStep } from '../route/describe.ts';
 import './report.css';
@@ -71,7 +71,7 @@ export function Report({ kid, family, graph, view, dispatch }: Props) {
               <ul class="why">
                 {[...CAUSES, 'none' as const].filter((cause) => cause !== 'none' || report.causes.none > 0).map((cause) => (
                   <li key={cause}>
-                    <span>{cause === 'none' ? '没标' : CAUSE_NAME[cause]}</span>
+                    <span>{cause === 'none' ? '没标' : causeName(cause)}</span>
                     <div>
                       <i style={{ width: `${(report.causes[cause] / Math.max(...Object.values(report.causes))) * 100}%` }} />
                     </div>

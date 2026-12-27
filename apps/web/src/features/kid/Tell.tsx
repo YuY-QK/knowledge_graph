@@ -2,7 +2,7 @@ import { lastReview, pointsToFix, tellingLevel, type TellingLevel, type Explanat
 import { Notice, RichText } from '../../ui/index.ts';
 import { waitingLabel } from '../common/describe.ts';
 import { Keywords, Sample } from '../explain/Hints.tsx';
-import { EXPLAIN_IDEAS, explainPrompt } from '../explain/start.ts';
+import { explainIdeas, explainPrompt } from '../explain/start.ts';
 
 interface Props {
   kid: Kid;
@@ -37,7 +37,7 @@ export function Tell({ kid, node, family, waiting }: Props) {
       {(waiting || last) && <Sample node={node} label={waiting?.way === 'talk' ? '讲完了，看看参考讲解' : '看看参考讲解'} points />}
       <p class="muted">可以说说：</p>
       <ul class="ideas">
-        {EXPLAIN_IDEAS.map((idea) => (
+        {explainIdeas(node).map((idea) => (
           <li key={idea}>{idea}</li>
         ))}
       </ul>

@@ -2,7 +2,7 @@ import {
   answerPlacement, applyPlacement, deletePlacement, endPlacement, extendPlacement, placementState, startPlacement,
   type Book, type Graph, type GraphNode, type Kid, type Option, type Placement, type PlacementAnswer, type PlacementState, type Question, type StarChange,
 } from '@kg/core';
-import { generateQuestions, quizTemplates } from '@kg/templates';
+import { generateQuestions, isTyped, quizTemplates } from '@kg/templates';
 import { createQuiz, hasQuiz, plain, quizSources } from './quiz.ts';
 import { act, viewingSubject } from './store.ts';
 
@@ -53,7 +53,7 @@ export function placementAnswer(node: GraphNode, question: Question, option: Opt
     ...asked,
     given: option ? plain(option.value) : '',
     result: option === null ? 'skip' : option.correct ? 'right' : 'wrong',
-    sure: question.fill === true,
+    sure: isTyped(question),
     final: placementQuestion(node, [...before, asked]) === undefined,
   };
 }

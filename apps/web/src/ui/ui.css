@@ -303,3 +303,43 @@ details[open] > summary::after { transform: rotate(180deg); }
 .bars li.on i { background: var(--primary-2); }
 .bars b { color: var(--ink); font-size: var(--f1); font-weight: 600; line-height: 1.6; white-space: nowrap; }
 .bars small { min-height: 1.8em; color: var(--muted); font-size: var(--f1); line-height: 1.8; white-space: nowrap; }
+
+/* 听英语的两个按钮 */
+.listen-row small { color: var(--muted); font-size: var(--f1); }
+.listen-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-bottom: var(--s3); }
+
+/* 拼单词：格子跟着字母的个数变窄，一行放得下 */
+.spell { container-type: inline-size; }
+.letters { display: flex; justify-content: center; gap: 4px; margin: var(--s3) 0 var(--s4); font-family: var(--round); font-size: var(--f5); font-weight: 700; }
+.letters > * { --w: min(48px, calc((100cqw - var(--count) * 4px) / var(--count))); display: grid; place-items: center; width: var(--w); height: 56px; padding: 0; }
+.letters span { width: auto; min-width: min(20px, var(--w)); padding: 0 2px; }
+.letters button { border: 0; border-radius: var(--r1); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--field-line); color: var(--ink); font: inherit; cursor: pointer; }
+.letters .on { box-shadow: inset 0 0 0 2px var(--primary), 0 0 0 3px var(--primary-ring); }
+.letters.right button { background: linear-gradient(var(--star-1), var(--star-2)); box-shadow: var(--shine), 0 3px 0 var(--star-edge); color: var(--star-ink); }
+.letters.wrong button { background: var(--danger-soft); box-shadow: inset 0 0 0 1.5px var(--danger); }
+.spell-mark { margin: 0; text-align: center; font-weight: 600; }
+.letters.wrong + .spell-mark { color: var(--danger); }
+.alphabet { display: grid; gap: 6px; max-width: 600px; margin: 0 auto; padding: var(--s2); border-radius: var(--r2); background: var(--ground); }
+.alphabet > div { display: flex; justify-content: center; gap: 5px; }
+.alphabet button { display: grid; place-items: center; min-height: 48px; padding: 0; border: 0; border-radius: var(--r1); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line), 0 2px 0 var(--line); color: var(--ink); font-family: var(--round); font-size: var(--f4); font-weight: 600; cursor: pointer; }
+.alphabet > div button { flex: 0 1 calc(10% - 5px); min-width: 0; }
+.alphabet > div .erase { flex-basis: calc(15% - 5px); }
+.alphabet button:active { transform: translateY(2px); background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+.alphabet .ok { background: linear-gradient(var(--primary-1), var(--primary-2)); box-shadow: var(--shine), 0 2px 0 var(--primary-edge); color: var(--on-primary); }
+.alphabet .ok:disabled { background: var(--off-soft); box-shadow: inset 0 0 0 1px var(--hair); color: var(--muted); cursor: default; transform: none; }
+
+/* 连词成句 */
+.order { display: grid; gap: var(--s4); }
+.order .line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-height: 76px; padding: var(--s3); border-radius: var(--r2); background: var(--ground); box-shadow: inset 0 0 0 1.5px var(--field-line); }
+.order .line.right { background: var(--star-soft); box-shadow: inset 0 0 0 1.5px var(--star-line); }
+.order .line.wrong { background: var(--danger-soft); box-shadow: inset 0 0 0 1.5px var(--danger); }
+.order .line > b { font-size: var(--f5); }
+.order .line > i { margin-left: auto; font-style: normal; font-weight: 600; }
+.order .line.wrong > i { color: var(--danger); }
+.tiles-box { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); }
+.order .line button, .tiles-box button { min-height: 48px; min-width: 48px; padding: 0 var(--s4); border: 0; border-radius: var(--r1); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line), 0 2px 0 var(--line); color: var(--ink); font-size: var(--f3); font-weight: 600; cursor: pointer; }
+.order .line button:disabled { color: inherit; cursor: default; }
+.tiles-box button:disabled { visibility: hidden; }
+
+/* 做题要读的英语短文 */
+.passage { margin: var(--s2) 0 0; padding: var(--s4); border-radius: var(--r2); background: var(--ground); font-size: var(--f3); line-height: 1.7; }

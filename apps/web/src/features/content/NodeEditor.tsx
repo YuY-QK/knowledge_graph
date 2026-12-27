@@ -1,4 +1,4 @@
-import { ALL_BOOKS, bookOrder, lessonText, MAX_TITLE, placeProblem, readLesson, sampleTelling, splitKeywords, subjectOf, titleProblem, type Book, type Graph, type NodeInput } from '@kg/core';
+import { ALL_BOOKS, bookOrder, lessonText, MAX_TITLE, placeProblem, readLesson, readSentences, readWords, sampleTelling, sentencesText, splitKeywords, subjectOf, titleProblem, wordsText, type Book, type Graph, type NodeInput } from '@kg/core';
 import { plainFractions, tidyFractions } from '@kg/templates';
 import { useState } from 'preact/hooks';
 import { Button, ConfirmButton, Field, Icon, Notice, Sheet } from '../../ui/index.ts';
@@ -26,6 +26,8 @@ interface Draft {
   keywords: string;
   telling: string;
   lab: string;
+  words: string;
+  sentences: string;
 }
 
 interface Props {
@@ -43,6 +45,8 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
   // 删除后知识点就没有了，弹层关掉前还要用
   const [node] = useState(id === undefined ? undefined : graph.byId.get(id));
   const lessonNow = plainFractions(lessonText(node?.lesson));
+  const english = (node ? subjectOf(node) : viewingSubject()) === 'english';
+  const [wordsNow, sentencesNow] = [wordsText(node?.words), sentencesText(node?.sentences)];
   const draft = useDraft<Draft>(`node/${id ?? 'new'}`, () => ({
     title: node?.title ?? '',
     book: bookOrder(node?.book ?? book),
@@ -54,6 +58,8 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
     keywords: plainFractions(node?.keywords?.join('、') ?? ''),
     telling: plainFractions(node?.telling ?? ''),
     lab: findLab(node?.lab)?.id ?? '',
+    words: wordsNow,
+    sentences: sentencesNow,
   }));
   const [tried, setTried] = useState(false);
   const [looking, setLooking] = useState(false);
@@ -68,6 +74,10 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
 
   // 编到一半时更新了应用，早先的草稿里没有知识讲解、关键词和参考讲解
   const { lesson, problem: badLesson } = readLesson(tidyFractions(value.lesson ?? lessonNow));
+  // 没动过的不传，免得算成改过
+  const [writtenWords, writtenSentences] = [value.words ?? wordsNow, value.sentences ?? sentencesNow];
+  const { words, problem: badWords } = readWords(writtenWords, node?.words);
+  const { sentences, problem: badSentences } = readSentences(writtenSentences);
   const doc: NodeInput = {
     title: value.title,
     book: ALL_BOOKS.find((one) => bookOrder(one) === value.book) ?? book,
@@ -80,6 +90,8 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
     telling: tidyFractions(value.telling ?? ''),
     quizzes: node?.quizzes ?? [],
     lab: value.lab,
+    ...(writtenWords !== wordsNow && { words }),
+    ...(writtenSentences !== sentencesNow && { sentences }),
   };
   /** 空着时会用的 */
   const auto = {
@@ -92,7 +104,7 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
   const submit = async (event: Event) => {
     event.preventDefault();
     setTried(true);
-    if (badTitle || badPlace || badLesson) return;
+    if (badTitle || badPlace || badLesson || badWords || badSentences) return;
     let saved = '';
     if (await save.run(async () => (saved = await storeNode({ ...(id !== undefined && { id }), doc })))) {
       draft.forget();
@@ -138,6 +150,21 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
             onChange={(one) => one && change({ requires: [...value.requires, one] })}
           />
           {badPlace && <Notice tone="bad">{badPlace}</Notice>}
+          {english && (
+            <>
+              <Field label="单词（一行一个，先英文后中文；前面加 * 的要会拼）" {...(badWords && { error: badWords })}>
+                {(control) => (
+                  <textarea {...control} rows={6} autocapitalize="off" spellcheck={false} placeholder={'*clever /ˈklevə(r)/ 聪明的\nteam 队'} value={writtenWords} onInput={(event) => change({ words: event.currentTarget.value })} />
+                )}
+              </Field>
+              <Field label="句子（一行一句，先英文后中文）" {...(badSentences && { error: badSentences })}>
+                {(control) => (
+                  <textarea {...control} rows={4} autocapitalize="off" spellcheck={false} placeholder={"What's he like? 他是什么样的人？"} value={writtenSentences} onInput={(event) => change({ sentences: event.currentTarget.value })} />
+                )}
+              </Field>
+              <p class="muted">写好单词和句子，听、选、拼、连词成句的题会自动出，不用再一道道写。音标可以不写。</p>
+            </>
+          )}
           {area('一句话说明', 'summary', 2)}
           {area('例子', 'example', 3)}
           {area('要点（一行写一条）', 'keyPoints', 4)}
@@ -160,7 +187,7 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
               <textarea {...control} rows={5} placeholder={plainFractions(auto.telling)} value={value.telling ?? ''} onInput={(event) => change({ telling: event.currentTarget.value })} />
             )}
           </Field>
-          <LabSelect value={value.lab} onChange={(next) => change({ lab: next })} />
+          {!english && <LabSelect value={value.lab} onChange={(next) => change({ lab: next })} />}
           {lab && (
             <Button variant="soft" onClick={() => setLooking(true)}>
               先打开看看

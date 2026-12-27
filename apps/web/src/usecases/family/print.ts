@@ -62,7 +62,9 @@ function readMistakes(node: GraphNode, mistakes: readonly Mistake[]): PrintMista
   for (const { id, text, asked: stored, cause, source, at } of mistakes) {
     const parts = splitWrong(text);
     const asked = stored ?? (parts && findAsked(node, parts.question, parts.answer));
-    const prompt = asked?.prompt ?? (parts ? parts.question.replace(FIGURE, '') : text);
+    const written = asked?.prompt ?? (parts ? parts.question.replace(FIGURE, '') : text);
+    // 听音选词：读的就是答案，不能印在题目里
+    const prompt = parts ? written.replace(`（读的是 ${parts.answer}）`, '（请家长照答案读一遍）') : written;
     // 没写题目的，每条都单独留一个位置
     const key = prompt === '' ? id : JSON.stringify([squeeze(prompt), parts?.answer ?? null, asked?.visual ?? asked?.figure ?? null]);
     const known = all.get(key);
@@ -108,6 +110,8 @@ export function printPractice({ node, mistakes }: PrintGroup, count: number): Qu
   const picked: Question[] = [];
   for (let tries = 0; tries < 4 && picked.length < count; tries++) {
     for (const question of createQuiz(node, count + 4).questions) {
+      // 要听的题，纸上没法做
+      if (question.say !== undefined && !question.prompt.includes(question.say) && question.letters === undefined) continue;
       const key = keyOf(question.prompt, question.visual ?? question.figure);
       if (picked.length === count || seen.has(key)) continue;
       seen.add(key);

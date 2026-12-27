@@ -29,8 +29,16 @@ export interface Question {
   signed?: true;
   /** 分数要约成最简 */
   lowest?: true;
-  /** 来自知识点的第几个自动题型，或第几道自己出的题 */
-  source?: { quiz: number } | { own: number };
+  /** 要听的英语 */
+  say?: string;
+  /** 做题前要读的英语短文 */
+  passage?: string;
+  /** 用字母拼出来：要填的字母写成 _，如 l_v_ly，全拼就全是 _ */
+  letters?: string;
+  /** 连词成句：打乱的词，句末的标点不在里面 */
+  tiles?: string[];
+  /** 来自知识点的第几个自动题型、第几道自己出的题、第几个单词或第几个句子 */
+  source?: { quiz: number } | { own: number } | { word: number } | { sentence: number };
 }
 
 /** 返回 [0, 1) 的随机数；由外部传入，测试时可以固定 */

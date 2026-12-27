@@ -1,5 +1,5 @@
 // 录入模板：两张要填的表和一张说明。改列名时，导入（plan.ts）跟着变
-import { ALL_BOOKS, bookName, lessonText, type Graph } from '@kg/core';
+import { ALL_BOOKS, bookName, lessonText, sentencesText, wordsText, type Graph } from '@kg/core';
 import { FUNCTIONS, plainFractions } from '@kg/templates';
 import { findLab, LABS } from './labs.ts';
 import { writeWorkbook, type SheetToWrite } from './xlsx.ts';
@@ -10,7 +10,7 @@ export const QUESTION_SHEET = '题目';
 export const SAMPLE = '（例）';
 
 export const NODE_COLUMNS = {
-  title: '名字', book: '哪一册', requires: '要先会的知识点', summary: '一句话说明', example: '例子', keyPoints: '要点', lab: '动手看看', keywords: '讲的关键词', telling: '参考讲解', lesson: '知识讲解',
+  title: '名字', book: '哪一册', requires: '要先会的知识点', summary: '一句话说明', example: '例子', keyPoints: '要点', lab: '动手看看', keywords: '讲的关键词', telling: '参考讲解', lesson: '知识讲解', words: '单词', sentences: '句子',
 } as const;
 export const QUESTION_COLUMNS = {
   node: '知识点', prompt: '题目', answer: '正确答案', wrong1: '错误答案1', wrong2: '错误答案2', wrong3: '错误答案3', hint: '答错时的提示', vars: '数字范围', way: '孩子怎么答',
@@ -21,11 +21,12 @@ export const NO_LAB = '不用';
 export const WAYS = { fill: '自己填', pick: '从选项里选' } as const;
 const LAB_SHEET = '互动页面';
 
-const NODE_WIDTHS = [24, 14, 28, 40, 40, 40, 28, 28, 50, 60];
+const NODE_WIDTHS = [24, 14, 28, 40, 40, 40, 28, 28, 50, 60, 40, 50];
 const QUESTION_WIDTHS = [24, 46, 18, 14, 14, 14, 30, 30, 14];
 
 const NODE_SAMPLES = [
-  [`${SAMPLE}两位数加一位数`, '一年级下册', '9加几', '先算个位，满十向十位进 1。', '28 + 5：8 + 5 = 13，20 + 13 = 33。', '个位和个位相加\n满十进一', '把两个数拆进十位箱和个位箱', '个位、满十、进 1', '先看个位，8 加 5 等于 13，满十了，向十位进 1，所以是 33。', '怎么算：先把个位上的数加起来，再加上几十。\n容易弄错：个位满十了，别忘了向十位进 1。'],
+  [`${SAMPLE}两位数加一位数`, '一年级下册', '9加几', '先算个位，满十向十位进 1。', '28 + 5：8 + 5 = 13，20 + 13 = 33。', '个位和个位相加\n满十进一', '把两个数拆进十位箱和个位箱', '个位、满十、进 1', '先看个位，8 加 5 等于 13，满十了，向十位进 1，所以是 33。', '怎么算：先把个位上的数加起来，再加上几十。\n容易弄错：个位满十了，别忘了向十位进 1。', '', ''],
+  [`${SAMPLE}朋友的样子`, '五年级上册', '', '认识说人的词。', '', '听到、看到知道意思\n会拼 clever', '', '', '', '', '*clever /ˈklevə(r)/ 聪明的\nteam 队', "What's he like? 他是什么样的人？\nHe's tall and strong. 他又高又壮。"],
 ];
 const QUESTION_SAMPLES = [
   [`${SAMPLE}两位数加一位数`, '28 + 5 = ？', '33', '23', '32', '', '个位 8 + 5 满十了，别忘了进 1', '', ''],
@@ -49,6 +50,8 @@ const GUIDE = [
   ['讲的关键词', '孩子讲一讲之前看到的提示，写 3 到 5 个，用顿号隔开。空着就从说明里自动挑。'],
   ['参考讲解', '孩子讲完以后能看的一段话，写成说给同学听的样子。空着就用知识讲解或说明、例子拼一段。'],
   ['知识讲解', '知识卡片上“学”里一栏一栏的讲解。一行写一栏，写成“栏目名：内容”，如“是什么：……”“容易弄错：……”。栏目名最多 8 个字。'],
+  ['单词', '英语用。一行一个，先英文后中文，如“clever 聪明的”；音标可以写在中间，如“clever /ˈklevə(r)/ 聪明的”。前面加 * 的要会拼，其他的认识就行。写好就自动出听、选、拼的题，不用再填“题目”表。'],
+  ['句子', '英语用。一行一句，先英文后中文，如“He is tall. 他个子高。”。写好就自动出听句子、连词成句的题。'],
   ['', ''],
   ['题目', ''],
   ['知识点', `写知识点的名字。它要在“${NODE_SHEET}”表里，或者应用里已经有。空着就和上一行一样。`],
@@ -111,6 +114,8 @@ export function exportContent(graph: Graph): Uint8Array<ArrayBuffer> {
       plainFractions(node.keywords?.join('、') ?? ''),
       plainFractions(node.telling ?? ''),
       plainFractions(lessonText(node.lesson)),
+      wordsText(node.words),
+      sentencesText(node.sentences),
     ]),
     graph.nodes.flatMap((node) =>
       node.questions.map(({ prompt, answer, wrong, hint, vars, fill }) => [

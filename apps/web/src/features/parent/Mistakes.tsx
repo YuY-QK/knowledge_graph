@@ -5,7 +5,7 @@ import { Button, Card, Field, Icon, Notice, OptionGroup, RichText, Tag } from '.
 import { markFixed, removeMistake, storeCause, storeMistake } from '../../usecases/family/parent.ts';
 import type { Dispatch } from '../app/state.ts';
 import { CausePick } from '../common/CausePick.tsx';
-import { bookName, CAUSE_NAME, describeWhen, SOURCE_NAME } from '../common/describe.ts';
+import { bookName, causeName, describeWhen, SOURCE_NAME } from '../common/describe.ts';
 import { useSave } from '../common/useSave.tsx';
 import { Roots } from '../kid/Roots.tsx';
 import { AssignButtons } from './AssignButtons.tsx';
@@ -70,7 +70,7 @@ function Causes({ list, kid }: { list: readonly Mistake[]; kid: string }) {
   const { none, ...marked } = causeCounts(list, kid, Date.now() - CAUSE_DAYS * 86_400_000);
   const total = marked.lost + marked.slip + marked.misread;
   if (total === 0) return null;
-  const parts = (['lost', 'slip', 'misread'] as const).filter((cause) => marked[cause] > 0).map((cause) => `${CAUSE_NAME[cause]} ${marked[cause]} 道`);
+  const parts = (['lost', 'slip', 'misread'] as const).filter((cause) => marked[cause] > 0).map((cause) => `${causeName(cause)} ${marked[cause]} 道`);
   return (
     <p class="causes">
       最近 {CAUSE_DAYS} 天做错 {total + none} 道：{[...parts, ...(none > 0 ? [`没标 ${none} 道`] : [])].join('，')}。
@@ -223,7 +223,7 @@ function Item({ one, node, dispatch }: { one: Mistake; node: GraphNode; dispatch
     >
       <p>
         <Tag tone={fixed ? 'off' : 'quiz'}>{SOURCE_NAME[one.source]}</Tag> {describeWhen(one.at, Date.now())}
-        {one.cause && ` · ${CAUSE_NAME[one.cause]}`}
+        {one.cause && ` · ${causeName(one.cause)}`}
       </p>
       {one.text && (
         <p class="said">

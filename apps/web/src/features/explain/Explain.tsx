@@ -8,7 +8,7 @@ import { useSync } from '../common/useSync.ts';
 import { useSave } from '../common/useSave.tsx';
 import { autoRead } from '../quiz/start.ts';
 import { Keywords, Sample } from './Hints.tsx';
-import { EXPLAIN_IDEAS, explainAloud, explainPrompt } from './start.ts';
+import { explainAloud, explainIdeas, explainPrompt } from './start.ts';
 import './explain.css';
 
 const MAX_TEXT = 2000;
@@ -117,7 +117,7 @@ export function Explain({ kid, family, graph, node: id, onFinish, dispatch }: Pr
         </Button>
       )}
       <ul class="ideas" aria-label="可以说说">
-        {EXPLAIN_IDEAS.map((idea) => (
+        {explainIdeas(node).map((idea) => (
           <li key={idea}>{idea}</li>
         ))}
       </ul>

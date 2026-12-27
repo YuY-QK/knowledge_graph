@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
-import { checkContent, checkLabs, checkLessons, checkScience, wrongSums } from './check-content.mjs';
+import { checkContent, checkEnglish, checkLabs, checkLessons, checkScience, wrongSums } from './check-content.mjs';
+import { verifyEnglish } from './verify-english.mjs';
 import { ENOUGH, moreProblems } from './more-check.mjs';
 import { seeded } from './seeded.mjs';
 import { answerFor, applyMarks, fitsOriginal } from './vary-check.mjs';
@@ -156,6 +157,31 @@ describe('内容检查和独立验算', () => {
     wrong[3].parts[0].title = wrong[2].parts[0].title;
     const bad = checkScience(copy, own, drawn, nodes, wrong).join('\n');
     for (const word of ['没写是科学', '和数学的编号重复', 'sci- 开头', '版本的写法不对', '页数要从 1 数', '没有用上', '名字重复']) expect(bad).toContain(word);
+  });
+
+  it('自带的英语内容没有问题；单词、句子、听的题写错了查得出', () => {
+    const [all, own] = ['nodes', 'questions'].map((name) => content(`english/${name}`));
+    expect(checkEnglish(all, own, nodes)).toEqual([]);
+    const [copy, wrong] = structuredClone([all, own]);
+    copy[0].words[0].ipa = '';
+    copy[0].words[1].example.en = 'He is good.';
+    copy[2].subject = undefined;
+    copy[1].words[0].gap = 'zz';
+    copy[3].sentences[0].en = 'no mark';
+    copy[3].table[1].pop();
+    const heard = wrong[copy[2].id].find(({ say }) => say);
+    delete heard.say;
+    const bad = checkEnglish(copy, wrong, nodes).join('\n');
+    for (const word of ['音标没写', '例句里没有这个词', '没写是英语', '没有要补的', '句末标点', '格子没填满', '没写要读什么']) expect(bad).toContain(word);
+  });
+
+  it('英语题的验算：答案错了、错误选项也对，都查得出', () => {
+    const words = [{ en: 'cat', zh: '猫' }, { en: 'kitty', zh: '猫' }, { en: 'dog', zh: '狗' }];
+    const make = (values, extra = {}) => ({ prompt: '“猫”用英语怎么说？', source: { word: 0 }, options: values.map((value, i) => ({ value, correct: i === 0 })), ...extra });
+    expect(verifyEnglish(make(['cat', 'dog']), { words })).toBeNull();
+    expect(verifyEnglish(make(['dog', 'cat']), { words })).toContain('对不上');
+    expect(verifyEnglish(make(['cat', 'kitty']), { words })).toContain('也对');
+    expect(verifyEnglish(make(['cat'], { prompt: '把单词补完整：猫', letters: 'c_p' }), { words })).toContain('对不上');
   });
 
   it('操作台的目录：重名、没填全、少了文件、页面里没有都查得出', () => {

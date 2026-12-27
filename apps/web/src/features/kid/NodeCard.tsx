@@ -9,6 +9,7 @@ import type { Dispatch, Step } from '../app/state.ts';
 import { bookName, describeStar, waitingLabel } from '../common/describe.ts';
 import { startExplain } from '../explain/start.ts';
 import { startQuiz } from '../quiz/start.ts';
+import { canDrill } from './Drill.tsx';
 import { Learn } from './Learn.tsx';
 import { Mend } from './Mend.tsx';
 import { Practice } from './Practice.tsx';
@@ -52,11 +53,28 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, inRelate
   const status = describeStar(star, { canQuiz: quiz, pass: family.rules.pass, mistakes });
   const waiting = waitingExplanations(family, kid.id).find((one) => one.node === node.id);
   const lab = findLab(node.lab);
+  /** 英语没有操作台，“做”是听读拼 */
+  const drill = !lab && canDrill(node);
+  const hands = lab !== undefined || drill;
+  const openHands = (label: string, forKid: boolean) => (
+    <Button
+      variant={!forKid || tried ? 'soft' : 'star'}
+      wide={forKid}
+      onClick={() => {
+        setTried(true);
+        dispatch({ type: 'openOverlay', overlay: lab ? { type: 'lab', lab: lab.id } : { type: 'drill', node: node.id, ...(forKid && { kid: kid.id }) } });
+      }}
+    >
+      {forKid && <Icon name={lab ? 'hand' : 'sound'} />}
+      {label}
+    </Button>
+  );
+  const handsLabel = lab ? (lab.phet ? '打开实验' : '打开操作台') : '开始听读拼';
   /** 这次打开过操作台了，接着就该去做题 */
   const [tried, setTried] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   // 从别处点“找根源”过来，到“补”；变暗的是学过的，直接去练
-  const step = picked && (picked !== 'do' || lab) ? picked : showRoots ? 'mend' : star.state === 'dim' && quiz ? 'practice' : 'learn';
+  const step = picked && (picked !== 'do' || hands) ? picked : showRoots ? 'mend' : star.state === 'dim' && quiz ? 'practice' : 'learn';
 
   // 从卡片里跳到别的知识点、换一步看时，回到卡片开头
   useEffect(() => {
@@ -70,7 +88,7 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, inRelate
     family.events.some((event) => event.kid === kid.id && event.node === node.id && event.effect.type === 'pass' && event.id.startsWith('explain-') === explained);
 
   const readAloud = () =>
-    speak([node.title, status, node.summary, ...(node.lesson ?? []).map(({ title, text }) => `${title}：${text}`), node.example && `例题：${readExample(node.example).question}`, ...node.keyPoints].filter(Boolean).join('。'));
+    speak([node.title, status, node.summary, ...(node.words ?? []).map(({ en, zh }) => `${en}，${zh}`), ...(node.lesson ?? []).map(({ title, text }) => `${title}：${text}`), node.example && `例题：${readExample(node.example).question}`, ...node.keyPoints].filter(Boolean).join('。'));
 
   const doQuiz = (label: string, variant: 'star' | 'soft' = 'star') => (
     <Button variant={variant} wide onClick={() => startQuiz(dispatch, kid, family, node)}>
@@ -94,22 +112,12 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, inRelate
     const after = quiz ? move('去做题', 'practice', tried ? 'star' : 'soft') : move('去讲一讲', 'tell', tried ? 'star' : 'soft');
     switch (step) {
       case 'learn':
-        if (lab) return move('看懂了，去动手', 'do');
+        if (hands) return move(lab ? '看懂了，去动手' : '看懂了，去听读拼', 'do');
         return quiz ? move('看懂了，去做题', 'practice') : move('看懂了，去讲一讲', 'tell');
       case 'do':
         return (
           <div class="pair">
-            <Button
-              variant={tried ? 'soft' : 'star'}
-              wide
-              onClick={() => {
-                setTried(true);
-                dispatch({ type: 'openOverlay', overlay: { type: 'lab', lab: lab!.id } });
-              }}
-            >
-              <Icon name="hand" />
-              {tried ? '再玩一次' : lab!.phet ? '打开实验' : '打开操作台'}
-            </Button>
+            {openHands(tried ? (lab ? '再玩一次' : '再来一遍') : handsLabel, true)}
             {after}
           </div>
         );
@@ -174,7 +182,7 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, inRelate
         onChange={go}
         steps={[
           { value: 'learn', name: '学', about: '看懂' },
-          ...(lab ? [{ value: 'do' as const, name: '做', about: '动手' }] : []),
+          ...(hands ? [{ value: 'do' as const, name: '做', about: lab ? '动手' : '听读拼' }] : []),
           { value: 'practice', name: '练', about: '做题', done: passed(false) },
           { value: 'tell', name: '讲', about: '讲明白', done: passed(true) },
           { value: 'mend', name: '补', about: '补漏', count: mistakes },
@@ -185,15 +193,11 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, inRelate
         {step === 'do' && (
           <section class="bench">
             <i aria-hidden="true">
-              <Icon name="hand" />
+              <Icon name={lab ? 'hand' : 'sound'} />
             </i>
-            <h3>{lab!.title}</h3>
-            <p>拖一拖、点一点，自己动手试出来。不算对错，想试几次都行。</p>
-            {parent && (
-              <Button variant="soft" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'lab', lab: lab!.id } })}>
-                {lab!.phet ? '打开实验' : '打开操作台'}
-              </Button>
-            )}
+            <h3>{lab ? lab.title : '听一听，读一读，自己拼'}</h3>
+            <p>{lab ? '拖一拖、点一点，自己动手试出来。不算对错，想试几次都行。' : '一个一个来：先听，跟着读，再盖住自己写。不算对错，想试几次都行。'}</p>
+            {parent && openHands(handsLabel, false)}
           </section>
         )}
         {step === 'practice' && <Practice node={node} family={family} />}

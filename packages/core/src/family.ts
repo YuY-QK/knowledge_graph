@@ -1,5 +1,5 @@
 import type { LocalRecord } from './changes.ts';
-import type { AnswerCase, Book, LessonPart, NodePatch, Subject, QuestionDoc, QuizSpec, TemplateBody, TemplateDoc, TemplateNumber, VisualSpec } from './content.ts';
+import type { AnswerCase, Book, LessonPart, NodePatch, Subject, QuestionDoc, QuizSpec, TemplateBody, TemplateDoc, TemplateNumber, VisualSpec, Sentence, Word } from './content.ts';
 import type { LearningEvent, Pace, PassRule } from './progress.ts';
 import type { Json } from './records.ts';
 import type { Route, RouteStep } from './route.ts';
@@ -211,6 +211,20 @@ const readQuiz = (item: Json): QuizSpec | undefined =>
 const readPart = (item: Json): LessonPart | undefined =>
   record(item) && typeof item['title'] === 'string' && typeof item['text'] === 'string' ? { title: item['title'], text: item['text'] } : undefined;
 
+const readSentence = (item: Json): Sentence | undefined =>
+  record(item) && typeof item['en'] === 'string' && typeof item['zh'] === 'string' ? { en: item['en'], zh: item['zh'] } : undefined;
+
+const readWord = (item: Json): Word | undefined => {
+  const word = readSentence(item);
+  if (!word || !record(item)) return undefined;
+  const { ipa, example, spell, gap } = item;
+  const sentence = example === undefined ? undefined : readSentence(example);
+  return {
+    ...word, ...(typeof ipa === 'string' && { ipa }), ...(sentence && { example: sentence }),
+    ...(spell === true && { spell: true as const }), ...(typeof gap === 'string' && { gap }),
+  };
+};
+
 const readVisual = (fields: Fields, key: string): VisualSpec => {
   const visual = fields[key];
   if (!record(visual) || typeof visual['type'] !== 'string') throw new Unreadable(key);
@@ -287,6 +301,8 @@ function readPatch(id: string, f: Fields): NodePatch {
   if (has('keywords')) fields.keywords = strings(f, 'keywords');
   if (has('telling')) fields.telling = text(f, 'telling');
   if (has('quizzes')) fields.quizzes = list(f, 'quizzes', readQuiz);
+  if (has('words')) fields.words = list(f, 'words', readWord);
+  if (has('sentences')) fields.sentences = list(f, 'sentences', readSentence);
   if (has('order')) fields.order = num(f, 'order');
   if (has('visual')) fields.visual = readVisual(f, 'visual');
   if (has('lab')) fields.lab = text(f, 'lab');

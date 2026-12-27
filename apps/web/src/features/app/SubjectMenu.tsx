@@ -5,6 +5,7 @@ import { Icon, type IconName } from '../../ui/index.ts';
 const LOOK: Record<Subject, { icon: IconName; book: string }> = {
   math: { icon: 'math', book: '人教版' },
   science: { icon: 'flask', book: '教科版' },
+  english: { icon: 'letters', book: '人教版' },
 };
 
 interface Props {

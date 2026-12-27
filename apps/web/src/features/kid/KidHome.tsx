@@ -37,7 +37,7 @@ export function KidHome({ kid, family, graph, view, books, book, next, tab, disp
   const share = total === 0 ? 0 : (book.done / total) * 100;
   const name = bookName(book);
   const parts = [
-    ...(book.finished ? [`${total} 颗全学会了`] : [`学会了 ${book.done} 颗`, `还差 ${total - book.done} 颗`]),
+    ...(total === 0 ? ['这一册的还没加进来'] : book.finished ? [`${total} 颗全学会了`] : [`学会了 ${book.done} 颗`, `还差 ${total - book.done} 颗`]),
     ...(book.dim > 0 ? [`其中 ${book.dim} 颗变暗了`] : []),
   ];
   const progress = parts.map((part, i) => (i < parts.length - 1 ? `${part}，` : part));

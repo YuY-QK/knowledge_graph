@@ -6,6 +6,8 @@ import { NodeEditor } from '../content/NodeEditor.tsx';
 import { Questions } from '../content/Questions.tsx';
 import { TemplateEditor } from '../content/TemplateEditor.tsx';
 import { TemplateUse } from '../content/TemplateUse.tsx';
+import { Drill } from '../kid/Drill.tsx';
+import { startQuiz } from '../quiz/start.ts';
 import { Explain } from '../explain/Explain.tsx';
 import { KidProfile } from '../family/KidProfile.tsx';
 import { Learned } from '../family/Learned.tsx';
@@ -145,6 +147,11 @@ export function Overlays({ state: { overlay, user, onRoute }, family, graph, dis
     case 'lab': {
       const lab = findLab(overlay.lab);
       return lab ? <LabSheet key={`lab/${lab.id}`} lab={lab} onClose={close} /> : null;
+    }
+    case 'drill': {
+      const node = graph.byId.get(overlay.node);
+      const kid = kidOf(overlay.kid);
+      return node ? <Drill key={`drill/${node.id}`} node={node} onClose={close} {...(kid && { onQuiz: () => startQuiz(dispatch, kid, family, node) })} /> : null;
     }
     case 'import':
       return <ImportSheet key="import" onClose={close} />;

@@ -1,14 +1,15 @@
 import type { Graph, Kid, Option, Placement, Question } from '@kg/core';
-import { answerPieces, judgeFill } from '@kg/templates';
+import { isTyped } from '@kg/templates';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { BigStar, Button, Choices, Figure, FillIn, Icon, Notice, RichText, Sheet } from '../../ui/index.ts';
+import { BigStar, Button, Choices, Notice, Sheet } from '../../ui/index.ts';
 import { nextQuestion, placementAnswer, stateOf, stopPlacement, storeAnswer } from '../../usecases/family/placement.ts';
 import { familyState } from '../../usecases/family/store.ts';
-import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
-import { Drawing, drawOption } from '../common/Drawing.tsx';
+import { speak, stopSpeaking } from '../../usecases/speech.ts';
+import { drawOption } from '../common/Drawing.tsx';
 import { SaveFailed } from '../common/useSave.tsx';
 import { useScratch } from '../common/useScratch.tsx';
-import { autoRead, showDot } from '../quiz/start.ts';
+import { Ask, Write } from '../quiz/Ask.tsx';
+import { autoRead, readQuestion } from '../quiz/start.ts';
 import '../quiz/quiz.css';
 import './placement.css';
 
@@ -34,7 +35,6 @@ export function PlacementQuiz({ kid, graph, placement, first, onRoute, onClose }
   const [failed, setFailed] = useState<{ option: Option | null } | null>(null);
   const saving = useRef(false);
   const question = useRef<HTMLParagraphElement>(null);
-  const young = kid.grade <= 2;
   const scratch = useScratch(String(asking?.turn));
 
   useEffect(() => stopSpeaking, []);
@@ -56,7 +56,8 @@ export function PlacementQuiz({ kid, graph, placement, first, onRoute, onClose }
       const next = now && now.doneAt === null ? nextQuestion(graph, now) : null;
       setPicked(null);
       setAsking(next && { ...next, turn: now!.answers.length + 1 });
-      if (autoRead(kid)) speak(next ? next.question.prompt : '摸底做完啦');
+      if (next) readQuestion(kid, next.question);
+      else if (autoRead(kid)) speak('摸底做完啦');
     } catch {
       setFailed({ option });
     } finally {
@@ -64,20 +65,9 @@ export function PlacementQuiz({ kid, graph, placement, first, onRoute, onClose }
     }
   };
 
-  /** 大小对、写法还差一点的，先让孩子改 */
-  const fill = (typed: string[]): string | null => {
-    const judged = judgeFill(asking!.question, typed);
-    if ('option' in judged) {
-      void answer(judged.option);
-      return null;
-    }
-    if (autoRead(kid)) speak(judged.again);
-    return judged.again;
-  };
-
   if (!asking) return <Done kid={kid} graph={graph} placement={placement} onRoute={onRoute} onClose={onClose} />;
   const { turn } = asking;
-  const { prompt, visual, figure, options, signed } = asking.question;
+  const { options } = asking.question;
   return (
     <Sheet title="摸底 · 看看你会多少" closeOnBackdrop={false} tools={scratch.button} onClose={onClose}>
       <div class="desk">
@@ -86,19 +76,9 @@ export function PlacementQuiz({ kid, graph, placement, first, onRoute, onClose }
             <b>第 {turn} 题</b>
             <span>最多 {placement.limit} 题，累了可以先停下，下次接着做</span>
           </p>
-          <p class="question" tabIndex={-1} ref={question}>
-            <RichText text={prompt} />
-          </p>
-          {young && speechSupported() && (
-            <Button variant="soft" onClick={() => speak(prompt)}>
-              <Icon name="sound" />
-              再听一遍
-            </Button>
-          )}
-          {visual && <Figure spec={visual} />}
-          {figure && <Drawing id={figure} />}
-          {asking.question.fill ? (
-            <FillIn key={turn} pieces={answerPieces(asking.question)} dot={showDot(kid, asking.question)} minus={signed === true} result={null} onFill={fill} />
+          <Ask question={asking.question} kid={kid} heading={question} />
+          {isTyped(asking.question) ? (
+            <Write key={turn} question={asking.question} kid={kid} result={null} onAnswer={(option) => void answer(option)} />
           ) : (
             <Choices key={turn} draw={drawOption} options={options} picked={picked} quiet onPick={setPicked} />
           )}
@@ -110,7 +90,7 @@ export function PlacementQuiz({ kid, graph, placement, first, onRoute, onClose }
               </Button>
             ) : (
               <>
-                {!asking.question.fill && (
+                {!isTyped(asking.question) && (
                   <Button wide disabled={picked === null} onClick={() => void answer(options[picked!]!)}>
                     下一题
                   </Button>

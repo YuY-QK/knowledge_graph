@@ -1,21 +1,51 @@
 import {
-  finishParts, interleave, MIXED_EACH, MIXED_NODES, mixedPool, type Family, type Graph, type GraphNode, type KidView, type Option, type Question, type QuizPart,
+  finishParts, interleave, MIXED_EACH, MIXED_NODES, mixedPool, type Family, type Graph, type GraphNode, type KidView, type Mistake, type Option, type Question, type QuizPart,
   type WrongAnswer,
 } from '@kg/core';
-import { generateQuestions, isVaried, similarQuestion, type QuizSet, type QuizSources } from '@kg/templates';
-import { act } from './store.ts';
+import { askedText, generateQuestions, isTyped, isVaried, sentenceAsks, similarQuestion, type QuizSet, type QuizSources } from '@kg/templates';
+import { canHearEnglish } from '../speech.ts';
+import { act, familyState } from './store.ts';
 
-export const hasQuiz = (node: GraphNode): boolean => node.quizzes.length + node.questions.length + node.given.length > 0;
+/** 英语的单词和句子能不能一直出新题 */
+const hasEnglish = ({ words = [], sentences = [] }: GraphNode): boolean => words.length > 0 || sentences.some((_, at) => sentenceAsks(sentences, at, canHearEnglish()).length > 0);
+
+/** 自带的题；这台设备读不了英语时，去掉要听的 */
+const givenOf = (node: GraphNode) => (canHearEnglish() ? node.given : node.given.filter(({ say }) => say === undefined));
+
+export const hasQuiz = (node: GraphNode): boolean => node.quizzes.length + node.questions.length + givenOf(node).length > 0 || hasEnglish(node);
 
 /** 这个知识点能出的题：模板的、自己写的、自带的 */
-export const quizSources = (node: GraphNode): QuizSources => ({ quizzes: node.quizzes, own: [...node.questions, ...node.given], templates: node.templates });
+export const quizSources = (node: GraphNode): QuizSources => ({
+  quizzes: node.quizzes, own: [...node.questions, ...givenOf(node)], templates: node.templates,
+  ...(node.words && { words: node.words }), ...(node.sentences && { sentences: node.sentences }), listen: canHearEnglish(),
+});
 
-/** 一次做几道：题目固定、又不够数的，有几道做几道 */
-export const quizSize = (node: GraphNode, count: number): number =>
-  node.quizzes.length > 0 || [...node.questions, ...node.given].some(isVaried) ? count : Math.min(count, node.questions.length + node.given.length);
+/** 单词答得快，一次至少考这么多个 */
+const LEAST_WORDS = 6;
 
-export const createQuiz = (node: GraphNode, count: number): QuizSet =>
-  generateQuestions({ ...quizSources(node), count, random: Math.random });
+/** 一次做几道：单词多考几个；题目固定、又不够数的，有几道做几道 */
+export function quizSize(node: GraphNode, count: number): number {
+  if (node.words?.length) return Math.max(count, Math.min(LEAST_WORDS, node.words.length));
+  const own = [...node.questions, ...givenOf(node)];
+  return node.quizzes.length > 0 || hasEnglish(node) || own.some(isVaried) ? count : Math.min(count, own.length);
+}
+
+const MISSED_DAYS = 30;
+/** 这个孩子没订正的、最近错过的单词，新错的在前。下次先考它们 */
+export function missedWords(mistakes: readonly Mistake[], kid: string, node: GraphNode, now: number): string[] {
+  const answers = mistakes
+    .filter((one) => one.kid === kid && one.node === node.id && (one.fixedAt === null || one.at > now - MISSED_DAYS * 86_400_000))
+    .sort((a, b) => b.at - a.at)
+    .map(({ text }) => splitWrong(text)?.answer);
+  return [...new Set(answers.flatMap((answer) => (node.words ?? []).filter(({ en, zh }) => en === answer || zh === answer).map(({ en }) => en)))];
+}
+
+/** 写了 kid，就先考他错过的单词 */
+export function createQuiz(node: GraphNode, count: number, kid?: string): QuizSet {
+  const state = familyState();
+  const missed = kid !== undefined && node.words?.length && state.status === 'ready' ? missedWords(state.family.mistakes, kid, node, Date.now()) : [];
+  return generateQuestions({ ...quizSources(node), missed, count, random: Math.random });
+}
 
 /** 一次做题里的一道，和它考的知识点 */
 export interface Asked {
@@ -34,11 +64,11 @@ export function reviewPool(kid: string, family: Family, graph: Graph, view: KidV
 }
 
 /** 混合复习出题：最前面的几个知识点，每个两道，轮着排。题目有问题的知识点跳过，单独做它时会说明 */
-export function createReview(pool: readonly GraphNode[]): Asked[] {
+export function createReview(pool: readonly GraphNode[], kid?: string): Asked[] {
   const groups: Asked[][] = [];
   for (const node of pool) {
     if (groups.length === MIXED_NODES) break;
-    const { questions, problems } = createQuiz(node, MIXED_EACH);
+    const { questions, problems } = createQuiz(node, MIXED_EACH, kid);
     if (problems.length === 0 && questions.length > 0) groups.push(questions.map((question) => ({ node: node.id, question })));
   }
   return interleave(groups);
@@ -53,11 +83,12 @@ export const plain = (text: string) => text.replace(/\{([^{}/]*)\/([^{}/]*)\}/g,
 
 export function describeWrong(question: Question, chosen: Option): WrongAnswer {
   const answer = question.options.find((option) => option.correct)!;
-  const text = `${plain(question.prompt)}${question.figure || answer.figure ? '（题里有图）' : ''}　${question.fill ? '填了' : '选了'} ${plain(chosen.value)}，正确答案是 ${plain(answer.value)}`;
-  const { prompt, figure, visual, fill, options } = question;
+  const ask = askedText(question);
+  const text = `${plain(ask)}${question.figure || answer.figure ? '（题里有图）' : ''}　${isTyped(question) ? '填了' : '选了'} ${plain(chosen.value)}，正确答案是 ${plain(answer.value)}`;
+  const { passage, figure, visual, options } = question;
   const asked = {
-    prompt,
-    ...(!fill && { options: options.map((option) => ({ value: option.value, ...(option.figure && { figure: option.figure }) })) }),
+    prompt: passage ? `${passage}\n${ask}` : ask,
+    ...(!isTyped(question) && { options: options.map((option) => ({ value: option.value, ...(option.figure && { figure: option.figure }) })) }),
     ...(figure && { figure }),
     ...(visual && { visual }),
   };

@@ -1,6 +1,6 @@
 import { buildGraph, type GraphNode } from '@kg/core';
 import { describe, expect, it } from 'vitest';
-import { createQuiz, createReview, createSimilar, partsOf, quizSize, type Asked } from '../src/usecases/family/quiz.ts';
+import { createQuiz, createReview, createSimilar, describeWrong, missedWords, partsOf, quizSize, type Asked } from '../src/usecases/family/quiz.ts';
 import { PRESET } from '../src/usecases/family/store.ts';
 
 const graph = buildGraph(PRESET, []);
@@ -44,5 +44,22 @@ describe('混合复习', () => {
       { node: 'a', total: 2, right: 2, wrong: [{ text: 'y', fixed: true }], done: true },
       { node: 'b', total: 2, right: 0, wrong: [{ text: 'x', cause: 'slip' }], done: false },
     ]);
+  });
+});
+
+describe('英语', () => {
+  const friends = node('eng-5a-u1-friends');
+  it('单词一次至少考 6 个，句子照设的数', () => {
+    expect([quizSize(friends, 3), quizSize(friends, 8), quizSize(node('eng-5a-u1-like'), 3)]).toEqual([6, 8, 3]);
+  });
+
+  it('错过的单词从错题里认出来：这个孩子的、最近的，没订正的不管多久', () => {
+    const now = 100 * 86_400_000;
+    const text = describeWrong({ prompt: '拼出这个单词：聪明的', letters: '______', options: [{ value: 'clever', correct: true }] }, { value: 'clevar', correct: false }).text;
+    const one = (extra: object) => ({ id: 'm', kid: 'a', node: friends.id, text, asked: null, cause: null, source: 'quiz', at: now, fixedAt: null, ...extra }) as never;
+    expect(missedWords([one({})], 'a', friends, now)).toEqual(['clever']);
+    expect(missedWords([one({ kid: 'b' })], 'a', friends, now)).toEqual([]);
+    expect(missedWords([one({ at: 0 })], 'a', friends, now)).toEqual(['clever']);
+    expect(missedWords([one({ at: 0, fixedAt: 1 })], 'a', friends, now)).toEqual([]);
   });
 });

@@ -1,0 +1,778 @@
+[
+ {
+  "id": "eng-5a-u1-friends",
+  "subject": "english",
+  "title": "朋友的样子",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第1单元 Different friends",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "认识说人、说球队的 8 个新词，其中 4 个要会拼。",
+  "example": "你的朋友每天都很努力，用哪个词夸他最合适？\n答案：hard-working\nhard 是努力，working 是工作、做事，合起来就是勤奋的。",
+  "keyPoints": [
+   "听到、看到 8 个词，知道是什么意思",
+   "会拼 lovely、clever、young、hard-working",
+   "能用这几个词说一说自己的朋友"
+  ],
+  "keywords": [
+   "lovely",
+   "clever",
+   "young",
+   "hard-working",
+   "him"
+  ],
+  "lesson": [
+   {
+    "title": "怎么记",
+    "text": "clever 后面藏着 ever；player 是 play 加 er，指参加比赛的人；hard-working 是 hard 和 working 连起来的。"
+   },
+   {
+    "title": "怎么用",
+    "text": "lovely、clever、young、hard-working 说的是人怎么样，放在 is、am、are 后面，或者放在人的前面，如 a clever boy。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "him 也是“他”，不过放在动词后面：I help him。放在句子开头的“他”用 he。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "I have a friend. She is young and lovely.\nShe is very clever.\nShe is hard-working, too.",
+  "words": [
+   {
+    "en": "team",
+    "zh": "队；组",
+    "ipa": "tiːm",
+    "example": {
+     "en": "Our team has five boys.",
+     "zh": "我们队有五个男孩。"
+    },
+    "gap": "ea"
+   },
+   {
+    "en": "player",
+    "zh": "运动员；参赛选手",
+    "ipa": "ˈpleɪə(r)",
+    "example": {
+     "en": "Leo is a good player.",
+     "zh": "利奥是个很棒的运动员。"
+    },
+    "gap": "ay"
+   },
+   {
+    "en": "him",
+    "zh": "他",
+    "ipa": "hɪm",
+    "example": {
+     "en": "I like him.",
+     "zh": "我喜欢他。"
+    },
+    "gap": "i"
+   },
+   {
+    "en": "lovely",
+    "zh": "美丽的；优美的",
+    "ipa": "ˈlʌvli",
+    "example": {
+     "en": "The garden is lovely.",
+     "zh": "这个花园很美。"
+    },
+    "spell": true,
+    "gap": "ve"
+   },
+   {
+    "en": "clever",
+    "zh": "聪明的",
+    "ipa": "ˈklevə(r)",
+    "example": {
+     "en": "My dog is very clever.",
+     "zh": "我的狗很聪明。"
+    },
+    "spell": true,
+    "gap": "er"
+   },
+   {
+    "en": "young",
+    "zh": "幼小的；年轻的",
+    "ipa": "jʌŋ",
+    "example": {
+     "en": "My sister is young.",
+     "zh": "我妹妹年纪小。"
+    },
+    "spell": true,
+    "gap": "ou"
+   },
+   {
+    "en": "hard-working",
+    "zh": "勤奋的",
+    "ipa": "ˌhɑːd ˈwɜːkɪŋ",
+    "example": {
+     "en": "Our teacher is hard-working.",
+     "zh": "我们的老师很勤奋。"
+    },
+    "spell": true,
+    "gap": "or"
+   },
+   {
+    "en": "Australia",
+    "zh": "澳大利亚",
+    "ipa": "ɒˈstreɪliə",
+    "example": {
+     "en": "Koalas live in Australia.",
+     "zh": "考拉生活在澳大利亚。"
+    },
+    "gap": "ra"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u1-skills",
+  "subject": "english",
+  "title": "会做的事",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第1单元 Different friends",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "认识说本领、说演出的 10 个新词，其中 5 个要会拼。",
+  "example": "“跳绳”用英语怎么说？\n答案：jump rope\njump 是跳，rope 是绳子，先说动作再说东西。",
+  "keyPoints": [
+   "听到、看到 10 个词，知道是什么意思",
+   "会拼 robot、jump、rope、piano、chess",
+   "会说 jump rope、make a robot 这样的本领"
+  ],
+  "keywords": [
+   "robot",
+   "jump rope",
+   "piano",
+   "chess",
+   "in front of"
+  ],
+  "lesson": [
+   {
+    "title": "怎么记",
+    "text": "rope 最后的 e 不发音；chess 有两个 s；robot 里有两个 o。"
+   },
+   {
+    "title": "怎么搭配",
+    "text": "jump rope 跳绳，make a robot 做机器人，play the piano 弹钢琴，play chess 下国际象棋。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "弹乐器要加 the：play the piano。下棋、打球不加：play chess、play football。"
+   },
+   {
+    "title": "还会见到",
+    "text": "front 常用在 in front of 里，意思是在……前面。star 平时是星星，在这里是明星。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "I can jump rope and play chess.\nMy friend can play the piano.\nWe want to make a robot.",
+  "words": [
+   {
+    "en": "science",
+    "zh": "科学",
+    "ipa": "ˈsaɪəns",
+    "example": {
+     "en": "We have a science class today.",
+     "zh": "我们今天有科学课。"
+    },
+    "gap": "ie"
+   },
+   {
+    "en": "robot",
+    "zh": "机器人",
+    "ipa": "ˈrəʊbɒt",
+    "example": {
+     "en": "This robot can walk.",
+     "zh": "这个机器人会走路。"
+    },
+    "spell": true,
+    "gap": "bo"
+   },
+   {
+    "en": "jump",
+    "zh": "跳",
+    "ipa": "dʒʌmp",
+    "example": {
+     "en": "Rabbits can jump high.",
+     "zh": "兔子能跳得很高。"
+    },
+    "spell": true,
+    "gap": "um"
+   },
+   {
+    "en": "rope",
+    "zh": "绳子",
+    "ipa": "rəʊp",
+    "example": {
+     "en": "The rope is very long.",
+     "zh": "这根绳子很长。"
+    },
+    "spell": true,
+    "gap": "ope"
+   },
+   {
+    "en": "piano",
+    "zh": "钢琴",
+    "ipa": "piˈænəʊ",
+    "example": {
+     "en": "My mother plays the piano.",
+     "zh": "我妈妈弹钢琴。"
+    },
+    "spell": true,
+    "gap": "ia"
+   },
+   {
+    "en": "chess",
+    "zh": "国际象棋",
+    "ipa": "tʃes",
+    "example": {
+     "en": "Let's play chess.",
+     "zh": "我们来下国际象棋吧。"
+    },
+    "spell": true,
+    "gap": "ch"
+   },
+   {
+    "en": "front",
+    "zh": "前部",
+    "ipa": "frʌnt",
+    "example": {
+     "en": "The tree is in front of the house.",
+     "zh": "树在房子的前面。"
+    },
+    "gap": "on"
+   },
+   {
+    "en": "easy",
+    "zh": "容易的",
+    "ipa": "ˈiːzi",
+    "example": {
+     "en": "This book is easy.",
+     "zh": "这本书很容易读。"
+    },
+    "gap": "ea"
+   },
+   {
+    "en": "star",
+    "zh": "明星",
+    "ipa": "stɑː",
+    "example": {
+     "en": "She is a pop star.",
+     "zh": "她是流行歌星。"
+    },
+    "gap": "ar"
+   },
+   {
+    "en": "wonderful",
+    "zh": "精彩的；令人赞叹的",
+    "ipa": "ˈwʌndəfl",
+    "example": {
+     "en": "What a wonderful show!",
+     "zh": "多么精彩的演出！"
+    },
+    "gap": "er"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u1-ai-ay",
+  "subject": "english",
+  "title": "ai 和 ay 的发音",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第1单元 Different friends",
+   "edition": "人教版"
+  },
+  "requires": [],
+  "summary": "ai 和 ay 在单词里多半读 /eɪ/，和字母 A 的读音一样。",
+  "example": "r__n（雨）缺哪两个字母？\n答案：ai\n/eɪ/ 这个音在单词中间，多半写成 ai；在末尾，多半写成 ay。",
+  "keyPoints": [
+   "看到 ai、ay，会读 /eɪ/",
+   "听到 /eɪ/，知道中间多写 ai、末尾多写 ay",
+   "记住 again 和 says 读得不一样"
+  ],
+  "keywords": [
+   "/eɪ/",
+   "中间",
+   "末尾",
+   "again",
+   "says"
+  ],
+  "lesson": [
+   {
+    "title": "怎么读",
+    "text": "ai 和 ay 都读 /eɪ/，和字母 A 的名字一样：先张大一点嘴，再慢慢合小。"
+   },
+   {
+    "title": "怎么写",
+    "text": "在单词中间多写 ai，如 rain、train；在单词末尾多写 ay，如 day、play。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "有几个词不听话：again 的 ai 和 says 的 ay 都读 /e/，要单独记。"
+   }
+  ],
+  "quizzes": [],
+  "table": [
+   [
+    "字母",
+    "多在哪里",
+    "例词"
+   ],
+   [
+    "ai",
+    "单词中间",
+    "rain　wait　tail　train"
+   ],
+   [
+    "ay",
+    "单词末尾",
+    "play　day　say　way"
+   ]
+  ],
+  "words": [
+   {
+    "en": "rain",
+    "zh": "雨",
+    "ipa": "reɪn",
+    "example": {
+     "en": "I like the rain.",
+     "zh": "我喜欢下雨。"
+    },
+    "spell": true,
+    "gap": "ai"
+   },
+   {
+    "en": "wait",
+    "zh": "等待",
+    "ipa": "weɪt",
+    "example": {
+     "en": "Please wait for me.",
+     "zh": "请等等我。"
+    },
+    "spell": true,
+    "gap": "ai"
+   },
+   {
+    "en": "tail",
+    "zh": "尾巴",
+    "ipa": "teɪl",
+    "example": {
+     "en": "The cat has a long tail.",
+     "zh": "这只猫尾巴很长。"
+    },
+    "spell": true,
+    "gap": "ai"
+   },
+   {
+    "en": "train",
+    "zh": "火车",
+    "ipa": "treɪn",
+    "example": {
+     "en": "The train is fast.",
+     "zh": "火车很快。"
+    },
+    "spell": true,
+    "gap": "ai"
+   },
+   {
+    "en": "play",
+    "zh": "玩",
+    "ipa": "pleɪ",
+    "example": {
+     "en": "Let's play a game.",
+     "zh": "我们来玩个游戏吧。"
+    },
+    "spell": true,
+    "gap": "ay"
+   },
+   {
+    "en": "day",
+    "zh": "一天",
+    "ipa": "deɪ",
+    "example": {
+     "en": "Have a nice day!",
+     "zh": "祝你今天过得愉快！"
+    },
+    "spell": true,
+    "gap": "ay"
+   },
+   {
+    "en": "say",
+    "zh": "说",
+    "ipa": "seɪ",
+    "example": {
+     "en": "What did you say?",
+     "zh": "你说什么？"
+    },
+    "spell": true,
+    "gap": "ay"
+   },
+   {
+    "en": "way",
+    "zh": "路；方法",
+    "ipa": "weɪ",
+    "example": {
+     "en": "This way, please.",
+     "zh": "请走这边。"
+    },
+    "spell": true,
+    "gap": "ay"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u1-like",
+  "subject": "english",
+  "title": "What's he like?",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第1单元 Different friends",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u1-friends"
+  ],
+  "summary": "用 What's he like? 问别人是什么样的人，用 He's … 回答。",
+  "example": "— What's your teacher like?\n— ____（她又高又和蔼。）\n答案：She's tall and kind.\n老师是女的，用 She's；两个词中间加 and。",
+  "keyPoints": [
+   "会问 What's he like? What's she like?",
+   "会用 He's … and … 说两个特点",
+   "分得清 What's he like? 和 What does he like?"
+  ],
+  "keywords": [
+   "What's he like?",
+   "He's",
+   "and",
+   "Is she",
+   "喜欢"
+  ],
+  "lesson": [
+   {
+    "title": "什么时候用",
+    "text": "想知道一个人长什么样、性格怎么样，就问 What's he like? 问的是女孩，把 he 换成 she。"
+   },
+   {
+    "title": "怎么回答",
+    "text": "用 He's 或 She's 加上形容词。说两个特点，中间用 and 连起来：He's tall and strong。"
+   },
+   {
+    "title": "还能怎么问",
+    "text": "把 is 放到最前面：Is she quiet? 回答 Yes, she is。或者 No, she isn't。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "What does he like? 是问他喜欢什么。What's he like? 里的 like 是“像……样子”，不是喜欢。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "我问：What's she like?\n你可以答：She's young and clever.\n要是问 What does she like? 就是问她喜欢什么，要答 She likes music.",
+  "table": [
+   [
+    "问",
+    "答"
+   ],
+   [
+    "What's he like?",
+    "He's tall and strong."
+   ],
+   [
+    "What's she like?",
+    "She's young and lovely."
+   ],
+   [
+    "Is he clever?",
+    "Yes, he is. / No, he isn't."
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "What's he like?",
+    "zh": "他是什么样的人？"
+   },
+   {
+    "en": "He's tall and strong.",
+    "zh": "他又高又壮。"
+   },
+   {
+    "en": "She's clever and hard-working.",
+    "zh": "她聪明又勤奋。"
+   },
+   {
+    "en": "Is she very quiet?",
+    "zh": "她很文静吗？"
+   },
+   {
+    "en": "What's your new teacher like?",
+    "zh": "你们的新老师是什么样的人？"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u1-can",
+  "subject": "english",
+  "title": "can 的用法",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第1单元 Different friends",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u1-skills"
+  ],
+  "summary": "can 表示会做、能做，后面跟动词原来的样子。",
+  "example": "She can ____ the piano.（play / plays）\n答案：play\ncan 后面的动词不用变，不管前面是 I、he 还是 they。",
+  "keyPoints": [
+   "会用 can、can't 说会做和不会做的事",
+   "会问 Can you …? What can you do?",
+   "记得 can 后面用动词原来的样子"
+  ],
+  "keywords": [
+   "can",
+   "can't",
+   "What can you do?",
+   "原来的样子",
+   "the"
+  ],
+  "lesson": [
+   {
+    "title": "什么时候用",
+    "text": "说会做什么、能做什么，用 can；不会、不能，用 can't，它就是 cannot 连起来写。"
+   },
+   {
+    "title": "怎么问",
+    "text": "把 can 放到最前面：Can you dance? 回答 Yes, I can。或者 No, I can't。问会做什么，说 What can you do? 就行。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "can 后面用动词原来的样子：He can swim，不说 He can swims。can 自己也从来不变。"
+   },
+   {
+    "title": "搭配",
+    "text": "乐器前面加 the：play the piano。球类和棋前面不加：play football、play chess。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "I can jump rope. 我会跳绳。\nMy friend can play the piano, but he can't swim.\ncan 后面的动词不用变，he 也一样。",
+  "table": [
+   [
+    "意思",
+    "英语"
+   ],
+   [
+    "会",
+    "I can dance."
+   ],
+   [
+    "不会",
+    "I can't dance."
+   ],
+   [
+    "会不会",
+    "Can you dance?"
+   ],
+   [
+    "会什么",
+    "What can you do?"
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "What can you do?",
+    "zh": "你会做什么？"
+   },
+   {
+    "en": "I can make a robot.",
+    "zh": "我会做机器人。"
+   },
+   {
+    "en": "Can you play the piano?",
+    "zh": "你会弹钢琴吗？"
+   },
+   {
+    "en": "She can jump rope.",
+    "zh": "她会跳绳。"
+   },
+   {
+    "en": "He can't play chess.",
+    "zh": "他不会下国际象棋。"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u1-good-at",
+  "subject": "english",
+  "title": "问问朋友擅长什么",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第1单元 Different friends",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u1-like",
+   "eng-5a-u1-can"
+  ],
+  "summary": "用 be good at 说擅长什么，会问也会答，还能请朋友一起来。",
+  "example": "Amy is good at ____.（sing / singing）\n答案：singing\nat 后面跟事情的名字；跟动作时，动词后面加 ing。",
+  "keyPoints": [
+   "会问 Is he good at …?",
+   "good at 后面的动作会加 ing",
+   "能和朋友聊一聊各自的本领"
+  ],
+  "keywords": [
+   "good at",
+   "ing",
+   "Is he",
+   "擅长"
+  ],
+  "lesson": [
+   {
+    "title": "什么时候用",
+    "text": "说谁擅长什么，用 be good at。be 要跟着人变：I'm good at，he is good at，they are good at。"
+   },
+   {
+    "title": "后面跟什么",
+    "text": "跟事情的名字：good at football。跟动作要加 ing：good at swimming、good at making robots。"
+   },
+   {
+    "title": "怎么回答",
+    "text": "Is he good at football? 用 is 问就用 is 答：Yes, he is。不太确定，可以说 Yes, I think he is。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "擅长和会做差不多，不过问法不同：Is he good at …? 用 is 答，Can he …? 用 can 答。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "A: Is your friend good at football?\nB: Yes, he is. He can run very fast.\nA: Great! Our team needs him.",
+  "table": [
+   [
+    "at 后面",
+    "例子"
+   ],
+   [
+    "事情的名字",
+    "She's good at music."
+   ],
+   [
+    "动作加 ing",
+    "She's good at singing."
+   ]
+  ],
+  "sentences": [
+   {
+    "en": "Is he good at football?",
+    "zh": "他擅长踢足球吗？"
+   },
+   {
+    "en": "Yes, I think he is.",
+    "zh": "是的，我觉得他擅长。"
+   },
+   {
+    "en": "I'm good at drawing.",
+    "zh": "我擅长画画。"
+   },
+   {
+    "en": "Our team needs more players.",
+    "zh": "我们队需要更多队员。"
+   },
+   {
+    "en": "What can you do for the party?",
+    "zh": "你能为聚会做点什么？"
+   }
+  ]
+ },
+ {
+  "id": "eng-5a-u1-reading",
+  "subject": "english",
+  "title": "读懂朋友介绍",
+  "book": {
+   "grade": 5,
+   "term": 1,
+   "unit": "第1单元 Different friends",
+   "edition": "人教版"
+  },
+  "requires": [
+   "eng-5a-u1-like",
+   "eng-5a-u1-can"
+  ],
+  "summary": "读一段介绍朋友的短文，找出他是谁、什么样、会做什么。",
+  "example": "Ann is young and quiet. She can play chess.\nWhat can Ann do?\n答案：Play chess.\n问会做什么，就找有 can 的那一句。",
+  "keyPoints": [
+   "读短文，知道说的是谁、是什么样的人",
+   "能找到他会做什么、不会做什么",
+   "能照样子写几句，介绍自己的朋友"
+  ],
+  "keywords": [
+   "名字",
+   "样子",
+   "本领",
+   "can",
+   "but"
+  ],
+  "lesson": [
+   {
+    "title": "先看问题",
+    "text": "读短文以前先看问的是什么，圈出人的名字，再去短文里找。"
+   },
+   {
+    "title": "怎么找",
+    "text": "问样子，找 is 后面的词；问本领，找 can 和 good at；问从哪里来，找 from。"
+   },
+   {
+    "title": "容易弄错",
+    "text": "看到 but 要当心，后面的意思会转弯：She can't sing, but she can dance。"
+   },
+   {
+    "title": "写一写",
+    "text": "照这个顺序写：名字，样子，会做什么，你们一起做什么。"
+   }
+  ],
+  "quizzes": [],
+  "telling": "This is my friend Ann.\nShe is young and lovely.\nShe can play chess, but she can't swim.\nWe play chess after school.",
+  "passage": [
+   {
+    "en": "This is my friend Leo.",
+    "zh": "这是我的朋友利奥。"
+   },
+   {
+    "en": "He is from Australia.",
+    "zh": "他来自澳大利亚。"
+   },
+   {
+    "en": "He is tall and hard-working.",
+    "zh": "他个子高，也很勤奋。"
+   },
+   {
+    "en": "He is good at football.",
+    "zh": "他擅长踢足球。"
+   },
+   {
+    "en": "He can run very fast.",
+    "zh": "他能跑得很快。"
+   },
+   {
+    "en": "He can't play Chinese chess, but he wants to learn.",
+    "zh": "他不会下中国象棋，但是他想学。"
+   },
+   {
+    "en": "I can help him.",
+    "zh": "我可以帮他。"
+   },
+   {
+    "en": "We are good friends.",
+    "zh": "我们是好朋友。"
+   }
+  ]
+ }
+]

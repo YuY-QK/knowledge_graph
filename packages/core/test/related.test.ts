@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { buildGraph, foldLabel, layoutRadial, relatedTo, sortThemes, subjectGraph, type Link, type NodeDoc, type ThemeArea } from '../src/index.ts';
 
 const json = (name: string) => JSON.parse(readFileSync(new URL(`../../content/${name}.json`, import.meta.url), 'utf8'));
-const preset = [...json('nodes'), ...json('science/nodes')] as NodeDoc[];
-const areas = json('themes') as Record<'math' | 'science', ThemeArea[]>;
+const preset = [...json('nodes'), ...json('science/nodes'), ...json('english/nodes')] as NodeDoc[];
+const areas = json('themes') as Record<'math' | 'science' | 'english', ThemeArea[]>;
 
 const node = (id: string, title: string, more: Partial<NodeDoc> = {}): NodeDoc => ({
   id, title, book: { grade: 1, term: 1 }, requires: [], summary: '', example: '', keyPoints: [], quizzes: [], ...more,
@@ -30,7 +30,7 @@ describe('主题', () => {
   });
   it('知识点少的主题说得更准，排在前面', () => expect(names('c')).toEqual(['乘法', '分数']));
 
-  it.each(['math', 'science'] as const)('%s 自带的知识点都有主题，词表里没有空的主题', (subject) => {
+  it.each(['math', 'science', 'english'] as const)('%s 自带的知识点都有主题，词表里没有空的主题', (subject) => {
     const ours = subjectGraph(buildGraph(preset, []), subject);
     const sorted = sortThemes(ours, areas[subject]);
     expect(ours.nodes.filter(({ id }) => sorted.of(id).length === 0).map(({ title }) => title)).toEqual([]);
@@ -76,7 +76,7 @@ describe('联想', () => {
     expect(relatedTo(graph, themes, [], '没有')).toEqual([]);
   });
 
-  it.each(['math', 'science'] as const)('%s 自带的每个知识点都有能联想的，数量看得过来', (subject) => {
+  it.each(['math', 'science', 'english'] as const)('%s 自带的每个知识点都有能联想的，数量看得过来', (subject) => {
     const ours = subjectGraph(buildGraph(preset, []), subject);
     const sorted = sortThemes(ours, areas[subject]);
     for (const { id, title } of ours.nodes) {

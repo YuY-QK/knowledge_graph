@@ -6,6 +6,8 @@ import {
 import nodes from '@kg/content/nodes.json';
 import more from '@kg/content/more.json';
 import questions from '@kg/content/questions.json';
+import englishNodes from '@kg/content/english/nodes.json';
+import englishQuestions from '@kg/content/english/questions.json';
 import mathLessons from '@kg/content/lessons.json';
 import scienceLessons from '@kg/content/science/lessons.json';
 import scienceNodes from '@kg/content/science/nodes.json';
@@ -34,6 +36,8 @@ export const PRESET = [
     // 写好了知识讲解的，要点和关键词也用写好的
     ...node, ...(scienceLessons as Record<string, { keyPoints: string[]; keywords: string[]; lesson: LessonPart[] }>)[node.id], given: givenOf(scienceQuestions, node.id),
   })),
+  // 英语的讲解、单词、句子都写在知识点里；单词和句子的题自动出，写好的题另放
+  ...(englishNodes as NodeDoc[]).map((node): NodeDoc => ({ ...node, given: givenOf(englishQuestions, node.id) })),
 ];
 let graph = buildGraph(PRESET, []);
 

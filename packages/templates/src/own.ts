@@ -41,7 +41,7 @@ export function ownQuestion(own: OwnQuestion, random: Random): Question {
     const figure = own.figures?.[i];
     return { value: value.trim(), correct: i === 0, ...(figure && { figure }) };
   });
-  return { prompt: own.prompt.trim(), ...(own.figure && { figure: own.figure }), options: shuffle(random, options), ...(hint && { hint }) };
+  return { prompt: own.prompt.trim(), ...(own.say && { say: own.say }), ...(own.passage && { passage: own.passage }), ...(own.figure && { figure: own.figure }), options: shuffle(random, options), ...(hint && { hint }) };
 }
 
 /** 反过来：编辑和导出时写成 1/2，好认。换回去会不一样的，保留原样 */

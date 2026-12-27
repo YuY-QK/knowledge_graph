@@ -1,18 +1,19 @@
 import { bookOrder, type Constellation, type Family, type Graph, type Kid, type MistakeCause, type Option, type Question } from '@kg/core';
-import { answerPieces, judgeFill } from '@kg/templates';
+import { isTyped } from '@kg/templates';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Button, Choices, Dots, Figure, FillIn, Icon, Notice, RichText, Sheet, type SlotResult } from '../../ui/index.ts';
+import { Button, Choices, Dots, Notice, RichText, Sheet, type SlotResult } from '../../ui/index.ts';
 import { finishedConstellations } from '../../usecases/family/constellations.ts';
 import { createSimilar, describeWrong, partsOf, submitQuiz, type AskedWrong } from '../../usecases/family/quiz.ts';
-import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
+import { isEnglish, sayEnglish, speak, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch, QuizSession, Step } from '../app/state.ts';
 import { CausePick } from '../common/CausePick.tsx';
-import { Drawing, drawOption } from '../common/Drawing.tsx';
+import { drawOption } from '../common/Drawing.tsx';
 import { SaveFailed } from '../common/useSave.tsx';
 import { useScratch } from '../common/useScratch.tsx';
+import { Ask, Write } from './Ask.tsx';
 import { Result } from './Result.tsx';
 import { ReviewResult } from './ReviewResult.tsx';
-import { autoRead, broken, newQuiz, newReview, showDot } from './start.ts';
+import { autoRead, broken, newQuiz, newReview, readQuestion } from './start.ts';
 import './quiz.css';
 
 interface Props {
@@ -62,7 +63,6 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
   const turn = `${index}/${retry ? 'retry' : ''}`;
   const scratch = useScratch(turn);
   const right = results.filter((result) => result !== 'wrong').length;
-  const young = kid.grade <= 2;
   const bad = broken(set);
   const parts = bad ? [] : partsOf(set.asks, results, wrong);
   const close = () => dispatch({ type: 'closeOverlay' });
@@ -123,18 +123,10 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
       // 每题只补一次；补的还是做错，就下次再来
       if (!retry) setSimilar(createSimilar(graph.byId.get(ask!.node)!, current!, [...set.asks.map(({ question }) => question), ...extra]) ?? null);
     }
-    if (autoRead(kid)) speak(option.correct ? '答对了' : `正确答案是 ${current!.options.find((o) => o.correct)!.value}`);
-  };
-
-  /** 自己填的：大小对、写法还差一点的先不算答，说一句让孩子改 */
-  const fill = (typed: string[]): string | null => {
-    const judged = judgeFill(current!, typed);
-    if ('option' in judged) {
-      answer(judged.option);
-      return null;
-    }
-    if (autoRead(kid)) speak(judged.again);
-    return judged.again;
+    const { value } = current!.options.find((o) => o.correct)!;
+    if (autoRead(kid)) speak(option.correct ? '答对了' : `正确答案是 ${value}`);
+    // 英语答完再听一遍正确的
+    else if (isEnglish(value)) sayEnglish(value);
   };
 
   /** 标刚才做错的那一次 */
@@ -150,7 +142,7 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
       setRetry(similar);
       setSimilar(null);
       setChosen(null);
-      if (autoRead(kid)) speak(`再来一道同类的。${similar.prompt}`);
+      readQuestion(kid, similar, '再来一道同类的。');
       return;
     }
     if (index + 1 >= total) return void save(false);
@@ -158,7 +150,7 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
     setIndex(index + 1);
     setRetry(null);
     setChosen(null);
-    if (autoRead(kid)) speak(set.asks[index + 1]!.question.prompt);
+    readQuestion(kid, set.asks[index + 1]!.question);
   };
 
   const again = () => {
@@ -235,19 +227,9 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
           <div class="quiz">
             <Dots total={total} results={results} current={index} />
             {retry && <p class="retry">再来一道同类的，做对就补回来了</p>}
-            <p class="question" tabIndex={-1} ref={question}>
-              <RichText text={current!.prompt} />
-            </p>
-            {young && speechSupported() && (
-              <Button variant="soft" onClick={() => speak(current!.prompt)}>
-                <Icon name="sound" />
-                再听一遍
-              </Button>
-            )}
-            {current!.visual && <Figure spec={current!.visual} />}
-            {current!.figure && <Drawing id={current!.figure} />}
-            {current!.fill ? (
-              <FillIn key={turn} pieces={answerPieces(current!)} dot={showDot(kid, current!)} minus={current!.signed === true} result={chosen && chosen.correct} onFill={fill} />
+            <Ask question={current!} kid={kid} heading={question} />
+            {isTyped(current!) ? (
+              <Write key={turn} question={current!} kid={kid} result={chosen && chosen.correct} onAnswer={answer} />
             ) : (
               <Choices key={turn} draw={drawOption} options={current!.options} picked={chosen && current!.options.indexOf(chosen)} onPick={(choice) => answer(current!.options[choice]!)} />
             )}

@@ -1,6 +1,7 @@
 import { PITFALL, readExample, type GraphNode } from '@kg/core';
 import { Figure, Icon, RichText } from '../../ui/index.ts';
 import { Drawing } from '../common/Drawing.tsx';
+import { English } from './English.tsx';
 
 /** 学：是什么、知识讲解、一道例题、学会了能做什么 */
 export function Learn({ node }: { node: GraphNode }) {
@@ -13,6 +14,7 @@ export function Learn({ node }: { node: GraphNode }) {
         </p>
       )}
       {node.visual && <Figure spec={node.visual} />}
+      <English node={node} />
       {node.lesson && node.lesson.length > 0 && (
         <section class="lesson">
           <h3>知识讲解</h3>

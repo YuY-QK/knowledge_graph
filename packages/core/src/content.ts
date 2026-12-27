@@ -1,7 +1,7 @@
 import type { Json } from './records.ts';
 
 /** 学科。没写的都是数学：加学科以前的内容和记录都是数学的 */
-export type Subject = 'math' | 'science';
+export type Subject = 'math' | 'science' | 'english';
 
 export interface Book {
   /** 1 到 9，7 到 9 是初中 */
@@ -37,6 +37,26 @@ export interface LessonPart {
   text: string;
 }
 
+/** 一个英语单词或短语。写好英文和中文，就能自动出题 */
+export interface Word {
+  en: string;
+  zh: string;
+  /** 音标，不带两边的斜杠 */
+  ipa?: string;
+  /** 例句和它的意思 */
+  example?: Sentence;
+  /** 要会拼；没写的认识就行 */
+  spell?: true;
+  /** 补缺字母时补哪几个，如 rain 的 ai；没写的自动挑 */
+  gap?: string;
+}
+
+/** 一句英语和它的意思 */
+export interface Sentence {
+  en: string;
+  zh: string;
+}
+
 /** 一个知识点的资料。文字里的 {1/2} 表示竖着的分数 */
 export interface NodeDoc {
   id: string;
@@ -62,6 +82,14 @@ export interface NodeDoc {
   /** “动手”打开哪个操作台，写成“页面/操作台”；空的表示不用 */
   lab?: string;
   quizzes: QuizSpec[];
+  /** 英语的单词表：学的时候是单词卡，练的时候自动出题 */
+  words?: Word[];
+  /** 英语的句子：点一下就读，练的时候自动出题 */
+  sentences?: Sentence[];
+  /** 英语的短文，一句一条。只用来读，不自动出题 */
+  passage?: Sentence[];
+  /** 小表格，第一行是标题 */
+  table?: string[][];
   /** 自带的题。家长不能改，可以不用 */
   given?: GivenQuestion[];
   /** 家长不用的自带的题，写它们的编号 */
@@ -82,6 +110,10 @@ export interface OwnQuestion {
   vars?: string;
   /** 孩子自己填答案，不给选项 */
   fill?: boolean;
+  /** 要听的英语，页面上不写出来；只有自带的题有 */
+  say?: string;
+  /** 做这道题要读的英语短文；只有自带的题有 */
+  passage?: string;
   /** 题目的图，题图的编号；只有自带的题有 */
   figure?: string;
   /** 选项是图时每个选项的图：先是正确答案的，再是错误答案的 */

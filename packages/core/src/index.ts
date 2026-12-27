@@ -74,7 +74,7 @@ export { labelWidth, layoutStarMap, type Point, type StarMapLayout } from './lay
 export {
   ownTemplate, withVaried,
   type AnswerCase, type Book, type GivenQuestion, type Subject, type MistakeMeaning, type LessonPart,
-  type NodeDoc, type NodePatch, type OwnQuestion, type QuestionDoc, type QuizSpec,
+  type NodeDoc, type NodePatch, type OwnQuestion, type QuestionDoc, type QuizSpec, type Sentence, type Word,
   type TemplateBody, type TemplateDoc, type TemplateInput, type TemplateNumber, type VariedQuestion, type VisualSpec,
 } from './content.ts';
 export { ancestors, bookOrder, buildGraph, requireProblem, settle, type Graph, type GraphIssue, type GraphNode } from './graph.ts';
@@ -127,6 +127,7 @@ export { isSubject, subjectFamily, subjectGraph, subjectName, subjectOf, SUBJECT
 export { foldLabel, layoutRadial, type RadialGroup, type RadialLayout, type RadialLeaf } from './radial.ts';
 export { relatedTo, sortThemes, type RelatedGroup, type RelatedKind, type Theme, type ThemeArea, type Themes } from './related.ts';
 export { lessonText, MAX_PART_TITLE, readLesson } from './lesson.ts';
+export { readSentences, readWords, sentencesText, wordsText } from './words.ts';
 export { MAX_KEYWORDS, PITFALL, readExample, sampleTelling, splitKeywords, tellingKeywords } from './telling.ts';
 export { interleave, MIXED_EACH, MIXED_LEAST, MIXED_NODES, mixedPool, pickToday } from './review.ts';
 export type { Option, Question, Random } from './question.ts';

@@ -9,7 +9,7 @@
 .books button:active { background: var(--sky-chip); }
 .books small { font-family: var(--round); font-size: var(--f1); font-variant-numeric: tabular-nums; opacity: .72; }
 .books small .glyph { display: inline-block; width: 15px; height: 15px; vertical-align: -3px; }
-.books button:disabled { color: var(--node-dim-line); cursor: default; }
+.books button:disabled:not([aria-pressed="true"]) { color: var(--node-dim-line); cursor: default; }
 .books [aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 600; }
 .books :focus-visible { outline-color: var(--star); outline-offset: -4px; }
 

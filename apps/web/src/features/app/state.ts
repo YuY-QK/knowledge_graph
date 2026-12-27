@@ -47,6 +47,8 @@ export type Overlay =
   | { type: 'explain'; kid: string; node: string }
   /** 动手：打开一个操作台 */
   | { type: 'lab'; lab: string }
+  /** 英语的听读拼；带 kid 的，练完接着给他出题 */
+  | { type: 'drill'; node: string; kid?: string }
   /** 家长布置摸底、看结果 */
   | { type: 'placement'; kid: string }
   /** 孩子做摸底。first 是打开弹层的那次点按里出好的题 */

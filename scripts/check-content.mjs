@@ -4,11 +4,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { ancestors, buildGraph, MAX_KEYWORDS, sampleTelling, tellingKeywords, withVaried } from '../packages/core/src/index.ts';
-import { ownProblem, quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
+import { ownProblem, quizTemplates, sentenceAsks, sentenceQuestion, validate, visualTemplates, wordAsks, wordQuestion } from '../packages/templates/src/index.ts';
 import { figureProblem } from './clean-figure.mjs';
 import { seeded } from './seeded.mjs';
 import { moreProblems } from './more-check.mjs';
 import { variedProblem } from './vary-check.mjs';
+import { verifyEnglish } from './verify-english.mjs';
 import { verifyQuestion } from './verify-question.mjs';
 
 const ROUNDS = 200;
@@ -89,7 +90,7 @@ export function checkContent(nodes, questions = {}, figures = {}, varied = {}, m
   const all = Object.fromEntries(Object.entries(both).map(([id, list]) => [id, withVaried(list, varied)]));
   if (new Set(Object.values(all).flat().map(({ id }) => id)).size !== Object.values(all).flat().length) problems.push('另外加的换数题，编号和别的题重复');
   const graph = buildGraph(nodes, []);
-  const why = { missing: '不存在', later: '比自己学得晚', cycle: '绕成了圈' };
+  const why = { missing: '不存在', later: '比自己学得晚', cycle: '绕成了圈', subject: '是别的学科的' };
   for (const issue of graph.issues) problems.push(`${issue.node}：前置 ${issue.requires} ${why[issue.kind]}`);
 
   for (const node of nodes) {
@@ -246,6 +247,66 @@ export function checkScience(nodes, questions, figures, math, labs = []) {
   return problems;
 }
 
+/** 英语的单词表、句子、短文和表格 */
+function englishProblems(node) {
+  const problems = [];
+  const report = (message) => problems.push(`${node.id}：${message}`);
+  const sentence = (one) => text(one?.en) && text(one.zh) && /^[A-Z][\x20-\x7e]*[.?!]$/.test(one.en) && !/\s{2}/.test(one.en);
+  for (const word of node.words ?? []) {
+    if (!text(word.en) || !text(word.zh) || !/^[A-Za-z][A-Za-z' -]*$/.test(word.en)) report(`单词没写全，或者英文里有别的符号：${word.en}`);
+    if (!text(word.ipa) || /\//.test(word.ipa)) report(`${word.en} 的音标没写，或者带了斜杠`);
+    if (!sentence(word.example)) report(`${word.en} 的例句没写好，英文要大写开头、有句末标点`);
+    else if (!word.example.en.toLowerCase().includes(word.en.toLowerCase())) report(`${word.en} 的例句里没有这个词`);
+    if (word.gap !== undefined && !word.en.includes(word.gap)) report(`${word.en} 里没有要补的 ${word.gap}`);
+  }
+  for (const key of ['sentences', 'passage']) for (const one of node[key] ?? []) if (!sentence(one)) report(`句子没写好，英文要大写开头、有句末标点：${one?.en}`);
+  for (const key of ['words', 'sentences']) {
+    const list = node[key] ?? [];
+    for (const side of ['en', 'zh']) if (new Set(list.map((one) => one[side])).size !== list.length) report(`${key} 里有重复的`);
+    if (list.length > 0 && list.length < 4) report(`${key} 至少写 4 个，才凑得出四个选项`);
+  }
+  if (node.table && (node.table.length < 2 || node.table.some((row) => row.length !== node.table[0].length || !row.every(text)))) report('表格的格子没填满');
+  if (!node.words && !node.sentences && !node.passage) report('没有单词、句子或短文');
+  return problems;
+}
+
+/** 自动出的题：每个词、每句话能出的每一种都验算 */
+function madeProblems(node) {
+  const [words, sentences] = [node.words ?? [], node.sentences ?? []];
+  const random = seeded(1);
+  const made = [];
+  for (let round = 0; round < 10; round++) {
+    words.forEach((_, at) => {
+      const { read, write } = wordAsks(words, at, true);
+      for (const ask of [...read, ...write]) made.push(wordQuestion(words, at, ask, random, true));
+    });
+    sentences.forEach((_, at) => sentenceAsks(sentences, at, true).forEach((ask) => made.push(sentenceQuestion(sentences, at, ask, random))));
+  }
+  return made.flatMap((question) => {
+    const problem = verifyEnglish(question, node);
+    return problem ? [`${node.id}：${problem}（${question.prompt}）`] : [];
+  });
+}
+
+/** 英语：和别的一样查一遍，另外查单词表、句子和听的题；taken 是别的学科的知识点 */
+export function checkEnglish(nodes, questions, taken) {
+  const others = new Set(taken.map(({ id }) => id));
+  const problems = checkContent(nodes, questions);
+  if (problems.length) return problems;
+  for (const node of nodes) {
+    if (node.subject !== 'english') problems.push(`${node.id}：没写是英语`);
+    if (!node.id.startsWith('eng-') || others.has(node.id)) problems.push(`${node.id}：英语的编号要用 eng- 开头，不能和别的学科重复`);
+    problems.push(...englishProblems(node), ...madeProblems(node));
+    for (const { id, prompt, say, passage, wrong } of questions[node.id] ?? []) {
+      if (say !== undefined && (!text(say) || prompt.includes(say) || !prompt.startsWith('听一听'))) problems.push(`${id}：听的题，题干要写“听一听”，不能把读的写出来`);
+      if (say === undefined && prompt.startsWith('听一听')) problems.push(`${id}：没写要读什么`);
+      if (passage !== undefined && !text(passage)) problems.push(`${id}：短文是空的`);
+      if (!wrong.length) problems.push(`${id}：没有错误选项`);
+    }
+  }
+  return problems;
+}
+
 /** PhET 的仿真实验：写定了版本，直接打开第几页写对了，每个操作台给一个科学知识点用，名字不重复 */
 export function checkPhet(labs, nodes) {
   const problems = [];
@@ -291,6 +352,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const scienceLabs = json('packages/content/science/labs.json');
   const lessons = json('packages/content/science/lessons.json');
   const mathLessons = json('packages/content/lessons.json');
+  const english = json('packages/content/english/nodes.json');
+  const englishQuestions = json('packages/content/english/questions.json');
   const problems = [
     ...checkContent(nodes, questions, json('packages/content/figures.json'), varied, more),
     ...checkLabs(LABS, page),
@@ -299,8 +362,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     ...checkLessons(nodes, mathLessons, json('packages/content/lesson-sources.json'), true),
     ...checkLessons(science, lessons, json('packages/content/science/lesson-sources.json')),
     ...checkScience(science, scienceQuestions, json('packages/content/science/figures.json'), nodes, scienceLabs),
+    ...checkTerms(english, json('packages/content/terms.json').english),
+    // 要点、关键词和讲解写在知识点里
+    ...checkLessons(english, Object.fromEntries(english.map(({ id, keyPoints, keywords, lesson }) => [id, { keyPoints, keywords, lesson }])), json('packages/content/english/lesson-sources.json')),
+    ...checkEnglish(english, englishQuestions, [...nodes, ...science]),
   ];
   for (const problem of problems) console.error(problem);
-  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：数学 ${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台，${Object.keys(mathLessons).length} 个写了知识讲解；科学 ${science.length} 个知识点，${Object.values(scienceQuestions).flat().length} 道写好的题，${scienceLabs.flatMap(({ parts }) => parts).length} 个仿真实验的操作台，${Object.keys(lessons).length} 个写了知识讲解`);
+  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：数学 ${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台，${Object.keys(mathLessons).length} 个写了知识讲解；科学 ${science.length} 个知识点，${Object.values(scienceQuestions).flat().length} 道写好的题，${scienceLabs.flatMap(({ parts }) => parts).length} 个仿真实验的操作台，${Object.keys(lessons).length} 个写了知识讲解；英语 ${english.length} 个知识点，${english.flatMap(({ words = [] }) => words).length} 个单词，${english.flatMap(({ sentences = [] }) => sentences).length} 个句子，${Object.values(englishQuestions).flat().length} 道写好的题`);
   process.exitCode = problems.length ? 1 : 0;
 }
