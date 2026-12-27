@@ -1,4 +1,4 @@
-// 孩子首页的三页（今天、星星、错题）、星图的分隔线和列表视图：往本机库里放一个二年级孩子，在几种尺寸下操作
+// 孩子首页的三页（今天、星星、错题）、星图和列表换着看：往本机库里放一个二年级孩子，在几种尺寸下操作
 import { readFileSync } from 'node:fs';
 import { chromium, inspect, report } from './lib.mjs';
 import { appServer, button, dialog, panel, toMap, prepare } from './app-lib.mjs';
@@ -83,24 +83,6 @@ const whereIs = (page, id) =>
     return box.width > 12 && box.left >= area.left - 1 && box.right <= area.right + 1 && box.top >= area.top - 1 && box.bottom <= area.bottom + 1 ? '' : '不在画面里';
   }, id);
 
-/** 画面里的分隔线：最细的有多粗、最淡的有多清楚 */
-const bands = (page) =>
-  page.evaluate(() => {
-    const area = document.querySelector('.star-map .stars').getBoundingClientRect();
-    const lines = [...document.querySelectorAll('.band line:not(.none)')].filter((line) => {
-      const y = line.getBoundingClientRect().y;
-      return y > area.top && y < area.bottom;
-    });
-    const names = [...document.querySelectorAll('.band-name:not([data-crowded])')].map((name) => name.getBoundingClientRect()).filter((box) => box.bottom > area.top && box.top < area.bottom);
-    const alpha = (color) => Number(/rgba\(.*, ([\d.]+)\)/.exec(color)?.[1] ?? 1);
-    return {
-      lines: lines.length,
-      width: Math.min(...lines.map((line) => parseFloat(getComputedStyle(line).strokeWidth) * line.getScreenCTM().a)),
-      clear: Math.min(...lines.map((line) => alpha(getComputedStyle(line).stroke) * getComputedStyle(line).strokeOpacity)),
-      names: names.length,
-    };
-  });
-
 async function flows(page, expect) {
   const check = async (where) => {
     for (const problem of await page.evaluate(inspect)) expect(false, `${where}${problem}`);
@@ -109,20 +91,10 @@ async function flows(page, expect) {
   const back = () => button(panel(page), '返回').click();
   let lost;
 
-  // 星图上什么时候都是全部的星星，点哪一册只是移过去
+  // 星图上什么时候都是全部的星星，没有册和单元
   const all = () => page.locator('.nd').count();
   expect((await all()) === NODES.length, `二年级的星图应该画出全部 ${NODES.length} 颗：${await all()}`);
-  const near = await bands(page);
-  // 手机上星图只露出一小条，画面里不一定正好有分隔线
-  const none = near.lines === 0 && page.viewportSize().width < 600;
-  expect((none || (near.width >= 1.2 && near.clear >= 0.5)) && near.names > 0, `打开时分隔线不清楚：${JSON.stringify(near)}`);
-  await book(page, '六年级上册').click();
-  expect((await all()) === NODES.length, '换一册，星星的多少不应该变');
-  await page.getByRole('button', { name: '全图' }).click();
-  const far = await bands(page);
-  expect(far.lines === 11 && far.width >= 0.7 && far.clear >= 0.35, `全图里应该有 11 条看得见的分隔线：${JSON.stringify(far)}`);
-  expect(none || (far.width < near.width * 0.8 && far.clear < near.clear), `分隔线应该越放大越粗、越清楚：全图 ${JSON.stringify(far)}，打开时 ${JSON.stringify(near)}`);
-  await book(page, '二年级上册').click();
+  expect((await page.getByRole('group', { name: '看哪一册' }).count()) === 0, '星图上不应该按册选');
 
   // 今天
   await homeTab(page, '今天').click();
@@ -164,7 +136,10 @@ async function flows(page, expect) {
   await back();
 
   // 星星：点一颗，星图移过去；全图里太小，要先放大
+  const views = page.getByRole('group', { name: '怎么看' });
+  await button(views, '列表').click();
   await book(page, '二年级上册').click();
+  await button(views, '星图').click();
   await homeTab(page, '星星').click();
   const last = SECOND.at(-1);
   expect((await home.locator('.unit-stars button').count()) === SECOND.length, '星星页应该列出这一册的每一颗');
@@ -178,9 +153,9 @@ async function flows(page, expect) {
   expect((await homeTab(page, '星星').getAttribute('aria-selected')) === 'true', '返回后应该还在星星页');
 
   // 列表
-  const views = page.getByRole('group', { name: '怎么看' });
   await button(views, '列表').click();
   const cells = page.locator('.cell');
+  await book(page, '二年级上册').waitFor();
   expect((await cells.count()) === NODES.length, `列表里应该有全部 ${NODES.length} 个：${await cells.count()}`);
   await check('列表');
   const top = () => page.evaluate(() => {

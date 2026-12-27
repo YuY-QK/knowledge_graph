@@ -9,7 +9,8 @@
 - `varied.json`：上面那些练习里能换数的 509 道，改成每次换数的写法，按题的编号记。
 - `more.json`：我们自己加的 259 道练习，给 20 个换数没有意义的知识点（方位、图形、概念）轮着出，不是原项目的。
 - `figures.json`：题目里的图。
-- `themes.json`：各科的主题和认主题的词，联想图用（技术设计 5.9），是我们自己写的，不是原项目的。
+- `themes.json`：星图上每个知识点放在哪一团、家长加的按什么词归、没有先后但有关系的有哪些（技术设计 5.4），是我们自己写的，不是原项目的。
+- `star-map.json`：每颗星在星图上的位置，由 `npm run star-map` 算，不要手改。
 - `terms.json`：各科的词表，讲一讲的关键词提示从说明里认这些词（技术设计 5.11），也是我们自己写的。
 - `labs.json`：操作台的目录，页面本身在 `apps/web/labs`，是另一个项目，MIT 许可。
 
@@ -71,4 +72,4 @@ node --experimental-strip-types scripts/science-from-taxonomy.mjs <原项目的 
 
 没有老师审过。教材扫描件、原书的题目和插图不放进仓库：仓库是公开的。
 
-加一个单元：照已有的单元写 `nodes.json` 和 `questions.json`，在 `themes.json`、`terms.json` 的 `english` 里补上用到的词，跑 `npm run check:content`，它会把每个词、每句话能出的题都验一遍。不用写代码。
+加一个单元：照已有的单元写 `nodes.json` 和 `questions.json`，在 `themes.json` 的 `english` 里把新知识点归到主题，跑 `npm run star-map` 给它们找位置，在 `terms.json` 里补上用到的词，再跑 `npm run check:content`，它会把每个词、每句话能出的题都验一遍。不用写代码。

@@ -1,7 +1,10 @@
-import { currentTasks, waitingExplanations, type Family, type Graph, type GraphNode, type KidView, type StarState } from '@kg/core';
+import { currentTasks, waitingExplanations, type Family, type Graph, type GraphNode, type KidView, type RelatedKind, type StarState } from '@kg/core';
 import { STATE_LABEL } from '../../ui/index.ts';
 import { isToday } from '../../usecases/family/store.ts';
 import type { StarFilter } from '../app/state.ts';
+
+/** 点开一颗星，和它有关系的分这几种；星图的图例和卡片用同一种叫法 */
+export const RELATED_NAME: Record<RelatedKind, string> = { before: '要先会', after: '学会它就能学', mixed: '容易弄混', linked: '有关系' };
 
 /** 一颗星要画出来的全部：星图和列表用同一份，两边不会不一致 */
 export interface StarInfo {

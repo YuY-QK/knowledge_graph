@@ -34,7 +34,7 @@ export function MyStars({ kid, graph, view, books, book, next, goTo, dispatch }:
             {book.done}/{book.nodes.length}
           </small>
         </h3>
-        <p class="hint">点一颗就能找到它。想看别的册，点最上面的册名。</p>
+        <p class="hint">点一颗就能找到它。想看别的册，点星图右下角的“列表”，再选册名。</p>
         {byUnit(book.nodes).map(([unit, nodes]) => (
           <div class="unit" key={unit}>
             {unit && <h4>{unit}</h4>}

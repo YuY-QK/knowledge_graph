@@ -14,8 +14,8 @@ export type Step = 'learn' | 'do' | 'practice' | 'tell' | 'mend';
 /** step 是自己点开的那一步；null 表示按星星的状态来 */
 export type Panel = { view: 'home' } | { view: 'node'; node: string; step: Step | null };
 
-/** 左边怎么看：连成一片的星图，从一颗往外联想，或者按册按单元排的列表 */
-export type MapView = 'stars' | 'related' | 'grid';
+/** 左边怎么看：按知识的关系摆的星图，或者按册按单元排的列表 */
+export type MapView = 'stars' | 'grid';
 /** 列表里只看哪一种 */
 export type StarFilter = 'all' | StateName | 'mistakes';
 /** 孩子首页的三页 */
@@ -89,8 +89,6 @@ export interface AppState {
   book: number | null;
   mapView: MapView;
   filter: StarFilter;
-  /** 联想图正在看哪个主题；null 是全部主题。打开了知识卡片时，中间是那颗星 */
-  theme: string | null;
   kidTab: KidTab;
   /** 窄屏只看星图 */
   mapOnly: boolean;
@@ -113,7 +111,8 @@ export type Action =
   | { type: 'pickBook'; book: number }
   /** 不带 filter 就看全部 */
   | { type: 'showMap'; view: MapView; filter?: StarFilter }
-  | { type: 'pickTheme'; theme: string | null }
+  /** 在星图上去看别的一团：合上卡片，露出后面的 */
+  | { type: 'closeCard' }
   | { type: 'kidTab'; tab: KidTab }
   | { type: 'goHome' }
   /** 孩子去今天的路线、去看星图 */
@@ -143,7 +142,6 @@ export const initialState: AppState = {
   book: null,
   mapView: 'stars',
   filter: 'all',
-  theme: null,
   kidTab: 'today',
   mapOnly: false,
   visit: 0,
@@ -172,8 +170,12 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, book: action.book, panel: { view: 'home' }, route: false, onRoute: false, kidTab: 'stars', filter: 'all', rootsOf: null, visit: state.visit + 1 };
     case 'showMap':
       return { ...state, mapView: action.view, filter: action.filter ?? 'all' };
-    case 'pickTheme':
-      return { ...state, theme: action.theme, panel: { view: 'home' }, rootsOf: null };
+    case 'closeCard': {
+      const { user } = state;
+      // “学习情况”铺满整页，会盖住星图：换到待办
+      const kept = user?.role === 'parent' && user.tab === 'report' ? { ...user, tab: 'todo' as const } : user;
+      return { ...state, user: kept, panel: { view: 'home' }, rootsOf: null };
+    }
     case 'kidTab':
       return { ...state, kidTab: action.tab };
     case 'goHome':
@@ -195,6 +197,6 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'toggleMapOnly':
       return { ...state, mapOnly: !state.mapOnly };
     case 'switchSubject':
-      return { ...state, onRoute: false, panel: { view: 'home' }, rootsOf: null, mistakeFor: null, justLit: null, book: null, filter: 'all', theme: null, visit: state.visit + 1 };
+      return { ...state, onRoute: false, panel: { view: 'home' }, rootsOf: null, mistakeFor: null, justLit: null, book: null, filter: 'all', visit: state.visit + 1 };
   }
 }

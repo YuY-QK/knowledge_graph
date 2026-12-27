@@ -1,6 +1,7 @@
-import { bookOrder, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
+import { bookOrder, type Family, type Graph, type GraphNode, type Kid, type KidView, type RelatedKind } from '@kg/core';
 import type { ComponentChildren } from 'preact';
 import { Button, ConfirmButton, NodeChip } from '../../ui/index.ts';
+import { relatedStars } from '../../usecases/content/themes.ts';
 import { disconnect, dropNote } from '../../usecases/family/parent.ts';
 import type { Dispatch } from '../app/state.ts';
 import { LINK_NAME } from '../common/describe.ts';
@@ -46,6 +47,10 @@ export function Mend({ kid, family, graph, view, shown, node, showRoots, dispatc
   const mistakes = family.mistakes.filter((m) => m.kid === kid.id && m.node === node.id && m.fixedAt === null).reverse();
   const before = node.requires.filter((id) => shown.includes(id));
   const after = shown.filter((id) => graph.byId.get(id)!.requires.includes(node.id));
+  /** 家长连的在下面单独写，可以断开 */
+  const linked = new Set(family.links.flatMap(({ from, to }) => (from === node.id ? [to] : to === node.id ? [from] : [])));
+  const kinds = [...relatedStars(graph, family, node.id)].filter(([id]) => !linked.has(id));
+  const ofKind = (kind: RelatedKind) => kinds.filter(([, one]) => one === kind).map(([id]) => id);
   const related = family.links.flatMap((link) => {
     const other = link.from === node.id ? link.to : link.to === node.id ? link.from : null;
     return other !== null && graph.byId.get(other)?.hidden === false ? [{ link, other }] : [];
@@ -90,9 +95,11 @@ export function Mend({ kid, family, graph, view, shown, node, showRoots, dispatc
       {showRoots && <Roots node={node.id} graph={graph} view={view} onOpen={open} {...(rootActions && { actions: rootActions })} />}
       {chips('学它之前要先会', before)}
       {chips('学会它，就可以去学', after)}
+      {chips('容易和它弄混', ofKind('mixed'))}
+      {chips('也有关系', ofKind('linked'))}
       {related.length > 0 && (
         <section>
-          <h3>有关系的知识点</h3>
+          <h3>家长连的</h3>
           <div class="links">
             {related.map(({ link, other }) => (
               <div key={link.id}>

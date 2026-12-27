@@ -1,173 +1,194 @@
-import { bookOrder, type Graph } from './graph.ts';
+// 星图的摆法：一个主题一团星，从中间散开。自带的星星位置是事先算好、固定的，家长加的找空位放
+import type { Graph, GraphNode } from './graph.ts';
 
 export interface Point {
   x: number;
   y: number;
 }
+export interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+type Spot = readonly [x: number, y: number];
+
+/** 一科的主题：每颗星住在哪一团，和哪些星还有关系 */
+export interface ThemesDoc {
+  areas: readonly { area: string; themes: readonly { name: string; nodes: readonly string[] }[] }[];
+  /** 家长加的知识点按名字里的词归，从上往下，先认到的算 */
+  words: readonly (readonly [theme: string, words: readonly string[]])[];
+  /** 没有先后，但讲到一起去的两颗，如“分数乘整数”和“乘法的初步认识” */
+  kin: readonly (readonly [string, string])[];
+}
+/** 自带的星星和主题名字摆在哪，由 scripts/star-map.mjs 算好 */
+export interface SpotsDoc {
+  themes: Readonly<Record<string, Spot>>;
+  stars: Readonly<Record<string, Spot>>;
+}
+
+export interface MapTheme {
+  name: string;
+  /** 第几大块，同一块的颜色一样 */
+  area: number;
+  /** 名字写在哪，星星从这里散开 */
+  at: Point;
+  /** 整团占的地方，名字也算在内 */
+  box: Box;
+  nodes: string[];
+  /** 从名字直接连出去的：在这一团里没有要先会的 */
+  roots: string[];
+}
 
 export interface StarMapLayout {
   width: number;
   height: number;
-  /** 每颗星的圆心；名字写在右边 */
   stars: Map<string, Point>;
-  /** 从前置到后续的枝条。中间的点是绕开别的星星的通道 */
-  branches: { from: string; to: string; points: Point[] }[];
-  /** 每一册占的范围，top 小于 bottom */
-  bands: { grade: number; term: 1 | 2; top: number; bottom: number }[];
+  /** 按归类表的先后 */
+  themes: MapTheme[];
+  /** 一颗星住在哪一团 */
+  themeOf: Map<string, MapTheme>;
+  /** 从要先会的连到后学的；across 是连到别的一团去的 */
+  branches: { from: string; to: string; across: boolean }[];
+  /** 没有先后的关系 */
+  kin: { from: string; to: string }[];
 }
 
-const ROW = 90;
-const BAND_GAP = 16;
-const GAP = 30;
-/** 左边留的空 */
-const LEFT = 40;
-const EDGE = 46;
-/** 一行最多放几颗星 */
-const PER_ROW = 6;
+/** 归不进哪一团的放这里 */
+export const OTHER_THEME = '其他';
+/** 四边留的空 */
+const EDGE = 60;
+/** 名字一行最宽：8 个汉字 */
+const LINE = 8 * 15;
+/** 名字的行高 */
+export const NAME_ROW = 18;
+/** 名字第一行离星星中心多远 */
+export const NAME_TOP = 44;
 
 /** 估算名字的宽度：汉字 15，字母数字 9 */
 export const labelWidth = (text: string): number => [...text].reduce((sum, c) => sum + (c.charCodeAt(0) < 256 ? 9 : 15), 0);
 
-interface Cell {
-  left: number;
-  right: number;
-  up: Cell[];
-  down: Cell[];
-  lane: boolean;
-  index: number;
-  offset: number;
-  x: number;
-  y: number;
+/** 长的名字折成两行：尽量在标点后面断开，不行就从中间断 */
+export function foldLabel(text: string, line = LINE): string[] {
+  if (labelWidth(text) <= line) return [text];
+  const all = [...text];
+  const cost = (at: number) => {
+    const [a, b] = [labelWidth(all.slice(0, at).join('')), labelWidth(all.slice(at).join(''))];
+    const word = /[A-Za-z0-9～]/.test(all[at - 1]!) && /[A-Za-z0-9～]/.test(all[at]!);
+    return Math.max(a, b) - (/[、，）的和与]/.test(all[at - 1]!) ? 40 : 0) + (/[、，）”？]/.test(all[at]!) || word ? 500 : 0);
+  };
+  const at = all.slice(1).reduce((best, _, i) => (cost(i + 1) < cost(best) ? i + 1 : best), 1);
+  return [all.slice(0, at).join('').trim(), all.slice(at).join('').trim()];
 }
-const cell = (left: number, right: number, lane: boolean): Cell => ({ left, right, up: [], down: [], lane, index: 0, offset: 0, x: 0, y: 0 });
-const average = (cells: Cell[], value: (c: Cell) => number) => cells.reduce((sum, c) => sum + value(c), 0) / cells.length;
 
-/** 星图排版：按册分层，最早学的在最下面；长枝条走专门的通道，少交叉 */
-export function layoutStarMap(graph: Graph, visible: readonly string[]): StarMapLayout {
-  const shown = new Set(visible);
-  const nodes = graph.nodes.filter((node) => shown.has(node.id));
-  if (nodes.length === 0) return { width: 0, height: 0, stars: new Map(), branches: [], bands: [] };
+/** 一颗星连名字占的地方，相对星星中心 */
+export function starBox(title: string): Box {
+  const lines = foldLabel(title);
+  const half = Math.max(30, Math.max(...lines.map(labelWidth)) / 2 + 4);
+  return { left: -half, right: half, top: -28, bottom: NAME_TOP + (lines.length - 1) * NAME_ROW + 6 };
+}
+/** 主题名字占的地方，相对它的中心：字号 22，下面一行写亮了几颗 */
+export const themeBox = (name: string): Box => {
+  const half = (labelWidth(name) * 22) / 15 / 2 + 8;
+  return { left: -half, right: half, top: -24, bottom: 30 };
+};
+export const shiftBox = ({ left, right, top, bottom }: Box, { x, y }: Point): Box => ({ left: left + x, right: right + x, top: top + y, bottom: bottom + y });
+const touching = (a: Box, b: Box, gap: number) => a.left - gap < b.right && b.left - gap < a.right && a.top - gap < b.bottom && b.top - gap < a.bottom;
+const around = (boxes: readonly Box[]): Box => ({
+  left: Math.min(...boxes.map(({ left }) => left)), right: Math.max(...boxes.map(({ right }) => right)),
+  top: Math.min(...boxes.map(({ top }) => top)), bottom: Math.max(...boxes.map(({ bottom }) => bottom)),
+});
 
-  // 每颗星在第几行：同一册里，前置在前一行。一行满了就放到上一行，没写前置的多时不会排成一长条
-  const row = new Map<string, number>();
-  const bandRows: { grade: number; term: 1 | 2; first: number; last: number }[] = [];
-  let depth = 0;
-  for (const order of [...new Set(nodes.map((node) => bookOrder(node.book)))]) {
-    const own = nodes.filter((node) => bookOrder(node.book) === order);
-    let last = depth;
-    const filled = new Map<number, number>();
-    for (const node of own) {
-      let r = Math.max(depth, ...node.requires.filter((id) => shown.has(id)).map((id) => row.get(id)! + 1));
-      while ((filled.get(r) ?? 0) >= PER_ROW) r++;
-      filled.set(r, (filled.get(r) ?? 0) + 1);
-      row.set(node.id, r);
-      last = Math.max(last, r);
-    }
-    bandRows.push({ grade: own[0]!.book.grade, term: own[0]!.book.term, first: depth, last });
-    depth = last + 1;
+/** 自带的知识点在资料里的编号：家长以前自己加过同一个的，现在用的是那时的编号 */
+const docId = (node: GraphNode) => node.twinOf ?? node.id;
+
+/** 每颗星住在哪一团。自带的照归类表；家长加的先看名字，再看要先会的住在哪，再看单元名 */
+export function sortHomes(graph: Graph, { areas, words }: ThemesDoc): Map<string, string> {
+  const listed = new Map(areas.flatMap(({ themes }) => themes.flatMap(({ name, nodes }) => nodes.map((id) => [id, name] as const))));
+  const read = (text: string | undefined) => (text ? words.find(([, all]) => all.some((word) => text.includes(word)))?.[0] : undefined);
+  const homes = new Map<string, string>();
+  // 要先会的排在前面，轮到这一颗时它们已经有家了
+  for (const node of graph.nodes) {
+    const near = node.requires.map((id) => homes.get(id)).find((home) => home !== undefined && home !== OTHER_THEME);
+    homes.set(node.id, listed.get(docId(node)) ?? read(node.title) ?? near ?? read(node.book.unit) ?? OTHER_THEME);
   }
+  return homes;
+}
 
-  let rows: Cell[][] = Array.from({ length: depth }, () => []);
-  const cells = new Map<string, Cell>();
-  for (const node of nodes) {
-    const c = cell(26, 36 + labelWidth(node.title), false);
-    cells.set(node.id, c);
-    rows[row.get(node.id)!]!.push(c);
+/** 从 start 往外一圈圈找，第一个不挤着别人的位置 */
+function freeSpot(start: Point, own: Box, taken: readonly Box[]): Point {
+  for (let step = 1; ; step++) {
+    // 黄金角：每一步换个方向，慢慢往外
+    const [angle, far] = [step * 2.39996, 70 + 13 * Math.sqrt(step) * 2];
+    const at = { x: Math.round(start.x + Math.cos(angle) * far), y: Math.round(start.y + Math.sin(angle) * far) };
+    const box = shiftBox(own, at);
+    if (!taken.some((other) => touching(box, other, 10))) return at;
   }
-  const chains: { from: string; to: string; chain: Cell[] }[] = [];
-  for (const node of nodes) {
-    for (const parent of node.requires) {
-      if (!shown.has(parent)) continue;
-      const chain = [cells.get(parent)!];
-      for (let r = row.get(parent)! + 1; r < row.get(node.id)!; r++) {
-        const lane = cell(4, 4, true);
-        rows[r]!.push(lane);
-        chain.push(lane);
-      }
-      chain.push(cells.get(node.id)!);
-      for (let i = 1; i < chain.length; i++) {
-        chain[i - 1]!.down.push(chain[i]!);
-        chain[i]!.up.push(chain[i - 1]!);
-      }
-      chains.push({ from: parent, to: node.id, chain });
-    }
-  }
+}
 
-  // 反复按上下邻居的平均位置排序，留下交叉最少的一次
-  const number = (cellsInRow: Cell[]) => cellsInRow.forEach((c, i) => (c.index = i));
-  const crossings = () => {
-    let count = 0;
-    for (const r of rows) {
-      const lines = r.flatMap((c) => c.down.map((d) => [c.index, d.index] as const));
-      for (let i = 0; i < lines.length; i++) {
-        for (let j = i + 1; j < lines.length; j++) if ((lines[i]![0] - lines[j]![0]) * (lines[i]![1] - lines[j]![1]) < 0) count++;
-      }
-    }
-    return count;
+/** 有固定位置的照着放，其余的（家长加的）放到同一团的空位。先放好的不会因为后来加的挪动 */
+export function placeStars(graph: Graph, doc: ThemesDoc, spots: SpotsDoc): { homes: Map<string, string>; themes: Map<string, Point>; stars: Map<string, Point> } {
+  const homes = sortHomes(graph, doc);
+  const point = ([x, y]: Spot): Point => ({ x, y });
+  const themes = new Map(Object.entries(spots.themes).map(([name, spot]) => [name, point(spot)]));
+  const stars = new Map<string, Point>();
+  const taken = [...themes].map(([name, at]) => shiftBox(themeBox(name), at));
+  const put = (node: GraphNode, at: Point) => {
+    stars.set(node.id, at);
+    taken.push(shiftBox(starBox(node.title), at));
   };
-  rows.forEach(number);
-  let best = crossings();
-  let kept = rows.map((r) => [...r]);
-  for (let pass = 0; pass < 16 && best > 0; pass++) {
-    const downward = pass % 2 === 0;
-    for (const r of downward ? rows : [...rows].reverse()) {
-      const key = new Map(r.map((c) => {
-        const near = downward ? c.up : c.down;
-        return [c, near.length ? average(near, (n) => n.index) : c.index];
-      }));
-      r.sort((a, b) => key.get(a)! - key.get(b)!);
-      number(r);
-    }
-    const count = crossings();
-    if (count < best) {
-      best = count;
-      kept = rows.map((r) => [...r]);
-    }
+  const waiting: GraphNode[] = [];
+  for (const node of graph.nodes) {
+    const spot = spots.stars[docId(node)];
+    if (spot) put(node, point(spot));
+    else waiting.push(node);
   }
-  rows = kept;
-  rows.forEach(number);
+  for (const node of waiting) {
+    const home = homes.get(node.id)!;
+    if (!themes.has(home)) {
+      // 新的一团放在最下面
+      const all = taken.length ? around(taken) : { left: 0, right: 0, top: 0, bottom: 0 };
+      const at = { x: Math.round((all.left + all.right) / 2), y: Math.round(all.bottom + 200) };
+      themes.set(home, at);
+      taken.push(shiftBox(themeBox(home), at));
+    }
+    const near = node.requires.find((id) => homes.get(id) === home && stars.has(id));
+    put(node, freeSpot(near ? stars.get(near)! : themes.get(home)!, starBox(node.title), taken));
+  }
+  return { homes, themes, stars };
+}
 
-  // 每一行尽量靠近上下邻居的平均位置，同时不重叠
-  const place = (r: Cell[]) => {
-    const blocks: { sum: number; count: number; start: number }[] = [];
-    let offset = 0;
-    r.forEach((c, i) => {
-      if (i > 0) offset += r[i - 1]!.right + c.left + GAP;
-      c.offset = offset;
-      const near = [...c.up, ...c.down];
-      let block = { sum: (near.length ? average(near, (n) => n.x) : 0) - offset, count: 1, start: i };
-      for (let last = blocks.at(-1); last && last.sum / last.count >= block.sum / block.count; last = blocks.at(-1)) {
-        blocks.pop();
-        block = { sum: last.sum + block.sum, count: last.count + block.count, start: last.start };
-      }
-      blocks.push(block);
-    });
-    blocks.forEach((block, i) => {
-      const end = blocks[i + 1]?.start ?? r.length;
-      for (let j = block.start; j < end; j++) r[j]!.x = block.sum / block.count + r[j]!.offset;
-    });
-  };
-  for (let pass = 0; pass < 40; pass++) (pass % 2 ? [...rows].reverse() : rows).forEach(place);
-
-  const all = rows.flat();
-  const min = Math.min(...all.map((c) => c.x - c.left));
-  const max = Math.max(...all.map((c) => c.x + c.right));
-  const bandOf = (r: number) => bandRows.findIndex((band) => r >= band.first && r <= band.last);
-  const height = EDGE * 2 + (depth - 1) * ROW + (bandRows.length - 1) * BAND_GAP;
-  // 从下往上长：第 0 行在最下面
-  const rowY = (r: number) => height - EDGE - r * ROW - bandOf(r) * BAND_GAP;
-  rows.forEach((r, i) => r.forEach((c) => {
-    c.x = Math.round(c.x - min + LEFT);
-    c.y = rowY(i);
-  }));
-  const point = ({ x, y }: Cell): Point => ({ x, y });
+/** 排好整张星图。同样的内容排出来总是一样 */
+export function layoutStarMap(graph: Graph, doc: ThemesDoc, spots: SpotsDoc): StarMapLayout {
+  const placed = placeStars(graph, doc, spots);
+  const listed = doc.areas.flatMap(({ themes }, area) => themes.map(({ name }) => ({ name, area })));
+  const themes: MapTheme[] = [];
+  const themeOf = new Map<string, MapTheme>();
+  for (const { name, area } of [...listed, { name: OTHER_THEME, area: doc.areas.length }]) {
+    const nodes = graph.nodes.filter(({ id }) => placed.homes.get(id) === name);
+    if (nodes.length === 0) continue;
+    const at = placed.themes.get(name)!;
+    const box = around([shiftBox(themeBox(name), at), ...nodes.map(({ id, title }) => shiftBox(starBox(title), placed.stars.get(id)!))]);
+    const theme: MapTheme = { name, area, at, box, nodes: nodes.map(({ id }) => id), roots: [] };
+    theme.roots = nodes.filter(({ requires }) => !requires.some((id) => placed.homes.get(id) === name)).map(({ id }) => id);
+    themes.push(theme);
+    nodes.forEach(({ id }) => themeOf.set(id, theme));
+  }
+  const all = themes.length ? around(themes.map(({ box }) => box)) : { left: EDGE, right: EDGE, top: EDGE, bottom: EDGE };
+  const move = { x: Math.round(EDGE - all.left), y: Math.round(EDGE - all.top) };
+  const moved = ({ x, y }: Point): Point => ({ x: x + move.x, y: y + move.y });
+  for (const theme of themes) Object.assign(theme, { at: moved(theme.at), box: shiftBox(theme.box, move) });
+  const now = (id: string) => graph.idOf.get(id) ?? id;
   return {
-    width: Math.ceil(max - min) + LEFT + 20,
-    height,
-    stars: new Map([...cells].map(([id, c]) => [id, point(c)])),
-    branches: chains.map(({ from, to, chain }) => ({ from, to, points: chain.map(point) })),
-    bands: bandRows.map(({ grade, term, first, last }) => ({
-      grade, term, bottom: rowY(first) + (ROW + BAND_GAP) / 2, top: rowY(last) - (ROW + BAND_GAP) / 2,
-    })),
+    width: Math.ceil(all.right - all.left) + 2 * EDGE,
+    height: Math.ceil(all.bottom - all.top) + 2 * EDGE,
+    stars: new Map([...placed.stars].map(([id, at]) => [id, moved(at)])),
+    themes,
+    themeOf,
+    branches: graph.nodes.flatMap((node) => node.requires.filter((id) => themeOf.has(id)).map((from) => ({ from, to: node.id, across: themeOf.get(from) !== themeOf.get(node.id) }))),
+    kin: doc.kin
+      .map(([from, to]) => ({ from: now(from), to: now(to) }))
+      .filter(({ from, to }) => themeOf.has(from) && themeOf.has(to) && !graph.byId.get(from)!.requires.includes(to) && !graph.byId.get(to)!.requires.includes(from)),
   };
 }

@@ -1,4 +1,4 @@
-import { bookList, bookOrder, currentBook, layoutStarMap, nextStar, type Family, type Graph, type Kid, type Subject } from '@kg/core';
+import { bookList, bookOrder, currentBook, nextStar, type Family, type Graph, type Kid, type Subject } from '@kg/core';
 import { useEffect, useMemo, useReducer, useState } from 'preact/hooks';
 import { waitingFor } from '../../usecases/family/explain.ts';
 import { chooseSubject, kidView, setSubjects, subjectFor, viewSubject } from '../../usecases/family/store.ts';
@@ -35,7 +35,8 @@ export function App() {
     void loadSettings().then(({ lastKid, mapView, subjects }) => {
       setSubjects(subjects ?? {});
       setChosen(subjects ?? {});
-      if (mapView) dispatch({ type: 'showMap', view: mapView });
+      // “联想”并进了星图
+      if (mapView) dispatch({ type: 'showMap', view: mapView === 'grid' ? 'grid' : 'stars' });
       dispatch({ type: 'switchUser', user: { role: 'kid', kid: lastKid ?? '' } });
     });
   }, []);
@@ -121,9 +122,7 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
   const view = kidView(kid);
   const books = bookList(graph, view);
   const book = books.find(({ order }) => order === state.book) ?? currentBook(books, graph, kid.grade);
-  // 每一册都画全：只画一部分时，会以为别的册就那么几颗
   const shown = useMemo(() => graph.nodes.map(({ id }) => id), [graph]);
-  const layout = useMemo(() => layoutStarMap(graph, shown), [graph]);
   // 正在看的知识点可能刚被藏起来
   const selected = state.panel.view === 'node' && shown.includes(state.panel.node) ? state.panel.node : null;
   const paths = selected !== null && state.rootsOf === selected ? view.roots(selected).map((root) => root.path) : [];
@@ -141,7 +140,6 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
       shown={shown}
       next={nextStar(books.find(({ order }) => order === bookOrder(node.book))!, view)}
       node={node}
-      inRelated={state.mapView === 'related'}
       step={state.panel.view === 'node' ? state.panel.step : null}
       showRoots={showRoots}
       onRoute={state.onRoute}
@@ -168,8 +166,6 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
           visit={state.visit}
           mapView={state.mapView}
           filter={state.filter}
-          theme={state.theme}
-          layout={layout}
           graph={graph}
           view={view}
           books={books}

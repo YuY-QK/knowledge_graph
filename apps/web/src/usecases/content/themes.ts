@@ -1,18 +1,22 @@
-import { relatedTo, sortThemes, subjectOf, type Family, type Graph, type RelatedGroup, type Subject, type ThemeArea, type Themes } from '@kg/core';
-import areas from '@kg/content/themes.json' with { type: 'json' };
+import { layoutStarMap, relatedTo, subjectOf, type Family, type Graph, type RelatedKind, type SpotsDoc, type StarMapLayout, type Subject, type ThemesDoc } from '@kg/core';
+import spots from '@kg/content/star-map.json' with { type: 'json' };
+import themes from '@kg/content/themes.json' with { type: 'json' };
 
-const AREAS: Record<Subject, ThemeArea[]> = areas;
+const THEMES = themes as unknown as Record<Subject, ThemesDoc>;
+const SPOTS = spots as unknown as Record<Subject, SpotsDoc>;
 
-/** 图谱换了才重新归一次：一科有两三百个知识点 */
-let last: { graph: Graph; themes: Themes } | null = null;
+/** 图谱换了才重新排一次 */
+let last: { graph: Graph; layout: StarMapLayout } | null = null;
 
-/** 一科的知识点按主题分好；graph 是只留了一个学科的 */
-export function themesOf(graph: Graph): Themes {
+/** 一科的星图；graph 是只留了一个学科的 */
+export function starMapOf(graph: Graph): StarMapLayout {
   if (last?.graph !== graph) {
     const [first] = graph.nodes;
-    last = { graph, themes: sortThemes(graph, AREAS[first ? subjectOf(first) : 'math']) };
+    const subject = first ? subjectOf(first) : 'math';
+    last = { graph, layout: layoutStarMap(graph, THEMES[subject], SPOTS[subject]) };
   }
-  return last.themes;
+  return last.layout;
 }
 
-export const relatedNodes = (graph: Graph, family: Family, id: string): RelatedGroup[] => relatedTo(graph, themesOf(graph), family.links, id);
+/** 和一颗星有关系的，和是什么关系 */
+export const relatedStars = (graph: Graph, family: Family, id: string): Map<string, RelatedKind> => relatedTo(graph, starMapOf(graph).kin, family.links, id);

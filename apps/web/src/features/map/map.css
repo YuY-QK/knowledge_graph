@@ -1,7 +1,7 @@
-/* 星图画到自己的框外面也看得见：上面钻到册名和顶栏后面慢慢变淡，右边、下边钻到面板的圆角后面，不会被一刀切断。
+/* 星图画到自己的框外面也看得见：上面钻到主题名和顶栏后面慢慢变淡，右边、下边钻到面板的圆角后面，不会被一刀切断。
    再远的不画，面板外边那一圈留给夜空 */
 .star-map { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
-.star-map .stars { position: relative; display: block; width: 100%; height: 100%; overflow: visible; clip-path: inset(-150px -30px -30px 0); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.star-map .stars { grid-area: 2 / 1; position: relative; display: block; width: 100%; height: 100%; overflow: visible; clip-path: inset(-150px -30px -30px 0); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
 .books { position: relative; z-index: 2; display: flex; gap: var(--s1); overflow-x: auto; padding: var(--s1) var(--s4) var(--s3); padding-left: max(var(--s4), env(safe-area-inset-left)); scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, black 20px calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, black 20px calc(100% - 28px), transparent); }
 .books::-webkit-scrollbar { display: none; }
@@ -12,6 +12,19 @@
 .books button:disabled:not([aria-pressed="true"]) { color: var(--node-dim-line); cursor: default; }
 .books [aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 600; }
 .books :focus-visible { outline-color: var(--star); outline-offset: -4px; }
+/* 主题前面的小圆点和那一团的颜色一样 */
+.themes i { flex: none; align-self: center; width: 9px; height: 9px; border-radius: var(--rf); background: var(--tone); }
+
+/* 几大块的颜色，和点开一颗星时几种关系的颜色。关系都写着字，不只靠颜色分 */
+.tone-a { --tone: var(--tone-5); }
+.tone-b { --tone: var(--tone-6); }
+.tone-c { --tone: var(--tone-7); }
+.tone-d { --tone: var(--tone-1); }
+.tone-e { --tone: var(--tone-2); }
+.tone-before { --tone: var(--tone-1); }
+.tone-after { --tone: var(--tone-2); }
+.tone-mixed { --tone: var(--tone-3); }
+.tone-linked { --tone: var(--tone-4); }
 
 /* 缩放工具合成一条 */
 .map-tools { position: absolute; z-index: 2; right: max(var(--s4), env(safe-area-inset-right)); bottom: var(--s4); display: flex; align-items: center; padding: 3px; border-radius: var(--rf); background: var(--sky-glass); box-shadow: inset 0 0 0 1px var(--sky-line), 0 6px 20px var(--press); color: var(--sky-text); }
@@ -31,35 +44,63 @@
 /* 手机上放不下图标，只留文字 */
 @media (max-width: 499px) { .map-tools { gap: 0; } .map-tools button { padding-inline: 8px; } .map-tools .view-switch button { padding: 0 8px; } .view-switch .glyph { display: none; } }
 
-/* 每一册一段：隔一册垫一层浅色，中间一条虚线；换年级的那条更粗更亮。
-   线放大就变粗变清楚，缩小就变细变淡（--band-weight、--band-clear 由 useViewport 给）；册名一直一样大 */
-.band .zone { fill: none; }
-.band:nth-child(even) .zone { fill: var(--band-zone); }
-.band line { stroke: var(--band-line); stroke-width: calc(var(--band-weight) * 1.6px); stroke-opacity: var(--band-clear); stroke-dasharray: calc(var(--band-weight) * 7px); }
-.band .grade { stroke: var(--band-grade); stroke-width: calc(var(--band-weight) * 2.4px); stroke-dasharray: calc(var(--band-weight) * 12px) calc(var(--band-weight) * 7px); }
-.band .none { stroke: none; }
-.band-name rect { fill: var(--sky-glass); stroke: var(--band-line); }
-.band-name text { fill: var(--sky-text); font-size: 13px; font-weight: 600; }
-.band.now .band-name rect { fill: var(--sky-text); stroke: none; }
-.band.now .band-name text { fill: var(--ink); }
-.band [data-crowded] { display: none; }
-.band, .band * { pointer-events: none; }
+/* 一团一个主题：后面一片柔光，名字在中间，线从名字连到最先学的几颗 */
+.clouds, .spokes, .branches, .links-on-map, .focus-lines, .theme-names { pointer-events: none; }
+.spoke { fill: none; stroke: var(--tone); stroke-opacity: .5; stroke-width: 1.8; stroke-linecap: round; }
+/* 名字放大缩小时跟着变，但在屏幕上不会小于 15 像素（--theme-size 由 useViewport 给） */
+.theme-name > g { transform: scale(var(--theme-size, 1)); }
+.theme-name text { fill: var(--tone); font-size: 22px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: var(--sky-deep); stroke-opacity: .8; stroke-width: 6px; stroke-linejoin: round; }
+.theme-name .count { fill: var(--sky-hint); font-family: var(--round); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+[data-far] .theme-name .count { font-size: 18px; }
+[data-far] .theme-name[data-crowded] { display: none; }
 
-/* 远景：名字太小看不清，只留星星和册名，都画大一些 */
+/* 远景：星星的名字太小看不清，只留星星和主题名，都画大一些 */
 [data-far] .nd .name, [data-far] .nd .badge text { display: none; }
 [data-far] .nd .core { transform: scale(var(--far-star)); }
-/* 一册只剩窄窄一条，册名不加底，免得盖住分隔线 */
-[data-far] .band:not(.now) .band-name rect { fill: none; stroke: none; }
 .far-hint { display: none; position: absolute; right: max(var(--s5), env(safe-area-inset-right)); bottom: calc(var(--s5) + 50px); margin: 0; color: var(--sky-hint); font-size: var(--f1); font-weight: 500; pointer-events: none; }
 [data-far] .far-hint { display: block; }
 
-.branch { fill: none; stroke: var(--edge); stroke-opacity: .34; stroke-width: 1.8; stroke-linecap: round; }
+.branch { fill: none; stroke: var(--edge); stroke-opacity: .5; stroke-width: 1.8; stroke-linecap: round; }
 .branch.on { stroke: var(--star); stroke-opacity: .7; stroke-width: 2.4; }
-.branch.far { stroke-opacity: 0; }
-.branch.near { stroke-opacity: .95; stroke-width: 2.4; }
+/* 连到别的一团去的很多，平时淡淡的，点开星星才亮出来 */
+.branch.across, .branch.kin { stroke-opacity: .13; stroke-width: 1.6; }
+.branch.kin { stroke-dasharray: 1 7; }
 .branch.on-path { stroke: var(--danger-line); stroke-opacity: 1; stroke-width: 3; stroke-dasharray: 7 6; }
 .branch.grow { stroke-dasharray: 1; animation: grow 1.2s ease-out both; }
 @keyframes grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* 点开一颗：有关系的亮着，别的都暗下去 */
+.nd, .branch, .spoke, .theme-name { transition: opacity .25s; }
+.focus .nd:not(.selected, .related, .on-path, .has-task, .pop) { opacity: .38; }
+.focus .nd:not(.selected, .related, .on-path, .pop) .halo { display: none; }
+.focus .nd.has-task:not(.selected, .related, .on-path) { opacity: .6; }
+.focus :is(.branch:not(.on-path), .spoke) { opacity: .3; }
+.focus .theme-name { opacity: .55; }
+[data-far] .focus .theme-name { opacity: 1; }
+.focus .nd:focus-visible { opacity: 1; }
+.focus-lines path { fill: none; stroke: var(--tone); stroke-opacity: .95; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; animation: grow .5s ease-out both; }
+.nd.related .hit { fill: var(--tone); fill-opacity: .12; stroke: var(--tone); stroke-opacity: .55; stroke-width: 1.2; }
+.nd.related .name { fill: var(--sky-text); font-weight: 600; }
+[data-far] .nd.related .hit, [data-far] .nd.selected .hit { fill: none; stroke: none; }
+
+/* 几种颜色的线是什么关系 */
+.map-legend { grid-area: 2 / 1; z-index: 1; place-self: start end; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px var(--s3); margin: 0 max(var(--s4), env(safe-area-inset-left)); padding: 5px 12px; border-radius: var(--rf); background: var(--sky-glass); color: var(--sky-text); font-size: var(--f1); font-weight: 500; line-height: 1.4; pointer-events: none; }
+.map-legend span { display: flex; align-items: center; gap: 6px; }
+.map-legend i { width: 16px; height: 4px; border-radius: var(--rf); background: var(--tone); }
+
+/* 有关系的星在画面外面：边上写着名字，箭头指着它，点一下就过去 */
+.edge-signs { grid-area: 2 / 1; z-index: 1; position: relative; pointer-events: none; }
+.edge-signs button { position: absolute; top: -22px; display: flex; align-items: center; min-width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--sky-text); font-size: var(--f1); font-weight: 600; cursor: pointer; pointer-events: auto; }
+.edge-signs [data-side="left"] { left: max(var(--s2), env(safe-area-inset-left)); }
+.edge-signs [data-side="right"] { right: var(--s2); }
+.edge-signs span { display: flex; align-items: center; gap: 2px; max-width: 190px; height: 36px; padding: 0 12px 0 6px; border-radius: var(--rf); background: var(--sky-bar); box-shadow: inset 0 0 0 1.5px var(--tone), 0 4px 14px var(--press); }
+.edge-signs [data-side="right"] span { flex-direction: row-reverse; padding: 0 6px 0 12px; }
+.edge-signs b { overflow: hidden; font-weight: inherit; text-overflow: ellipsis; white-space: nowrap; }
+.edge-signs .glyph { flex: none; width: 20px; height: 20px; color: var(--tone); transform: rotate(var(--turn)); }
+.edge-signs button:active span { background: var(--sky-2); }
+.edge-signs :focus-visible { outline-color: var(--star); border-radius: var(--rf); }
+.edge-signs [hidden], [data-flying] .edge-signs button, [data-short] .map-legend { display: none; }
+@media (max-width: 499px) { .edge-signs span { max-width: 128px; } }
 
 .nd { cursor: pointer; }
 .nd:focus { outline: none; }
@@ -74,13 +115,14 @@
 .nd .halo { fill: url(#star-halo); }
 .nd .beckon { fill: url(#star-halo); animation: beckon 1.4s ease-in-out infinite alternate; }
 @keyframes beckon { from { opacity: .25; } to { opacity: .9; } }
-.nd .name { fill: var(--sky-text); font-size: 15px; font-weight: 500; letter-spacing: .01em; paint-order: stroke; stroke: var(--sky-deep); stroke-opacity: .5; stroke-width: 3px; stroke-linejoin: round; }
+.nd .name { fill: var(--sky-text); font-size: 15px; text-anchor: middle; font-weight: 500; letter-spacing: .01em; paint-order: stroke; stroke: var(--sky-deep); stroke-opacity: .5; stroke-width: 3px; stroke-linejoin: round; }
 .nd.lit .name { font-weight: 600; }
 .nd.unlearned .name { fill: var(--sky-hint); }
 .nd.selected .hit { fill: var(--sky-text); fill-opacity: .13; stroke: var(--sky-text); stroke-opacity: .3; stroke-width: 1; }
 .nd.selected:focus-visible .hit { stroke: var(--star); stroke-opacity: 1; stroke-width: 2; }
 .nd.selected .name { fill: var(--sky-text); font-weight: 600; }
 .nd.on-path .hit { stroke: var(--danger-line); stroke-opacity: 1; stroke-width: 1.5; }
+.nd .ring { fill: none; stroke: var(--sky-text); stroke-width: 2.5; }
 .nd .task-ring { fill: none; stroke: var(--sky-text); stroke-width: 2; animation: blink 1.2s ease-in-out infinite alternate; }
 @keyframes blink { from { stroke-opacity: 1; } to { stroke-opacity: .35; } }
 .nd .badge circle { fill: var(--danger); stroke: var(--sky-deep); stroke-width: 2; }

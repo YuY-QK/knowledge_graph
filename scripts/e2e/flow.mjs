@@ -2,6 +2,7 @@
 import { join } from 'node:path';
 import { chromium, report } from './lib.mjs';
 import {
+  landed,
   answer, answerText, appServer, backToMap, button, dialog, enterParent, fillKid, finishQuiz, nextButton, openCard, panel, toMap, PIN, prepare,
   quizButton, startQuiz, saveLearned, step, tab, typePin, asKid, user, viewKid,
 } from './app-lib.mjs';
@@ -245,6 +246,7 @@ async function secondKid(page, expect) {
   await tab(page, '待办').click();
   await button(panel(page), '撤回：异分母分数加减法').waitFor();
   await asKid(page, '大宝');
+  await landed(page);
   const at = await star(page, 'fdiff').locator('.core').boundingBox();
   const map = await page.locator('.star-map').boundingBox();
   expect(at.y > map.y && at.y + at.height < map.y + map.height, '切到孩子时，星图应该对准有任务的星星');

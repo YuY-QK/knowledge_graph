@@ -2,6 +2,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { landed } from './app-lib.mjs';
 import { chromium, freePort, inspect, report, startServer } from './lib.mjs';
 
 const sizes = [
@@ -68,13 +69,17 @@ async function seed({ DAY, known }) {
   db.close();
 }
 
-const scale = (page) =>
-  page.locator('[data-map-view]').evaluate((g) => Number(/scale\(([\d.]+)\)/.exec(g.getAttribute('transform'))[1]));
+/** 飞到地方了再量 */
+const scale = async (page) => {
+  await landed(page);
+  return page.locator('[data-map-view]').evaluate((g) => Number(/scale\(([\d.]+)\)/.exec(g.getAttribute('transform'))[1]));
+};
 const transform = (page) => page.locator('[data-map-view]').getAttribute('transform');
 
 /** 星星的圆心不在画面里的那些 */
-const outside = (page) =>
-  page.evaluate(() => {
+const outside = async (page) => {
+  await landed(page);
+  return page.evaluate(() => {
     const map = document.querySelector('.star-map .stars').getBoundingClientRect();
     return [...document.querySelectorAll('.nd')]
       .filter((node) => {
@@ -83,12 +88,15 @@ const outside = (page) =>
       })
       .map((node) => node.dataset.node);
   });
+};
 
 const star = (page, id) => page.locator(`[data-node="${id}"]`);
 /** 远景里点一下先放大，看得清了再点星星 */
 async function clickStar(page, id) {
   await page.getByRole('button', { name: '全图' }).click();
+  await landed(page);
   if (await page.locator('.star-map[data-far]').count()) await star(page, id).locator('.core').click({ force: true });
+  await landed(page);
   await star(page, id).locator('.core').click();
 }
 const heading = (page) => page.locator('.panel h2').innerText();
@@ -117,19 +125,21 @@ async function flows(page, expect, size) {
   const hidden = await outside(page);
   expect(hidden.length === 0, `全图后还有看不见的星星：${hidden.join('、')}`);
   const fitted = await scale(page);
-  // 知识点多了，全图看不清名字：只画星星和册名，点一下放大
+  // 知识点多了，全图看不清名字：只画星星和主题名，点一下放大
   expect(fitted < 0.5, `五年级的全图应该是远景：${fitted}`);
   expect(!(await star(page, 'fdiff').locator('.name').isVisible()), '远景里不应该写看不清的名字');
-  const label = await page.locator('.band-name:not([data-crowded]) text').last().boundingBox();
-  expect(label.height >= 9, `远景里的册名太小：${label.height}`);
-  const labels = await page.locator('.band-name:not([data-crowded]) text').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().y));
-  expect(labels.length > 1 && labels.every((y, i) => i === 0 || labels[i - 1] - y >= 14), `远景里的册名叠在一起：${labels.map(Math.round)}`);
+  const labels = await page.locator('.theme-name:not([data-crowded]) text:first-child').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ left, right, top, bottom }) => ({ left, right, top, bottom })));
+  expect(labels.length > 5 && labels.every(({ top, bottom }) => bottom - top >= 14), `远景里的主题名太少或太小：${labels.length} 个`);
+  const onTop = labels.some((a, i) => labels.slice(i + 1).some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom - 4 && b.top < a.bottom - 4));
+  expect(!onTop, '远景里的主题名叠在一起');
   const before = await heading(page);
+  await landed(page);
   await star(page, 'fdiff').locator('.core').click({ force: true });
-  expect((await scale(page)) >= 0.8, '远景里点一下应该放大到看得清');
+  expect((await scale(page)) >= 0.93, '远景里点一下应该放大到看得清');
   expect((await heading(page)) === before, '远景里点一下不应该打开卡片');
   expect(!(await outside(page)).includes('fdiff'), '放大后应该看得到点的那颗');
   await page.getByRole('button', { name: '全图' }).click();
+  await landed(page);
   await page.getByRole('button', { name: '放大', exact: true }).click();
   expect((await scale(page)) > fitted, '放大按钮没有放大');
   await page.getByRole('button', { name: '缩小', exact: true }).click();
@@ -181,18 +191,21 @@ async function flows(page, expect, size) {
   await panel.getByRole('button', { name: '返回' }).click();
   expect((await heading(page)).startsWith('大宝'), '返回后应该回到首页');
 
-  // 换一册看，不用改年级
+  // 换一册看，不用改年级：在列表里选
+  const views = page.getByRole('group', { name: '怎么看' });
+  await views.getByRole('button', { name: '列表' }).click();
   const books = page.getByRole('group', { name: '看哪一册' });
   const book = (name) => books.getByRole('button', { name: new RegExp(`^${name}，`) });
   expect((await book('五年级下册').getAttribute('aria-pressed')) === 'true', '打开时应该在看五年级下册');
   await book('一年级上册').click();
   expect((await book('一年级上册').getAttribute('aria-pressed')) === 'true', '没有换到一年级上册');
-  expect((await star(page, 'add9').count()) === 1, '换到一年级上册，应该看得到 9加几');
   expect((await panel.getByText(`学会了 ${FIRST.length - LEFT.length} 颗，还差 ${LEFT.length} 颗`).count()) === 1, '首页应该写这一册学了多少');
-  expect(!(await outside(page)).includes(LEFT[0]), '换册后应该对准这一册里下一颗要点亮的');
+  await views.getByRole('button', { name: '星图' }).click();
+  expect(!(await outside(page)).includes(LEFT[0]), '换回星图应该对准这一册里下一颗要点亮的');
   await who.getByRole('button', { name: '大宝' }).click();
   await page.getByRole('button', { name: '看星图', exact: true }).click();
   await page.getByRole('button', { name: '全图' }).click();
+  await landed(page);
 
   // 键盘打开
   await star(page, 'lcm').focus();
@@ -203,6 +216,7 @@ async function flows(page, expect, size) {
   await page.waitForFunction(() => !document.querySelector('.star-map[data-far]')).catch(() => expect(false, '从全图打开卡片后没有放大'));
 
   // 拖动不误开；滚轮缩放
+  await landed(page);
   const map = await page.locator('.star-map .stars').boundingBox();
   const target = await page.evaluate(() => {
     const map = document.querySelector('.star-map .stars');
@@ -231,7 +245,9 @@ async function flows(page, expect, size) {
     expect((await heading(page)) === '最小公倍数', `拖动后误开了卡片：${await heading(page)}`);
     // 手指轻微晃动仍然算点
     await page.getByRole('button', { name: '全图' }).click();
+    await landed(page);
     await star(page, 'gcd').locator('.core').click({ force: true });
+    await landed(page);
     const box = await star(page, 'gcd').locator('.core').boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
@@ -294,8 +310,9 @@ async function flows(page, expect, size) {
 /** 手指点一下打开卡片，单指拖动只移动星图 */
 async function fingers(page, expect) {
   await page.getByRole('button', { name: '全图' }).click();
+  await landed(page);
   await star(page, 'common').locator('.core').tap({ force: true });
-  expect((await scale(page)) >= 0.8, '手指点远景没有放大');
+  expect((await scale(page)) >= 0.93, '手指点远景没有放大');
   await star(page, 'common').locator('.core').tap();
   expect((await heading(page)) === '通分', '手指点星星没有打开卡片');
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: '放大', exact: true }).click();
@@ -362,7 +379,7 @@ await report('星图检查', async (add) => {
       await page.locator('.nd').first().waitFor();
     };
 
-    for (const size of sizes) {
+    await Promise.all(sizes.map(async (size) => {
       const where = `${size.width}x${size.height}`;
       let count = 0;
       const expect = (ok, what) => {
@@ -381,7 +398,7 @@ await report('星图检查', async (add) => {
       }
       console.log(`星图 ${where}：${count ? `${count} 个问题` : '通过'}`);
       await page.context().close();
-    }
+    }));
 
     const touch = await open({ viewport: sizes[1], hasTouch: true }, '触屏');
     await enter(touch);

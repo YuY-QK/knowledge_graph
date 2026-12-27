@@ -169,9 +169,18 @@ export async function openCard(page, id) {
   await page.keyboard.press('Enter');
   await panel(page).locator('.node-card').waitFor();
 }
+/** 星图飞到地方、停下来了 */
+export async function landed(page) {
+  // 点了以后过一两帧才起飞
+  await page.evaluate(() => new Promise((done) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(done)), 30)));
+  await page.waitForFunction(() => !document.querySelector('.star-map[data-flying]'));
+}
 /** 按名字打开知识卡片 */
 export async function openTitled(page, title) {
-  await openCard(page, await page.locator('.star-map .nd').filter({ has: page.getByText(title, { exact: true }) }).getAttribute('data-node'));
+  // 长名字在星图上折成两行，按读屏名字找
+  const node = await page.locator('.star-map .nd').evaluateAll((all, title) => all.find((one) => one.getAttribute('aria-label').startsWith(`${title}，`))?.dataset.node, title);
+  if (!node) throw new Error(`星图上没有 ${title}`);
+  await openCard(page, node);
   await panel(page).getByRole('heading', { name: title, exact: true }).first().waitFor();
 }
 /** 知识卡片分几步，换到其中一步：学、做、练、讲、补 */

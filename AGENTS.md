@@ -16,6 +16,7 @@
 - 内容录入、模板和导入的规则：PRD 的 6.8、P17、P18、P22、P23；实现在技术设计 3.6、3.7
 - 技术方案、数据结构、流程图、接口：`docs/TECH_DESIGN_v1.0.md`
 - 已批准的技术决策：`docs/ADR_*.md`
+- 每颗星放在星图哪一团、归类原则：`docs/STAR_MAP_TOPICS_v0.1.md`
 - 题型和插图清单、分批计划：`docs/QUESTION_TYPES_v1.0.md`
 - 里程碑、模型分配、风险：`docs/DEVELOPMENT_PLAN_v1.0.md`
 - 分层、命名和不变量：`docs/AI_RULES.md`
@@ -41,6 +42,7 @@
 - 全部检查（类型、分层、样式、测试、构建）：`npm run check`
 - 构建：`npm run build`
 - 只查知识点资料和题目：`npm run check:content`
+- 自带的知识点加了以后，给它们在星图上找位置：`npm run star-map`（先在 `themes.json` 里归类，技术设计 5.4）
 - 单元测试：`npm test`
 - 本机开发：`npm run dev`；本机版服务：`npm start`；本机模拟 Cloudflare：`npm run dev:cloudflare`
 - 页面检查（输出文字结论）：`npm run e2e`

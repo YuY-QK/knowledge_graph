@@ -63,8 +63,17 @@ await report('学完一册检查', async (add) => {
     await button(panel(page), '返回').click();
     expect(await has(panel(page), '一年级上册学完了！'), '首页应该写学完了');
     await button(panel(page), '去看一年级下册').click();
+    // 星图对准这一册的下一颗；列表里标着正在看哪一册
+    const seen = await page.evaluate(() => {
+      const area = document.querySelector('.star-map .stars').getBoundingClientRect();
+      const box = document.querySelector('.nd:has(.beckon) .core').getBoundingClientRect();
+      return box.left > area.left && box.right < area.right && box.top > area.top && box.bottom < area.bottom;
+    });
+    expect(seen, '星图应该对准一年级下册的下一颗');
+    const views = page.getByRole('group', { name: '怎么看' });
+    await button(views, '列表').click();
     expect((await page.locator('.books [aria-pressed="true"]').innerText()).startsWith('一年级下册'), '应该换到一年级下册');
-    expect((await page.locator('[data-node="sub9"]').count()) === 1, '星图上应该有一年级下册的十几减9');
+    await button(views, '星图').click();
     expect(await has(panel(page), '学会了 0 颗，还差 27 颗'), '首页应该写一年级下册学了多少');
     for (const problem of await page.evaluate(inspect)) add(problem);
 
