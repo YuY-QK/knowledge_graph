@@ -1,5 +1,5 @@
 import type { LocalRecord } from './changes.ts';
-import type { AnswerCase, Book, NodePatch, Subject, QuestionDoc, QuizSpec, TemplateBody, TemplateDoc, TemplateNumber, VisualSpec } from './content.ts';
+import type { AnswerCase, Book, LessonPart, NodePatch, Subject, QuestionDoc, QuizSpec, TemplateBody, TemplateDoc, TemplateNumber, VisualSpec } from './content.ts';
 import type { LearningEvent, Pace, PassRule } from './progress.ts';
 import type { Json } from './records.ts';
 import { SUBJECTS } from './subject.ts';
@@ -206,6 +206,9 @@ function readBook(fields: Fields, key: string): Book {
 const readQuiz = (item: Json): QuizSpec | undefined =>
   record(item) && typeof item['template'] === 'string' && record(item['params']) ? (item as unknown as QuizSpec) : undefined;
 
+const readPart = (item: Json): LessonPart | undefined =>
+  record(item) && typeof item['title'] === 'string' && typeof item['text'] === 'string' ? { title: item['title'], text: item['text'] } : undefined;
+
 const readVisual = (fields: Fields, key: string): VisualSpec => {
   const visual = fields[key];
   if (!record(visual) || typeof visual['type'] !== 'string') throw new Unreadable(key);
@@ -272,6 +275,7 @@ function readPatch(id: string, f: Fields): NodePatch {
   if (has('summary')) fields.summary = text(f, 'summary');
   if (has('example')) fields.example = text(f, 'example');
   if (has('keyPoints')) fields.keyPoints = strings(f, 'keyPoints');
+  if (has('lesson')) fields.lesson = list(f, 'lesson', readPart);
   if (has('keywords')) fields.keywords = strings(f, 'keywords');
   if (has('telling')) fields.telling = text(f, 'telling');
   if (has('quizzes')) fields.quizzes = list(f, 'quizzes', readQuiz);

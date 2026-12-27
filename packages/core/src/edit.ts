@@ -9,11 +9,11 @@ import { subjectGraph, subjectOf } from './subject.ts';
 
 export const MAX_TITLE = 16;
 
-/** 家长能改的字段。不写 lab、keywords、telling 就是不动它，空的表示不用（关键词和参考讲解会自动来）；不写 subject 就是数学，改的时候不动它 */
-export type NodeInput = Pick<NodeDoc, 'title' | 'book' | 'requires' | 'summary' | 'example' | 'keyPoints' | 'quizzes' | 'lab' | 'subject' | 'keywords' | 'telling'>;
-const FIELDS = ['title', 'book', 'requires', 'summary', 'example', 'keyPoints', 'quizzes', 'lab', 'subject', 'keywords', 'telling'] as const;
+/** 家长能改的字段。不写 lab、lesson、keywords、telling 就是不动它，空的表示不用（关键词和参考讲解会自动来）；不写 subject 就是数学，改的时候不动它 */
+export type NodeInput = Pick<NodeDoc, 'title' | 'book' | 'requires' | 'summary' | 'example' | 'keyPoints' | 'quizzes' | 'lab' | 'subject' | 'lesson' | 'keywords' | 'telling'>;
+const FIELDS = ['title', 'book', 'requires', 'summary', 'example', 'keyPoints', 'quizzes', 'lab', 'subject', 'lesson', 'keywords', 'telling'] as const;
 /** 可以没有的几项，空着是什么样 */
-const BLANK: Partial<Record<(typeof FIELDS)[number], Json>> = { lab: '', keywords: [], telling: '' };
+const BLANK: Partial<Record<(typeof FIELDS)[number], Json>> = { lab: '', lesson: [], keywords: [], telling: '' };
 
 export const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 

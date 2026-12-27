@@ -162,6 +162,7 @@ export function checkLessons(nodes, lessons, { sources, uses }) {
   const problems = [];
   const ids = new Set(nodes.map(({ id }) => id));
   const points = new Map();
+  for (const { id } of nodes) if (!lessons[id]) problems.push(`知识讲解 ${id}：还没有写`);
   for (const [id, { keyPoints, keywords, lesson }] of Object.entries(lessons)) {
     const report = (message) => problems.push(`知识讲解 ${id}：${message}`);
     if (!ids.has(id)) report('没有这个知识点');

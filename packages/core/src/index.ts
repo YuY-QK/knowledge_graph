@@ -126,6 +126,7 @@ export {
 export { isSubject, subjectFamily, subjectGraph, subjectName, subjectOf, SUBJECTS } from './subject.ts';
 export { foldLabel, layoutRadial, type RadialGroup, type RadialLayout, type RadialLeaf } from './radial.ts';
 export { relatedTo, sortThemes, type RelatedGroup, type RelatedKind, type Theme, type ThemeArea, type Themes } from './related.ts';
+export { lessonText, MAX_PART_TITLE, readLesson } from './lesson.ts';
 export { MAX_KEYWORDS, PITFALL, readExample, sampleTelling, splitKeywords, tellingKeywords } from './telling.ts';
 export { interleave, MIXED_EACH, MIXED_LEAST, MIXED_NODES, mixedPool, pickToday } from './review.ts';
 export type { Option, Question, Random } from './question.ts';

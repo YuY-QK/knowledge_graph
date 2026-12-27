@@ -112,6 +112,17 @@ describe('导入', () => {
     expect(d.plan(row('', '')).changes).toEqual([]);
   });
 
+  it('知识讲解：一行一栏；写得不对的说清楚，别的照样导入；空着不改', () => {
+    const d = device();
+    const row = (lesson: string, summary = '') => [nodes(['9加几', '一上', '', summary, '', '', '', '', '', lesson])];
+    d.run(row('是什么：先凑十\n容易弄错: 1/2'));
+    expect(d.read().graph.byId.get('add9')!.lesson).toEqual([{ title: '是什么', text: '先凑十' }, { title: '容易弄错', text: '{1/2}' }]);
+    expect(d.plan(row('')).changes).toEqual([]);
+    const bad = d.run(row('没有栏目名', '新说明'));
+    expect(bad.warnings.map(({ message }) => message)).toEqual([expect.stringContaining('知识讲解第 1 行')]);
+    expect(d.read().graph.byId.get('add9')).toMatchObject({ summary: '新说明', lesson: [{ title: '是什么' }, { title: '容易弄错' }] });
+  });
+
   it('自带的题里有的不再加，换成每次换数的也认得出原来的写法', () => {
     const plan = device().plan([questions(['两位数加一位数', '12 + 3 = ？', '15'], ['', '[a] + 3 = ？', '[a+3]', '', '', '', '', 'a=11~16'], ['', '12 + 4 = ？', '16'])]);
     expect(plan).toMatchObject({ questions: { added: 1, same: 2 }, errors: [] });

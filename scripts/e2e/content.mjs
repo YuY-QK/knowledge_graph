@@ -163,6 +163,19 @@ async function run(page, app, expect) {
   await row('9加几').waitFor();
   await button(row('9加几'), '编辑：9加几').click();
   expect(await dialog(page).getByLabel('一句话说明').inputValue() === '家长改过的说明', '编辑时应该是导入后的内容');
+  // 知识讲解：写得不对说清第几行、不让存；写对了卡片上一栏一栏列出来
+  const lesson = dialog(page).getByLabel(/^知识讲解/);
+  await lesson.fill('怎么算：先凑成十。\n忘了写栏目名');
+  await dialog(page).getByText('知识讲解第 2 行要写成').waitFor();
+  await button(dialog(page), '存好').click();
+  expect(await dialog(page).count() === 1, '讲解写得不对不应该能存');
+  await lesson.fill('怎么算：先凑成十。\n容易弄错：别忘了把剩下的加上。');
+  await button(dialog(page), '存好').click();
+  await dialog(page).waitFor({ state: 'detached' });
+  await button(row('9加几'), '9加几').click();
+  expect((await panel(page).locator('.lesson dt').allInnerTexts()).join() === '怎么算,容易弄错', '家长写的讲解应该一栏一栏显示在卡片上');
+  await tab(page, '内容').click();
+  await button(row('9加几'), '编辑：9加几').click();
   await dialog(page).getByText('藏起来、').click();
   await button(dialog(page), '恢复原来的内容').click();
   await button(dialog(page), '再点一次，改过的都不要了').click();

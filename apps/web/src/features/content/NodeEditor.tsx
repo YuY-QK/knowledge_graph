@@ -1,4 +1,4 @@
-import { ALL_BOOKS, bookOrder, MAX_TITLE, placeProblem, sampleTelling, splitKeywords, subjectOf, titleProblem, type Book, type Graph, type NodeInput } from '@kg/core';
+import { ALL_BOOKS, bookOrder, lessonText, MAX_TITLE, placeProblem, readLesson, sampleTelling, splitKeywords, subjectOf, titleProblem, type Book, type Graph, type NodeInput } from '@kg/core';
 import { plainFractions, tidyFractions } from '@kg/templates';
 import { useState } from 'preact/hooks';
 import { Button, ConfirmButton, Field, Icon, Notice, Sheet } from '../../ui/index.ts';
@@ -22,6 +22,7 @@ interface Draft {
   summary: string;
   example: string;
   keyPoints: string;
+  lesson: string;
   keywords: string;
   telling: string;
   lab: string;
@@ -41,6 +42,7 @@ interface Props {
 export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
   // 删除后知识点就没有了，弹层关掉前还要用
   const [node] = useState(id === undefined ? undefined : graph.byId.get(id));
+  const lessonNow = plainFractions(lessonText(node?.lesson));
   const draft = useDraft<Draft>(`node/${id ?? 'new'}`, () => ({
     title: node?.title ?? '',
     book: bookOrder(node?.book ?? book),
@@ -48,6 +50,7 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
     summary: plainFractions(node?.summary ?? ''),
     example: plainFractions(node?.example ?? ''),
     keyPoints: plainFractions(node?.keyPoints.join('\n') ?? ''),
+    lesson: lessonNow,
     keywords: plainFractions(node?.keywords?.join('、') ?? ''),
     telling: plainFractions(node?.telling ?? ''),
     lab: findLab(node?.lab)?.id ?? '',
@@ -63,6 +66,8 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
   const { value } = draft;
   const change = (part: Partial<Draft>) => draft.set({ ...value, ...part });
 
+  // 编到一半时更新了应用，早先的草稿里没有知识讲解、关键词和参考讲解
+  const { lesson, problem: badLesson } = readLesson(tidyFractions(value.lesson ?? lessonNow));
   const doc: NodeInput = {
     title: value.title,
     book: ALL_BOOKS.find((one) => bookOrder(one) === value.book) ?? book,
@@ -70,7 +75,7 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
     summary: tidyFractions(value.summary),
     example: tidyFractions(value.example),
     keyPoints: value.keyPoints.split('\n').map((line) => tidyFractions(line.trim())).filter(Boolean),
-    // 编到一半时更新了应用，早先的草稿里没有这两项
+    lesson,
     keywords: splitKeywords(tidyFractions(value.keywords ?? '')),
     telling: tidyFractions(value.telling ?? ''),
     quizzes: node?.quizzes ?? [],
@@ -78,8 +83,8 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
   };
   /** 空着时会用的 */
   const auto = {
-    keywords: keywordsOf({ title: doc.title, summary: doc.summary, example: doc.example, keyPoints: doc.keyPoints, ...(node?.lesson && { lesson: node.lesson }), subject: node ? subjectOf(node) : viewingSubject() }).join('、'),
-    telling: sampleTelling({ title: doc.title, summary: doc.summary, example: doc.example, ...(node?.lesson && { lesson: node.lesson }) }),
+    keywords: keywordsOf({ title: doc.title, summary: doc.summary, example: doc.example, keyPoints: doc.keyPoints, lesson, subject: node ? subjectOf(node) : viewingSubject() }).join('、'),
+    telling: sampleTelling({ title: doc.title, summary: doc.summary, example: doc.example, lesson }),
   };
   const badTitle = titleProblem(graph, doc.title, id);
   const badPlace = placeProblem(graph, id, doc);
@@ -87,7 +92,7 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
   const submit = async (event: Event) => {
     event.preventDefault();
     setTried(true);
-    if (badTitle || badPlace) return;
+    if (badTitle || badPlace || badLesson) return;
     let saved = '';
     if (await save.run(async () => (saved = await storeNode({ ...(id !== undefined && { id }), doc })))) {
       draft.forget();
@@ -140,12 +145,17 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
             分数直接写 1/2，会显示成竖着的。例子写成“题目”换行“答案：……”，孩子就能先想一想，再点开看答案。
             {node?.exampleFigure && '改了例子，它原来的图就不显示了。'}
           </p>
+          <Field label="知识讲解（一行一栏，写成“栏目名：内容”，没有就空着）" {...(badLesson && { error: badLesson })}>
+            {(control) => (
+              <textarea {...control} rows={7} placeholder={'是什么：……\n和什么有关：……\n容易弄错：……'} value={value.lesson ?? lessonNow} onInput={(event) => change({ lesson: event.currentTarget.value })} />
+            )}
+          </Field>
           <Field label="讲一讲的关键词（用顿号隔开，空着就自动挑）">
             {(control) => (
               <input {...control} type="text" autocomplete="off" placeholder={plainFractions(auto.keywords)} value={value.keywords ?? ''} onInput={(event) => change({ keywords: event.currentTarget.value })} />
             )}
           </Field>
-          <Field label="参考讲解（孩子讲完才看得到，空着就用说明和例子拼）">
+          <Field label="参考讲解（孩子讲完才看得到，空着就用知识讲解或说明、例子拼）">
             {(control) => (
               <textarea {...control} rows={5} placeholder={plainFractions(auto.telling)} value={value.telling ?? ''} onInput={(event) => change({ telling: event.currentTarget.value })} />
             )}

@@ -3,7 +3,7 @@ import {
   applyChange, buildGraph, deleteNode, eraseAll, eraseKid, hideNode, layoutStarMap, linkProblem, mergeRecords, placeProblem, readFamily, removeLink, restoreNode, saveLink, saveNode,
   saveNote, saveQuestion, saveQuizzes, titleProblem, recordMistake, useGiven, assignTask, currentTasks, finishQuiz, fixMistake, foldProgress, hasOpenTask,  saveKid,
   ownTemplate, removeTemplate, saveRule, saveTemplate, submitExplanation, templateNameProblem, templateUsers,
-  type ActionContext, type Change, type Family, type Graph, type LocalRecord, type NodeDoc, type NodeInput, type TemplateInput,
+  type ActionContext, type Change, type Family, type Graph, type LocalRecord, type NodeDoc, type NodeInput, type TemplateInput, type NodePatch,
 } from '../src/index.ts';
 
 const doc = (id: string, requires: string[] = [], term: 1 | 2 = 1): NodeDoc => ({
@@ -65,6 +65,20 @@ describe('改知识点', () => {
     save({ telling: '再写' });
     d.act(() => restoreNode('a'));
     expect(d.read().graph.byId.get('a')).not.toHaveProperty('telling');
+  });
+
+  it('知识讲解：不写就不动，能改、能去掉、能恢复', () => {
+    const lesson = [{ title: '是什么', text: '原来的' }];
+    const taught = [{ ...doc('a'), lesson }];
+    const save = (fields: NodePatch['fields'], change: Partial<NodeInput>) => {
+      const graph = buildGraph(taught, [{ id: 'a', fields }]);
+      return saveNode({ now: 1, day: '2026-12-27', newId: () => 'n' }, graph, { id: 'a', doc: input(graph, 'a', change) }).changes.map((one) => 'fields' in one && one.fields);
+    };
+    expect(save({}, {})).toEqual([]);
+    expect(save({}, { lesson })).toEqual([]);
+    expect(save({}, { lesson: [] })).toEqual([{ lesson: [] }]);
+    expect(save({ lesson: [] }, { lesson })).toEqual([{ lesson: null }]);
+    expect(restoreNode('a')[0]).toMatchObject({ fields: { lesson: null } });
   });
 
   it('动手做用哪个操作台：不写就不动，空的表示不用，能改回原来的', () => {
