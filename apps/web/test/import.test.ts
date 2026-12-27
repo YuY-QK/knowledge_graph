@@ -104,6 +104,14 @@ describe('导入', () => {
     expect(node.questions[0]!.answer).toBe('5×3');
   });
 
+  it('讲的关键词和参考讲解：写了才改；导出时自动来的空着', () => {
+    const d = device();
+    const row = (keywords: string, telling: string) => [nodes(['9加几', '一上', '', '', '', '', '', keywords, telling])];
+    d.run(row('凑十、满十、1/2', '先看 1/2。'));
+    expect(d.read().graph.byId.get('add9')).toMatchObject({ keywords: ['凑十', '满十', '{1/2}'], telling: '先看 {1/2}。', summary: '原文' });
+    expect(d.plan(row('', '')).changes).toEqual([]);
+  });
+
   it('自带的题里有的不再加，换成每次换数的也认得出原来的写法', () => {
     const plan = device().plan([questions(['两位数加一位数', '12 + 3 = ？', '15'], ['', '[a] + 3 = ？', '[a+3]', '', '', '', '', 'a=11~16'], ['', '12 + 4 = ？', '16'])]);
     expect(plan).toMatchObject({ questions: { added: 1, same: 2 }, errors: [] });

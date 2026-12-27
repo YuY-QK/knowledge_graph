@@ -1,6 +1,6 @@
 // 导入：先算出要改什么、哪里不对，给家长看过再存。同一份文档再导入一次，不会重复添加
 import {
-  bookName, bookOrder, buildGraph, hideNode, lastOrder, readBook, same, titleProblem,
+  bookName, bookOrder, buildGraph, hideNode, lastOrder, readBook, same, splitKeywords, titleProblem,
   type Change, type Family, type Graph, type GraphNode, type Json, type NodeDoc, type NodePatch, type OwnQuestion, type QuestionDoc, type Subject,
 } from '@kg/core';
 import { ownProblem, tidyFractions } from '@kg/templates';
@@ -131,6 +131,7 @@ export function planImport(
       continue;
     }
     const keyPoints = lines(row.keyPoints);
+    const keywords = splitKeywords(tidyFractions(row.keywords));
     let lab = row.lab === NO_LAB ? '' : row.lab ? findLabByTitle(row.lab) : undefined;
     // 以前的表格写的是整页，自带的已经配好了更准的操作台
     if (lab && !lab.includes('/') && before?.original) lab = before.lab;
@@ -144,6 +145,8 @@ export function planImport(
         ...(row.summary && { summary: tidyFractions(row.summary) }),
         ...(row.example && { example: tidyFractions(row.example) }),
         ...(keyPoints.length && { keyPoints }),
+        ...(keywords.length && { keywords }),
+        ...(row.telling && { telling: tidyFractions(row.telling) }),
         ...(lab !== undefined && { lab }),
       },
     });

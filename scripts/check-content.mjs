@@ -3,7 +3,7 @@
 // 直接引用 TypeScript 源码，Node 22 要带 --experimental-strip-types 运行。
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { ancestors, buildGraph, withVaried } from '../packages/core/src/index.ts';
+import { ancestors, buildGraph, sampleTelling, tellingKeywords, withVaried } from '../packages/core/src/index.ts';
 import { ownProblem, quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
 import { figureProblem } from './clean-figure.mjs';
 import { seeded } from './seeded.mjs';
@@ -147,6 +147,16 @@ export function checkLabs(labs, read) {
   return problems;
 }
 
+/** 讲一讲：每个知识点都认得出关键词、有参考讲解；词表里没有空的和重复的 */
+export function checkTerms(nodes, terms) {
+  const problems = terms.flatMap((word, i) => (!text(word) || word !== word.trim() || terms.indexOf(word) !== i ? [`关键词“${word}”是空的、带空格或重复了`] : []));
+  for (const node of nodes) {
+    if (!tellingKeywords(node, terms).length) problems.push(`${node.id}：说明里认不出关键词，在 terms.json 里加上`);
+    if (!sampleTelling(node)) problems.push(`${node.id}：没有参考讲解`);
+  }
+  return problems;
+}
+
 /** 科学：和数学一样查一遍，另外都要写明是科学，编号、题号、图号不能和数学的重；仿真实验的目录写得对 */
 export function checkScience(nodes, questions, figures, math, labs = []) {
   const ids = new Set(labs.flatMap(({ id, parts }) => parts.map((part) => `${id}/${part.id}`)));
@@ -207,6 +217,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const problems = [
     ...checkContent(nodes, questions, json('packages/content/figures.json'), varied, more),
     ...checkLabs(LABS, page),
+    ...checkTerms(nodes, json('packages/content/terms.json').math),
+    ...checkTerms(science, json('packages/content/terms.json').science),
     ...checkScience(science, scienceQuestions, json('packages/content/science/figures.json'), nodes, scienceLabs),
   ];
   for (const problem of problems) console.error(problem);

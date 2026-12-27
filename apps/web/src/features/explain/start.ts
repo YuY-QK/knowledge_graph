@@ -1,4 +1,5 @@
 import type { GraphNode, Kid } from '@kg/core';
+import { keywordsOf } from '../../usecases/content/terms.ts';
 import { speak } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
 import { autoRead } from '../quiz/start.ts';
@@ -7,10 +8,13 @@ import { autoRead } from '../quiz/start.ts';
 export const explainPrompt = (kid: Kid, node: GraphNode): string =>
   kid.grade <= 2 ? `当一回小老师，讲讲「${node.title}」。` : `假装你是小老师，给没学过的同学讲讲「${node.title}」。`;
 
-/** 讲的时候可以说的几件事；不列要点，不然就是照着念了 */
+/** 讲的时候可以说的几件事；不列要点，不然就是照着念了，只给几个关键词 */
 export const EXPLAIN_IDEAS = ['它是怎么回事？', '举一个例子', '哪里容易弄错？'];
 
-export const explainAloud = (kid: Kid, node: GraphNode): string => [explainPrompt(kid, node), '可以说说', ...EXPLAIN_IDEAS].join('。');
+export const explainAloud = (kid: Kid, node: GraphNode): string => {
+  const words = keywordsOf(node);
+  return [explainPrompt(kid, node), '可以说说', ...EXPLAIN_IDEAS, ...(words.length > 0 ? [`试着用上这几个词：${words.join('，')}`] : [])].join('。');
+};
 
 /** 只能在点按的事件处理里调用：iPad 要求第一次朗读发生在点按里 */
 export function startExplain(dispatch: Dispatch, kid: Kid, node: GraphNode): void {

@@ -46,6 +46,10 @@ export interface NodeDoc {
   exampleFigure?: string;
   /** 学会了就能做到的几件事 */
   keyPoints: string[];
+  /** 讲一讲之前给孩子的关键词；没写的从说明里认 */
+  keywords?: string[];
+  /** 讲完以后看的参考讲解；没写的用说明和例题拼 */
+  telling?: string;
   visual?: VisualSpec;
   /** “动手”打开哪个操作台，写成“页面/操作台”；空的表示不用 */
   lab?: string;

@@ -27,6 +27,12 @@
 
 .parent .reviews .card { box-shadow: inset 0 0 0 1.5px var(--primary), var(--e1); }
 .parent .reviews .card .stack { margin-top: var(--s4); }
+.reviews .point { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s3); padding: var(--s2) 0; border-top: 1px solid var(--line); line-height: 1.5; }
+.reviews .point .opts button { min-width: 52px; padding: 0 var(--s3); }
+.reviews .point .wrong[aria-pressed="true"] { color: var(--danger); }
+.reviews .sample { margin-top: var(--s2); }
+.parent .tellings .bad { color: var(--danger); }
+.parent .opts + .tellings { margin-top: var(--s3); }
 .parent .note + .reviews { margin-top: var(--s2); }
 .parent blockquote { max-height: 14em; overflow-y: auto; margin: 0 0 var(--s3); padding: var(--s3); border-radius: var(--r1); background: var(--soft); white-space: pre-line; overflow-wrap: anywhere; }
 .parent .card .said { color: var(--ink); font-size: var(--f2); }

@@ -21,6 +21,8 @@ const questions = list(json(`${data}/questions.json`), 'questions').filter(({ to
 
 /** 换成应用里的引号；去掉多余的空白 */
 const tidy = (text) => String(text).replace(/「/g, '“').replace(/」/g, '”').replace(/\s+/g, ' ').trim();
+/** 去掉给编者看的话 */
+const clean = (text) => tidy(text).replace(/官方目录[^。]*。/g, '');
 
 // 前置：只留必须先会的，没有时用“最好先会”的（多半是同一单元的上一课）；经别的前置也能到的不重复连
 const needs = new Map(topics.map(({ id }) => {
@@ -80,7 +82,7 @@ const nodes = sorted.map((topic) => {
     title: tidy(topic.name),
     book: { grade: topic.grade, term: topic.semester === '上' ? 1 : 2, unit: topic.chapter.replace(/^\S+册 /, ''), edition: '教科版' },
     requires: lean(topic.id).map(idOf),
-    summary: tidy(topic.description),
+    summary: clean(topic.description),
     example: `${example.prompt}\n答案：${example.answer}${example.hint ? `\n${example.hint}` : ''}`,
     ...(example.figure && { exampleFigure: example.figure }),
     keyPoints: topic.mastery_criteria.map(tidy),

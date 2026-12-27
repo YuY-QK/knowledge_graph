@@ -1,5 +1,5 @@
 // 把核心规则的结果说成中文；孩子和家长页面共用
-import type { Explanation, LinkKind, MistakeCause, MistakeSource, PassRule, Reason, StarState } from '@kg/core';
+import type { Explanation, TellingLevel, LinkKind, MistakeCause, MistakeSource, PassRule, Reason, StarState } from '@kg/core';
 import { localDay } from '../../usecases/family/store.ts';
 
 export { bookName, gradeName } from '@kg/core';
@@ -7,6 +7,9 @@ export { bookName, gradeName } from '@kg/core';
 export const SOURCE_NAME: Record<MistakeSource, string> = { quiz: '做题', homework: '作业', exam: '试卷', note: '家长手记' };
 
 export const CAUSE_NAME: Record<MistakeCause, string> = { lost: '不会', slip: '算错了', misread: '看错题' };
+
+/** 讲得怎么样，给家长看的说法 */
+export const LEVEL_NAME: Record<TellingLevel, string> = { weak: '薄弱', basic: '基本会', fluent: '熟练' };
 
 /** 等家长来听，还是来看 */
 export const waitingLabel = (way: Explanation['way']): string => (way === 'talk' ? '等家长来听' : '等家长来看');

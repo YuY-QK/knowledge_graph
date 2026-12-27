@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyChange, assignTask, deleteExplanation, deleteMistake, finishQuiz, fixMistake, foldProgress, hasOpenTask, lastReview, readFamily,
-  recentReviews, recordMistake, reviewExplanation, saveKid, submitExplanation, waitingExplanations,
-  type ActionContext, type Change, type LocalRecord,
+  applyChange, assignTask, deleteExplanation, deleteMistake, finishQuiz, fixMistake, foldProgress, hasOpenTask, lastReview, pointsToFix, readFamily,
+  recentReviews, recordMistake, reviewExplanation, saveKid, submitExplanation, tellings, waitingExplanations,
+  type ActionContext, type Change, type LocalRecord, type PointCheck,
 } from '../src/index.ts';
 
 const DAY = 86_400_000;
@@ -26,8 +26,8 @@ function device() {
     write(submitExplanation(ctx(now), family(), { kid, node, way: text ? 'text' : 'talk', text }));
     return family().explanations.at(-1)!.id;
   };
-  const review = (id: string, result: 'pass' | 'again', now = 2000, checks: { text: string; ok: boolean }[] = []) =>
-    write(reviewExplanation(ctx(now), family(), id, { result, checks }));
+  const review = (id: string, result: 'pass' | 'again', now = 2000, checks: PointCheck[] = [], fluent = false) =>
+    write(reviewExplanation(ctx(now), family(), id, { result, fluent, checks }));
   return { records, ctx, write, family, kid, level, submit, review };
 }
 
@@ -108,6 +108,52 @@ describe('讲一讲：家长评价', () => {
     expect(d.family().explanations).toHaveLength(0);
     expect(reviewExplanation(d.ctx(), d.family(), id, { result: 'pass', checks: [] })).toEqual([]);
     expect(deleteExplanation(d.family(), id)).toEqual([]);
+  });
+});
+
+describe('讲得怎么样', () => {
+  const right = { text: '先凑十', ok: true };
+  const wrong = { text: '再加剩下的', ok: false, wrong: true as const };
+  const missed = { text: '举例子', ok: false };
+
+  it('再练练是薄弱，讲明白了是基本会，很熟是熟练；按最近一次算，数一数讲过几次', () => {
+    const d = device();
+    d.review(d.submit('a', 1), 'again', 10);
+    d.review(d.submit('b', 2), 'pass', 20);
+    d.review(d.submit('c', 3), 'again', 30);
+    d.review(d.submit('c', 4), 'pass', 40, [], true);
+    d.submit('b', 50);
+    expect(tellings(d.family(), d.kid).map(({ node, level, times }) => [node, level, times])).toEqual([['c', 'fluent', 2], ['b', 'basic', 1], ['a', 'weak', 1]]);
+    expect(tellings(d.family(), 'other')).toEqual([]);
+    expect(d.level('c')).toMatchObject({ level: 1 });
+  });
+  it('再练练不会算成熟练；以前存的评价没有这一项，照样读得出来', () => {
+    const d = device();
+    d.review(d.submit('a'), 'again', 10, [], true);
+    const old = d.submit('b');
+    d.write([{ type: 'explanation', id: old, kid: d.kid, fields: { result: 'pass', checks: [{ text: '一', ok: false }], reviewedAt: 5 } }]);
+    expect(tellings(d.family(), d.kid).map(({ level }) => level)).toEqual(['weak', 'basic']);
+  });
+  it('两位家长评价得不一样，熟不熟也以后点的为准', () => {
+    const d = device();
+    const id = d.submit('a');
+    const before = d.family();
+    d.write(reviewExplanation(d.ctx(10), before, id, { result: 'pass', fluent: true, checks: [] }), 1);
+    d.write(reviewExplanation(d.ctx(20), before, id, { result: 'pass', checks: [] }), 2);
+    expect(tellings(d.family(), d.kid)[0]!.level).toBe('basic');
+  });
+  it('要补的要点：讲错的都算，没讲到的只在再练练时算，一条都没标就不算', () => {
+    const d = device();
+    const fix = (result: 'pass' | 'again', checks: PointCheck[]) => {
+      d.review(d.submit('a'), result, 10, checks);
+      const found = pointsToFix(d.family().explanations.at(-1)!.review!);
+      d.write(deleteExplanation(d.family(), d.family().explanations.at(-1)!.id));
+      return found;
+    };
+    expect(fix('again', [right, wrong, missed])).toEqual([wrong, missed]);
+    expect(fix('pass', [right, wrong, missed])).toEqual([wrong]);
+    expect(fix('again', [wrong, missed])).toEqual([wrong, missed]);
+    expect(fix('again', [missed])).toEqual([]);
   });
 });
 

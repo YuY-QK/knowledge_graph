@@ -2,6 +2,17 @@
 .explain h3:focus, .explain-end h3:focus { outline: none; }
 .explain > .btn { margin-bottom: var(--s3); }
 .explain .ideas { margin-bottom: var(--s5); }
+.explain > .keywords { margin-bottom: var(--s5); }
+.keywords p { margin: 0 0 var(--s2); color: var(--muted); font-size: var(--f1); }
+.keywords ul { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.keywords li { padding: 6px 14px; border-radius: var(--rf); background: var(--soft); color: var(--primary); font-size: var(--f2); font-weight: 600; line-height: 1.4; }
+/* 参考讲解：先收着，点开才看得到 */
+.sample { padding: 0 var(--s4); border-radius: calc(var(--r2) + 4px); background: var(--block); box-shadow: var(--block-shadow); text-align: left; }
+.sample summary { color: var(--primary); font-weight: 600; }
+.sample p, .explain-end .sample p { margin: 0 0 var(--s3); line-height: 1.7; }
+.sample h4 { margin: 0 0 var(--s2); font-size: var(--f2); font-weight: 600; }
+.sample ul, .node-card .sample ul { margin: 0 0 var(--s3); padding-left: 1.2em; list-style: disc; }
+.sample > .btn { margin-bottom: var(--s4); }
 .explain .missed { margin: var(--s1) 0 0; padding-left: 1.2em; }
 .explain > .note { margin-bottom: var(--s4); }
 .explain > .opts { width: 100%; }
@@ -9,5 +20,6 @@
 .explain .sheet-foot { margin-top: var(--s3); }
 .explain-end { padding-top: var(--s2); text-align: center; }
 .explain-end p { margin: var(--s2) 0; }
+.explain-end > .sample { margin-top: var(--s4); }
 .explain-end .hint { color: var(--muted); font-size: var(--f1); }
 .explain-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); margin: var(--s5) 0 var(--s4); }

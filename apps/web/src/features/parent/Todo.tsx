@@ -11,6 +11,7 @@ import { useSave } from '../common/useSave.tsx';
 import { AssignButtons } from './AssignButtons.tsx';
 import { backupDue, firstUse } from './Backup.tsx';
 import { Reviews } from './Reviews.tsx';
+import { Tellings } from './Tellings.tsx';
 
 const MAX_REVIEW = 8;
 
@@ -85,6 +86,7 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
           ))}
         </div>
       )}
+      <Tellings kid={kid} family={family} graph={graph} dispatch={dispatch} />
       <h3>待复习清单</h3>
       {assignable && (
         <Button wide onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'assignToday', kid: kid.id } })}>

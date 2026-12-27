@@ -1,4 +1,4 @@
-import { explainProblem, lastReview, type ExplainWay, type Family, type Graph, type Kid } from '@kg/core';
+import { explainProblem, lastReview, pointsToFix, type PointCheck, type ExplainWay, type Family, type Graph, type Kid } from '@kg/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Field, Icon, Notice, OptionGroup, RichText, Sheet } from '../../ui/index.ts';
 import { submitExplain } from '../../usecases/family/explain.ts';
@@ -7,6 +7,7 @@ import type { Dispatch } from '../app/state.ts';
 import { useSync } from '../common/useSync.ts';
 import { useSave } from '../common/useSave.tsx';
 import { autoRead } from '../quiz/start.ts';
+import { Keywords, Sample } from './Hints.tsx';
 import { EXPLAIN_IDEAS, explainAloud, explainPrompt } from './start.ts';
 import './explain.css';
 
@@ -30,10 +31,9 @@ export function Explain({ kid, family, graph, node: id, dispatch }: Props) {
   const [step, setStep] = useState<'telling' | 'leaving' | 'sent'>('telling');
   const save = useSave();
   // 打开时定下来：交了以后数据会变
-  const [missed] = useState(() => {
-    const checks = lastReview(family, kid.id, id)?.review;
-    // 家长一条都没勾，说明没用勾选，不能当成都没讲到
-    return checks?.result === 'again' && checks.checks.some(({ ok }) => ok) ? checks.checks.filter(({ ok }) => !ok) : [];
+  const [missed] = useState((): PointCheck[] => {
+    const last = lastReview(family, kid.id, id)?.review;
+    return last ? pointsToFix(last) : [];
   });
   const heading = useRef<HTMLHeadingElement>(null);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -83,6 +83,7 @@ export function Explain({ kid, family, graph, node: id, dispatch }: Props) {
         等一会儿也没关系：家长点上面的“家长”，{way === 'talk' ? '就能开始听' : '就能看到'}。
         {sync.on && (sync.problem ? '现在没连上网，先存在这台设备上，联网后家长在别的设备上也能看到。' : '在别的设备上也能看到。')}
       </p>
+      <Sample node={node} label={way === 'talk' ? '讲完了，看看参考讲解' : '看看参考讲解'} points />
     </div>
   );
 
@@ -117,12 +118,14 @@ export function Explain({ kid, family, graph, node: id, dispatch }: Props) {
           <li key={idea}>{idea}</li>
         ))}
       </ul>
+      <Keywords node={node} />
       {missed.length > 0 && (
-        <Notice title="上次这几点还没讲到，这次加上吧">
+        <Notice title={missed.some(({ wrong }) => wrong) ? '上次这几点还没讲对，这次再想想' : '上次这几点还没讲到，这次加上吧'}>
           <ul class="missed">
             {missed.map((point) => (
               <li key={point.text}>
                 <RichText text={point.text} />
+                {point.wrong && <b>（上次讲错了）</b>}
               </li>
             ))}
           </ul>

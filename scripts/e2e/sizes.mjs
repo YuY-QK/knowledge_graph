@@ -264,13 +264,16 @@ async function walk(page, look) {
   await button(dialog(page), '讲完了，交给家长').click();
   await button(dialog(page), '家长来了').waitFor();
   await look('交给家长了');
+  await dialog(page).getByText('看看参考讲解').click();
+  await look('参考讲解');
   await button(dialog(page), '等一会儿').click();
   await look('等评价的卡片');
   await button(panel(page), '返回').click();
   await look('等评价的首页');
   await enterParent(page);
   await look('等评价的待办');
-  await panel(page).getByRole('checkbox').first().check();
+  await panel(page).locator('.reviews .point').first().getByRole('button', { name: '错', exact: true }).click();
+  await look('标了对错的待办');
   await panel(page).getByRole('button', { name: /^再练练，重新布置/ }).click();
   await panel(page).getByText('重新布置了').waitFor();
   await look('评价完的待办');

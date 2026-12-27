@@ -1,10 +1,11 @@
 import type { Explanation, ExplainResult, Family, Graph } from '@kg/core';
 import { useState } from 'preact/hooks';
-import { Button, Card, Checkbox, Notice, RichText, Tag } from '../../ui/index.ts';
+import { Button, Card, Notice, RichText, Tag } from '../../ui/index.ts';
 import { removeExplain, reviewExplain, waitingFor } from '../../usecases/family/explain.ts';
 import type { Dispatch } from '../app/state.ts';
 import { describeWhen } from '../common/describe.ts';
 import { useSave } from '../common/useSave.tsx';
+import { Sample } from '../explain/Hints.tsx';
 
 interface Props {
   kid: string;
@@ -47,21 +48,23 @@ interface ReviewProps {
 
 function Review({ one, graph, dispatch, onDone }: ReviewProps) {
   const node = graph.byId.get(one.node)!;
-  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  /** 标了讲对还是讲错的；没标的是没讲到 */
+  const [marks, setMarks] = useState<ReadonlyMap<string, 'right' | 'wrong'>>(new Map());
   const save = useSave();
   const talk = one.way === 'talk';
   // 家长自己写的要点可能有两条一样的
   const points = [...new Set(node.keyPoints)];
 
-  const tick = (point: string, on: boolean) => {
-    const next = new Set(ticked);
-    if (on) next.add(point);
-    else next.delete(point);
-    setTicked(next);
+  /** 再点一次就去掉 */
+  const mark = (point: string, value: 'right' | 'wrong') => {
+    const next = new Map(marks);
+    if (next.get(point) === value) next.delete(point);
+    else next.set(point, value);
+    setMarks(next);
   };
-  const review = async (result: ExplainResult) => {
-    const checks = points.map((text) => ({ text, ok: ticked.has(text) }));
-    if (await save.run(() => reviewExplain(one.id, { result, checks }))) onDone(result);
+  const review = async (result: ExplainResult, fluent = false) => {
+    const checks = points.map((text) => ({ text, ok: marks.get(text) === 'right', ...(marks.get(text) === 'wrong' && { wrong: true as const }) }));
+    if (await save.run(() => reviewExplain(one.id, { result, fluent, checks }))) onDone(result);
   };
   const remove = async () => {
     if (await save.run(() => removeExplain(one.id))) onDone('removed');
@@ -82,13 +85,27 @@ function Review({ one, graph, dispatch, onDone }: ReviewProps) {
       <p>
         {talk ? '请孩子现在讲给你听。' : ''}
         {points.length > 0
-          ? `${talk ? '讲' : '写'}到了哪几点，就勾上，不用全勾。选“再练练”时，没勾的会告诉孩子。`
+          ? `每一点${talk ? '讲' : '写'}得对不对，点一下；没${talk ? '讲' : '写'}到的不用点。选“再练练”时，没${talk ? '讲' : '写'}到的也会告诉孩子。`
           : '这个知识点还没写要点，凭感觉判断就好。'}
       </p>
       {points.map((point) => (
-        <Checkbox key={point} label={<RichText text={point} />} checked={ticked.has(point)} onChange={(on) => tick(point, on)} />
+        <div class="point" key={point}>
+          <RichText text={point} />
+          <div class="opts" role="group" aria-label={`讲得对不对：${point}`}>
+            <button type="button" aria-pressed={marks.get(point) === 'right'} onClick={() => mark(point, 'right')}>
+              对
+            </button>
+            <button type="button" class="wrong" aria-pressed={marks.get(point) === 'wrong'} onClick={() => mark(point, 'wrong')}>
+              错
+            </button>
+          </div>
+        </div>
       ))}
+      <Sample node={node} label="参考讲解" />
       <div class="stack">
+        <Button variant="star" wide disabled={save.busy} aria-label={`讲得很熟练，点亮：${node.title}`} onClick={() => void review('pass', true)}>
+          讲得很熟练，点亮
+        </Button>
         <Button variant="star" wide disabled={save.busy} aria-label={`讲明白了，点亮：${node.title}`} onClick={() => void review('pass')}>
           讲明白了，点亮
         </Button>

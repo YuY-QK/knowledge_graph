@@ -8,7 +8,7 @@ import { act, familyState, viewingSubject } from './store.ts';
 export const submitExplain = (input: { kid: string; node: string; way: ExplainWay; text: string }) =>
   act((ctx, family) => submitExplanation(ctx, family, input));
 
-export const reviewExplain = (id: string, review: { result: ExplainResult; checks: PointCheck[] }) =>
+export const reviewExplain = (id: string, review: { result: ExplainResult; fluent: boolean; checks: PointCheck[] }) =>
   act((ctx, family) => reviewExplanation(ctx, family, id, review));
 
 export const removeExplain = (id: string) => act((_, family) => deleteExplanation(family, id));

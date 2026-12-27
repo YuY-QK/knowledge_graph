@@ -1,4 +1,4 @@
-import { bookOrder, waitingExplanations, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
+import { bookOrder, readExample, waitingExplanations, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Icon, StateIcon, Steps } from '../../ui/index.ts';
@@ -9,7 +9,7 @@ import type { Dispatch, Step } from '../app/state.ts';
 import { bookName, describeStar, waitingLabel } from '../common/describe.ts';
 import { startExplain } from '../explain/start.ts';
 import { startQuiz } from '../quiz/start.ts';
-import { Learn, readExample } from './Learn.tsx';
+import { Learn } from './Learn.tsx';
 import { Mend } from './Mend.tsx';
 import { Practice } from './Practice.tsx';
 import { Tell } from './Tell.tsx';

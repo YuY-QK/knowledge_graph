@@ -53,6 +53,20 @@ describe('改知识点', () => {
     expect(d.read().graph.byId.get('a')!.title).toBe('再改');
   });
 
+  it('关键词和参考讲解：不写就不动，空着就是自动来，恢复原文时去掉', () => {
+    const d = device();
+    const save = (change: Partial<NodeInput>) => d.act((ctx, _, graph) => saveNode(ctx, graph, { id: 'a', doc: input(graph, 'a', change) }));
+    expect(save({ keywords: [], telling: ' ' }).changes).toEqual([]);
+    save({ keywords: ['凑十'], telling: ' 我来讲 ' });
+    expect(d.records.get('node/a')!.fields).toEqual({ keywords: ['凑十'], telling: '我来讲' });
+    expect(save({}).changes).toEqual([]);
+    save({ keywords: [], telling: '' });
+    expect(d.read().graph.byId.get('a')!.changed).toBe(false);
+    save({ telling: '再写' });
+    d.act(() => restoreNode('a'));
+    expect(d.read().graph.byId.get('a')).not.toHaveProperty('telling');
+  });
+
   it('动手做用哪个操作台：不写就不动，空的表示不用，能改回原来的', () => {
     const lab = [{ ...doc('a'), lab: 'clock/lab' }, doc('b', ['a'])];
     const graph = (fields: Record<string, string> = {}) => buildGraph(lab, [{ id: 'a', fields }]);

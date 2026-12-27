@@ -1,4 +1,4 @@
-import { subjectName, subjectOf, type Kid, type MistakeCause, type MistakeQuestion, type Question } from '@kg/core';
+import { readExample, subjectName, subjectOf, type Kid, type MistakeCause, type MistakeQuestion, type Question } from '@kg/core';
 import { answerPieces } from '@kg/templates';
 import type { ComponentChildren, Ref } from 'preact';
 import { Figure, RichText } from '../../ui/index.ts';
@@ -6,7 +6,6 @@ import { plain } from '../../usecases/family/quiz.ts';
 import type { PrintGroup, PrintMistake } from '../../usecases/family/print.ts';
 import { bookName, CAUSE_NAME, SOURCE_NAME } from '../common/describe.ts';
 import { Drawing } from '../common/Drawing.tsx';
-import { readExample } from '../kid/Learn.tsx';
 import './paper.css';
 
 export interface PaperGroup extends PrintGroup {

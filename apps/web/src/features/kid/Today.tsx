@@ -1,5 +1,5 @@
 import {
-  MIXED_EACH, MIXED_LEAST, MIXED_NODES, nextBook, recentReviews, recentStudy, scopeGrade, type BookProgress, type Explanation, type Family, type Graph, type GraphNode, type Kid, type KidView, type Placement, type Task,
+  MIXED_EACH, MIXED_LEAST, MIXED_NODES, nextBook, recentReviews, recentStudy, scopeGrade, tellingLevel, type BookProgress, type Explanation, type Family, type Graph, type GraphNode, type Kid, type KidView, type Placement, type Task,
 } from '@kg/core';
 import { Button, Mark, NodeChip, Notice, StateIcon, TaskRow } from '../../ui/index.ts';
 import { waitingFor } from '../../usecases/family/explain.ts';
@@ -19,7 +19,7 @@ const MAX_LIT = 4;
 /** 家长评价的结果，说给孩子听 */
 export function reviewText({ way, review }: Explanation, title: string): string {
   const heard = `家长${way === 'talk' ? '听' : '看'}了你讲的「${title}」：`;
-  return heard + (review!.result === 'pass' ? '讲明白了，星星亮起来了！' : '还差一点点，再讲一次吧。');
+  return heard + { fluent: '讲得很熟练，星星亮起来了！', basic: '讲明白了，星星亮起来了！', weak: '还差一点点，再讲一次吧。' }[tellingLevel(review!)];
 }
 
 /** 变暗最久的那颗，最该先复习 */

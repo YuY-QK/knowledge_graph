@@ -9,9 +9,11 @@ import { subjectGraph, subjectOf } from './subject.ts';
 
 export const MAX_TITLE = 16;
 
-/** 家长能改的字段。不写 lab 就是不动它，空的表示不用；不写 subject 就是数学，改的时候不动它 */
-export type NodeInput = Pick<NodeDoc, 'title' | 'book' | 'requires' | 'summary' | 'example' | 'keyPoints' | 'quizzes' | 'lab' | 'subject'>;
-const FIELDS = ['title', 'book', 'requires', 'summary', 'example', 'keyPoints', 'quizzes', 'lab', 'subject'] as const;
+/** 家长能改的字段。不写 lab、keywords、telling 就是不动它，空的表示不用（关键词和参考讲解会自动来）；不写 subject 就是数学，改的时候不动它 */
+export type NodeInput = Pick<NodeDoc, 'title' | 'book' | 'requires' | 'summary' | 'example' | 'keyPoints' | 'quizzes' | 'lab' | 'subject' | 'keywords' | 'telling'>;
+const FIELDS = ['title', 'book', 'requires', 'summary', 'example', 'keyPoints', 'quizzes', 'lab', 'subject', 'keywords', 'telling'] as const;
+/** 可以没有的几项，空着是什么样 */
+const BLANK: Partial<Record<(typeof FIELDS)[number], Json>> = { lab: '', keywords: [], telling: '' };
 
 export const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
@@ -55,6 +57,7 @@ export function saveNode({ newId }: ActionContext, graph: Graph, input: { id?: s
     summary: input.doc.summary.trim(),
     example: input.doc.example.trim(),
     keyPoints: input.doc.keyPoints.map((point) => point.trim()).filter(Boolean),
+    ...(input.doc.telling !== undefined && { telling: input.doc.telling.trim() }),
   };
   const before = input.id === undefined ? undefined : graph.byId.get(input.id);
   // 名字只要在同一个学科里不重复；改的时候学科不变
@@ -66,10 +69,10 @@ export function saveNode({ newId }: ActionContext, graph: Graph, input: { id?: s
   const fields: Record<string, Json> = before ? {} : { order: lastOrder(graph) };
   for (const key of FIELDS) {
     const value = doc[key];
-    const old = key === 'requires' ? before?.declaredRequires : key === 'lab' ? (before?.lab ?? '') : before?.[key];
+    const old = key === 'requires' ? before?.declaredRequires : (before?.[key] ?? BLANK[key]);
     if (value === undefined || same(value, old)) continue;
     if (key === 'book' && before && bookOrder(doc.book) === bookOrder(before.book)) continue;
-    fields[key] = before?.original && same(value, before.original[key] ?? '') ? null : (value as unknown as Json);
+    fields[key] = before?.original && same(value, before.original[key] ?? BLANK[key]) ? null : (value as unknown as Json);
   }
   return { id, changes: Object.keys(fields).length ? [{ type: 'node', id, kid: null, fields: { ...claimed(before), ...fields } }] : [] };
 }

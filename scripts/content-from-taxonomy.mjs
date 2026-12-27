@@ -45,7 +45,7 @@ function tidy(text) {
 }
 const nice = (text) => tidyFractions(tidy(text));
 /** 去掉给编者看的话 */
-const clean = (text) => nice(text.split('。').filter((part) => !/待核|暂挂|新版教材|旧版/.test(part)).join('。').replace(/。?$/, '。'));
+const clean = (text) => nice(text.split('。').filter((part) => !/待核|暂挂|新版教材|旧版|对应复习与关联/.test(part)).join('。').replace(/。?$/, '。'));
 
 const titleOf = (topic) => RENAME[topic.id] ?? topic.name.replace(/(\d) 以内/g, '$1以内');
 const idOf = (id) => IDS[id] ?? id;

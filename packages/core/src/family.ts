@@ -61,6 +61,8 @@ export type ExplainResult = 'pass' | 'again';
 export interface PointCheck {
   text: string;
   ok: boolean;
+  /** 讲错了。ok 和它都没有的，是没讲到 */
+  wrong?: true;
 }
 
 /** 孩子讲过的一次 */
@@ -73,7 +75,7 @@ export interface Explanation {
   text: string;
   at: number;
   /** 还没评价时是 null */
-  review: { result: ExplainResult; checks: PointCheck[]; at: number } | null;
+  review: { result: ExplainResult; /** 讲明白了，而且很熟 */ fluent?: true; checks: PointCheck[]; at: number } | null;
 }
 
 /** 摸底时答的一道题。题目和答案的原文一起存，以后改了内容，结果仍看得懂 */
@@ -270,6 +272,8 @@ function readPatch(id: string, f: Fields): NodePatch {
   if (has('summary')) fields.summary = text(f, 'summary');
   if (has('example')) fields.example = text(f, 'example');
   if (has('keyPoints')) fields.keyPoints = strings(f, 'keyPoints');
+  if (has('keywords')) fields.keywords = strings(f, 'keywords');
+  if (has('telling')) fields.telling = text(f, 'telling');
   if (has('quizzes')) fields.quizzes = list(f, 'quizzes', readQuiz);
   if (has('order')) fields.order = num(f, 'order');
   if (has('visual')) fields.visual = readVisual(f, 'visual');
@@ -288,7 +292,7 @@ function readChecks({ checks }: Fields): PointCheck[] {
   if (!Array.isArray(checks)) throw new Unreadable('checks');
   return checks.map((item) => {
     if (item === null || typeof item !== 'object' || Array.isArray(item)) throw new Unreadable('checks');
-    return { text: text(item, 'text'), ok: item['ok'] === true };
+    return { text: text(item, 'text'), ok: item['ok'] === true, ...(item['wrong'] === true && item['ok'] !== true && { wrong: true as const }) };
   });
 }
 
@@ -336,7 +340,7 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
     const result = optional<ExplainResult>(f, 'result', (fields, key) => oneOf(fields, key, ['pass', 'again']));
     family.explanations.push({
       id, kid, node: text(f, 'node'), way: oneOf(f, 'way', ['talk', 'text']), text: text(f, 'text'), at: num(f, 'at'),
-      review: result === null ? null : { result, checks: readChecks(f), at: num(f, 'reviewedAt') },
+      review: result === null ? null : { result, ...(result === 'pass' && f['fluent'] === true && { fluent: true as const }), checks: readChecks(f), at: num(f, 'reviewedAt') },
     });
   });
   read('placement', (id, kid, f) => {

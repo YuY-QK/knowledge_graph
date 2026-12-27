@@ -1,9 +1,11 @@
-import { ALL_BOOKS, bookOrder, MAX_TITLE, placeProblem, titleProblem, type Book, type Graph, type NodeInput } from '@kg/core';
+import { ALL_BOOKS, bookOrder, MAX_TITLE, placeProblem, sampleTelling, splitKeywords, subjectOf, titleProblem, type Book, type Graph, type NodeInput } from '@kg/core';
 import { plainFractions, tidyFractions } from '@kg/templates';
 import { useState } from 'preact/hooks';
 import { Button, ConfirmButton, Field, Icon, Notice, Sheet } from '../../ui/index.ts';
 import { dropNode, restoreOriginal, setHidden, storeNode } from '../../usecases/content/edit.ts';
+import { keywordsOf } from '../../usecases/content/terms.ts';
 import { findLab } from '../../usecases/content/labs.ts';
+import { viewingSubject } from '../../usecases/family/store.ts';
 import { BookSelect } from '../common/BookSelect.tsx';
 import { NodeSelect } from '../common/NodeSelect.tsx';
 import { Restored, useDraft, useLeave } from '../common/useDraft.tsx';
@@ -20,6 +22,8 @@ interface Draft {
   summary: string;
   example: string;
   keyPoints: string;
+  keywords: string;
+  telling: string;
   lab: string;
 }
 
@@ -44,6 +48,8 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
     summary: plainFractions(node?.summary ?? ''),
     example: plainFractions(node?.example ?? ''),
     keyPoints: plainFractions(node?.keyPoints.join('\n') ?? ''),
+    keywords: plainFractions(node?.keywords?.join('、') ?? ''),
+    telling: plainFractions(node?.telling ?? ''),
     lab: findLab(node?.lab)?.id ?? '',
   }));
   const [tried, setTried] = useState(false);
@@ -64,8 +70,16 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
     summary: tidyFractions(value.summary),
     example: tidyFractions(value.example),
     keyPoints: value.keyPoints.split('\n').map((line) => tidyFractions(line.trim())).filter(Boolean),
+    // 编到一半时更新了应用，早先的草稿里没有这两项
+    keywords: splitKeywords(tidyFractions(value.keywords ?? '')),
+    telling: tidyFractions(value.telling ?? ''),
     quizzes: node?.quizzes ?? [],
     lab: value.lab,
+  };
+  /** 空着时会用的 */
+  const auto = {
+    keywords: keywordsOf({ title: doc.title, summary: doc.summary, example: doc.example, keyPoints: doc.keyPoints, subject: node ? subjectOf(node) : viewingSubject() }).join('、'),
+    telling: sampleTelling({ title: doc.title, summary: doc.summary, example: doc.example }),
   };
   const badTitle = titleProblem(graph, doc.title, id);
   const badPlace = placeProblem(graph, id, doc);
@@ -126,6 +140,16 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
             分数直接写 1/2，会显示成竖着的。例子写成“题目”换行“答案：……”，孩子就能先想一想，再点开看答案。
             {node?.exampleFigure && '改了例子，它原来的图就不显示了。'}
           </p>
+          <Field label="讲一讲的关键词（用顿号隔开，空着就自动挑）">
+            {(control) => (
+              <input {...control} type="text" autocomplete="off" placeholder={plainFractions(auto.keywords)} value={value.keywords ?? ''} onInput={(event) => change({ keywords: event.currentTarget.value })} />
+            )}
+          </Field>
+          <Field label="参考讲解（孩子讲完才看得到，空着就用说明和例子拼）">
+            {(control) => (
+              <textarea {...control} rows={5} placeholder={plainFractions(auto.telling)} value={value.telling ?? ''} onInput={(event) => change({ telling: event.currentTarget.value })} />
+            )}
+          </Field>
           <LabSelect value={value.lab} onChange={(next) => change({ lab: next })} />
           {lab && (
             <Button variant="soft" onClick={() => setLooking(true)}>
