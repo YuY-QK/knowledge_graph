@@ -130,9 +130,9 @@ input:is([type="checkbox"], [type="radio"]):checked { border-color: var(--primar
 .state-icon.dim path { fill: var(--node-dim-star); stroke: var(--node-dim); }
 .state-icon.unlearned path { fill: none; stroke: var(--field-line); stroke-width: 1.5; }
 /* 深色底上的星星，和星图里一个颜色 */
-.on-night .state-icon.ready path { fill: var(--node-new); stroke: var(--star); }
+.on-night .state-icon.ready path { fill: none; stroke: var(--star); }
 .on-night .state-icon.dim path { fill: var(--node-dim); stroke: var(--node-dim-line); }
-.on-night .state-icon.unlearned path { fill: var(--node-off); stroke: var(--edge); }
+.on-night .state-icon.unlearned path { fill: none; stroke: var(--edge); }
 .glyph { flex: none; display: block; width: 1.25em; height: 1.25em; }
 .glyph path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 

@@ -191,6 +191,14 @@ async function flows(page, expect) {
   await book(page, '六年级上册').click();
   expect((await top()).startsWith('六年级上册'), `点了册名，列表没有移过去：${await top()}`);
   const filter = (name) => page.getByRole('group', { name: '只看哪些' }).getByRole('button', { name: new RegExp(`^${name}`) });
+  // 没点亮的平时空心，点中了才填实
+  const hollow = page.locator('.cell.unlearned').first();
+  const fill = () => hollow.locator('.state-icon path').first().evaluate((path) => getComputedStyle(path).fill);
+  expect((await fill()) === 'none', '没点中的应该是空心星');
+  await hollow.click();
+  expect((await fill()) !== 'none', '点中的应该是实心星');
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/列表-${page.viewportSize().width}.png` });
+  await back();
   await filter('有错题').click();
   expect((await cells.count()) === 2, `有错题的应该是 2 个：${await cells.count()}`);
   await cells.filter({ hasText: WRONG.title }).click();
