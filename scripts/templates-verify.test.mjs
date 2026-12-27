@@ -225,17 +225,18 @@ describe('知识讲解', () => {
     expect(wrongSums('{1/4} + {2/4} = {3/8}，17 ÷ 5 = 2……7，3.5 ＜ 3.15。')).toEqual(['{1/4} + {2/4} = {3/8}', '17 ÷ 5 = 2……7', '3.5 ＜ 3.15']);
   });
 
-  it('数学可以只写一部分，要点用原来的；写了的就要写全', () => {
+  it('每个知识点都要有讲解，数学的要点用原来的；写了的就要写全', () => {
     const part = (title, text) => ({ title, text });
-    const nodes = [{ id: 'a', keyPoints: ['能找到底和高'] }, { id: 'b', keyPoints: ['能算面积'] }];
+    const nodes = [{ id: 'a', keyPoints: ['能找到底和高'] }];
     const sources = { ti: { name: '题目', where: '本仓库' } };
     const lesson = [part('公式是什么', '底乘高。'), part('为什么', '能拼成长方形。'), part('怎么算', '找到底和高。')];
     const good = { a: { keywords: ['底', '高', '长方形'], lesson } };
     const uses = { a: [['ti'], ['ti'], ['ti']] };
-    expect(checkLessons(nodes, good, { sources, uses }, false)).toEqual(['知识讲解 a：要点要两到四条']);
+    expect(checkLessons(nodes, good, { sources, uses }, true)).toEqual(['知识讲解 a：要点要两到四条']);
     nodes[0].keyPoints.push('能说出为什么');
-    expect(checkLessons(nodes, good, { sources, uses }, false)).toEqual([]);
-    expect(checkLessons(nodes, good, { sources, uses: { a: [['ti'], [], ['ti']] } }, false)).toEqual(['知识讲解 a：“为什么”没写出处']);
+    expect(checkLessons(nodes, good, { sources, uses }, true)).toEqual([]);
+    expect(checkLessons(nodes, good, { sources, uses: { a: [['ti'], [], ['ti']] } }, true)).toEqual(['知识讲解 a：“为什么”没写出处']);
+    expect(checkLessons([...nodes, { id: 'b', keyPoints: ['能算面积'] }], good, { sources, uses }, true)).toEqual(['知识讲解 b：还没有写']);
   });
 });
 

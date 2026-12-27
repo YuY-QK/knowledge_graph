@@ -198,15 +198,15 @@ export function wrongSums(said) {
 
 /**
  * 知识讲解：三到六栏、每栏不太长、每栏都写了出处，等式算得对，要点具体、不和别的知识点重复。
- * all：每个知识点都要有，要点也一起重写（科学）；不是的，写了几个查几个，要点用原来的（数学）
+ * 每个知识点都要有。ownPoints：要点用知识点自己的（数学）；不是的，要点和讲解写在一起（科学）
  */
-export function checkLessons(nodes, lessons, { sources, uses }, all = true) {
+export function checkLessons(nodes, lessons, { sources, uses }, ownPoints = false) {
   const problems = [];
   const ids = new Set(nodes.map(({ id }) => id));
   const points = new Map();
   const own = new Map(nodes.map((node) => [node.id, node.keyPoints]));
-  if (all) for (const { id } of nodes) if (!lessons[id]) problems.push(`知识讲解 ${id}：还没有写`);
-  for (const [id, { keyPoints = all ? [] : (own.get(id) ?? []), keywords, lesson }] of Object.entries(lessons)) {
+  for (const { id } of nodes) if (!lessons[id]) problems.push(`知识讲解 ${id}：还没有写`);
+  for (const [id, { keyPoints = ownPoints ? (own.get(id) ?? []) : [], keywords, lesson }] of Object.entries(lessons)) {
     const report = (message) => problems.push(`知识讲解 ${id}：${message}`);
     if (!ids.has(id)) report('没有这个知识点');
     if (!(lesson?.length >= 3 && lesson.length <= 6)) report('要写三到六栏');
@@ -223,7 +223,7 @@ export function checkLessons(nodes, lessons, { sources, uses }, all = true) {
     const said = [...lesson.map(({ title, text: body }) => `${title}\n${body}`), ...keyPoints].join('\n');
     for (const word of keywords) if (!said.includes(word)) report(`关键词“${word}”在讲解里没出现`);
     for (const sum of wrongSums(said)) report(`算得不对：${sum}`);
-    if (all) for (const point of keyPoints) {
+    if (!ownPoints) for (const point of keyPoints) {
       if (points.has(point)) report(`要点和 ${points.get(point)} 重复：${point}`);
       points.set(point, id);
     }
@@ -296,7 +296,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     ...checkLabs(LABS, page),
     ...checkTerms(nodes.map((node) => ({ ...node, ...mathLessons[node.id] })), json('packages/content/terms.json').math),
     ...checkTerms(science.map((node) => ({ ...node, ...lessons[node.id] })), json('packages/content/terms.json').science),
-    ...checkLessons(nodes, mathLessons, json('packages/content/lesson-sources.json'), false),
+    ...checkLessons(nodes, mathLessons, json('packages/content/lesson-sources.json'), true),
     ...checkLessons(science, lessons, json('packages/content/science/lesson-sources.json')),
     ...checkScience(science, scienceQuestions, json('packages/content/science/figures.json'), nodes, scienceLabs),
   ];
