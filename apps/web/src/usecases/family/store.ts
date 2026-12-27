@@ -6,6 +6,7 @@ import {
 import nodes from '@kg/content/nodes.json';
 import more from '@kg/content/more.json';
 import questions from '@kg/content/questions.json';
+import mathLessons from '@kg/content/lessons.json';
 import scienceLessons from '@kg/content/science/lessons.json';
 import scienceNodes from '@kg/content/science/nodes.json';
 import scienceQuestions from '@kg/content/science/questions.json';
@@ -26,7 +27,8 @@ const givenOf = (all: unknown, node: string) => (all as Record<string, GivenQues
 /** 自带的知识点，练习题放在里面。数学的能换数的每次换数，换数没有意义的多备了一些轮着出；科学的都是固定的选择题 */
 export const PRESET = [
   ...(nodes as NodeDoc[]).map((node): NodeDoc => ({
-    ...node, given: [...withVaried(givenOf(questions, node.id), varied as Record<string, VariedQuestion>), ...givenOf(more, node.id)],
+    // 写好了知识讲解的，关键词也用写好的；要点本来就具体，不换
+    ...node, ...(mathLessons as Record<string, { keywords: string[]; lesson: LessonPart[] }>)[node.id], given: [...withVaried(givenOf(questions, node.id), varied as Record<string, VariedQuestion>), ...givenOf(more, node.id)],
   })),
   ...(scienceNodes as NodeDoc[]).map((node): NodeDoc => ({
     // 写好了知识讲解的，要点和关键词也用写好的

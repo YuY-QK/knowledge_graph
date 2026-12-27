@@ -157,13 +157,30 @@ export function checkTerms(nodes, terms) {
   return problems;
 }
 
-/** 知识讲解：三到六栏、每栏不太长、每栏都写了出处，要点具体、不和别的知识点重复 */
-export function checkLessons(nodes, lessons, { sources, uses }) {
+/** 讲解里写的等式算得对不对，如 6 × 3 = 18、（3 + 5）× 6 ÷ 2 = 24 */
+export function wrongSums(said) {
+  return [...said.matchAll(/([\d.（）+−×÷ ]*[+−×÷][\d.（）+−×÷ ]*) = (\d+(?:\.\d+)?)/g)].filter(([, left, right]) => {
+    const sum = left.replace(/（/g, '(').replace(/）/g, ')').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/');
+    try {
+      // 只剩数字和加减乘除，是自己仓库里的内容
+      return Math.abs(new Function(`return ${sum}`)() - Number(right)) > 1e-9;
+    } catch {
+      return true;
+    }
+  }).map(([all]) => all.trim());
+}
+
+/**
+ * 知识讲解：三到六栏、每栏不太长、每栏都写了出处，等式算得对，要点具体、不和别的知识点重复。
+ * all：每个知识点都要有，要点也一起重写（科学）；不是的，写了几个查几个，要点用原来的（数学）
+ */
+export function checkLessons(nodes, lessons, { sources, uses }, all = true) {
   const problems = [];
   const ids = new Set(nodes.map(({ id }) => id));
   const points = new Map();
-  for (const { id } of nodes) if (!lessons[id]) problems.push(`知识讲解 ${id}：还没有写`);
-  for (const [id, { keyPoints, keywords, lesson }] of Object.entries(lessons)) {
+  const own = new Map(nodes.map((node) => [node.id, node.keyPoints]));
+  if (all) for (const { id } of nodes) if (!lessons[id]) problems.push(`知识讲解 ${id}：还没有写`);
+  for (const [id, { keyPoints = all ? [] : (own.get(id) ?? []), keywords, lesson }] of Object.entries(lessons)) {
     const report = (message) => problems.push(`知识讲解 ${id}：${message}`);
     if (!ids.has(id)) report('没有这个知识点');
     if (!(lesson?.length >= 3 && lesson.length <= 6)) report('要写三到六栏');
@@ -179,7 +196,8 @@ export function checkLessons(nodes, lessons, { sources, uses }) {
     if (!(keywords?.length >= 3 && keywords.length <= MAX_KEYWORDS)) report('关键词要三到五个');
     const said = [...lesson.map(({ text: body }) => body), ...keyPoints].join('\n');
     for (const word of keywords) if (!said.includes(word)) report(`关键词“${word}”在讲解里没出现`);
-    for (const point of keyPoints) {
+    for (const sum of wrongSums(said)) report(`算得不对：${sum}`);
+    if (all) for (const point of keyPoints) {
       if (points.has(point)) report(`要点和 ${points.get(point)} 重复：${point}`);
       points.set(point, id);
     }
@@ -246,15 +264,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const scienceQuestions = json('packages/content/science/questions.json');
   const scienceLabs = json('packages/content/science/labs.json');
   const lessons = json('packages/content/science/lessons.json');
+  const mathLessons = json('packages/content/lessons.json');
   const problems = [
     ...checkContent(nodes, questions, json('packages/content/figures.json'), varied, more),
     ...checkLabs(LABS, page),
-    ...checkTerms(nodes, json('packages/content/terms.json').math),
+    ...checkTerms(nodes.map((node) => ({ ...node, ...mathLessons[node.id] })), json('packages/content/terms.json').math),
     ...checkTerms(science.map((node) => ({ ...node, ...lessons[node.id] })), json('packages/content/terms.json').science),
+    ...checkLessons(nodes, mathLessons, json('packages/content/lesson-sources.json'), false),
     ...checkLessons(science, lessons, json('packages/content/science/lesson-sources.json')),
     ...checkScience(science, scienceQuestions, json('packages/content/science/figures.json'), nodes, scienceLabs),
   ];
   for (const problem of problems) console.error(problem);
-  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：数学 ${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台；科学 ${science.length} 个知识点，${Object.values(scienceQuestions).flat().length} 道写好的题，${scienceLabs.flatMap(({ parts }) => parts).length} 个仿真实验的操作台，${Object.keys(lessons).length} 个写了知识讲解`);
+  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：数学 ${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台，${Object.keys(mathLessons).length} 个写了知识讲解；科学 ${science.length} 个知识点，${Object.values(scienceQuestions).flat().length} 道写好的题，${scienceLabs.flatMap(({ parts }) => parts).length} 个仿真实验的操作台，${Object.keys(lessons).length} 个写了知识讲解`);
   process.exitCode = problems.length ? 1 : 0;
 }

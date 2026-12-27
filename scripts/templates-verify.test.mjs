@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
-import { checkContent, checkLabs, checkScience } from './check-content.mjs';
+import { checkContent, checkLabs, checkLessons, checkScience, wrongSums } from './check-content.mjs';
 import { ENOUGH, moreProblems } from './more-check.mjs';
 import { seeded } from './seeded.mjs';
 import { answerFor, applyMarks, fitsOriginal } from './vary-check.mjs';
@@ -214,6 +214,26 @@ describe('内容检查和独立验算', () => {
 
   it('要求最简分数时，没约分的写法可以作错误选项', () => {
     expect(verifyQuestion(question('{1/6} + {2/6} = （ ）\n结果写成最简分数', ['{3/6}', '{1/2}', '{5/6}', '{1/6}'], '{1/2}'))).toBeNull();
+  });
+});
+
+describe('知识讲解', () => {
+  it('讲解里的等式逐个验算，算错的指出来', () => {
+    expect(wrongSums('（3 + 5）× 6 ÷ 2 = 24，1.6 × 0.7 = 1.12，长方形的面积 = 长 × 宽。')).toEqual([]);
+    expect(wrongSums('6 × 3 = 19（平方厘米）。')).toEqual(['6 × 3 = 19']);
+  });
+
+  it('数学可以只写一部分，要点用原来的；写了的就要写全', () => {
+    const part = (title, text) => ({ title, text });
+    const nodes = [{ id: 'a', keyPoints: ['能找到底和高'] }, { id: 'b', keyPoints: ['能算面积'] }];
+    const sources = { ti: { name: '题目', where: '本仓库' } };
+    const lesson = [part('公式是什么', '底乘高。'), part('为什么', '能拼成长方形。'), part('怎么算', '找到底和高。')];
+    const good = { a: { keywords: ['底', '高', '长方形'], lesson } };
+    const uses = { a: [['ti'], ['ti'], ['ti']] };
+    expect(checkLessons(nodes, good, { sources, uses }, false)).toEqual(['知识讲解 a：要点要两到四条']);
+    nodes[0].keyPoints.push('能说出为什么');
+    expect(checkLessons(nodes, good, { sources, uses }, false)).toEqual([]);
+    expect(checkLessons(nodes, good, { sources, uses: { a: [['ti'], [], ['ti']] } }, false)).toEqual(['知识讲解 a：“为什么”没写出处']);
   });
 });
 

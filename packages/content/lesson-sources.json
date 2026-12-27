@@ -1,0 +1,26 @@
+{
+"sources": {
+"ti": {"name": "cn-math-taxonomy 里这个知识点的说明、题目和解析", "where": "packages/content/nodes.json、questions.json"},
+"kb-gg": {"name": "《义务教育数学课程标准（2022年版2025年修订）》第三学段 图形的认识与测量", "where": "经 cn-math-taxonomy 的课标条目 cms-2022:3.GG.03 转述"},
+"kb-na": {"name": "《义务教育数学课程标准（2022年版2025年修订）》第三学段 数与运算", "where": "经 cn-math-taxonomy 的课标条目 cms-2022:3.NA.04 转述"},
+"suan": {"name": "由公式或定义直接推出来、算出来的，可以自己动手验证，没有单独的出处", "where": "无"},
+"niaochao": {"name": "国家体育场（鸟巢）介绍，北京市政府网站（英文）", "where": "https://english.beijing.gov.cn/specials/beijinglifeonthesubway/landmarksalongthesubwaylines/line8/202206/t20220624_2750396.html"},
+"gao": {"name": "平行四边形的高怎样画，彰化县公开课教案（五年级，繁体）", "where": "https://www.openclass.chc.edu.tw/years/110/plans/29332/reviews/課程資料.pdf"},
+"para1": {"name": "人教版五年级上册《平行四边形的面积》教学设计，简书", "where": "https://www.jianshu.com/p/0a0f176b8db8"},
+"para2": {"name": "人教版五年级上册《平行四边形的面积》教学设计（表格式，讲到两条邻边相乘的错误），21世纪教育网", "where": "https://mip.21cnjy.com/P/19392087.html"},
+"tri1": {"name": "人教版五年级上册《三角形的面积》教案，21世纪教育网", "where": "https://mip.21cnjy.com/P/21623866.html"},
+"tri2": {"name": "人教版五年级上册《探讨三角形和梯形的面积》课件，21世纪教育网", "where": "https://zy.21cnjy.com/21599839"},
+"fuhe": {"name": "用不同办法分割图形再求面积（英文），英国 Oak National Academy", "where": "https://www.thenational.academy/teachers/lessons/calculate-the-area-of-shapes-made-from-2-rectangles-by-decomposing-the-shape-in-different-ways"},
+"xiaoshu1": {"name": "人教版五年级上册《小数乘小数》教案，21世纪教育网", "where": "http://zy.21cnjy.com/26365549"},
+"xiaoshu2": {"name": "小数乘小数的要点和常见错误（日文），小学算数单元一览", "where": "https://eleschool-compass.com/contents/sansu/tangen/g5-shosu-kake.php"}
+},
+"uses": {
+"dmul": [["ti", "kb-na", "xiaoshu1"], ["xiaoshu1", "suan"], ["suan"], ["xiaoshu1", "suan"], ["xiaoshu2"], ["xiaoshu2", "suan"]],
+"p098": [["ti", "kb-gg"], ["ti", "suan"], ["ti", "suan"], ["ti", "suan"], ["niaochao"], ["suan"]],
+"p240": [["ti", "gao"], ["gao"], ["ti"], ["ti", "gao"], ["ti"]],
+"para": [["ti", "kb-gg"], ["para1", "para2"], ["ti"], ["suan"], ["para2", "suan"]],
+"tri": [["ti", "kb-gg"], ["ti", "tri1"], ["ti"], ["suan"], ["ti", "suan"]],
+"trap": [["ti", "kb-gg"], ["tri2"], ["ti"], ["suan"], ["ti", "suan"]],
+"compo": [["ti"], ["ti", "fuhe"], ["ti", "fuhe"], ["suan"], ["fuhe", "suan"], ["fuhe"]]
+}
+}

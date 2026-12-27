@@ -43,7 +43,8 @@ export function Sample({ node, label, points = false }: Props) {
           <RichText text={line} />
         </p>
       ))}
-      {!node.telling && node.exampleFigure && <Drawing id={node.exampleFigure} />}
+      {/* 例题的图只配例题；用知识讲解当参考时，里面举的是别的数 */}
+      {!node.telling && !node.lesson?.length && node.exampleFigure && <Drawing id={node.exampleFigure} />}
       {points && node.keyPoints.length > 0 && (
         <>
           <h4>对一对，这几点讲到了吗？</h4>

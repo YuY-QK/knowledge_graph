@@ -572,7 +572,7 @@ stateDiagram-v2
 
 - **关键词**（`core/telling.ts` 的 `tellingKeywords`）：家长写了 `keywords` 就用家长的；没写就拿词表 `packages/content/terms.json` 在说明里认，不够再看例题的解释，还没有才看要点。先认长的词，认过的字不再认；一个字的词只认并列着写的（“根、茎、叶”）；知识点名字里有的不算。家长自己加的知识点也认得出。
 - **参考讲解**（`sampleTelling`）：家长写了 `telling` 就用家长的；没写就用说明和例题拼一段，显示时现算，不存。自带的 559 个知识点每个都认得出关键词、拼得出讲解，由 `check:content` 查。
-- **知识讲解**（`NodeDoc.lesson`，每栏一个名字和一段话）：科学的写在 `packages/content/science/lessons.json`，连要点和关键词一起，打开应用时盖过 `nodes.json` 的，这样重新生成内容不会冲掉。有它时参考讲解就用它，一栏一段。每一栏的出处在 `lesson-sources.json`，`check:content` 查栏数、长短、出处和要点重复。科学 262 个都要有，少一个也不通过。家长在编辑页和 Excel 里改，写法是一行一栏“栏目名：内容”，由 `core/lesson.ts` 读写；表格里写错的那一格不改，别的照样导入。
+- **知识讲解**（`NodeDoc.lesson`，每栏一个名字和一段话）：科学的写在 `packages/content/science/lessons.json`，连要点和关键词一起，打开应用时盖过 `nodes.json` 的，这样重新生成内容不会冲掉。有它时参考讲解就用它，一栏一段。每一栏的出处在 `lesson-sources.json`，`check:content` 查栏数、长短、出处和要点重复。科学 262 个都要有，少一个也不通过。家长在编辑页和 Excel 里改，写法是一行一栏“栏目名：内容”，由 `core/lesson.ts` 读写；表格里写错的那一格不改，别的照样导入。 数学的写在 `packages/content/lessons.json`，只带关键词和讲解，要点仍用 `nodes.json` 的；可以只写一部分，等式由 `check:content` 验算。
 - **`node` 记录**加三个可以没有的字段 `keywords`、`telling`、`lesson`；前两个空着表示自动来，`lesson` 是空数组表示去掉讲解。
 - **熟练程度**：`result` 不变，仍是两种，另加 `fluent`。这样旧版本应用读到熟练的，照样当成讲明白了；旧记录没有它，算基本会。每次评价都写上 `fluent`，两位家长评价得不一样时，不会留下别人的那一半。
 - **要点对错**：`checks` 里每一条加可以没有的 `wrong`；`ok` 和它都没有的是没讲到。一条都没标，当作家长没用它。
