@@ -1,4 +1,5 @@
 // 讲一讲和错题：当面讲、写下来、断网也能交、家长评价、记错题找根源。全部通过界面操作
+import { readFileSync } from 'node:fs';
 import { chromium, report } from './lib.mjs';
 import {
   answer, appServer, button, dialog, enterParent, failWrites, fillKid, firstRun, nextButton, openCard, panel, PIN, prepare, saveLearned, step, tab,
@@ -7,6 +8,8 @@ import {
 
 const NODE = '10以内的加法';
 const ID = 'add10';
+/** 有知识讲解的，参考讲解就是它，一栏一段 */
+const LESSON = JSON.parse(readFileSync(new URL('../../packages/content/lessons.json', import.meta.url), 'utf8'))[ID].lesson;
 const SAVE_FAILED = '没有存成功，请再试一次';
 
 const star = (page, id = ID) => page.locator(`[data-node="${id}"]`);
@@ -34,7 +37,7 @@ async function talk(page, expect) {
   await button(dialog(page), '准备好了，请家长来听').click();
   await dialog(page).getByRole('heading', { name: '去请家长来听吧！' }).waitFor();
   await dialog(page).getByText('讲完了，看看参考讲解').click();
-  await dialog(page).getByText(`学「${NODE}」，就是要会计算得数不超过 10 的加法。`).waitFor();
+  await dialog(page).getByText(LESSON[0].text).waitFor();
   await dialog(page).getByText('对一对，这几点讲到了吗？').waitFor();
   await page.context().setOffline(false);
   await button(dialog(page), '等一会儿').click();
