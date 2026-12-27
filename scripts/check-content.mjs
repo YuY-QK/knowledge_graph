@@ -157,17 +157,43 @@ export function checkTerms(nodes, terms) {
   return problems;
 }
 
-/** 讲解里写的等式算得对不对，如 6 × 3 = 18、（3 + 5）× 6 ÷ 2 = 24 */
+const SUM = /[\d（）{][\d.（）{}/%+−×÷=＞＜>< …]*/g;
+/** 算出一段算式，算不了是 undefined。只剩数字和加减乘除，是自己仓库里的内容 */
+function valueOf(text) {
+  const sum = text.replace(/\{(\d+)\/(\d+)\}/g, '($1/$2)').replace(/([\d.]+)%/g, '($1/100)').replace(/（/g, '(').replace(/）/g, ')').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/');
+  if (!/^[\d.()+\-*/ ]+$/.test(sum)) return undefined;
+  try {
+    const value = new Function(`return ${sum}`)();
+    return typeof value === 'number' ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** 讲解里写的等式和大小算得对不对，如（3 + 5）× 6 ÷ 2 = 24、{1/4} + {2/4} = {3/4}、17 ÷ 5 = 3……2。返回不对的 */
 export function wrongSums(said) {
-  return [...said.matchAll(/([\d.（）+−×÷ ]*[+−×÷][\d.（）+−×÷ ]*) = (\d+(?:\.\d+)?)/g)].filter(([, left, right]) => {
-    const sum = left.replace(/（/g, '(').replace(/）/g, ')').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/');
-    try {
-      // 只剩数字和加减乘除，是自己仓库里的内容
-      return Math.abs(new Function(`return ${sum}`)() - Number(right)) > 1e-9;
-    } catch {
-      return true;
+  return [...said.matchAll(SUM)].flatMap(({ 0: run, index }) => {
+    // 前面还连着没知道的数，如“□ + 130 = 400”“x − 5 = 3”，不能只算后半截
+    if (/[+−×÷]\s*$/.test(said.slice(0, index))) return [];
+    const parts = run.split(/([=＞＜><])/).map((part) => part.trim());
+    const wrong = [];
+    for (let i = 1; i < parts.length; i += 2) {
+      // 句子里挨着的括号不算进来：“18（平方厘米”的左括号、前一句的右括号
+      const left = parts[i - 1].replace(/^[）\s]+/, '');
+      const right = parts[i + 1].replace(/[（\s.]+$/, '');
+      if (!left || !right) continue;
+      const rest = right.match(/^(\d+)\s*……\s*(\d+)$/);
+      const [, whole, by] = left.match(/^(\d+) ÷ (\d+)$/) ?? [];
+      if (rest) {
+        if (Number(whole) !== by * rest[1] + Number(rest[2]) || Number(rest[2]) >= Number(by)) wrong.push(`${left} = ${right}`);
+        continue;
+      }
+      const [a, b] = [valueOf(left), valueOf(right)];
+      const same = Math.abs(a - b) < 1e-9;
+      if (a === undefined || b === undefined || !(parts[i] === '=' ? same : !same && ('＞>'.includes(parts[i]) ? a > b : a < b))) wrong.push(`${left} ${parts[i]} ${right}`);
     }
-  }).map(([all]) => all.trim());
+    return wrong;
+  });
 }
 
 /**
@@ -194,7 +220,7 @@ export function checkLessons(nodes, lessons, { sources, uses }, all = true) {
     if (uses[id]?.length !== lesson.length) report('出处和栏目的数目对不上');
     if (!(keyPoints?.length >= 2 && keyPoints.length <= 4)) report('要点要两到四条');
     if (!(keywords?.length >= 3 && keywords.length <= MAX_KEYWORDS)) report('关键词要三到五个');
-    const said = [...lesson.map(({ text: body }) => body), ...keyPoints].join('\n');
+    const said = [...lesson.map(({ title, text: body }) => `${title}\n${body}`), ...keyPoints].join('\n');
     for (const word of keywords) if (!said.includes(word)) report(`关键词“${word}”在讲解里没出现`);
     for (const sum of wrongSums(said)) report(`算得不对：${sum}`);
     if (all) for (const point of keyPoints) {
