@@ -196,6 +196,7 @@ export function settle(family: Family, { idOf }: Graph): Family {
     events: moved(family.events), tasks: moved(family.tasks), mistakes: moved(family.mistakes), explanations: moved(family.explanations),
     notes: moved(family.notes), questions: moved(family.questions),
     placements: family.placements.map((one) => ({ ...one, answers: moved(one.answers) })),
+    routes: family.routes.map((one) => ({ ...one, steps: one.steps.map((step) => ({ ...step, nodes: step.nodes.map(now) })) })),
     links: family.links.map((link) => ({ ...link, from: now(link.from), to: now(link.to) })),
   };
 }

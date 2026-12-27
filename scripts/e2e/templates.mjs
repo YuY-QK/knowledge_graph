@@ -1,6 +1,6 @@
 // 家长自己做模板的完整流程：四类各做一个、用到知识点、改、复制、删除，在页面里填表，孩子能做出来的题
 import { chromium, report } from './lib.mjs';
-import { appServer, button, dialog, enterParent, failWrites, firstRun, nextButton, openTitled, panel, prepare, startQuiz as practise, recordCount, tab, user } from './app-lib.mjs';
+import { appServer, button, dialog, enterParent, failWrites, firstRun, nextButton, openTitled, panel, prepare, startQuiz as practise, recordCount, tab, asKid, user } from './app-lib.mjs';
 
 const heading = (page, name) => dialog(page).getByRole('heading', { name, exact: true }).waitFor();
 const field = (page, name) => dialog(page).getByLabel(name, { exact: true });
@@ -288,7 +288,7 @@ async function run(page, app, expect, add) {
   await button(dialog(page), '关闭').click();
 
   // 孩子做模板出的题，能点亮
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await startQuiz(page, '看钟面');
   for (let i = 0; i < 3; i++) {
     // 短针画成细长的三角形，第一个点是尖端，从方向算出几时

@@ -21,6 +21,7 @@ import { SyncSheet } from '../parent/Sync.tsx';
 import { PrintSheet } from '../print/PrintSheet.tsx';
 import { Quiz } from '../quiz/Quiz.tsx';
 import { addQuiz } from '../../usecases/content/edit.ts';
+import { waitingFor } from '../../usecases/family/explain.ts';
 import { findLab } from '../../usecases/content/labs.ts';
 import type { AppState, Dispatch } from './state.ts';
 
@@ -34,15 +35,17 @@ interface Props {
 }
 
 /** 所有弹层从这里出 */
-export function Overlays({ state: { overlay, user }, family, graph, dispatch, enterKid }: Props) {
+export function Overlays({ state: { overlay, user, onRoute }, family, graph, dispatch, enterKid }: Props) {
   const close = () => dispatch({ type: 'closeOverlay' });
+  /** 路线里的一步做完了：回到路线，看得到进度往前走 */
+  const finish = () => dispatch({ type: onRoute ? 'goRoute' : 'closeOverlay' });
   const kidOf = (id: string | undefined) => family.kids.find((kid) => kid.id === id);
 
   switch (overlay.type) {
     case 'quiz': {
       const kid = kidOf(overlay.kid);
       return kid ? (
-        <Quiz key="quiz" kid={kid} family={family} graph={graph} set={overlay.set} dispatch={dispatch} />
+        <Quiz key="quiz" kid={kid} family={family} graph={graph} set={overlay.set} onRoute={onRoute} dispatch={dispatch} />
       ) : null;
     }
     case 'constellations': {
@@ -62,7 +65,7 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
     case 'explain': {
       const kid = kidOf(overlay.kid);
       return kid ? (
-        <Explain key={`explain/${overlay.node}`} kid={kid} family={family} graph={graph} node={overlay.node} dispatch={dispatch} />
+        <Explain key={`explain/${overlay.node}`} kid={kid} family={family} graph={graph} node={overlay.node} onFinish={finish} dispatch={dispatch} />
       ) : null;
     }
     case 'pin':
@@ -76,7 +79,7 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
             if (overlay.then === 'change') return close();
             if (overlay.then === 'addKid') return dispatch({ type: 'openOverlay', overlay: { type: 'kidProfile' } });
             const kid = kidOf(user?.kid) ?? family.kids[0];
-            if (kid) dispatch({ type: 'switchUser', user: { role: 'parent', kid: kid.id, tab: 'todo' } });
+            if (kid) dispatch({ type: 'switchUser', user: { role: 'parent', kid: kid.id, tab: waitingFor(family, graph, kid.id).length > 0 ? 'todo' : 'report' } });
           }}
         />
       );
@@ -136,7 +139,7 @@ export function Overlays({ state: { overlay, user }, family, graph, dispatch, en
       const kid = kidOf(overlay.kid);
       const placement = family.placements.find((one) => one.id === overlay.placement);
       return kid && placement ? (
-        <PlacementQuiz key={`placementQuiz/${placement.id}`} kid={kid} graph={graph} placement={placement} first={overlay.first} onClose={close} />
+        <PlacementQuiz key={`placementQuiz/${placement.id}`} kid={kid} graph={graph} placement={placement} first={overlay.first} onRoute={onRoute} onClose={close} />
       ) : null;
     }
     case 'lab': {

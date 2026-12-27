@@ -2,8 +2,8 @@
 import { join } from 'node:path';
 import { chromium, report } from './lib.mjs';
 import {
-  answer, answerText, appServer, backToMap, button, dialog, enterParent, fillKid, finishQuiz, nextButton, openCard, panel, PIN, prepare,
-  quizButton, startQuiz, saveLearned, step, tab, typePin, user, viewKid,
+  answer, answerText, appServer, backToMap, button, dialog, enterParent, fillKid, finishQuiz, nextButton, openCard, panel, toMap, PIN, prepare,
+  quizButton, startQuiz, saveLearned, step, tab, typePin, asKid, user, viewKid,
 } from './app-lib.mjs';
 
 const viewport = { width: 1180, height: 820 };
@@ -46,6 +46,7 @@ async function setup(page, expect) {
   await fillKid(page, '小宝', 1);
   expect((await dialog(page).getByRole('checkbox', { checked: true }).count()) === 0, '一年级没有更低年级，不应该预先勾上');
   await saveLearned(page, ['6～10各数的认识', '5以内数的分与合', NODE]);
+  await toMap(page);
 
   expect((await heading(page)) === '小宝，来点亮星星吧', `存完应该到孩子首页：${await heading(page)}`);
   expect((await user(page, '小宝').getAttribute('aria-pressed')) === 'true', '应该是孩子身份，不是家长');
@@ -59,7 +60,7 @@ async function assignByParent(page, expect) {
   await typePin(page, '1357');
   await dialog(page).getByText('密码不对').waitFor();
   await typePin(page, PIN);
-  await tab(page, '待办').waitFor();
+  await tab(page, '待办').click();
   expect((await user(page, '家长').getAttribute('aria-pressed')) === 'true', '顶栏应该标出家长');
   expect((await user(page, '小宝').getAttribute('aria-pressed')) === 'false', '家长模式时孩子不应该还是选中的');
   expect(!(await page.evaluate(() => document.documentElement.classList.contains('young'))), '家长模式不用大字');
@@ -92,7 +93,7 @@ async function assignByParent(page, expect) {
 }
 
 async function firstQuiz(page, expect) {
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   expect((await heading(page)) === '小宝，还有 1 个任务', `布置后首页不对：${await heading(page)}`);
   await page.evaluate(() => (window.spoken = []));
   await button(panel(page), '开始').click();
@@ -243,7 +244,7 @@ async function secondKid(page, expect) {
   await button(panel(page), '布置做题：异分母分数加减法').click();
   await tab(page, '待办').click();
   await button(panel(page), '撤回：异分母分数加减法').waitFor();
-  await user(page, '大宝').click();
+  await asKid(page, '大宝');
   const at = await star(page, 'fdiff').locator('.core').boundingBox();
   const map = await page.locator('.star-map').boundingBox();
   expect(at.y > map.y && at.y + at.height < map.y + map.height, '切到孩子时，星图应该对准有任务的星星');
@@ -254,9 +255,9 @@ async function secondKid(page, expect) {
   // 设置：关掉自动读题
   await button(panel(page).getByRole('group', { name: '一、二年级自动读题' }), '关').click();
   await panel(page).getByText('数据只存在这台设备上').waitFor();
-  await user(page, '大宝').click();
+  await asKid(page, '大宝');
   expect((await heading(page)) === '大宝，来点亮星星吧', '大宝不应该有小宝的任务');
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await page.evaluate(() => (window.spoken = []));
   await openCard(page, 'add10');
   await startQuiz(page);
@@ -289,10 +290,11 @@ await report('完整流程检查', async (add) => {
     await enterParent(page);
     await button(panel(page), `布置做题：${NODE}`).click();
     await button(panel(page), `撤回：${NODE}`).waitFor();
-    await user(page, '小宝').click();
+    await asKid(page, '小宝');
     await context.close();
     await app.stop();
     page = await launch(true);
+    await toMap(page);
     await page.locator('.panel h2').waitFor();
     expect((await heading(page)) === '小宝，还有 1 个任务', `断网重开后数据不对：${await heading(page)}`);
     await button(panel(page), '开始').click();

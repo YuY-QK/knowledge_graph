@@ -1,6 +1,6 @@
 import { bookOrder, currentTasks, MIXED_LEAST, openPlacement, recentReviews, type BookProgress, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
 import { useEffect } from 'preact/hooks';
-import { Icon, STATE_LABEL, StateIcon, Tabs, type StateName } from '../../ui/index.ts';
+import { Button, Icon, STATE_LABEL, StateIcon, Tabs, type StateName } from '../../ui/index.ts';
 import { reviewPool } from '../../usecases/family/quiz.ts';
 import { isToday } from '../../usecases/family/store.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
@@ -64,6 +64,10 @@ export function KidHome({ kid, family, graph, view, books, book, next, tab, disp
 
   return (
     <div class="kid-home">
+      <Button variant="star" wide onClick={() => dispatch({ type: 'goRoute' })}>
+        <Icon name="star" />
+        回今天的路线
+      </Button>
       <header class={talks ? 'me talks on-night' : 'me on-night'}>
         <div class="ring" style={{ '--share': `${share}%` }} aria-hidden="true">
           <i>{[...kid.name][0]}</i>

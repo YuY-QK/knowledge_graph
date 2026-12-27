@@ -45,6 +45,7 @@ export function subjectFamily(family: Family, graph: Graph, subject: Subject): F
     notes: keep(family.notes),
     questions: keep(family.questions),
     placements: family.placements.filter((one) => one.subject === subject),
+    routes: family.routes.filter((one) => one.subject === subject),
     links: family.links.filter((link) => ours(link.from) && ours(link.to)),
   };
 }

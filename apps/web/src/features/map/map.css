@@ -127,5 +127,7 @@
 .cell.on-path { box-shadow: inset 0 0 0 2px var(--danger-line); }
 .cell[aria-current="true"] { background: var(--paper); box-shadow: none; color: var(--ink); }
 .cell[aria-current="true"] small { color: var(--muted); }
+/* 没点亮的平时是空心，点中了才填实；用蓝色，免得像点亮了 */
+:is(.cell[aria-current="true"], .grid-filter [aria-pressed="true"]) .state-icon:is(.unlearned, .ready) path { fill: var(--primary-1); stroke: var(--primary-2); }
 .cell.pop .state-icon { animation: pop 1.1s ease-out; }
 .grid-empty { margin: 18vh auto 0; color: var(--sky-hint); font-size: var(--f3); text-align: center; }

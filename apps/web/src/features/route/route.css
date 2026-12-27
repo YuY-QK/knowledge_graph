@@ -1,0 +1,34 @@
+/* 今天的路线：整页夜空，上面几步，下面一个大按钮。没有星星会移到顶栏后面，不用垫夜色 */
+.app:has(.route-page) .topbar::before { display: none; }
+.route-page { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 max(var(--s5), env(safe-area-inset-right)) max(var(--s5), env(safe-area-inset-bottom)) max(var(--s5), env(safe-area-inset-left)); color: var(--sky-text); }
+.route-page .banners { position: static; max-width: 420px; }
+.route-page .banners:not(:empty) { margin-bottom: var(--s3); }
+.ways { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); }
+.ways button { display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s4) 0 var(--s3); border: 0; border-radius: var(--rf); background: var(--sky-chip); box-shadow: inset 0 0 0 1px var(--sky-line); font-size: var(--f2); font-weight: 500; cursor: pointer; }
+.ways button:active { background: var(--sky-press); }
+.route-page :focus-visible { outline-color: var(--star); }
+.route-body { display: grid; align-content: center; justify-items: center; flex: 1 0 auto; gap: clamp(var(--s5), 4.5vh, 48px); grid-template-columns: minmax(0, 1fr); padding: var(--s4) 0 6vh; }
+.route-body header { text-align: center; }
+.route-body h2 { margin: 0; font-size: clamp(26px, 3.4vw, 38px); font-weight: 700; line-height: 1.35; }
+.route-body h2 span { display: inline-block; }
+.route-body header p { margin: var(--s1) 0 0; color: var(--sky-hint); font-size: var(--f3); }
+.route-body > .rail { width: min(1080px, 100%); }
+.step-card { display: flex; align-items: center; justify-content: space-between; gap: var(--s5); width: min(760px, 100%); padding: var(--s5) var(--s6); border-radius: var(--r3); background: var(--paper); box-shadow: var(--e2); color: var(--ink); }
+.step-card small { color: var(--primary); font-size: var(--f2); font-weight: 700; }
+.step-card h3 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.35; }
+.step-card b { font-size: var(--f3); font-weight: 600; }
+.step-card p { margin: var(--s1) 0 0; color: var(--muted); font-size: var(--f2); }
+.step-card .btn { flex: none; min-width: 148px; min-height: 76px; padding: 0 var(--s6); font-size: 26px; }
+.step-card.finished { justify-content: center; }
+.step-card.finished .big-star { flex: none; width: 150px; margin: 0; }
+.route-body .note { color: var(--ink); }
+
+@media (max-width: 599px) {
+  .ways { justify-content: center; margin-top: var(--s2); }
+  .ways button { padding: 0 var(--s3); font-size: var(--f1); }
+  .ways .glyph { display: none; }
+  .route-body { gap: var(--s5); align-content: start; }
+  .step-card { flex-direction: column; align-items: stretch; gap: var(--s4); padding: var(--s4) var(--s5) var(--s5); }
+  .step-card .btn { min-height: 64px; }
+  .step-card.finished { align-items: center; text-align: center; }
+}

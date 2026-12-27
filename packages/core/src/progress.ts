@@ -22,6 +22,9 @@ export interface LearningEvent {
   at: number;
   /** 当地日期，如 2026-12-22；用来判断“同一天只算一次” */
   day: string;
+  /** 做了几道、最后答对几道；讲解、家长标记和以前的记录没有 */
+  total?: number;
+  right?: number;
   effect: { type: 'pass' } | { type: 'none' } | { type: 'set'; learned: boolean; level: number };
 }
 

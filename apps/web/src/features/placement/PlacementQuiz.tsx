@@ -20,11 +20,12 @@ interface Props {
   placement: Placement;
   /** 打开弹层的那次点按里出好的题；没有题可考是 null */
   first: Asking | null;
+  onRoute: boolean;
   onClose: () => void;
 }
 
 /** 孩子做摸底：不说对错，答一道存一道，随时能停 */
-export function PlacementQuiz({ kid, graph, placement, first, onClose }: Props) {
+export function PlacementQuiz({ kid, graph, placement, first, onRoute, onClose }: Props) {
   /** 正在考哪一道。turn 是第几题；一起换，存的时候页面不会闪 */
   const [asking, setAsking] = useState(first && { ...first, turn: placement.answers.length + 1 });
   /** 从选项里选了哪个；按“下一题”之前能改 */
@@ -74,7 +75,7 @@ export function PlacementQuiz({ kid, graph, placement, first, onClose }: Props) 
     return judged.again;
   };
 
-  if (!asking) return <Done kid={kid} graph={graph} placement={placement} onClose={onClose} />;
+  if (!asking) return <Done kid={kid} graph={graph} placement={placement} onRoute={onRoute} onClose={onClose} />;
   const { turn } = asking;
   const { prompt, visual, figure, options, signed } = asking.question;
   return (
@@ -127,7 +128,7 @@ export function PlacementQuiz({ kid, graph, placement, first, onClose }: Props) 
   );
 }
 
-function Done({ kid, graph, placement, onClose }: Pick<Props, 'kid' | 'graph' | 'placement' | 'onClose'>) {
+function Done({ kid, graph, placement, onRoute, onClose }: Pick<Props, 'kid' | 'graph' | 'placement' | 'onRoute' | 'onClose'>) {
   const { known } = stateOf(graph, placement);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current!.focus(), []);
@@ -151,7 +152,7 @@ function Done({ kid, graph, placement, onClose }: Pick<Props, 'kid' | 'graph' | 
         )}
         <div class="quiz-buttons">
           <Button variant="star" wide onClick={onClose}>
-            回星图看看
+            {onRoute ? '接着走今天的路线' : '回星图看看'}
           </Button>
         </div>
       </div>

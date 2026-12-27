@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, report } from './lib.mjs';
 import {
-  appServer, button, dialog, enterParent, fillKid, firstRun, panel, PIN, openCard, prepare, startQuiz, step, recordCount, saveLearned, tab, typePin, user,
+  appServer, button, dialog, enterParent, fillKid, firstRun, panel, PIN, openCard, prepare, startQuiz, step, recordCount, saveLearned, tab, typePin, asKid, user,
 } from './app-lib.mjs';
 
 const NODE = '10以内的加法';
@@ -12,7 +12,7 @@ const label = (page, id) => star(page, id).getAttribute('aria-label');
 
 /** 讲明白了，点亮这颗星。讲一讲和错题的细节在 explain 里查 */
 async function lightUp(page, expect) {
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await openCard(page, 'add10');
   await step(page, '讲').click();
   await button(panel(page), '开始讲').click();
@@ -44,7 +44,7 @@ async function linking(page, expect) {
   const link = panel(page).getByRole('link', { name: 'https://example.com/a' });
   await link.waitFor();
   expect(await link.getAttribute('target') === '_blank', '补充里的网址应该在新窗口打开');
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await openCard(page, 'add10');
   await step(page, '补').click();
   await panel(page).getByText('很清楚').waitFor();
@@ -68,14 +68,14 @@ async function rules(page, expect) {
   await button(panel(page), '改 4 位密码').click();
   for (let i = 0; i < 2; i++) await typePin(page, '1357');
   await dialog(page).waitFor({ state: 'detached' });
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await user(page, '家长').click();
   await typePin(page, PIN);
   await dialog(page).getByText('不对').waitFor();
   await typePin(page, '1357');
-  await tab(page, '待办').waitFor();
+  await tab(page, '待办').click();
   // 5 道题，错 1 道也点亮
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   await openCard(page, 'split10');
   await startQuiz(page);
   const dots = await dialog(page).locator('.dots').getAttribute('aria-label');
@@ -123,7 +123,7 @@ async function backups(page, app, expect) {
   await button(dialog(page), '恢复').click();
   await dialog(page).getByText('恢复好了').waitFor();
   await button(dialog(page), '去看看').click();
-  await user(page, '小宝').click();
+  await asKid(page, '小宝');
   expect((await label(page, 'add10')).includes('亮着'), '恢复后学习进度应该回来');
 
   // 清空：回到欢迎页，预置内容还在；再从备份恢复不了旧密码也能用

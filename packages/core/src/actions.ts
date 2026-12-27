@@ -95,7 +95,7 @@ export function finishQuiz(
   if (!passed && !learned) {
     changes.push({ type: 'event', id: ctx.newId(), kid, fields: { node, at: ctx.now, day: ctx.day, effect: 'set', learned: true, level: 0 } });
   }
-  changes.push({ type: 'event', id: ctx.newId(), kid, fields: { node, at: ctx.now, day: ctx.day, effect: passed ? 'pass' : 'none' } });
+  changes.push({ type: 'event', id: ctx.newId(), kid, fields: { node, at: ctx.now, day: ctx.day, effect: passed ? 'pass' : 'none', total, right } });
   for (const { id } of openTasks(family, { kid, node, kind: 'quiz' })) {
     changes.push({ type: 'task', id, kid, fields: { doneAt: ctx.now } });
   }

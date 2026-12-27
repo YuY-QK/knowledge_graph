@@ -11,6 +11,7 @@ import { Sky } from '../map/Sky.tsx';
 import { AssignButtons } from '../parent/AssignButtons.tsx';
 import { CardActions, LearnedButton } from '../parent/CardActions.tsx';
 import { ParentPanel } from '../parent/ParentPanel.tsx';
+import { RoutePage } from '../route/RoutePage.tsx';
 import { Banners } from './Banners.tsx';
 import { Overlays } from './Overlays.tsx';
 import { Failed, Loading, Welcome } from './StartScreens.tsx';
@@ -60,7 +61,7 @@ export function App() {
       () => setNotRemembered(true),
     );
   };
-  const pick = (id: string) => (!parent && id === kid?.id ? dispatch({ type: 'goHome' }) : enterKid(id));
+  const pick = (id: string) => (!parent && id === kid?.id ? dispatch({ type: 'goRoute' }) : enterKid(id));
   const switchSubject = (id: string, subject: Subject) => {
     const all = chooseSubject(id, subject);
     setChosen(all);
@@ -143,6 +144,7 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
       inRelated={state.mapView === 'related'}
       step={state.panel.view === 'node' ? state.panel.step : null}
       showRoots={showRoots}
+      onRoute={state.onRoute}
       dispatch={dispatch}
       {...(parent && {
         parent: {
@@ -154,10 +156,14 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
     />
   );
 
+  // 弹层开着时路线还在下面：做完关掉就看得到进度
+  if (!parent && state.route) return <RoutePage key={kid.id} kid={kid} family={family} graph={graph} view={view} banners={banners} dispatch={dispatch} />;
+  const full = parent?.tab === 'report' && !card;
+
   return (
-    <main class="app-main">
+    <main class={full ? 'app-main full' : 'app-main'}>
       <div class="map-area">
-        <MapArea
+        {full ? null : <MapArea
           kid={kid.id}
           visit={state.visit}
           mapView={state.mapView}
@@ -176,10 +182,11 @@ function Main({ kid, family, graph, state, dispatch, banners }: MainProps) {
           justLit={state.overlay.type === 'none' ? state.justLit : null}
           mapOnly={state.mapOnly}
           dispatch={dispatch}
-        />
-        {banners}
+        />}
+        {!full && banners}
       </div>
       <section class="panel" aria-label="内容">
+        {full && banners}
         {parent ? (
           <ParentPanel kid={kid} family={family} graph={graph} view={view} tab={parent.tab} mistakeFor={state.mistakeFor} dispatch={dispatch} card={card} />
         ) : (
