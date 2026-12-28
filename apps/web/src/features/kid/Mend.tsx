@@ -51,6 +51,8 @@ export function Mend({ kid, family, graph, view, shown, node, showRoots, dispatc
   const linked = new Set(family.links.flatMap(({ from, to }) => (from === node.id ? [to] : to === node.id ? [from] : [])));
   const kinds = [...relatedStars(graph, family, node.id)].filter(([id]) => !linked.has(id));
   const ofKind = (kind: RelatedKind) => kinds.filter(([, one]) => one === kind).map(([id]) => id);
+  const bookOf = (id: string) => bookOrder(graph.byId.get(id)!.book);
+  const again = ofKind('again');
   const related = family.links.flatMap((link) => {
     const other = link.from === node.id ? link.to : link.to === node.id ? link.from : null;
     return other !== null && graph.byId.get(other)?.hidden === false ? [{ link, other }] : [];
@@ -95,6 +97,8 @@ export function Mend({ kid, family, graph, view, shown, node, showRoots, dispatc
       {showRoots && <Roots node={node.id} graph={graph} view={view} onOpen={open} {...(rootActions && { actions: rootActions })} />}
       {chips('学它之前要先会', before)}
       {chips('学会它，就可以去学', after)}
+      {chips('以前学过一次，这次学得更深', again.filter((id) => bookOf(id) < bookOf(node.id)))}
+      {chips('以后还会再学一次', again.filter((id) => bookOf(id) > bookOf(node.id)))}
       {chips('容易和它弄混', ofKind('mixed'))}
       {chips('也有关系', ofKind('linked'))}
       {related.length > 0 && (

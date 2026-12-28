@@ -182,7 +182,7 @@ it('每个知识点都有好几个前置时，也马上算得出星图', () => {
   const dense = Array.from({ length: 120 }, (_, i) => doc(`n${i}`, i < 3 ? [] : [0, 1, 2].map((k) => `n${(Math.floor(i / 3) - 1) * 3 + k}`)));
   const start = performance.now();
   const graph = buildGraph(dense, []);
-  expect(layoutStarMap(graph, { areas: [], words: [], kin: [] }, { themes: {}, stars: {} }).stars.size).toBe(120);
+  expect(layoutStarMap(graph, { areas: [], words: [], kin: [], again: [] }, { themes: {}, stars: {} }).stars.size).toBe(120);
   expect(performance.now() - start).toBeLessThan(500);
 });
 

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  buildGraph, foldLabel, labelWidth, layoutStarMap, OTHER_THEME, shiftBox, starBox, subjectGraph, themeBox,
+  bookOrder, buildGraph, foldLabel, labelWidth, layoutStarMap, OTHER_THEME, shiftBox, starBox, subjectGraph, themeBox,
   type Box, type Graph, type NodeDoc, type SpotsDoc, type StarMapLayout, type Subject, type ThemesDoc,
 } from '../src/index.ts';
 
@@ -62,6 +62,13 @@ describe.each(SUBJECTS)('自带的星图：%s', (subject) => {
     expect(map.kin).toHaveLength(doc.kin.length);
     expect(new Set(doc.kin.map((pair) => [...pair].sort().join())).size).toBe(doc.kin.length);
     expect(map.kin.filter(({ from, to }) => map.themeOf.get(from) === map.themeOf.get(to))).toEqual([]);
+  });
+  it('再学一次：先学的在前面，不和要先会的、别的关系重复', () => {
+    expect(map.again).toHaveLength(doc.again.length);
+    const order = (id: string) => bookOrder(graph.byId.get(id)!.book);
+    expect(map.again.filter(({ from, to }) => order(from) >= order(to))).toEqual([]);
+    const both = [...doc.kin, ...doc.again].map((pair) => [...pair].sort().join());
+    expect(new Set(both).size).toBe(both.length);
   });
   it('认名字用的词，主题都写对了', () => {
     expect(doc.words.map(([name]) => name).filter((name) => !names.includes(name))).toEqual([]);

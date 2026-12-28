@@ -14,29 +14,32 @@ describe('一颗星和别的星的关系', () => {
       node('c', { requires: ['b'] }),
       node('d'),
       node('e'),
+      node('g'),
       node('z'),
       node('h', { requires: ['a'] }),
     ],
     [{ id: 'h', fields: {}, hidden: true }],
   );
-  const kin = [{ from: 'e', to: 'b' }, { from: 'a', to: 'b' }];
+  const none = { kin: [], again: [] };
+  const map = { kin: [{ from: 'e', to: 'b' }, { from: 'a', to: 'b' }], again: [{ from: 'g', to: 'b' }] };
 
-  it('分成四种，每颗只算最要紧的一种', () => {
-    expect([...relatedTo(graph, kin, [link('d', 'b', 'uses'), link('b', 'z', 'similar'), link('b', 'c', 'uses')], 'b')]).toEqual([
+  it('分成五种，每颗只算最要紧的一种', () => {
+    expect([...relatedTo(graph, map, [link('d', 'b', 'uses'), link('b', 'z', 'similar'), link('b', 'c', 'uses')], 'b')]).toEqual([
       ['a', 'before'],
       ['c', 'after'],
+      ['g', 'again'],
       ['z', 'mixed'],
       ['d', 'linked'],
       ['e', 'linked'],
     ]);
   });
   it('弄混是互相的；家长连成“很像”的也算容易弄混', () => {
-    expect([...relatedTo(graph, kin, [], 'z')]).toEqual([['b', 'mixed']]);
-    expect([...relatedTo(graph, [], [link('d', 'e', 'similar')], 'e')]).toEqual([['d', 'mixed']]);
+    expect([...relatedTo(graph, map, [], 'z')]).toEqual([['b', 'mixed']]);
+    expect([...relatedTo(graph, none, [link('d', 'e', 'similar')], 'e')]).toEqual([['d', 'mixed']]);
   });
   it('藏起来的不算；没有的知识点没有关系', () => {
-    expect([...relatedTo(graph, [], [], 'a').keys()]).toEqual(['b']);
-    expect(relatedTo(graph, kin, [], 'h').size).toBe(0);
-    expect(relatedTo(graph, kin, [], '没有').size).toBe(0);
+    expect([...relatedTo(graph, none, [], 'a').keys()]).toEqual(['b']);
+    expect(relatedTo(graph, map, [], 'h').size).toBe(0);
+    expect(relatedTo(graph, map, [], '没有').size).toBe(0);
   });
 });

@@ -19,4 +19,4 @@ export function starMapOf(graph: Graph): StarMapLayout {
 }
 
 /** 和一颗星有关系的，和是什么关系 */
-export const relatedStars = (graph: Graph, family: Family, id: string): Map<string, RelatedKind> => relatedTo(graph, starMapOf(graph).kin, family.links, id);
+export const relatedStars = (graph: Graph, family: Family, id: string): Map<string, RelatedKind> => relatedTo(graph, starMapOf(graph), family.links, id);

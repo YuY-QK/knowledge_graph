@@ -21,6 +21,8 @@ export interface ThemesDoc {
   words: readonly (readonly [theme: string, words: readonly string[]])[];
   /** 没有先后，但讲到一起去的两颗，如“分数乘整数”和“乘法的初步认识” */
   kin: readonly (readonly [string, string])[];
+  /** 同一件事隔了一两年再学一次、学得更深，[先学的, 后学的]，如三年级和五年级的分数比大小 */
+  again: readonly (readonly [string, string])[];
 }
 /** 自带的星星和主题名字摆在哪，由 scripts/star-map.mjs 算好 */
 export interface SpotsDoc {
@@ -41,6 +43,11 @@ export interface MapTheme {
   roots: string[];
 }
 
+export interface Pair {
+  from: string;
+  to: string;
+}
+
 export interface StarMapLayout {
   width: number;
   height: number;
@@ -52,7 +59,9 @@ export interface StarMapLayout {
   /** 从要先会的连到后学的；across 是连到别的一团去的 */
   branches: { from: string; to: string; across: boolean }[];
   /** 没有先后的关系 */
-  kin: { from: string; to: string }[];
+  kin: Pair[];
+  /** 再学一次的，从先学的到后学的 */
+  again: Pair[];
 }
 
 /** 归不进哪一团的放这里 */
@@ -180,6 +189,11 @@ export function layoutStarMap(graph: Graph, doc: ThemesDoc, spots: SpotsDoc): St
   const moved = ({ x, y }: Point): Point => ({ x: x + move.x, y: y + move.y });
   for (const theme of themes) Object.assign(theme, { at: moved(theme.at), box: shiftBox(theme.box, move) });
   const now = (id: string) => graph.idOf.get(id) ?? id;
+  /** 已经连成“要先会”的不再说一遍 */
+  const pairs = (list: ThemesDoc['kin']): Pair[] =>
+    list
+      .map(([from, to]) => ({ from: now(from), to: now(to) }))
+      .filter(({ from, to }) => themeOf.has(from) && themeOf.has(to) && !graph.byId.get(from)!.requires.includes(to) && !graph.byId.get(to)!.requires.includes(from));
   return {
     width: Math.ceil(all.right - all.left) + 2 * EDGE,
     height: Math.ceil(all.bottom - all.top) + 2 * EDGE,
@@ -187,8 +201,7 @@ export function layoutStarMap(graph: Graph, doc: ThemesDoc, spots: SpotsDoc): St
     themes,
     themeOf,
     branches: graph.nodes.flatMap((node) => node.requires.filter((id) => themeOf.has(id)).map((from) => ({ from, to: node.id, across: themeOf.get(from) !== themeOf.get(node.id) }))),
-    kin: doc.kin
-      .map(([from, to]) => ({ from: now(from), to: now(to) }))
-      .filter(({ from, to }) => themeOf.has(from) && themeOf.has(to) && !graph.byId.get(from)!.requires.includes(to) && !graph.byId.get(to)!.requires.includes(from)),
+    kin: pairs(doc.kin),
+    again: pairs(doc.again),
   };
 }

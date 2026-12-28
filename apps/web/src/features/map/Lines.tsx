@@ -40,10 +40,10 @@ interface Props {
 }
 
 /** 从要先会的连到后学的。连到别的一团去的平时很淡；还有没有先后、只是有关系的，画成点线 */
-export function Lines({ layout: { branches, kin, stars }, lit, path, justLit }: Props) {
+export function Lines({ layout: { branches, kin, again, stars }, lit, path, justLit }: Props) {
   return (
     <g class="branches" aria-hidden="true">
-      {kin.map(({ from, to }) => (
+      {[...kin, ...again].map(({ from, to }) => (
         <path key={`${from}~${to}`} class="branch kin" d={curve(stars.get(from)!, stars.get(to)!)} />
       ))}
       {branches.map(({ from, to, across }) => {

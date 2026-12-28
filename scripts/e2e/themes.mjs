@@ -72,6 +72,19 @@ async function flows(page, expect, look, viewport) {
   await step(page, '补').click();
   expect((await panel(page).getByText('也有关系').count()) === 1, '卡片的“补”里应该列出也有关系的');
 
+  // 三年级和五年级都学分数比大小：两头都写着
+  await openCard(page, 'p227');
+  await landed(page);
+  expect((await focused(page)).includes('tone-again'), '再学一次的应该亮着自己的颜色');
+  await step(page, '补').click();
+  expect((await panel(page).getByRole('heading', { name: '以后还会再学一次' }).count()) === 1, '应该写着以后还会再学一次');
+  await look('再学一次');
+  await panel(page).getByRole('button', { name: /^分数的大小比较/ }).click();
+  await step(page, '补').click();
+  expect((await panel(page).getByRole('heading', { name: '以前学过一次，这次学得更深' }).count()) === 1, '应该写着以前学过一次');
+  await openCard(page, 'p177');
+  await landed(page);
+
   // 有关系的在画面外：边上有指路牌，点了就过去
   if (short) expect((await signs(page).count()) === 0, '手机上开着面板时不应该有指路牌');
   else {

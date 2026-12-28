@@ -196,7 +196,7 @@ export function StarMap({ infos, layout, target, resetKey, links, related, paths
       </svg>
       {kinds.length > 0 && (
         <p class="map-legend">
-          {(['before', 'after', 'mixed', 'linked'] as const).filter((kind) => kinds.includes(kind)).map((kind) => (
+          {(['before', 'after', 'again', 'mixed', 'linked'] as const).filter((kind) => kinds.includes(kind)).map((kind) => (
             <span key={kind} class={`tone-${kind}`}>
               <i aria-hidden="true" />
               {RELATED_NAME[kind]}

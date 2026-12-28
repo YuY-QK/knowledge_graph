@@ -23,6 +23,7 @@
 .tone-e { --tone: var(--tone-2); }
 .tone-before { --tone: var(--tone-1); }
 .tone-after { --tone: var(--tone-2); }
+.tone-again { --tone: var(--tone-6); }
 .tone-mixed { --tone: var(--tone-3); }
 .tone-linked { --tone: var(--tone-4); }
 
