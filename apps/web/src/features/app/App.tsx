@@ -45,13 +45,6 @@ export function App() {
   const kids = family.status === 'ready' ? family.family.kids : [];
   const parent = state.user?.role === 'parent' ? state.user : null;
   const kid = kids.find((one) => one.id === state.user?.kid) ?? kids[0];
-  // 家长页面不用大字
-  const young = !parent && kid !== undefined && kid.grade <= 2;
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('young', young);
-    return () => document.documentElement.classList.remove('young');
-  }, [young]);
 
   // 自动上锁，回到上次用的孩子
   useAutoLock(parent !== null, () => dispatch({ type: 'switchUser', user: { role: 'kid', kid: settings().lastKid ?? '' } }));

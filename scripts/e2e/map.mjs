@@ -99,6 +99,12 @@ async function clickStar(page, id) {
   await landed(page);
   await star(page, id).locator('.core').click();
 }
+/** 标题、正文的字号，和标签按钮的高度 */
+const typeSizes = (page) =>
+  page.evaluate(() => {
+    const font = (selector) => getComputedStyle(document.querySelector(selector)).fontSize;
+    return [font('.panel h2'), font('.panel .tabs button'), font('.who button'), document.querySelector('.panel .tabs button').offsetHeight].join(' ');
+  });
 const heading = (page) => page.locator('.panel h2').innerText();
 
 async function flows(page, expect, size) {
@@ -278,7 +284,7 @@ async function flows(page, expect, size) {
   await who.getByRole('button', { name: '小宝' }).click();
   await page.getByRole('button', { name: '看星图', exact: true }).click();
   expect((await heading(page)) === '小宝，还有 1 个任务', '切换孩子后首页不对');
-  await page.waitForFunction(() => document.documentElement.classList.contains('young')).catch(() => expect(false, '一年级应该用大字'));
+  const small = await typeSizes(page);
   expect((await panel.getByRole('button', { name: '听一听' }).count()) === 1, '一年级应该有“听一听”');
   expect((await who.getByRole('button', { name: '小宝' }).getAttribute('aria-pressed')) === 'true', '顶栏没有标出当前孩子');
   expect((await star(page, 'fdiff').getAttribute('class')).includes('unlearned'), '一年级的星图上也有五年级的知识点，状态是自己的');
@@ -288,6 +294,9 @@ async function flows(page, expect, size) {
   for (const problem of await page.evaluate(inspect)) expect(false, `一年级卡片${problem}`);
   await who.getByRole('button', { name: '大宝' }).click();
   await page.getByRole('button', { name: '看星图', exact: true }).click();
+  // 不按年级换大字
+  const big = await typeSizes(page);
+  expect(big === small, `两个孩子的字号和按钮不一样大：${big}；${small}`);
   await who.getByRole('button', { name: '小宝' }).click();
   await page.getByRole('button', { name: '看星图', exact: true }).click();
 

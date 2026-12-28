@@ -281,7 +281,7 @@ export function Paper({ kid, groups, now, points, answers, separate, paper }: Pr
   const first = groups[0]?.node;
   const english = first !== undefined && subjectOf(first) === 'english';
   return (
-    <div class={`paper${kid.grade <= 2 ? ' p-big' : ''}${separate ? ' p-separate' : ''}`} ref={paper}>
+    <div class={`paper${separate ? ' p-separate' : ''}`} ref={paper}>
       <header class="p-cover">
         <h1>
           {kid.name}的错题本

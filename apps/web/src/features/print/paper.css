@@ -16,7 +16,6 @@
 
 /* 纸：宽 A4，794 像素。黑白打印也看得清：该分清的都有框、有字，不靠颜色 */
 .paper { box-sizing: border-box; width: 794px; margin: 0 auto; padding: 48px 52px; background: var(--paper); color: var(--ink); font-size: 15px; line-height: 1.6; }
-.paper.p-big { font-size: 19px; }
 .paper :is(h1, h2, h3, p, ol, ul) { margin: 0; padding: 0; }
 .paper :is(ol, ul) { list-style: none; }
 .paper .p-faint, .paper small { color: var(--muted); font-size: .85em; font-weight: 400; }
@@ -84,8 +83,6 @@
 .fr .p-gap { width: 34px; height: 22px; border: 0; }
 /* 有图的题，图旁边就能写 */
 .p-practice :is(.figure, .drawing) ~ .p-room { height: 24px; }
-.p-big .p-room { height: 70px; }
-.p-big .p-picks ~ .p-room { height: 44px; }
 
 .p-answers { margin-top: 30px; padding-top: 14px; border-top: 2.5px solid var(--ink); font-size: 13px; }
 .p-answers header { display: flex; align-items: baseline; gap: 12px; }

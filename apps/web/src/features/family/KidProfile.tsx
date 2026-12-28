@@ -68,7 +68,7 @@ export function KidProfile({ kid: given, graph, onSaved, onClose }: Props) {
             {gradeName(grade)}的知识点还没加进来，先显示到{gradeName(shown)}。
           </Notice>
         ) : (
-          grade <= 2 && <p class="pin-hint">一、二年级会用大字、大按钮，题目可以朗读。</p>
+          grade <= 2 && <p class="pin-hint">一、二年级的题目可以朗读。</p>
         )}
         {save.error}
         <Button type="submit" wide disabled={save.busy}>

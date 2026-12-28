@@ -9,7 +9,6 @@ import './styleguide.css';
 
 /** 直接用真正的组件展示样式，只在开发模式能打开 */
 export function Styleguide() {
-  const [young, setYoung] = useState(false);
   const [count, setCount] = useState<'3' | '5' | '8'>('3');
   const [checked, setChecked] = useState(true);
   const [sheet, setSheet] = useState<'open' | 'locked' | null>(null);
@@ -19,15 +18,9 @@ export function Styleguide() {
   const [step, setStep] = useState('learn');
   const [pin, setPin] = useState('');
 
-  const toggleYoung = (on: boolean) => {
-    setYoung(on);
-    document.documentElement.classList.toggle('young', on);
-  };
-
   return (
     <main class="guide">
       <h1>组件样式</h1>
-      <Checkbox label="一、二年级大字" checked={young} onChange={toggleYoung} />
 
       <h2>按钮</h2>
       <div class="row">

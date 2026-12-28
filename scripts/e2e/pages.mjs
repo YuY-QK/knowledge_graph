@@ -68,9 +68,6 @@ await report('页面检查', async (add) => {
         for (const problem of await page.evaluate(inspect)) note(problem);
         if (path === '/styleguide') {
           await checkSheet(page, note);
-          // 一、二年级尺寸再查一遍
-          await page.getByLabel('一、二年级大字').check();
-          for (const problem of await page.evaluate(inspect)) note(`大字模式下${problem}`);
         }
         // 开发模式不注册 service worker
         if (await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)) {

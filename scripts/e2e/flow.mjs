@@ -64,7 +64,6 @@ async function assignByParent(page, expect) {
   await tab(page, '待办').click();
   expect((await user(page, '家长').getAttribute('aria-pressed')) === 'true', '顶栏应该标出家长');
   expect((await user(page, '小宝').getAttribute('aria-pressed')) === 'false', '家长模式时孩子不应该还是选中的');
-  expect(!(await page.evaluate(() => document.documentElement.classList.contains('young'))), '家长模式不用大字');
 
   // 布置、撤回、再布置
   await button(panel(page), `布置做题：${NODE}`).click();
