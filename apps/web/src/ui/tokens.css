@@ -1,6 +1,7 @@
 /* 颜色、字号、间距、圆角、阴影只在这里定义 */
 :root {
-  color-scheme: light;
+  /* only：不让浏览器的“强制深色”自动反色，不然面板变黑、按钮和星星变脏 */
+  color-scheme: only light;
   /* 夜空 */
   --sky: #0a0e35; --sky-2: #2b378f; --sky-deep: #060926; --sky-text: #fff; --sky-hint: #c9d0fb; --edge: #a9b3f2;
   --nebula-1: rgba(122, 88, 214, .42); --nebula-2: rgba(42, 110, 214, .34); --milky: rgba(185, 194, 255, .14); --sky-star: #fff; --sky-star-warm: #ffe9b0;

@@ -3,8 +3,9 @@
 .app-main.full .map-area { display: none; }
 .app-main.full .panel { margin-left: max(var(--s3), env(safe-area-inset-left)); }
 .app.map-only .app-main.full .panel { display: flex; }
-.app-main.full .banners { position: static; max-width: none; }
-.app-main.full .banners:not(:empty) { flex: none; margin-bottom: var(--s3); }
+/* 没有提示时也不能长高：面板里的东西会平分剩下的高度 */
+.app-main.full .banners { position: static; flex: none; max-width: none; }
+.app-main.full .banners:not(:empty) { margin-bottom: var(--s3); }
 @media (max-width: 599px) { .app-main.full .panel { margin-left: 0; } }
 .report { display: grid; gap: var(--s3); grid-template-columns: minmax(0, 1fr); }
 .report h2 { margin: 0; font-size: var(--f5); line-height: 1.35; }

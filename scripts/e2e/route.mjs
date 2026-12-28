@@ -96,6 +96,14 @@ await report('今天的路线和学习情况检查', async (add) => {
       expect(text.includes(want), `学习情况应该写着“${want}”：${text.slice(0, 400)}`);
     }
     await look('情况');
+    // 内容少、屏幕高的时候，面板顶上不能多出一块
+    await page.setViewportSize({ width: 1180, height: 3000 });
+    const gap = await page.evaluate(() => {
+      const panel = document.querySelector('.panel');
+      return panel.querySelector('.parent').getBoundingClientRect().top - panel.getBoundingClientRect().top - parseFloat(getComputedStyle(panel).paddingTop);
+    });
+    expect(gap <= 1, `“情况”顶上多出了 ${gap} 像素`);
+    await page.setViewportSize({ width: 1180, height: 820 });
     await button(panel(page), '近 30 天').click();
     await look('情况-30天');
     await panel(page).locator('.weak li').getByRole('button').last().click();
