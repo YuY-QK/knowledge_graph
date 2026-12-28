@@ -39,12 +39,17 @@ export interface BackupStore {
   list(): Promise<string[]>;
 }
 
-export interface Scheduler {
-  /** 每天在指定小时（0 到 23）触发备份和清理 */
-  scheduleDaily(hour: number): Promise<void>;
+/** 家长密码、授权过的设备、上次备份的时间：只给服务端自己用，不同步给设备，也不进备份 */
+export interface KeyStore {
+  get(key: string): Promise<string | undefined>;
+  put(key: string, value: string): Promise<void>;
+  /** 没有的不报错 */
+  delete(key: string): Promise<void>;
+  /** 名字以 prefix 开头的，按名字排 */
+  list(prefix: string): Promise<{ key: string; value: string }[]>;
 }
 
 export interface Config {
-  /** 读安装码、重设码等；没设置返回 undefined。值不得写进日志 */
+  /** 读同步码等；没设置返回 undefined。值不得写进日志 */
   get(name: string): string | undefined;
 }

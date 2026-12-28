@@ -59,7 +59,7 @@ export function Overlays({ state: { overlay, user, onRoute }, family, graph, dis
       return kid ? <AssignToday key="assignToday" kid={kid} family={family} graph={graph} onClose={close} /> : null;
     }
     case 'sync':
-      return <SyncSheet key="sync" kids={family.kids.length} onClose={close} />;
+      return <SyncSheet key="sync" kids={family.kids.length} reset={overlay.reset ?? false} onClose={close} />;
     case 'print': {
       const kid = kidOf(overlay.kid);
       return kid ? <PrintSheet key="print" kid={kid} family={family} graph={graph} onClose={close} /> : null;

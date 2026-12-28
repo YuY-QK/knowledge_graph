@@ -1,5 +1,5 @@
 import type { StoredRecord } from '@kg/core';
-import type { RecordStore } from '../src/index.ts';
+import type { AppDeps, BackupStore, KeyStore, RecordStore } from '../src/index.ts';
 
 /** 只够测试用的内存存储；conflicts 让接下来几次提交被拒绝 */
 export function memoryStore(epoch = 'e') {
@@ -24,3 +24,36 @@ export function memoryStore(epoch = 'e') {
   };
   return { store, state, rows };
 }
+
+export function memoryKeys(): KeyStore & { rows: Map<string, string> } {
+  const rows = new Map<string, string>();
+  return {
+    rows,
+    get: async (key) => rows.get(key),
+    put: async (key, value) => void rows.set(key, value),
+    delete: async (key) => void rows.delete(key),
+    list: async (prefix) => [...rows].filter(([key]) => key.startsWith(prefix)).sort().map(([key, value]) => ({ key, value })),
+  };
+}
+
+export function memoryBackups() {
+  const files = new Map<string, string>();
+  const state = { fail: false };
+  const store: BackupStore = {
+    put: async (name, body) => {
+      if (state.fail) throw new Error('测试：存不进去');
+      files.set(name, body);
+    },
+    get: async (name) => files.get(name),
+    delete: async (name) => void files.delete(name),
+    list: async () => [...files.keys()].sort(),
+  };
+  return { store, files, state };
+}
+
+/** 除了数据，其余的都用内存里的 */
+export const memoryDeps = (): Pick<AppDeps, 'backups' | 'keys' | 'random'> => ({
+  backups: memoryBackups().store,
+  keys: memoryKeys(),
+  random: (bytes) => crypto.getRandomValues(new Uint8Array(bytes)),
+});

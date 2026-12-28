@@ -1,10 +1,12 @@
-import type { Family } from '@kg/core';
+import { BadBackup, type Backup, type Family } from '@kg/core';
 import { useState } from 'preact/hooks';
 import { Button, Checkbox, Notice, Sheet } from '../../ui/index.ts';
-import { BadBackup, compareBackup, readBackup, restoreBackup, saveBackup, type Backup } from '../../usecases/family/backup.ts';
+import { fetchBackup, listBackups } from '../../usecases/family/access.ts';
+import { compareBackup, readBackup, restoreBackup, saveBackup } from '../../usecases/family/backup.ts';
 import type { Dispatch } from '../app/state.ts';
 import { describeWhen } from '../common/describe.ts';
 import { FileButton } from '../common/FileButton.tsx';
+import { describeAccess, PasswordForm } from '../common/PasswordForm.tsx';
 import { changeSettings, settings } from '../common/settings.ts';
 import { useSync } from '../common/useSync.ts';
 import { useSave } from '../common/useSave.tsx';
@@ -46,13 +48,22 @@ export function BackupButton({ onSaved }: { onSaved?: () => void }) {
 
 export function BackupSection({ since, dispatch }: { since: number | undefined; dispatch: Dispatch }) {
   const [at, setAt] = useState(settings().backupAt);
-  const { on } = useSync();
+  const { on, by, backupAt } = useSync();
+  // 每天第一次同步时存；同步正常、却好几天没存成，才算有问题
+  const stale = on && backupAt !== null && Date.now() - backupAt > 3 * DAY;
   return (
     <>
       <Notice tone={backupDue(since) ? 'bad' : 'normal'}>
         {on ? '数据在这台设备和你的服务器上各有一份，但误删会同步到所有设备，还是要有备份。' : '数据只存在这台设备上，设备丢了或清掉网站数据就没有了。'}
         {at ? `上次备份：${describeWhen(at, Date.now())}。` : '还没有下载过备份。'}建议每个月下载一次，存到网盘或电脑上。
       </Notice>
+      {on && (
+        <Notice tone={stale ? 'bad' : 'normal'}>
+          {backupAt === null ? '服务器还没有自动备份过，同步以后过一会儿就会存第一份。' : `服务器上次自动备份：${describeWhen(backupAt, Date.now())}。`}
+          {stale && '超过 3 天没有存成了，请先手动下载一份。'}
+          每天第一次同步时自动存一份，留最近 7 天和最近 4 周的。{by === 'code' && '设了家长密码，才能从里面恢复。'}
+        </Notice>
+      )}
       <div class="stack">
         <BackupButton onSaved={() => setAt(settings().backupAt)} />
         <Button variant="soft" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'restore' } })}>
@@ -64,20 +75,34 @@ export function BackupSection({ since, dispatch }: { since: number | undefined; 
   );
 }
 
-type Step = { type: 'pick'; problem?: string } | { type: 'preview'; backup: Backup; changed: number; deleted: number } | { type: 'done' };
+type Step = { type: 'pick'; problem?: string } | { type: 'server'; names: string[] } | { type: 'password'; name: string; names: string[] } | { type: 'preview'; backup: Backup; changed: number; deleted: number } | { type: 'done' };
+
+/** 2026-12-28.txt → 12 月 28 日 */
+const describeDay = (name: string): string => `${Number(name.slice(5, 7))} 月 ${Number(name.slice(8, 10))} 日`;
 
 /** 从备份恢复：和现在的数据合并，不会冲掉后来的改动 */
 export function RestoreSheet({ needsPin, onPin, onClose }: { /** 新设备上还没有 4 位密码：备份里不带，恢复完先设一个 */ needsPin: boolean; onPin: () => void; onClose: () => void }) {
   const [step, setStep] = useState<Step>({ type: 'pick' });
   const [revive, setRevive] = useState(false);
   const save = useSave();
-  const read = async (file: File) => {
+  const { by } = useSync();
+  const [asking, setAsking] = useState(false);
+  const open = async (text: () => Promise<string>) => {
     try {
-      const backup = await readBackup(await file.text());
+      const backup = await readBackup(await text());
       setStep({ type: 'preview', backup, ...compareBackup(backup) });
     } catch (error) {
       setStep({ type: 'pick', problem: error instanceof BadBackup ? error.message : '这个文件读不出来，换一个试试' });
     }
+  };
+  const read = (file: File) => open(() => file.text());
+  const askServer = async () => {
+    setAsking(true);
+    const result = await listBackups();
+    setAsking(false);
+    if (!result.ok) setStep({ type: 'pick', problem: describeAccess(result.problem) });
+    else if (result.value.length === 0) setStep({ type: 'pick', problem: '服务器上还没有自动备份，过一会儿再来看。' });
+    else setStep({ type: 'server', names: result.value });
   };
   const pick = (label: string, variant: 'primary' | 'soft') => <FileButton label={label} variant={variant} disabled={save.busy} accept=".txt,text/plain" onPick={(file) => void read(file)} />;
   return (
@@ -88,6 +113,38 @@ export function RestoreSheet({ needsPin, onPin, onClose }: { /** 新设备上还
             {step.problem && <Notice tone="bad">{step.problem}</Notice>}
             <p>选以前下载的备份文件（.txt）。备份会和现在的数据合到一起：同一处两边都改过的，以后改的为准。</p>
             {pick('选备份文件', 'primary')}
+            {by === 'password' && (
+              <Button variant="soft" disabled={asking} onClick={() => void askServer()}>
+                {asking ? '正在找……' : '用服务器上自动存的'}
+              </Button>
+            )}
+          </>
+        )}
+        {step.type === 'server' && (
+          <>
+            <p>选哪一天的？存的是那天第一次同步之前的样子。</p>
+            <div class="stack">
+              {step.names.map((name) => (
+                <Button key={name} variant="soft" onClick={() => setStep({ type: 'password', name, names: step.names })}>
+                  {describeDay(name)}
+                </Button>
+              ))}
+            </div>
+          </>
+        )}
+        {step.type === 'password' && (
+          <>
+            <p>要打开 {describeDay(step.name)}的备份，请输家长密码。</p>
+            <PasswordForm
+              action="打开这份备份"
+              onCancel={() => setStep({ type: 'server', names: step.names })}
+              run={async (password) => {
+                const result = await fetchBackup(step.name, password);
+                if (!result.ok) return result.problem;
+                await open(async () => result.value);
+                return null;
+              }}
+            />
           </>
         )}
         {step.type === 'preview' && (

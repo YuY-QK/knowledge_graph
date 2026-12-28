@@ -24,6 +24,7 @@ export {
   type WrongAnswer,
 } from './actions.ts';
 export { ALL_BOOKS, bookList, bookName, byUnit, currentBook, gradeName, MAX_GRADE, nextBook, nextStar, readBook, type BookProgress } from './books.ts';
+export { BadBackup, readBackup, writeBackup, type Backup, type Sha256 } from './backup-file.ts';
 export { applyChange, mergeRecords, type Change, type LocalRecord } from './changes.ts';
 export {
   deleteNode, hideNode, lastOrder, linkProblem, MAX_TITLE, placeProblem, removeLink, removeNote, removeQuestion, removeTemplate, restoreNode, same,

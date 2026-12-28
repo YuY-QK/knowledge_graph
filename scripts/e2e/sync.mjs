@@ -1,16 +1,9 @@
-// 同步：真的起服务，两台设备（两个独立的浏览器环境）互相看得到；断网、删除、码不对都试
+// 同步：真的起服务，两台设备（两个独立的浏览器环境）互相看得到；断网、删除、码不对都试。家长密码的其他用处在 access.mjs
 import { chromium, inspect, report } from './lib.mjs';
-import { appServer, button, dialog, enterParent, fillKid, finishQuiz, firstRun, openTitled, panel, prepare, recordCount, saveLearned, startQuiz, tab, typePin, asKid, user, PIN } from './app-lib.mjs';
+import { appServer, button, comeBack, confirmPassword, dialog, enterParent, fillKid, finishQuiz, firstRun, giveSitePassword, linked, makePassword, openTitled, panel, prepare, recordCount, saveLearned, startQuiz, tab, SYNC_CODE, asKid, user } from './app-lib.mjs';
 
-const CODE = 'abcDEF123456';
-process.env.SYNC_CODE = CODE;
+process.env.SYNC_CODE = SYNC_CODE;
 
-const connect = async (page, code = CODE) => {
-  await dialog(page).getByLabel('同步码').fill(code);
-  await button(dialog(page), '连上').click();
-};
-/** 切回来就会同步，不用等 30 秒 */
-const comeBack = (page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 const records = (page) =>
   page.evaluate(async () => {
     const wait = (request) => new Promise((resolve, reject) => {
@@ -57,20 +50,19 @@ await report('同步检查', async (add) => {
     await enterParent(pad);
     await tab(pad, '设置').click();
     await button(panel(pad), '连上同步').click();
-    await connect(pad, 'wrong-code-1');
+    await makePassword(pad, { code: 'wrong-code-1' });
     await dialog(pad).getByText('同步码不对').waitFor();
     for (const problem of await pad.evaluate(inspect)) add(`填同步码：${problem}`);
-    await connect(pad);
-    await dialog(pad).getByText('连上了').waitFor();
-    await button(dialog(pad), '好的').click();
+    await makePassword(pad);
+    await linked(pad);
     await panel(pad).getByText('都传好了').waitFor();
     for (const problem of await pad.evaluate(inspect)) add(`设置：${problem}`);
 
-    // 电脑是新的，从欢迎页连上就看得到
-    await button(pc, '别的设备上已经有了，连上同步').click();
-    await connect(pc);
-    await dialog(pc).getByText('连上了').waitFor();
-    await button(dialog(pc), '好的').click();
+    // 电脑是新的：设过家长密码，就只能先输密码，连上就看得到
+    await pc.reload();
+    await button(pc, '输家长密码').click();
+    await giveSitePassword(pc);
+    await linked(pc);
     await user(pc, '小宝').waitFor();
     expect(await same(pad, pc), '连上以后两边应该一样');
     // 4 位密码也过来了
@@ -111,8 +103,8 @@ await report('同步检查', async (add) => {
     await tab(pc, '孩子').click();
     await button(panel(pc), '删除：小宝').click();
     await button(dialog(pc), '删除小宝').click();
-    await typePin(pc, PIN);
-    await dialog(pc).getByText('连了同步的设备，下次联网打开时也会删掉').waitFor();
+    await confirmPassword(dialog(pc), '删除小宝');
+    await dialog(pc).getByText('连了同步的设备，下次联网打开时删掉').waitFor();
     await button(dialog(pc), '好的').click();
     expect(await same(pad, pc), '删除后两边应该一样');
     await user(pad, '小宝').waitFor({ state: 'detached' });

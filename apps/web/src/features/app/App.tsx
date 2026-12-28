@@ -14,11 +14,12 @@ import { ParentPanel } from '../parent/ParentPanel.tsx';
 import { RoutePage } from '../route/RoutePage.tsx';
 import { Banners } from './Banners.tsx';
 import { Overlays } from './Overlays.tsx';
-import { Failed, Loading, Welcome } from './StartScreens.tsx';
+import { Failed, Loading, Locked, Welcome } from './StartScreens.tsx';
 import { initialState, reducer, type AppState, type Dispatch, type Step } from './state.ts';
 import { TopBar } from './TopBar.tsx';
 import { useAutoLock } from './useAutoLock.ts';
 import { useFamily, useMinuteTick } from './useFamily.ts';
+import { useFrontDoor } from './useFrontDoor.ts';
 import './app.css';
 
 export function App() {
@@ -73,11 +74,13 @@ export function App() {
     );
   };
 
+  const door = useFrontDoor(family.status === 'ready' && kids.length === 0);
   if (family.status === 'failed') return <Failed />;
-  if (family.status === 'loading' || state.user === null) return <Loading />;
+  if (family.status === 'loading' || state.user === null || door === 'asking') return <Loading />;
   const banners = (
     <Banners busy={state.overlay.type !== 'none'} unreadable={family.family.unreadable} notRemembered={notRemembered} />
   );
+  const openSync = () => dispatch({ type: 'openOverlay', overlay: { type: 'sync' } });
   const openPin = (then: 'parent' | 'addKid') => dispatch({ type: 'openOverlay', overlay: { type: 'pin', then } });
   const addFirstKid = () =>
     family.family.lock ? dispatch({ type: 'openOverlay', overlay: { type: 'kidProfile' } }) : openPin('addKid');
@@ -100,8 +103,10 @@ export function App() {
           />
           <Main key={subject} kid={kid} family={shown.family} graph={shown.graph} state={state} dispatch={dispatch} banners={banners} />
         </div>
+      ) : door === 'locked' ? (
+        <Locked banner={banners} onSync={openSync} />
       ) : (
-        <Welcome banner={banners} onAdd={addFirstKid} onRestore={() => dispatch({ type: 'openOverlay', overlay: { type: 'restore' } })} onSync={syncPossible && !syncState().on ? () => dispatch({ type: 'openOverlay', overlay: { type: 'sync' } }) : undefined} />
+        <Welcome banner={banners} onAdd={addFirstKid} onRestore={() => dispatch({ type: 'openOverlay', overlay: { type: 'restore' } })} onSync={syncPossible && !syncState().on ? openSync : undefined} />
       )}
       {/* 位置固定：添加第一个孩子时画面换了，弹层不能跟着重来 */}
       <Overlays state={state} family={shown.family} graph={shown.graph} dispatch={dispatch} enterKid={enterKid} />

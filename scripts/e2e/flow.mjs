@@ -19,7 +19,7 @@ const focused = (page, text) =>
 
 async function setup(page, expect) {
   await button(page, '添加孩子').click();
-  await dialog(page).getByRole('heading', { name: '设置家长密码' }).waitFor();
+  await dialog(page).getByRole('heading', { name: '设 4 位密码' }).waitFor();
   await typePin(page, PIN);
   await dialog(page).getByRole('heading', { name: '再输一次' }).waitFor();
   await typePin(page, '1111');

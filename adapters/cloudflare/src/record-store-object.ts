@@ -3,6 +3,7 @@ import type { RecordKey, StoredRecord } from '@kg/core';
 import { createApp, type CommitInput, type CommitResult, type RecordMeta, type RecordStore } from '@kg/server';
 import { backupStoreClient } from './clients.ts';
 import type { Env } from './env.ts';
+import { keyStoreOf } from './key-store.ts';
 
 /** 全家的数据放在这一个对象里；接口请求也在这里处理，不受 Worker 的计算时间限制 */
 export class RecordStoreObject extends DurableObject<Env> implements RecordStore {
@@ -18,7 +19,9 @@ export class RecordStoreObject extends DurableObject<Env> implements RecordStore
     sql.exec("INSERT OR IGNORE INTO meta (key, value) VALUES ('seq', '0'), ('epoch', ?)", crypto.randomUUID());
     this.app = createApp({
       records: this,
+      keys: keyStoreOf(sql),
       now: () => Date.now(),
+      random: (bytes) => crypto.getRandomValues(new Uint8Array(bytes)),
       backups: backupStoreClient(env.BACKUPS),
       config: {
         get: (name) => {

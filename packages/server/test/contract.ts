@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { StoredRecord } from '@kg/core';
-import type { BackupStore, RecordStore } from '../src/ports.ts';
+import type { BackupStore, KeyStore, RecordStore } from '../src/ports.ts';
 
 export interface RecordStoreHandle {
   store: RecordStore;
@@ -160,4 +160,20 @@ export function backupStoreContract(name: string, makeStore: () => Promise<Backu
       expect(await store.list()).toEqual([]);
     });
   });
+}
+
+/** 一个空的 KeyStore 该做到的 */
+export async function keyStoreContract(store: KeyStore): Promise<void> {
+  expect(await store.get('a')).toBeUndefined();
+  await store.put('a:2', '二');
+  await store.put('a:1', '一');
+  await store.put('b', '');
+  await store.put('a:2', '改过');
+  expect(await store.get('a:2')).toBe('改过');
+  expect(await store.get('b')).toBe('');
+  expect(await store.list('a:')).toEqual([{ key: 'a:1', value: '一' }, { key: 'a:2', value: '改过' }]);
+  expect(await store.list('%')).toEqual([]);
+  await store.delete('a:1');
+  await store.delete('没有');
+  expect((await store.list('')).map(({ key }) => key)).toEqual(['a:2', 'b']);
 }

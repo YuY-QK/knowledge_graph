@@ -4,6 +4,7 @@ import { SYNC_VERSION, type SyncResponse } from '@kg/core';
 import { createApp, type RecordStore } from '@kg/server';
 import { describe, expect, it } from 'vitest';
 import type { Env } from '../src/env.ts';
+import { keyStoreOf } from '../src/key-store.ts';
 
 describe('同步接口用 Cloudflare 的存储', () => {
   it('一次传 200 条，分两页拿回来；没设同步码不给', async () => {
@@ -11,8 +12,8 @@ describe('同步接口用 Cloudflare 的存储', () => {
     const off = await stub.fetch('http://x/api/sync', { method: 'POST', body: '{}' });
     expect([off.status, await off.json()]).toEqual([503, { error: 'off' }]);
 
-    await runInDurableObject(stub, async (object) => {
-      const app = createApp({ records: object as unknown as RecordStore, backups: {} as never, now: () => 1000, config: { get: (name) => (name === 'SYNC_CODE' ? 'abcDEF123456' : undefined) } });
+    await runInDurableObject(stub, async (object, state) => {
+      const app = createApp({ records: object as unknown as RecordStore, backups: {} as never, keys: keyStoreOf(state.storage.sql), random: (bytes) => new Uint8Array(bytes), now: () => 1000, config: { get: (name) => (name === 'SYNC_CODE' ? 'abcDEF123456' : undefined) } });
       const call = async (body: object) =>
         (await (await app.request('/api/sync', { method: 'POST', headers: { 'x-sync-code': 'abcDEF123456' }, body: JSON.stringify({ version: SYNC_VERSION, ...body }) })).json()) as SyncResponse & { ok: true };
       const puts = (from: number) =>

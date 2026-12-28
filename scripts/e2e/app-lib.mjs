@@ -122,6 +122,34 @@ export async function firstRun(page, { name, grade, ticks }) {
   await toMap(page);
 }
 
+export const SYNC_CODE = 'abcDEF123456';
+export const PASSWORD = 'xiaotuzi-2026';
+/** 第一次设家长密码，连上 */
+export async function makePassword(page, { code = SYNC_CODE, password = PASSWORD, name } = {}) {
+  if (code !== null) await dialog(page).getByLabel('同步码（后台的 SYNC_CODE）').fill(code);
+  await dialog(page).getByLabel('新的家长密码（至少 10 位）').fill(password);
+  await dialog(page).getByLabel('再输一次家长密码').fill(password);
+  if (name) await dialog(page).getByLabel('给这台设备起个名字').fill(name);
+  await button(dialog(page), '设好，连上').click();
+}
+/** 家里设过了，这台设备输一次 */
+export async function giveSitePassword(page, { password = PASSWORD, name } = {}) {
+  await dialog(page).getByLabel('家长密码', { exact: true }).fill(password);
+  if (name) await dialog(page).getByLabel('给这台设备起个名字').fill(name);
+  await button(dialog(page), '连上').click();
+}
+export async function linked(page) {
+  await dialog(page).getByText('连上了').waitFor();
+  await button(dialog(page), '好的').click();
+}
+/** 删除、取消授权前再输一次 */
+export async function confirmPassword(scope, action, password = PASSWORD) {
+  await scope.getByLabel('家长密码（10 位以上的那个）').fill(password);
+  await button(scope, action).click();
+}
+/** 切回来就会同步，不用等 30 秒 */
+export const comeBack = (page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+
 const squeeze = (text) => text.replace(/\s+/g, '');
 const content = (name) => JSON.parse(readFileSync(new URL(`../../packages/content/${name}.json`, import.meta.url), 'utf8'));
 const GIVEN = new Map(['questions', 'more', 'science/questions'].flatMap((name) => Object.values(content(name)).flat()).map(({ prompt, answer }) => [squeeze(prompt), answer]));

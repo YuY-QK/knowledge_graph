@@ -86,6 +86,18 @@ export const Failed = () => (
   </Start>
 );
 
+/** 家里已经设了家长密码，这台设备还没连上：只能先输密码，不给一个空的应用 */
+export const Locked = ({ banner, onSync }: { banner: ComponentChildren; onSync: () => void }) => (
+  <Start>
+    <p>请家长输一次密码，连上这台设备。</p>
+    {banner}
+    <Button variant="star" onClick={onSync}>
+      输家长密码
+    </Button>
+    <DeviceTestLink />
+  </Start>
+);
+
 /** 不传 onSync：这里不能同步 */
 export const Welcome = ({ banner, onAdd, onRestore, onSync }: { banner: ComponentChildren; onAdd: () => void; onRestore: () => void; onSync: (() => void) | undefined }) => (
   <Start>

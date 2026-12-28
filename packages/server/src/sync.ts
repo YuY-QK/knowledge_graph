@@ -3,19 +3,22 @@ import {
   mergeRecords, sameRecord, SYNC_PUTS, SYNC_VERSION,
   type LocalRecord, type Stamp, type StoredRecord, type SyncPut, type SyncRequest, type SyncResponse,
 } from '@kg/core';
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
+import { whoAsks } from './access.ts';
+import type { Auth } from './auth.ts';
+import type { DailyBackup } from './daily-backup.ts';
 import type { RecordStore } from './ports.ts';
+import { everything, isCheck, PAGE, withoutSeq } from './records.ts';
 import { sameText } from './same-text.ts';
 
 export interface SyncDeps {
   records: RecordStore;
   now: () => number;
+  auth: Auth;
+  backups: DailyBackup;
 }
 
-/** 太短的同步码猜得出来，当作没设好 */
-export const MIN_CODE = 12;
 const MAX_BODY = 4_000_000;
-const PAGE = 500;
 const ATTEMPTS = 5;
 const MAX_WRONG = 10;
 const LOCK_MS = 60_000;
@@ -23,10 +26,8 @@ const LOCK_MS = 60_000;
 const AHEAD_MS = 60_000;
 
 const keyOf = ({ type, id }: { type: string; id: string }) => JSON.stringify([type, id]);
-/** 设备测试留下的，不是家庭数据 */
-const isCheck = ({ type }: { type: string }) => type === 'check' || type === 'check-bulk';
 
-export function createSyncRoute(code: string | undefined, { records, now }: SyncDeps): Hono {
+export function createSyncRoute(code: string | undefined, { records, now, auth, backups }: SyncDeps): Hono {
   const app = new Hono();
   // 计数只放在内存里，随进程清零
   let wrong = 0;
@@ -35,36 +36,57 @@ export function createSyncRoute(code: string | undefined, { records, now }: Sync
   // 默认的出错处理会把错误打进日志，里面可能有孩子的内容，这里什么都不记
   app.onError((_, c) => c.json({ error: 'server_error' }, 500));
 
+  /** 还没设家长密码时，先用同步码。返回拒绝的原因，能同步就是 null */
+  const byCode = async (c: Context) => {
+    const state = auth.codeState();
+    if (state !== 'ok') return c.json({ error: state }, 503);
+    const right = await sameText(c.req.header('x-sync-code') ?? '', code!);
+    if (now() < lockedUntil) return c.json({ error: 'locked' }, 429);
+    if (right) {
+      wrong = 0;
+      return null;
+    }
+    wrong += 1;
+    if (wrong >= MAX_WRONG) {
+      wrong = 0;
+      lockedUntil = now() + LOCK_MS;
+    }
+    return c.json({ error: 'unauthorized' }, 401);
+  };
+
   app.post('/', async (c) => {
     c.header('cache-control', 'no-store');
-    if (!code) return c.json({ error: 'off' }, 503);
-    if (code.length < MIN_CODE) return c.json({ error: 'weak_code' }, 503);
-    const right = await sameText(c.req.header('x-sync-code') ?? '', code);
-    if (now() < lockedUntil) return c.json({ error: 'locked' }, 429);
-    if (!right) {
-      wrong += 1;
-      if (wrong >= MAX_WRONG) {
-        wrong = 0;
-        lockedUntil = now() + LOCK_MS;
-      }
-      return c.json({ error: 'unauthorized' }, 401);
+    const who = await whoAsks(c, auth);
+    // 只有明确说“取消了”，设备才清掉自己的数据
+    if (who.state === 'revoked') return c.json({ error: 'revoked' }, 401);
+    if (who.state === 'none') {
+      // 设了家长密码以后，同步码不能再用来拿数据
+      if (await auth.isSetUp()) return c.json({ error: 'need_password' }, 401);
+      const refused = await byCode(c);
+      if (refused) return refused;
     }
-    wrong = 0;
     const text = await c.req.text();
     if (text.length > MAX_BODY) return c.json({ error: 'too_large' }, 413);
     const input = parse(text);
     if (input === 'version') return c.json({ error: 'version' }, 409);
     if (!input) return c.json({ error: 'bad_request' }, 400);
-    const result = await sync(records, input, now());
-    return result ? c.json(result) : c.json({ error: 'busy' }, 503);
+    // 在写进这次的改动之前存：万一今天误删了，昨天的还在
+    await backups.run();
+    let erased = false;
+    const result = await sync(records, input, now(), async () => {
+      erased = true;
+      await backups.expire();
+    });
+    if (erased) await backups.run();
+    return result ? c.json(result.ok ? { ...result, backupAt: await backups.lastAt() } : result) : c.json({ error: 'busy' }, 503);
   });
   return app;
 }
 
-async function sync(store: RecordStore, { epoch, cursor, puts }: SyncRequest, now: number): Promise<SyncResponse | undefined> {
+async function sync(store: RecordStore, { epoch, cursor, puts }: SyncRequest, now: number, onErase: () => Promise<void>): Promise<SyncResponse | undefined> {
   const meta = await store.readMeta();
   if ((epoch !== null && epoch !== meta.epoch) || cursor > meta.seq) return { ok: false, reset: true, epoch: meta.epoch, now };
-  if (!(await save(store, puts, now))) return undefined;
+  if (!(await save(store, puts, now, onErase))) return undefined;
 
   const page = await store.changesAfter(cursor, PAGE);
   return {
@@ -78,7 +100,7 @@ async function sync(store: RecordStore, { epoch, cursor, puts }: SyncRequest, no
 }
 
 /** 合并并写入。写到一半有别人先写了，就按最新的重来 */
-async function save(store: RecordStore, puts: readonly SyncPut[], now: number): Promise<boolean> {
+async function save(store: RecordStore, puts: readonly SyncPut[], now: number, onErase: () => Promise<void>): Promise<boolean> {
   if (puts.length === 0) return true;
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     // 先记序号再查记录：中间有别人写入时提交会被拒绝
@@ -101,6 +123,7 @@ async function save(store: RecordStore, puts: readonly SyncPut[], now: number): 
     // 这次刚删掉的孩子：服务端上他名下的，删的那台设备不一定都见过，一起清掉
     const justGone = new Set([...after.values()].filter((record) => record.type === 'kid' && record.deleted && !before.get(keyOf(record))?.deleted).map(({ id }) => id));
     if (justGone.size > 0) {
+      await onErase();
       for (const record of await everything(store)) {
         if (record.kid !== null && justGone.has(record.kid) && !record.deleted && !after.has(keyOf(record))) after.set(keyOf(record), emptied(record));
       }
@@ -118,17 +141,6 @@ async function save(store: RecordStore, puts: readonly SyncPut[], now: number): 
   return false;
 }
 
-async function everything(store: RecordStore): Promise<StoredRecord[]> {
-  const all: StoredRecord[] = [];
-  for (let after = 0; ; ) {
-    const page = await store.changesAfter(after, PAGE);
-    all.push(...page);
-    if (page.length < PAGE) return all;
-    after = page.at(-1)!.seq;
-  }
-}
-
-const withoutSeq = ({ seq: _, ...record }: StoredRecord): LocalRecord => record;
 const emptied = ({ type, id, kid }: LocalRecord): LocalRecord => ({ type, id, kid, fields: {}, stamps: {}, deleted: true });
 
 /** 删掉的不留内容；比现在还晚的修改时间按现在算 */

@@ -1,7 +1,10 @@
 import type { Lock } from '@kg/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Notice, PinPad, Sheet } from '../../ui/index.ts';
+import { Button, Notice, PinPad, Sheet } from '../../ui/index.ts';
 import { checkPin, PIN_LENGTH, pinWait, setPin } from '../../usecases/family/lock.ts';
+import { confirmPassword } from '../../usecases/family/access.ts';
+import { PasswordForm } from '../common/PasswordForm.tsx';
+import { useSync } from '../common/useSync.ts';
 import './family.css';
 
 interface Props {
@@ -16,7 +19,10 @@ interface Props {
 /** 家长锁：没设过就设（输两次），设过就输入 */
 export function PinSheet({ lock: given, hint, onDone, onClose }: Props) {
   // 打开时定下是设还是输：密码一存好 given 就变了，不能跟着变
-  const [lock] = useState(given);
+  const [lock, setLock] = useState(given);
+  /** 忘了 4 位密码，正在输家长密码 */
+  const [forgot, setForgot] = useState(false);
+  const { by } = useSync();
   const [value, setValue] = useState('');
   const [first, setFirst] = useState<string | null>(null);
   const [message, setMessage] = useState('');
@@ -72,11 +78,14 @@ export function PinSheet({ lock: given, hint, onDone, onClose }: Props) {
   };
 
   // 实体键盘
+  const asking = useRef(forgot);
+  asking.current = forgot;
   const handlers = useRef({ digit, remove });
   handlers.current = { digit, remove };
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      // 正在输家长密码，数字不是给这里的
+      if (asking.current || event.ctrlKey || event.metaKey || event.altKey) return;
       if (/^\d$/.test(event.key)) handlers.current.digit(event.key);
       else if (event.key === 'Backspace') handlers.current.remove();
       else return;
@@ -86,9 +95,29 @@ export function PinSheet({ lock: given, hint, onDone, onClose }: Props) {
     return () => removeEventListener('keydown', press);
   }, []);
 
-  const title = lock ? '家长密码' : first === null ? '设置家长密码' : '再输一次';
+  const title = lock ? '4 位密码' : first === null ? '设 4 位密码' : '再输一次';
+  if (forgot) {
+    return (
+      <Sheet key="forgot" title="忘了 4 位密码" closeOnBackdrop={false} onClose={() => setForgot(false)}>
+        <p>输家长密码，就能重新设一个 4 位密码。孩子的记录不受影响。</p>
+        <PasswordForm
+          action="重设 4 位密码"
+          onCancel={() => setForgot(false)}
+          run={async (password) => {
+            const failed = await confirmPassword(password);
+            if (failed) return failed;
+            setLock(null);
+            setWaiting(0);
+            setMessage('');
+            setForgot(false);
+            return null;
+          }}
+        />
+      </Sheet>
+    );
+  }
   return (
-    <Sheet title={title} narrow closeOnBackdrop={value === '' && first === null} onClose={onClose}>
+    <Sheet key="pin" title={title} narrow closeOnBackdrop={value === '' && first === null} onClose={onClose}>
       <p class="pin-hint">
         {lock
           ? (hint ?? '输入 4 位密码')
@@ -100,7 +129,14 @@ export function PinSheet({ lock: given, hint, onDone, onClose }: Props) {
         {waiting > 0 ? <Notice tone="bad">错了太多次，请过 {waiting} 秒再试</Notice> : message && <Notice tone="bad">{message}</Notice>}
       </div>
       <PinPad filled={value.length} length={PIN_LENGTH} disabled={waiting > 0} onDigit={digit} onDelete={remove} />
-      {lock && <p class="pin-hint">忘了密码的找回功能还没做好</p>}
+      {lock &&
+        (by === 'password' ? (
+          <Button variant="text" wide onClick={() => setForgot(true)}>
+            忘了 4 位密码
+          </Button>
+        ) : (
+          <p class="pin-hint">忘了 4 位密码，要先设过家长密码才能重设。平时在“设置”里可以设。</p>
+        ))}
     </Sheet>
   );
 }

@@ -126,6 +126,12 @@ export const setMeta = (key: string, value: unknown): Promise<void> =>
     await read(tx.objectStore(META).put(value, key));
   });
 
+/** 这台设备上的数据全部清掉：被取消授权时用 */
+export const wipe = (): Promise<void> =>
+  transact([RECORDS, OUTBOX, META], 'readwrite', async (tx) => {
+    await Promise.all([RECORDS, OUTBOX, META].map((store) => read(tx.objectStore(store).clear())));
+  });
+
 export interface Place {
   epoch: string | null;
   cursor: number;

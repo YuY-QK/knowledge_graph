@@ -1,7 +1,7 @@
 import { applyChange, receive, sameRecord, SYNC_PUTS, SYNC_VERSION, takePuts, type Change, type LocalRecord, type SyncPut, type SyncRequest, type SyncResponse } from '@kg/core';
 import { describe, expect, it } from 'vitest';
-import { createApp, type AppDeps } from '../src/index.ts';
-import { memoryStore } from './memory.ts';
+import { createApp } from '../src/index.ts';
+import { memoryDeps, memoryStore } from './memory.ts';
 
 const CODE = 'abcDEF123456';
 const NOW = 1_000_000_000;
@@ -9,7 +9,7 @@ const NOW = 1_000_000_000;
 function server(code: string | undefined = CODE, epoch = 'e') {
   const memory = memoryStore(epoch);
   const clock = { at: NOW };
-  const app = createApp({ records: memory.store, backups: {} as AppDeps['backups'], config: { get: (name) => (name === 'SYNC_CODE' ? code : undefined) }, now: () => clock.at });
+  const app = createApp({ ...memoryDeps(), records: memory.store, config: { get: (name) => (name === 'SYNC_CODE' ? code : undefined) }, now: () => clock.at });
   const raw = (body: string, sent = code) => app.request('/api/sync', { method: 'POST', headers: sent === undefined ? {} : { 'x-sync-code': sent }, body });
   const send = async (request: Partial<SyncRequest>, sent?: string) => {
     const response = await raw(JSON.stringify({ version: SYNC_VERSION, epoch: null, cursor: 0, puts: [], ...request }), sent ?? code);

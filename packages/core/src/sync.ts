@@ -24,7 +24,7 @@ export interface SyncRequest {
 }
 
 export type SyncResponse =
-  | { ok: true; epoch: string; cursor: number; more: boolean; now: number; records: StoredRecord[] }
+  | { ok: true; epoch: string; cursor: number; more: boolean; now: number; records: StoredRecord[]; /** 服务端上次自动备份的时间 */ backupAt?: number | null }
   /** 服务端的数据库换过或者退回过：设备要从头对一遍，把手里的都传上去。这次什么都没写 */
   | { ok: false; reset: true; epoch: string; now: number };
 

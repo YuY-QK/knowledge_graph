@@ -37,7 +37,7 @@ export type Overlay =
   | { type: 'assignToday'; kid: string }
   /** 打印错题 */
   | { type: 'print'; kid: string }
-  /** 家长密码。then 是通过以后去哪；change 是换一个新密码 */
+  /** 4 位密码。then 是通过以后去哪；change 是换一个新密码 */
   | { type: 'pin'; then: 'parent' | 'addKid' | 'change' }
   /** 不带 kid 是新添加 */
   | { type: 'kidProfile'; kid?: string }
@@ -66,8 +66,8 @@ export type Overlay =
   | { type: 'connect'; node: string }
   | { type: 'note'; node: string }
   | { type: 'restore' }
-  /** 填同步码 */
-  | { type: 'sync' }
+  /** 连上同步；reset 是换家长密码 */
+  | { type: 'sync'; reset?: boolean }
   /** 不带 kid 是清空全部 */
   | { type: 'erase'; kid?: string };
 

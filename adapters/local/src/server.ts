@@ -14,9 +14,11 @@ export function createLocalHandler({ dataDir, webDir, env }: LocalOptions) {
   const records = new SqliteRecordStore(join(dataDir, 'records.sqlite'));
   const api = createApp({
     records,
+    keys: records.keys,
     backups: new FolderBackupStore(join(dataDir, 'backups')),
     config: { get: (name) => env[name] },
     now: () => Date.now(),
+    random: (bytes) => crypto.getRandomValues(new Uint8Array(bytes)),
   });
   const web = serveDirectory(webDir);
   return {

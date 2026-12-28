@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { createApp, derivePasswordHash, type AppDeps } from '../src/index.ts';
-import { memoryStore } from './memory.ts';
+import { createApp, derivePasswordHash } from '../src/index.ts';
+import { memoryDeps, memoryStore } from './memory.ts';
 
 function setup(code: string | undefined = 'abc123') {
   const memory = memoryStore();
   const clock = { at: 1000 };
   const app = createApp({
     records: memory.store,
-    backups: {} as AppDeps['backups'],
+    ...memoryDeps(),
     config: { get: (name) => (name === 'CHECK_CODE' ? code : undefined) },
     now: () => clock.at,
   });

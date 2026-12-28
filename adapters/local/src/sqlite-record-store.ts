@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { RecordKey, StoredRecord } from '@kg/core';
-import type { CommitInput, CommitResult, RecordMeta, RecordStore } from '@kg/server';
+import type { CommitInput, CommitResult, KeyStore, RecordMeta, RecordStore } from '@kg/server';
 
 export class SqliteRecordStore implements RecordStore {
   private readonly db: DatabaseSync;
@@ -17,6 +17,7 @@ export class SqliteRecordStore implements RecordStore {
         PRIMARY KEY (type, id)
       );
       CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS keys (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     `);
     const init = this.db.prepare('INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)');
     init.run('seq', '0');
@@ -70,6 +71,21 @@ export class SqliteRecordStore implements RecordStore {
       throw error;
     }
   }
+
+  /** 放在同一个数据库里，和家庭数据分开的一张表 */
+  readonly keys: KeyStore = {
+    get: async (key) => {
+      const row = this.db.prepare('SELECT value FROM keys WHERE key = ?').get(key);
+      return row && String(row['value']);
+    },
+    put: async (key, value) => void this.db.prepare('INSERT INTO keys (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value').run(key, value),
+    delete: async (key) => void this.db.prepare('DELETE FROM keys WHERE key = ?').run(key),
+    list: async (prefix) =>
+      this.db
+        .prepare('SELECT key, value FROM keys WHERE substr(key, 1, ?) = ? ORDER BY key')
+        .all(prefix.length, prefix)
+        .map((row) => ({ key: String(row['key']), value: String(row['value']) })),
+  };
 
   private meta(key: string): string {
     return String(this.db.prepare('SELECT value FROM meta WHERE key = ?').get(key)?.['value']);

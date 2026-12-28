@@ -1,6 +1,6 @@
 // 同步：把这台设备的改动传上去，把别的设备的拿下来。平时在后台做，不打扰
 import { SYNC_PUTS, takePuts } from '@kg/core';
-import { countWaiting, getMeta, readWaiting, restartSync, setMeta, storeSynced } from '../../data/family/db.ts';
+import { countWaiting, getMeta, readWaiting, restartSync, setMeta, storeSynced, wipe } from '../../data/family/db.ts';
 import { callSync, SyncError, type SyncProblem } from '../../data/sync/api.ts';
 import { LOCAL_ONLY } from '../check/device.ts';
 import { onLocalChange, setClockGap, startFamily, takeSynced } from './store.ts';
@@ -8,26 +8,36 @@ import { onLocalChange, setClockGap, startFamily, takeSynced } from './store.ts'
 export type { SyncProblem };
 
 export interface SyncState {
-  /** 填过同步码 */
   on: boolean;
+  /** 怎么连的：输过家长密码，或者以前填的同步码（家里还没设家长密码） */
+  by: 'password' | 'code' | null;
   busy: boolean;
   /** 还有几条没传上去 */
   waiting: number;
   /** 上次全部对好的时间 */
   at: number | null;
   problem: SyncProblem | null;
+  /** 服务端上次自动备份的时间；还没有或不知道是 null */
+  backupAt: number | null;
 }
 
+/** 以前填的同步码。设了家长密码以后就不留了 */
 const CODE = 'syncCode';
+/** 输过家长密码，凭证在 Cookie 里，网页读不到 */
+const ALLOWED = 'syncAllowed';
+const BACKUP = 'syncBackup';
 const AT = 'syncAt';
 const CLOCK = 'syncClock';
 const EVERY_MS = 30_000;
 const SOON_MS = 2_000;
-/** 要人来处理的，不自动重试；换了同步码或点“现在同步”才再试 */
-const STUCK: ReadonlySet<SyncProblem> = new Set(['denied', 'off', 'weak', 'version', 'rejected']);
+/** 要人来处理的，不自动重试；重新连上或点“现在同步”才再试 */
+const STUCK: ReadonlySet<SyncProblem> = new Set(['denied', 'off', 'weak', 'version', 'rejected', 'password', 'revoked']);
 
-let state: SyncState = { on: false, busy: false, waiting: 0, at: null, problem: null };
-let code = '';
+/** 用什么去同步；null 是没连。每次连上都是新的一个，用来认出“中途换过” */
+type Way = { code: string | null };
+
+let state: SyncState = { on: false, by: null, busy: false, waiting: 0, at: null, problem: null, backupAt: null };
+let way: Way | null = null;
 const listeners = new Set<() => void>();
 
 export const syncState = (): SyncState => state;
@@ -49,7 +59,7 @@ let again = false;
 
 /** 对一次。正在对的时候又来了，做完接着再对一次；不抛错，结果看 state */
 export function syncNow(): Promise<void> {
-  if (!code) return Promise.resolve();
+  if (!way) return Promise.resolve();
   if (running) {
     again = true;
     return running;
@@ -59,13 +69,15 @@ export function syncNow(): Promise<void> {
     try {
       do {
         again = false;
-        await exchange(code);
-      } while (again && code);
+        if (way) await exchange(way);
+      } while (again && way);
       const at = Date.now();
       await setMeta(AT, at);
       publish({ at, problem: null });
     } catch (error) {
-      publish({ problem: error instanceof SyncError ? error.problem : 'busy' });
+      const problem = error instanceof SyncError ? error.problem : 'busy';
+      publish({ problem });
+      if (problem === 'revoked') await leaveForGood();
     } finally {
       running = undefined;
       publish({ busy: false, waiting: await countWaiting().catch(() => state.waiting) });
@@ -75,14 +87,14 @@ export function syncNow(): Promise<void> {
 }
 
 /** 一页一页地对，直到没有要传的，也没有要拿的 */
-async function exchange(using: string): Promise<void> {
+async function exchange(using: Way): Promise<void> {
   for (;;) {
-    if (using !== code) return;
+    if (using !== way) return;
     const { place, puts } = await readWaiting(SYNC_PUTS);
     const sent = takePuts(puts);
     const start = Date.now();
-    const answer = await callSync(using, { epoch: place.epoch, cursor: place.cursor, puts: sent });
-    if (using !== code) return;
+    const answer = await callSync(using.code, { epoch: place.epoch, cursor: place.cursor, puts: sent });
+    if (using !== way) return;
     // 取发出和收到的中间，抵掉路上的时间；差一两秒的不算
     const gap = Math.round(answer.now - (start + Date.now()) / 2);
     await keepClock(Math.abs(gap) > 2_000 ? gap : 0);
@@ -92,7 +104,9 @@ async function exchange(using: string): Promise<void> {
     }
     const stored = await takeSynced(() => storeSynced(place, sent, answer.records, { epoch: answer.epoch, cursor: answer.cursor }));
     const waiting = await countWaiting();
-    publish({ waiting });
+    const backupAt = answer.backupAt ?? null;
+    if (backupAt !== state.backupAt) await setMeta(BACKUP, backupAt);
+    publish({ waiting, backupAt });
     if (stored && !answer.more && waiting === 0) return;
   }
 }
@@ -106,6 +120,13 @@ async function keepClock(gap: number): Promise<void> {
   await setMeta(CLOCK, gap);
 }
 
+/** 别的设备上取消了这台的授权：清掉这里的数据，重新打开 */
+async function leaveForGood(): Promise<void> {
+  way = null;
+  await wipe();
+  location.reload();
+}
+
 const visible = () => document.visibilityState === 'visible';
 const quietly = () => {
   if (visible() && !(state.problem && STUCK.has(state.problem))) void syncNow();
@@ -117,15 +138,17 @@ export async function startSync(): Promise<void> {
   if (started || !syncPossible) return;
   started = true;
   await startFamily();
-  const [saved, at, gap] = await Promise.all([getMeta<string>(CODE), getMeta<number>(AT), getMeta<number>(CLOCK)]).catch(() => [undefined, undefined, undefined] as const);
+  const [allowed, saved, at, gap, backupAt] = await Promise.all([
+    getMeta<boolean>(ALLOWED), getMeta<string>(CODE), getMeta<number>(AT), getMeta<number>(CLOCK), getMeta<number | null>(BACKUP),
+  ]).catch(() => [undefined, undefined, undefined, undefined, undefined] as const);
   clock = gap ?? 0;
   setClockGap(clock);
   // 等着读的时候已经在页面上连过了
-  if (!code) code = saved ?? '';
-  publish({ on: code !== '', at: state.at ?? at ?? null, waiting: await countWaiting().catch(() => 0) });
+  way ??= allowed ? { code: null } : saved ? { code: saved } : null;
+  publish({ ...linked(), at: state.at ?? at ?? null, backupAt: state.backupAt ?? backupAt ?? null, waiting: await countWaiting().catch(() => 0) });
   let soon: ReturnType<typeof setTimeout> | undefined;
   onLocalChange(() => {
-    if (!code) return;
+    if (!way) return;
     clearTimeout(soon);
     soon = setTimeout(quietly, SOON_MS);
     void countWaiting().then((waiting) => publish({ waiting }), () => {});
@@ -140,32 +163,28 @@ export async function startSync(): Promise<void> {
   quietly();
 }
 
-/** 填同步码，马上对一次。对不上就不留这个码，返回原因 */
-export async function connectSync(input: string): Promise<SyncProblem | null> {
-  const next = input.trim();
-  // 请求头里放不了中文和全角符号
-  if (!/^[\x21-\x7e]+$/.test(next)) return 'denied';
-  const before = code;
+const linked = (): Pick<SyncState, 'on' | 'by'> => ({ on: way !== null, by: way && (way.code === null ? 'password' : 'code') });
+
+/** 以前填过的同步码，设家长密码时不用再填一次 */
+export const savedCode = (): string | null => way?.code ?? null;
+
+/** 服务端已经授权了这台设备：记下来，马上对一次。这次没对完也算连上了，后面会接着对 */
+export async function linkDevice(): Promise<void> {
+  await startFamily();
   await running?.catch(() => {});
-  code = next;
-  try {
-    // 可能换了一个服务器：从头对一遍，重复的会合成一条
-    if (!before) await restartSync();
-    await syncNow();
-    if (state.problem) throw new SyncError(state.problem);
-    await setMeta(CODE, next);
-    publish({ on: true });
-    return null;
-  } catch (error) {
-    code = before;
-    publish({ problem: null });
-    return error instanceof SyncError ? error.problem : 'busy';
-  }
+  // 以前没连过，可能换了一个服务器：从头对一遍，重复的会合成一条
+  if (!way) await restartSync();
+  way = { code: null };
+  await setMeta(ALLOWED, true);
+  await setMeta(CODE, '');
+  publish({ ...linked(), problem: null });
+  await syncNow();
 }
 
 /** 不再同步。这台设备上的数据和服务器上的都不动 */
-export async function disconnectSync(): Promise<void> {
+export async function unlinkDevice(): Promise<void> {
+  way = null;
+  await setMeta(ALLOWED, false);
   await setMeta(CODE, '');
-  code = '';
-  publish({ on: false, problem: null });
+  publish({ ...linked(), problem: null });
 }

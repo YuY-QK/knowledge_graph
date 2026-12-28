@@ -6,7 +6,7 @@ export type {
   CommitInput,
   CommitResult,
   Config,
+  KeyStore,
   RecordMeta,
   RecordStore,
-  Scheduler,
 } from './ports.ts';
