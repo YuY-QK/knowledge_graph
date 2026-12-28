@@ -65,7 +65,7 @@ async function rules(page, expect) {
   await button(panel(page).getByRole('group', { name: '每次做几道题' }), '5 道').click();
   await button(panel(page).getByRole('group', { name: '怎样算点亮' }), '最多错 1 道').click();
   // 换密码
-  await button(panel(page), '改 4 位密码').click();
+  await button(panel(page), '改家长密码').click();
   for (let i = 0; i < 2; i++) await typePin(page, '1357');
   await dialog(page).waitFor({ state: 'detached' });
   await asKid(page, '小宝');
@@ -146,7 +146,7 @@ async function backups(page, app, expect) {
   await button(fresh, '有备份文件，从备份恢复').click();
   await dialog(fresh).locator('input[type="file"]').setInputFiles(join(app.temp, '好.txt'));
   await button(dialog(fresh), '恢复').click();
-  await button(dialog(fresh), '设 4 位密码').click();
+  await button(dialog(fresh), '设家长密码').click();
   await typePin(fresh, PIN);
   await typePin(fresh, PIN);
   await panel(fresh).getByRole('tab', { name: /待办/ }).waitFor();

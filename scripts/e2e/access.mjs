@@ -1,7 +1,7 @@
-// 家长密码：以前填同步码的设备换过来、陌生设备进不来、忘了 4 位密码、服务器上的备份、取消一台设备
+// 连设备：以前填同步码的自动换过来、陌生设备进不来、用家长密码连新设备、忘了密码、服务器上的备份、取消一台设备
 import { chromium, inspect, report } from './lib.mjs';
 import {
-  appServer, button, comeBack, confirmPassword, dialog, enterParent, firstRun, giveSitePassword, linked, makePassword, panel, prepare, recordCount, SYNC_CODE, tab, typePin, user,
+  appServer, button, comeBack, dialog, enterParent, firstRun, giveCode, linked, panel, PIN, prepare, recordCount, SYNC_CODE, tab, typePin, user,
 } from './app-lib.mjs';
 
 process.env.SYNC_CODE = SYNC_CODE;
@@ -34,7 +34,7 @@ const meta = (page, key) =>
     key,
   );
 
-await report('家长密码检查', async (add) => {
+await report('连设备检查', async (add) => {
   const app = await appServer('access');
   const expect = (ok, what) => ok || add(what);
   let browser;
@@ -58,63 +58,62 @@ await report('家长密码检查', async (add) => {
     const { page: pad } = await open({ width: 1180, height: 820 });
     const { page: pc } = await open({ width: 820, height: 1180 });
 
-    // 两台都是以前填同步码的：更新以后照旧能用
+    // 两台都是以前填同步码的：更新以后什么都不用做，自动换成各自的凭证
     await firstRun(pad, { name: '小宝', grade: 1, ticks: ['10以内的加法'] });
-    for (const page of [pad, pc]) {
-      await oldWay(page);
-      await page.reload();
-    }
+    await oldWay(pad);
+    await pad.reload();
     await settings(pad);
     await panel(pad).getByText('都传好了').waitFor();
-    await comeBack(pc);
+    await oldWay(pc);
+    await pc.reload();
     await user(pc, '小宝').waitFor();
-    await look(pad, '还没设家长密码');
+    for (const page of [pad, pc]) expect(!(await meta(page, 'syncCode')) && (await meta(page, 'syncAllowed')), '换好以后，设备上不该留着同步码');
+    await panel(pad).getByText('电脑（这一台）').waitFor();
+    await look(pad, '设备列表');
 
-    // 在 iPad 上设家长密码：不用再填同步码
-    await button(panel(pad), '设家长密码').click();
-    expect((await dialog(pad).getByLabel('同步码（后台的 SYNC_CODE）').count()) === 0, '填过同步码的，设密码时不用再填');
-    await dialog(pad).getByLabel('新的家长密码（至少 10 位）').fill('短');
-    expect(await button(dialog(pad), '设好，连上').isDisabled(), '太短不能设');
-    await look(pad, '设家长密码');
-    await makePassword(pad, { code: null, name: '客厅 iPad' });
-    await linked(pad);
-    await panel(pad).getByText('客厅 iPad（这一台）').waitFor();
-    expect(!(await meta(pad, 'syncCode')), '设好以后，设备上不留同步码');
-
-    // 另一台：说明要输家长密码，记录还在；输错说不对
-    await comeBack(pc);
-    await pc.getByText('服务器要输一次家长密码').waitFor();
-    expect((await user(pc, '小宝').count()) === 1, '没输密码前，本机的记录应该还在');
-    await settings(pc);
-    await button(panel(pc), '重新连上').click();
-    await giveSitePassword(pc, { password: 'not-this-one' });
-    await dialog(pc).getByText('家长密码不对').waitFor();
-    await look(pc, '输家长密码');
-    await giveSitePassword(pc, { name: '书房电脑' });
-    await linked(pc);
-    await panel(pc).getByText('都传好了').waitFor();
-
-    // 陌生人打开网址：只看到输密码；手机尺寸
+    // 陌生人打开网址：只看到输密码；没点“连新设备”，密码对也不收。手机尺寸
     const { page: phone, context: phoneContext } = await open({ width: 390, height: 800 });
     await button(phone, '输家长密码').waitFor();
     expect((await button(phone, '添加孩子').count()) === 0, '没连上的设备不该能添加孩子');
     await look(phone, '陌生设备');
     await button(phone, '输家长密码').click();
-    await giveSitePassword(phone, { name: '旧手机' });
+    await dialog(phone).getByText('在这里输 4 位家长密码').waitFor();
+    await look(phone, '输家长密码');
+    await typePin(phone, PIN);
+    await dialog(phone).getByText('现在还不能连').waitFor();
+    await look(phone, '还不能连');
+
+    // 在 iPad 上点“连新设备”：输错说还能试几次，输对就连上
+    await button(panel(pad), '连新设备').click();
+    await panel(pad).getByText('现在可以连新设备了').waitFor();
+    await look(pad, '连新设备');
+    await typePin(phone, '9999');
+    await dialog(phone).getByText('密码不对，还能试 4 次').waitFor();
+    await typePin(phone, PIN);
     await linked(phone);
     await user(phone, '小宝').waitFor();
     expect((await phoneContext.cookies()).every(({ httpOnly }) => httpOnly), '凭证应该是网页读不到的');
+    // iPad 上不用刷新就看得到它
+    await button(panel(pad), '取消授权：电脑 3').waitFor();
+    await button(panel(pad), '连好了').click();
 
-    // 忘了 4 位密码：输家长密码重设，另一台也跟着换
+    // 忘了家长密码：填同步码重新设
     await user(phone, '家长').click();
-    await button(dialog(phone), '忘了 4 位密码').click();
-    await look(phone, '忘了 4 位密码');
-    await confirmPassword(dialog(phone), '重设 4 位密码');
-    await dialog(phone).getByRole('heading', { name: '设 4 位密码' }).waitFor();
+    await button(dialog(phone), '忘了密码').click();
+    await look(phone, '忘了家长密码');
+    await giveCode(phone, 'wrong-code-1', '重新设家长密码');
+    await dialog(phone).getByText('同步码不对').waitFor();
+    await giveCode(phone, SYNC_CODE, '重新设家长密码');
+    await dialog(phone).getByRole('heading', { name: '设置家长密码' }).waitFor();
     await typePin(phone, '1357');
     await dialog(phone).getByRole('heading', { name: '再输一次' }).waitFor();
     await typePin(phone, '1357');
     await tab(phone, '待办').waitFor();
+    // 另一台也换成新的
+    await phone.waitForTimeout(2_500);
+    await comeBack(pc);
+    await pc.waitForTimeout(500);
+    await enterParent(pc, '1357');
 
     // 服务器上的备份：误删以后找得回来
     await tab(pad, '错题').click();
@@ -126,18 +125,20 @@ await report('家长密码检查', async (add) => {
     await look(pad, '设置');
     await button(panel(pad), '从备份恢复').click();
     await button(dialog(pad), '用服务器上自动存的').click();
-    await dialog(pad).getByRole('button', { name: /^\d+ 月 \d+ 日$/ }).first().click();
     await look(pad, '服务器上的备份');
-    await confirmPassword(dialog(pad), '打开这份备份');
+    await dialog(pad).getByRole('button', { name: /^\d+ 月 \d+ 日$/ }).first().click();
     await dialog(pad).getByText(/的备份，有 \d+ 条记录/).waitFor();
     await dialog(pad).getByRole('button', { name: '关闭' }).first().click();
 
     // 取消手机：它清掉数据，回到输密码；别的设备照常
-    await settingsAgain(pad);
-    await button(panel(pad), '取消授权：旧手机').click();
+    await comeBack(pad);
+    await tab(pad, '待办').click();
+    await tab(pad, '设置').click();
+    await button(panel(pad), '取消授权：电脑 3').click();
     await look(pad, '取消授权');
-    await confirmPassword(panel(pad), '取消“旧手机”');
-    await panel(pad).getByText('取消了“旧手机”').waitFor();
+    await button(panel(pad), '取消“电脑 3”').click();
+    await typePin(pad, '1357');
+    await panel(pad).getByText('取消了“电脑 3”').waitFor();
     await comeBack(phone);
     await button(phone, '输家长密码').waitFor();
     expect((await recordCount(phone)) === 0, '取消授权后，那台上的记录应该清掉');
@@ -155,23 +156,8 @@ await report('家长密码检查', async (add) => {
     }));
     await pc.reload();
     await user(pc, '小宝').waitFor();
-
-    // 没联网不能删孩子，说清楚原因
-    await tab(pad, '设置').click();
-    await pad.context().setOffline(true);
-    await button(panel(pad), '清空全部数据').click();
-    await button(dialog(pad), '清空全部数据').click();
-    await confirmPassword(dialog(pad), '清空全部数据');
-    await dialog(pad).getByText('连不上服务器。这一步要联网').waitFor();
-    await look(pad, '没联网不能删');
   } finally {
     await browser?.close();
     await app.remove();
   }
 });
-
-/** 设备列表是打开“设置”时取的：换一下标签再回来 */
-async function settingsAgain(page) {
-  await tab(page, '待办').click();
-  await tab(page, '设置').click();
-}

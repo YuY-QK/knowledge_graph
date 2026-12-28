@@ -9,7 +9,7 @@ import { keyStoreOf } from '../src/key-store.ts';
 describe('同步接口用 Cloudflare 的存储', () => {
   it('一次传 200 条，分两页拿回来；没设同步码不给', async () => {
     const stub = (env as unknown as Env).RECORDS.getByName('sync-test');
-    const off = await stub.fetch('http://x/api/sync', { method: 'POST', body: '{}' });
+    const off = await stub.fetch('http://x/api/sync', { method: 'POST', headers: { 'x-sync-code': 'abcDEF123456' }, body: '{}' });
     expect([off.status, await off.json()]).toEqual([503, { error: 'off' }]);
 
     await runInDurableObject(stub, async (object, state) => {

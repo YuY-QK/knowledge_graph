@@ -1,9 +1,7 @@
 import type { Family, Kid } from '@kg/core';
 import { useState } from 'preact/hooks';
 import { Button, Notice, Sheet } from '../../ui/index.ts';
-import { confirmPassword } from '../../usecases/family/access.ts';
 import { countRecords, removeEverything, removeKid } from '../../usecases/family/backup.ts';
-import { PasswordForm } from '../common/PasswordForm.tsx';
 import { useSync } from '../common/useSync.ts';
 import { useSave } from '../common/useSave.tsx';
 import { PinSheet } from '../family/PinSheet.tsx';
@@ -16,38 +14,21 @@ interface Props {
   onClose: () => void;
 }
 
-/** 删除孩子或清空：列出要删什么 → 先备份 → 输密码 → 删除。设了家长密码的输家长密码，要联网；没有的输 4 位密码 */
+/** 删除孩子或清空：列出要删什么 → 先备份 → 输 家长密码 → 删除 */
 export function EraseSheet({ family, kid: given, onClose }: Props) {
   // 删掉以后家里就没有这个孩子了，最后一步还要说名字
   const [kid] = useState(given);
   const [counts] = useState(() => countRecords(given?.id));
   const [step, setStep] = useState<'list' | 'pin' | 'done'>('list');
   const save = useSave();
-  const { on, by } = useSync();
+  const { on } = useSync();
   const what = kid ? `删除${kid.name}` : '清空全部数据';
   const erase = async () => {
     setStep((await save.run(() => (kid ? removeKid(kid.id) : removeEverything()))) ? 'done' : 'list');
   };
 
-  if (step === 'pin' && by === 'password') {
-    return (
-      <Sheet key="password" title={what} closeOnBackdrop={false} onClose={() => setStep('list')}>
-        <p>最后一步，输家长密码。删了以后，服务器、连着的设备和服务器上的自动备份里都没有了。</p>
-        <PasswordForm
-          action={what}
-          danger
-          onCancel={() => setStep('list')}
-          run={async (password) => {
-            const failed = await confirmPassword(password);
-            if (!failed) await erase();
-            return failed;
-          }}
-        />
-      </Sheet>
-    );
-  }
   if (step === 'pin') {
-    return <PinSheet key="pin" lock={family.lock} hint={`输入 4 位密码，${what}`} onDone={() => void erase()} onClose={() => setStep('list')} />;
+    return <PinSheet key="pin" lock={family.lock} hint={`输入家长密码，${what}`} onDone={() => void erase()} onClose={() => setStep('list')} />;
   }
   return (
     <Sheet key={step} title={what} onClose={onClose}>
@@ -70,7 +51,7 @@ export function EraseSheet({ family, kid: given, onClose }: Props) {
             <li>{counts.tasks} 个任务</li>
             {!kid && <li>自己加的和改过的知识点、题目、连线、补充，以及学习规则</li>}
           </ul>
-          {!kid && <p class="muted">4 位密码和这台设备的设置会留着。</p>}
+          {!kid && <p class="muted">家长密码和这台设备的设置会留着。</p>}
           <p>删除前先下载一份备份：</p>
           <BackupButton />
           {save.error}

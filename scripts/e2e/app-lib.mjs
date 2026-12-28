@@ -123,29 +123,23 @@ export async function firstRun(page, { name, grade, ticks }) {
 }
 
 export const SYNC_CODE = 'abcDEF123456';
-export const PASSWORD = 'xiaotuzi-2026';
-/** 第一次设家长密码，连上 */
-export async function makePassword(page, { code = SYNC_CODE, password = PASSWORD, name } = {}) {
-  if (code !== null) await dialog(page).getByLabel('同步码（后台的 SYNC_CODE）').fill(code);
-  await dialog(page).getByLabel('新的家长密码（至少 10 位）').fill(password);
-  await dialog(page).getByLabel('再输一次家长密码').fill(password);
-  if (name) await dialog(page).getByLabel('给这台设备起个名字').fill(name);
-  await button(dialog(page), '设好，连上').click();
-}
-/** 家里设过了，这台设备输一次 */
-export async function giveSitePassword(page, { password = PASSWORD, name } = {}) {
-  await dialog(page).getByLabel('家长密码', { exact: true }).fill(password);
-  if (name) await dialog(page).getByLabel('给这台设备起个名字').fill(name);
-  await button(dialog(page), '连上').click();
+/** 填同步码连上：家里的第一台设备 */
+export async function giveCode(page, code = SYNC_CODE, action = '连上') {
+  await dialog(page).getByLabel('同步码（Cloudflare 后台的 SYNC_CODE）').fill(code);
+  await button(dialog(page), action).click();
 }
 export async function linked(page) {
   await dialog(page).getByText('连上了').waitFor();
   await button(dialog(page), '好的').click();
 }
-/** 删除、取消授权前再输一次 */
-export async function confirmPassword(scope, action, password = PASSWORD) {
-  await scope.getByLabel('家长密码（10 位以上的那个）').fill(password);
-  await button(scope, action).click();
+/** 新设备用家长密码连上；host 是已经连着的那台，正开着家长的设置 */
+export async function joinHome(page, host, pin = PIN) {
+  await button(panel(host), '连新设备').click();
+  await panel(host).getByText('现在可以连新设备了').waitFor();
+  await button(page, '输家长密码').click();
+  await dialog(page).getByText('在这里输 4 位家长密码').waitFor();
+  await typePin(page, pin);
+  await linked(page);
 }
 /** 切回来就会同步，不用等 30 秒 */
 export const comeBack = (page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));

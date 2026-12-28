@@ -39,7 +39,7 @@ export interface BackupStore {
   list(): Promise<string[]>;
 }
 
-/** 家长密码、授权过的设备、上次备份的时间：只给服务端自己用，不同步给设备，也不进备份 */
+/** 授权过的设备、上次备份的时间：只给服务端自己用，不同步给设备，也不进备份 */
 export interface KeyStore {
   get(key: string): Promise<string | undefined>;
   put(key: string, value: string): Promise<void>;

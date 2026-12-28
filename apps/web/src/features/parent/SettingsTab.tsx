@@ -17,13 +17,13 @@ export function SettingsTab({ family, dispatch }: { family: Family; dispatch: Di
       <RulesSection rules={family.rules} />
       <Reading />
       <h3>多设备同步</h3>
-      <SyncSection dispatch={dispatch} />
+      <SyncSection family={family} dispatch={dispatch} />
       <h3>备份</h3>
       <BackupSection since={firstUse(family)} dispatch={dispatch} />
       <h3>其他</h3>
       <div class="stack">
         <Button variant="soft" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'pin', then: 'change' } })}>
-          改 4 位密码
+          改家长密码
         </Button>
         <Button variant="soft" onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'erase' } })}>
           清空全部数据

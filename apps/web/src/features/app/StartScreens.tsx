@@ -86,10 +86,10 @@ export const Failed = () => (
   </Start>
 );
 
-/** 家里已经设了家长密码，这台设备还没连上：只能先输密码，不给一个空的应用 */
+/** 家里已经在用了，这台设备还没连上：只能先输密码，不给一个空的应用 */
 export const Locked = ({ banner, onSync }: { banner: ComponentChildren; onSync: () => void }) => (
   <Start>
-    <p>请家长输一次密码，连上这台设备。</p>
+    <p>请家长输密码，连上这台设备。</p>
     {banner}
     <Button variant="star" onClick={onSync}>
       输家长密码

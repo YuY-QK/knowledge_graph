@@ -1,7 +1,7 @@
 import { env, exports } from 'cloudflare:workers';
 import { runInDurableObject } from 'cloudflare:test';
 import { SYNC_VERSION } from '@kg/core';
-import { createApp, type RecordStore } from '@kg/server';
+import { createApp, hashPin, type RecordStore } from '@kg/server';
 import { describe, expect, it } from 'vitest';
 import { backupStoreContract, keyStoreContract, recordStoreContract } from '@kg/server/contract';
 import { backupStoreClient, recordStoreClient } from '../src/clients.ts';
@@ -37,7 +37,7 @@ describe('Worker 入口', () => {
     expect(await missing.json()).toEqual({ error: 'not_found' });
   });
 
-  it('家长密码、授权、同步、自动备份在 Durable Object 里走得通', async () => {
+  it('连设备、同步、自动备份在 Durable Object 里走得通', async () => {
     const app = async (object: object) => (object as { app: { request: (path: string, init?: RequestInit, env?: object) => Promise<Response> } }).app;
     const stub = bindings.RECORDS.getByName(fresh());
     await runInDurableObject(stub, async (object, state) => {
@@ -48,13 +48,17 @@ describe('Worker 入口', () => {
         random: (bytes) => crypto.getRandomValues(new Uint8Array(bytes)), config: { get: () => 'abcDEF123456' },
       });
       const send = (path: string, body: object, cookie = '') => real.request(path, { method: 'POST', headers: { cookie }, body: JSON.stringify(body) });
-      const made = await send('/api/password', { code: 'abcDEF123456', password: '一二三四五六七八九十', name: '测试' });
+      const made = await send('/api/login', { code: 'abcDEF123456', name: '测试' });
       expect(made.status).toBe(200);
       const cookie = made.headers.get('set-cookie')!.split(';')[0]!;
       const record = { type: 'note', id: '1', kid: null, fields: { text: '你好' }, stamps: { text: { at: 1, device: 'a' } }, deleted: false };
-      const body = { version: SYNC_VERSION, epoch: null, cursor: 0, puts: [{ record }] };
+      const at = { at: 1, device: 'a' };
+      const lock = { type: 'lock', id: 'parent', kid: null, fields: { salt: 'aa', hash: await hashPin('2468', 'aa') }, stamps: { salt: at, hash: at }, deleted: false };
+      const body = { version: SYNC_VERSION, epoch: null, cursor: 0, puts: [{ record }, { record: lock }] };
       expect((await send('/api/sync', body, cookie)).status).toBe(200);
       expect(((await (await send('/api/sync', body, cookie)).json()) as { backupAt: number }).backupAt).toBeGreaterThan(0);
+      expect((await send('/api/invite', {}, cookie)).status).toBe(200);
+      expect((await send('/api/join', { pin: '2468', name: '测试' })).status).toBe(200);
       expect(await backups.get((await backups.list())[0]!)).toContain('你好');
     });
   });

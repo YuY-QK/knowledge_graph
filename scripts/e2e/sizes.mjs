@@ -184,7 +184,7 @@ async function walk(page, look) {
   await toMap(page);
 
   await user(page, '家长').click();
-  await dialog(page).getByText('忘了 4 位密码，要先设过家长密码才能重设').waitFor();
+  await dialog(page).getByText('忘了密码：连上同步的设备才能重新设').waitFor();
   await look('输密码');
   await typePin(page, PIN);
   await tab(page, '待办').click();

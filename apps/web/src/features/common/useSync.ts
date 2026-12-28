@@ -21,7 +21,7 @@ export const PROBLEMS: Record<SyncProblem, string> = {
   off: '服务器还没有开通同步：在 Cloudflare 后台加上 SYNC_CODE 密钥。',
   weak: '服务器上的同步码太短，至少要 12 位，请在后台换一个长的。',
   version: '这台设备上的应用是旧版，联网更新以后再同步。',
-  password: '服务器要输一次家长密码：在家长的“设置”里重新连上。这台设备上的记录都在。',
+  unknown: '服务器不认得这台设备了：在家长的“设置”里重新连上。这台设备上的记录都在。',
   revoked: '这台设备被取消了授权，正在清掉里面的数据。',
   rejected: '有内容传不上去，请把这句话告诉帮你做应用的人。',
 };

@@ -2,7 +2,7 @@ import { saveLock, type Lock } from '@kg/core';
 import { getMeta, setMeta } from '../../data/family/db.ts';
 import { act } from './store.ts';
 
-// 4 位密码只防孩子误点，不算安全措施
+// 家长密码只有一个，4 位：平时防孩子误点；连新设备时服务端也核对它，算法要和 packages/server/src/password-hash.ts 一样
 export const PIN_LENGTH = 4;
 /** 多久没操作自动锁上 */
 export const AUTO_LOCK_MS = 5 * 60_000;

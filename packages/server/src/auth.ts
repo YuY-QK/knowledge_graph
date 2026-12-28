@@ -1,14 +1,16 @@
-// 家长密码和设备授权。规则见技术设计 7.2、7.3 和 ADR 004
-import { bytes, hex, sha256 } from './hex.ts';
-import { derivePasswordHash } from './password-hash.ts';
-import type { KeyStore } from './ports.ts';
+// 哪些设备能同步。规则见技术设计 7.2、7.3 和 ADR 004
+import { hex, sha256 } from './hex.ts';
+import { hashPin } from './password-hash.ts';
+import type { KeyStore, RecordStore } from './ports.ts';
 import { sameText } from './same-text.ts';
 
-export const MIN_PASSWORD = 10;
-const MAX_PASSWORD = 200;
 /** 太短的同步码猜得出来，当作没设好 */
 export const MIN_CODE = 12;
 const MAX_NAME = 20;
+/** 点了“连新设备”以后，多久之内能连 */
+const INVITE_MS = 10 * 60_000;
+/** 家长密码只有 4 位，每次打开只许错这么几次，错完就关上 */
+const INVITE_TRIES = 5;
 /** 错几次以后开始要等；之后每错一次，等的时间翻倍 */
 const FREE_TRIES = 5;
 const WAIT_MS = 60_000;
@@ -18,15 +20,17 @@ const SEEN_MS = 10 * 60_000;
 /** 隔多久给凭证续期 */
 const RENEW_MS = 86_400_000;
 
-const PASSWORD = 'password';
+const INVITE = 'invite';
 const TRIES = 'tries';
 const DEVICE = 'device:';
 
 export interface AuthDeps {
   keys: KeyStore;
+  /** 家长密码的校验值和别的数据一起同步，从这里读 */
+  records: RecordStore;
   now: () => number;
   random: (bytes: number) => Uint8Array<ArrayBuffer>;
-  /** 后台设的同步码：第一次设家长密码、忘了家长密码时用 */
+  /** 后台设的同步码：连第一台设备、忘了家长密码时用 */
   code: string | undefined;
 }
 
@@ -49,18 +53,18 @@ export interface DeviceInfo {
 }
 
 export type Who = { state: 'ok'; id: string; name: string; renew: boolean } | { state: 'none' } | { state: 'revoked' };
-export type Refusal = { error: 'locked'; wait: number } | { error: 'off' | 'weak_code' | 'wrong_code' | 'wrong_password' | 'weak_password' };
+export type Refusal = { error: 'locked'; wait: number } | { error: 'wrong_pin'; left: number } | { error: 'off' | 'weak_code' | 'wrong_code' | 'closed' };
 
 export type Auth = ReturnType<typeof createAuth>;
 
-export function createAuth({ keys, now, random, code }: AuthDeps) {
+export function createAuth({ keys, records, now, random, code }: AuthDeps) {
   const read = async <T>(key: string): Promise<T | undefined> => {
     const text = await keys.get(key);
     return text === undefined ? undefined : (JSON.parse(text) as T);
   };
   const write = (key: string, value: unknown) => keys.put(key, JSON.stringify(value));
 
-  // 核对密码一个接一个来：同时发很多个，也不能多试几次
+  // 一个接一个来：同时发很多个，也不能多试几次
   let line: Promise<unknown> = Promise.resolve();
   const inLine = <T>(work: () => Promise<T>): Promise<T> => {
     const result = line.then(work, work);
@@ -68,51 +72,70 @@ export function createAuth({ keys, now, random, code }: AuthDeps) {
     return result;
   };
 
-  /** 试一次密码或同步码。错多了要等，等的时候对的也不收 */
-  const attempt = (right: () => Promise<boolean>, error: 'wrong_code' | 'wrong_password'): Promise<Refusal | null> =>
-    inLine(async () => {
+  /** 核对同步码。错多了要等，等的时候对的也不收 */
+  const checkCode = async (sent: string): Promise<Refusal | null> => {
+    const usable = codeState();
+    if (usable !== 'ok') return { error: usable };
+    return inLine(async () => {
       const { wrong, until } = (await read<{ wrong: number; until: number }>(TRIES)) ?? { wrong: 0, until: 0 };
       // 服务端的钟往回调过时，最多也只等这么久
       const wait = Math.min(MAX_WAIT_MS, until - now());
       if (wait > 0) return { error: 'locked', wait };
-      if (await right()) {
+      if (await sameText(sent, code!)) {
         if (wrong > 0) await keys.delete(TRIES);
         return null;
       }
       const times = wrong + 1;
       const next = times < FREE_TRIES ? 0 : Math.min(MAX_WAIT_MS, WAIT_MS * 2 ** (times - FREE_TRIES));
       await write(TRIES, { wrong: times, until: next && now() + next });
-      return next ? { error: 'locked', wait: next } : { error };
+      return next ? { error: 'locked', wait: next } : { error: 'wrong_code' };
     });
+  };
 
-  const isSetUp = async (): Promise<boolean> => (await keys.get(PASSWORD)) !== undefined;
+  /** 家长密码，和设备上存的是同一份；还没有就是空的 */
+  const readLock = async () => {
+    const [lock] = await records.getRecords([{ type: 'lock', id: 'parent' }]);
+    const { salt, hash } = lock?.fields ?? {};
+    return typeof salt === 'string' && typeof hash === 'string' ? { salt, hash } : undefined;
+  };
+  /** 家里已经在用了：新设备要先连上 */
+  const isSetUp = async (): Promise<boolean> => (await readLock()) !== undefined;
 
   /** 后台的同步码能不能用 */
   const codeState = (): 'ok' | 'off' | 'weak_code' => (!code ? 'off' : code.length < MIN_CODE ? 'weak_code' : 'ok');
 
-  const check = (password: string): Promise<Refusal | null> =>
-    attempt(async () => {
-      const saved = await read<{ salt: string; hash: string }>(PASSWORD);
-      return saved !== undefined && password.length <= MAX_PASSWORD && (await sameText(hex(await derivePasswordHash(password, bytes(saved.salt))), saved.hash));
-    }, 'wrong_password');
-
-  /** 第一次设，或者忘了重设：都要后台的同步码。已经授权的设备不受影响 */
-  async function setPassword(sent: string, password: string): Promise<Refusal | null> {
-    const state = codeState();
-    if (state !== 'ok') return { error: state };
-    if (password.length < MIN_PASSWORD || password.length > MAX_PASSWORD) return { error: 'weak_password' };
-    const refused = await attempt(() => sameText(sent, code!), 'wrong_code');
-    if (refused) return refused;
-    const salt = random(16);
-    await write(PASSWORD, { salt: hex(salt), hash: hex(await derivePasswordHash(password, salt)) });
-    return null;
+  /** 接下来 10 分钟可以连新设备。返回到什么时候 */
+  async function invite(): Promise<number> {
+    const until = now() + INVITE_MS;
+    await inLine(() => write(INVITE, { until, left: INVITE_TRIES }));
+    return until;
   }
+  const stopInvite = () => inLine(() => keys.delete(INVITE));
 
-  /** 授权一台设备，返回给它的凭证 */
+  /** 新设备输家长密码。只有已经连着的设备点了“连新设备”才收，错几次就关上，所以 4 位也猜不出来 */
+  const checkPin = (pin: string): Promise<Refusal | null> =>
+    inLine(async () => {
+      const open = await read<{ until: number; left: number }>(INVITE);
+      // 服务端的钟往回调过时，不能一直开着
+      if (!open || open.until <= now() || open.until > now() + INVITE_MS) return { error: 'closed' };
+      const lock = await readLock();
+      if (!lock) return { error: 'closed' };
+      if (/^\d{4}$/.test(pin) && (await sameText(await hashPin(pin, lock.salt), lock.hash))) return null;
+      const left = open.left - 1;
+      if (left > 0) await write(INVITE, { ...open, left });
+      else await keys.delete(INVITE);
+      return left > 0 ? { error: 'wrong_pin', left } : { error: 'closed' };
+    });
+
+  /** 授权一台设备，返回给它的凭证。名字重了就在后面加号码 */
   async function addDevice(name: string): Promise<{ id: string; name: string; token: string }> {
     const [id, secret] = [hex(random(8)), hex(random(32))];
     const at = now();
-    const row: DeviceRow = { name: name.trim().slice(0, MAX_NAME) || '没起名字的设备', hash: await sha256(secret), addedAt: at, seenAt: at, renewedAt: at };
+    const base = name.trim().slice(0, MAX_NAME) || '设备';
+    const taken = new Set((await devices()).map((one) => one.name));
+    let unique = base;
+    for (let i = 2; taken.has(unique); i++) unique = `${base} ${i}`;
+    const row: DeviceRow = { name: unique, hash: await sha256(secret), addedAt: at, seenAt: at, renewedAt: at };
     await write(DEVICE + id, row);
     return { id, name: row.name, token: `${id}.${secret}` };
   }
@@ -147,5 +170,5 @@ export function createAuth({ keys, now, random, code }: AuthDeps) {
   /** 设备自己不同步了：数据留着，不用通知它 */
   const leave = (id: string) => keys.delete(DEVICE + id);
 
-  return { isSetUp, codeState, check, setPassword, addDevice, who, devices, revoke, leave };
+  return { isSetUp, codeState, checkCode, checkPin, invite, stopInvite, addDevice, who, devices, revoke, leave };
 }

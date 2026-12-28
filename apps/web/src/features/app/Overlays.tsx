@@ -59,7 +59,7 @@ export function Overlays({ state: { overlay, user, onRoute }, family, graph, dis
       return kid ? <AssignToday key="assignToday" kid={kid} family={family} graph={graph} onClose={close} /> : null;
     }
     case 'sync':
-      return <SyncSheet key="sync" kids={family.kids.length} reset={overlay.reset ?? false} onClose={close} />;
+      return <SyncSheet key="sync" kids={family.kids.length} onClose={close} />;
     case 'print': {
       const kid = kidOf(overlay.kid);
       return kid ? <PrintSheet key="print" kid={kid} family={family} graph={graph} onClose={close} /> : null;
@@ -75,7 +75,7 @@ export function Overlays({ state: { overlay, user, onRoute }, family, graph, dis
         <PinSheet
           key="pin"
           lock={overlay.then === 'change' ? null : family.lock}
-          {...(overlay.then === 'change' && { hint: '设一个新的 4 位密码' })}
+          {...(overlay.then === 'change' && { hint: '设一个新的 4 位家长密码' })}
           onClose={close}
           onDone={() => {
             if (overlay.then === 'change') return close();

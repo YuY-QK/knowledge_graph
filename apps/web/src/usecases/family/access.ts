@@ -1,15 +1,13 @@
-// 家长密码：授权设备、删除前再确认一次、看服务器上的备份。4 位密码在 lock.ts，那个只防误点
+// 哪些设备能同步：连上、取消、看服务器上的备份。家长密码本身在 lock.ts
 import { callAccess, type AccessProblem, type Result } from '../../data/sync/api.ts';
-import { linkDevice, unlinkDevice } from './sync.ts';
+import { guessDevice, linkDevice, unlinkDevice } from './sync.ts';
 
 export type { AccessProblem };
-
-export const MIN_PASSWORD = 10;
 
 export interface AccessState {
   /** 后台的同步码：没设、太短、可以用 */
   code: 'ok' | 'off' | 'weak_code';
-  /** 家里设过家长密码 */
+  /** 家里已经在用了，新设备要先连上 */
   setUp: boolean;
   /** 服务器认得这台设备 */
   device: { id: string; name: string } | null;
@@ -18,23 +16,31 @@ export interface AccessState {
 /** 服务器现在是什么情况 */
 export const accessState = (): Promise<Result<AccessState>> => callAccess<AccessState>('/auth');
 
-const linkedAfter = async (result: Result<unknown>): Promise<AccessProblem | null> => {
+const connect = async (path: string, sent: object): Promise<AccessProblem | null> => {
+  const result = await callAccess(path, { ...sent, name: guessDevice() });
   if (!result.ok) return result.problem;
   await linkDevice();
   return null;
 };
+/** 用同步码连上这台 */
+export const connectByCode = (code: string): Promise<AccessProblem | null> => connect('/login', { code });
+/** 用 4 位家长密码连上这台：要先在别的设备上点“连新设备” */
+export const connectByPin = (pin: string): Promise<AccessProblem | null> => connect('/join', { pin });
 
-/** 第一次设家长密码，或者忘了重设，都要后台的同步码。成功就连上这台 */
-export const setPassword = async (sent: { code: string; password: string; name: string }): Promise<AccessProblem | null> => linkedAfter(await callAccess('/password', sent));
+const problemOf = (result: Result<unknown>): AccessProblem | null => (result.ok ? null : result.problem);
 
-/** 用家长密码连上这台设备 */
-export const login = async (sent: { password: string; name: string }): Promise<AccessProblem | null> => linkedAfter(await callAccess('/login', sent));
-
-/** 再输一次家长密码：对了返回 null */
-export async function confirmPassword(password: string): Promise<AccessProblem | null> {
-  const result = await callAccess('/confirm', { password });
-  return result.ok ? null : result.problem;
+/** 接下来 10 分钟让新设备连。返回到什么时候为止 */
+export async function inviteDevice(): Promise<Result<number>> {
+  const start = Date.now();
+  const result = await callAccess<{ until: number }>('/invite', {});
+  // 两边的钟可能差一点，按这台的钟算 10 分钟
+  return result.ok ? { ok: true, value: start + INVITE_MS } : result;
 }
+export const stopInvite = (): Promise<unknown> => callAccess('/invite/stop', {});
+const INVITE_MS = 10 * 60_000;
+
+/** 忘了家长密码：同步码对了返回 null，接着重新设 */
+export const confirmCode = async (code: string): Promise<AccessProblem | null> => problemOf(await callAccess('/confirm', { code }));
 
 export interface Device {
   id: string;
@@ -50,10 +56,7 @@ export async function listDevices(): Promise<Device[] | null> {
 }
 
 /** 取消一台设备的授权：它下次联网时会清掉自己的数据 */
-export async function removeDevice(id: string, password: string): Promise<AccessProblem | null> {
-  const result = await callAccess('/devices/remove', { id, password });
-  return result.ok ? null : result.problem;
-}
+export const removeDevice = async (id: string): Promise<AccessProblem | null> => problemOf(await callAccess('/devices/remove', { id }));
 
 /** 这台设备不再同步。没连上网也行，只是设备列表里还会留着它 */
 export async function disconnectSync(): Promise<void> {
@@ -66,15 +69,7 @@ export async function listBackups(): Promise<Result<string[]>> {
   const result = await callAccess<{ names: string[] }>('/backups');
   return result.ok ? { ok: true, value: result.value.names } : result;
 }
-export async function fetchBackup(name: string, password: string): Promise<Result<string>> {
-  const result = await callAccess<{ text: string }>('/backups/read', { name, password });
+export async function fetchBackup(name: string): Promise<Result<string>> {
+  const result = await callAccess<{ text: string }>('/backups/read', { name });
   return result.ok ? { ok: true, value: result.value.text } : result;
-}
-
-/** 猜一个设备名字，家长可以改 */
-export function guessDevice(): string {
-  const { userAgent, maxTouchPoints } = navigator;
-  if (/iPhone|Android.*Mobile/.test(userAgent)) return '手机';
-  // iPad 上的 Safari 说自己是 Mac，但屏幕能点
-  return /iPad|Android/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1) ? 'iPad' : '电脑';
 }

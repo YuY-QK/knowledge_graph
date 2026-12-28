@@ -27,7 +27,7 @@ export function createApp(deps: AppDeps): Hono {
   const code = deps.config.get('SYNC_CODE')?.trim();
   const auth = createAuth({ ...deps, code });
   const backups = createDailyBackup(deps);
-  // 家长密码和同步码都没设时，接口在，但什么都不给
+  // 没设同步码时，接口在，但什么都不给
   app.route('/api/sync', createSyncRoute(code, { ...deps, auth, backups }));
   // 临时的设备测试接口：没设 CHECK_CODE 就当不存在
   const checkCode = deps.config.get('CHECK_CODE')?.trim();

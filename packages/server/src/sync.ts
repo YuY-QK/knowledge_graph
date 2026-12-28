@@ -36,7 +36,7 @@ export function createSyncRoute(code: string | undefined, { records, now, auth, 
   // 默认的出错处理会把错误打进日志，里面可能有孩子的内容，这里什么都不记
   app.onError((_, c) => c.json({ error: 'server_error' }, 500));
 
-  /** 还没设家长密码时，先用同步码。返回拒绝的原因，能同步就是 null */
+  /** 旧版网页每次都带同步码；新版连上以后不带了。返回拒绝的原因，能同步就是 null */
   const byCode = async (c: Context) => {
     const state = auth.codeState();
     if (state !== 'ok') return c.json({ error: state }, 503);
@@ -60,8 +60,7 @@ export function createSyncRoute(code: string | undefined, { records, now, auth, 
     // 只有明确说“取消了”，设备才清掉自己的数据
     if (who.state === 'revoked') return c.json({ error: 'revoked' }, 401);
     if (who.state === 'none') {
-      // 设了家长密码以后，同步码不能再用来拿数据
-      if (await auth.isSetUp()) return c.json({ error: 'need_password' }, 401);
+      if (c.req.header('x-sync-code') === undefined) return c.json({ error: 'not_connected' }, 401);
       const refused = await byCode(c);
       if (refused) return refused;
     }

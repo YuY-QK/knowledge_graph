@@ -1,6 +1,6 @@
-// 同步：真的起服务，两台设备（两个独立的浏览器环境）互相看得到；断网、删除、码不对都试。家长密码的其他用处在 access.mjs
+// 同步：真的起服务，两台设备（两个独立的浏览器环境）互相看得到；断网、删除、码不对都试。连新设备、取消设备在 access.mjs
 import { chromium, inspect, report } from './lib.mjs';
-import { appServer, button, comeBack, confirmPassword, dialog, enterParent, fillKid, finishQuiz, firstRun, giveSitePassword, linked, makePassword, openTitled, panel, prepare, recordCount, saveLearned, startQuiz, tab, SYNC_CODE, asKid, user } from './app-lib.mjs';
+import { appServer, button, comeBack, dialog, enterParent, fillKid, finishQuiz, firstRun, giveCode, joinHome, linked, openTitled, panel, prepare, recordCount, saveLearned, startQuiz, tab, SYNC_CODE, typePin, asKid, user, PIN } from './app-lib.mjs';
 
 process.env.SYNC_CODE = SYNC_CODE;
 
@@ -50,22 +50,20 @@ await report('同步检查', async (add) => {
     await enterParent(pad);
     await tab(pad, '设置').click();
     await button(panel(pad), '连上同步').click();
-    await makePassword(pad, { code: 'wrong-code-1' });
+    await giveCode(pad, 'wrong-code-1');
     await dialog(pad).getByText('同步码不对').waitFor();
     for (const problem of await pad.evaluate(inspect)) add(`填同步码：${problem}`);
-    await makePassword(pad);
+    await giveCode(pad);
     await linked(pad);
     await panel(pad).getByText('都传好了').waitFor();
     for (const problem of await pad.evaluate(inspect)) add(`设置：${problem}`);
 
-    // 电脑是新的：设过家长密码，就只能先输密码，连上就看得到
+    // 电脑是新的：家里已经在用了，就只能先输家长密码，连上就看得到
     await pc.reload();
-    await button(pc, '输家长密码').click();
-    await giveSitePassword(pc);
-    await linked(pc);
+    await joinHome(pc, pad);
     await user(pc, '小宝').waitFor();
     expect(await same(pad, pc), '连上以后两边应该一样');
-    // 4 位密码也过来了
+    // 家长密码也过来了
     await enterParent(pc);
 
     // iPad 断网做题，电脑同时记错题；联网后一条不少
@@ -103,7 +101,7 @@ await report('同步检查', async (add) => {
     await tab(pc, '孩子').click();
     await button(panel(pc), '删除：小宝').click();
     await button(dialog(pc), '删除小宝').click();
-    await confirmPassword(dialog(pc), '删除小宝');
+    await typePin(pc, PIN);
     await dialog(pc).getByText('连了同步的设备，下次联网打开时删掉').waitFor();
     await button(dialog(pc), '好的').click();
     expect(await same(pad, pc), '删除后两边应该一样');
