@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium, report } from './lib.mjs';
 import {
-  answer, appServer, button, dialog, enterParent, failWrites, fillKid, firstRun, nextButton, openCard, panel, PIN, prepare, saveLearned, step, tab,
+  answer, appServer, button, dialog, drafts, enterParent, failWrites, fillKid, firstRun, nextButton, openCard, panel, PIN, prepare, saveLearned, step, tab, toMap,
   typePin, asKid, user, viewKid,
 } from './app-lib.mjs';
 
@@ -110,6 +110,30 @@ async function write(page, expect) {
   await dialog(page).getByRole('heading', { name: '写的还没交，要关掉吗？' }).waitFor();
   await button(dialog(page), '接着写').click();
   expect((await area.inputValue()).includes('1 和 4'), '接着写时，写过的字应该还在');
+
+  // 写到一半应用被关掉、先关掉：再打开都能接着写；说了不要的就没有了
+  const reopen = async () => {
+    await step(page, '讲').click();
+    await button(panel(page), '开始讲').click();
+  };
+  await page.waitForTimeout(200);
+  await page.reload();
+  await toMap(page);
+  await openCard(page, 'split10');
+  await reopen();
+  await dialog(page).getByText('上次没写完的还在，可以接着写。').waitFor();
+  expect((await area.inputValue()) === '5 可以分成 2 和 3。\n也可以分成 1 和 4。', `刷新以后，写过的字应该还在：${await area.inputValue()}`);
+  await button(dialog(page), '关闭').click();
+  await button(dialog(page), '先关掉').click();
+  await reopen();
+  await dialog(page).getByText('上次没写完的还在，可以接着写。').waitFor();
+  await button(dialog(page), '关闭').click();
+  await button(dialog(page), '不要了').click();
+  await reopen();
+  await page.waitForTimeout(200);
+  expect((await dialog(page).getByRole('textbox').count()) === 0, '说了不要的，不应该再出来');
+  await button(dialog(page), '写下来').click();
+  await area.fill('5 可以分成 2 和 3。\n也可以分成 1 和 4。');
   await failWrites(page, true);
   await button(dialog(page), '讲完了，交给家长').click();
   await dialog(page).getByText(SAVE_FAILED).waitFor();
@@ -120,6 +144,7 @@ async function write(page, expect) {
 
   // 家长看得到原文；点错了的可以删掉，星星不变
   await enterParent(page);
+  expect((await drafts(page)) === 0, '交了以后，不应该还留着草稿');
   const quote = await panel(page).locator('blockquote').innerText();
   expect(quote === '5 可以分成 2 和 3。\n也可以分成 1 和 4。', `家长看到的和孩子写的不一样：${quote}`);
   await button(panel(page), `讲好了，等你评价：5以内数的分与合`).waitFor();

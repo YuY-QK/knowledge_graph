@@ -16,6 +16,7 @@
 .explain .missed { margin: var(--s1) 0 0; padding-left: 1.2em; }
 .explain > .note { margin-bottom: var(--s4); }
 .explain > .opts { width: 100%; }
+.explain > .opts + .note { margin: var(--s4) 0 0; }
 .explain .field { margin: var(--s4) 0 0; }
 .explain .sheet-foot { margin-top: var(--s3); }
 .explain-end { padding-top: var(--s2); text-align: center; }

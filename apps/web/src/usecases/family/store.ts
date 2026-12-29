@@ -13,7 +13,7 @@ import scienceLessons from '@kg/content/science/lessons.json';
 import scienceNodes from '@kg/content/science/nodes.json';
 import scienceQuestions from '@kg/content/science/questions.json';
 import varied from '@kg/content/varied.json';
-import { getMeta, loadRecords, onOtherWindowChange, putRecords, setMeta, writeChanges } from '../../data/family/db.ts';
+import { dropMeta, getMeta, loadRecords, onOtherWindowChange, putRecords, setMeta, writeChanges } from '../../data/family/db.ts';
 
 export type FamilyState =
   | { status: 'loading' }
@@ -149,6 +149,14 @@ let queue: Promise<unknown> = Promise.resolve();
 let clockGap = 0;
 export const setClockGap = (gap: number): void => void (clockGap = gap);
 
+/** 一个孩子写到一半的讲解，都放在这个名字下面 */
+export const draftsOf = (kid: string): string => `draft/${kid}/`;
+
+/** 孩子删掉了（这台删的，或者别的设备删了同步过来），没交的讲解也不留 */
+async function forgetDrafts(changed: readonly LocalRecord[]): Promise<void> {
+  for (const { type, id, deleted } of changed) if (type === 'kid' && deleted) await dropMeta(draftsOf(id)).catch(() => {});
+}
+
 const changeListeners = new Set<() => void>();
 /** 这台设备上改了数据，同步用 */
 export function onLocalChange(listener: () => void): () => void {
@@ -169,8 +177,10 @@ export function act<T extends Change[] | { changes: Change[] }>(
     const result = decide({ now, day: localDay(now), newId: () => crypto.randomUUID() }, state.family, state.graph, records.values());
     const changes = Array.isArray(result) ? result : result.changes;
     if (changes.length > 0) {
-      for (const record of await writeChanges(changes, { at: now + clockGap, device })) records.set(keyOf(record), record);
+      const saved = await writeChanges(changes, { at: now + clockGap, device });
+      for (const record of saved) records.set(keyOf(record), record);
       refresh(changes);
+      await forgetDrafts(saved);
       changeListeners.forEach((listener) => listener());
     }
     return result;
@@ -203,6 +213,7 @@ export const takeSynced = (write: () => Promise<LocalRecord[] | null>): Promise<
     if (changed && changed.length > 0) {
       for (const record of changed) records.set(keyOf(record), record);
       refresh(changed);
+      await forgetDrafts(changed);
     }
     return changed;
   });

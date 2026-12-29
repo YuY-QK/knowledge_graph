@@ -2,7 +2,8 @@ import {
   deleteExplanation, reviewExplanation, subjectFamily, subjectGraph, SUBJECTS, submitExplanation, waitingExplanations,
   type Explanation, type ExplainResult, type ExplainWay, type Family, type Graph, type PointCheck, type Subject,
 } from '@kg/core';
-import { act, familyState, viewingSubject } from './store.ts';
+import { getMeta, setMeta } from '../../data/family/db.ts';
+import { act, draftsOf, familyState, viewingSubject } from './store.ts';
 
 /** 孩子讲完，交给家长 */
 export const submitExplain = (input: { kid: string; node: string; way: ExplainWay; text: string }) =>
@@ -12,6 +13,14 @@ export const reviewExplain = (id: string, review: { result: ExplainResult; fluen
   act((ctx, family) => reviewExplanation(ctx, family, id, review));
 
 export const removeExplain = (id: string) => act((_, family) => deleteExplanation(family, id));
+
+const draftKey = (kid: string, node: string) => `${draftsOf(kid)}${node}`;
+
+/** 写到一半、还没交的。只留在这台设备上：不同步，也不进备份 */
+export const loadDraft = async (kid: string, node: string): Promise<string> => (await getMeta<string>(draftKey(kid, node))) ?? '';
+
+/** 边写边存；写成空的就是不要了 */
+export const keepDraft = (kid: string, node: string, text: string): Promise<void> => setMeta(draftKey(kid, node), text.trim() === '' ? undefined : text);
 
 /** 等家长评价的；停用了的知识点不算 */
 export const waitingFor = (family: Family, graph: Graph, kid: string): Explanation[] =>

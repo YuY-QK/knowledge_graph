@@ -1,6 +1,6 @@
 // 同步：真的起服务，两台设备（两个独立的浏览器环境）互相看得到；断网、删除、码不对都试。连新设备、取消设备在 access.mjs
 import { chromium, inspect, report } from './lib.mjs';
-import { appServer, button, comeBack, dialog, enterParent, fillKid, finishQuiz, firstRun, giveCode, joinHome, linked, openTitled, panel, prepare, recordCount, saveLearned, startQuiz, tab, SYNC_CODE, typePin, asKid, user, PIN, viewKid } from './app-lib.mjs';
+import { appServer, button, comeBack, dialog, drafts, enterParent, fillKid, finishQuiz, firstRun, giveCode, joinHome, linked, openTitled, panel, prepare, recordCount, saveLearned, startQuiz, step, tab, SYNC_CODE, typePin, asKid, user, PIN, viewKid } from './app-lib.mjs';
 
 process.env.SYNC_CODE = SYNC_CODE;
 
@@ -95,6 +95,18 @@ await report('同步检查', async (add) => {
     await same(pad, pc);
     await user(pad, '大宝').waitFor();
 
+    // iPad 上小宝的讲解写到一半：没交的不同步
+    await asKid(pad, '小宝');
+    await openTitled(pad, '10以内的加法');
+    await step(pad, '讲').click();
+    await button(panel(pad), '开始讲').click();
+    await button(dialog(pad), '写下来').click();
+    await dialog(pad).getByRole('textbox').fill('写到一半');
+    await button(dialog(pad), '关闭').click();
+    await button(dialog(pad), '先关掉').click();
+    await dialog(pad).waitFor({ state: 'detached' });
+    expect((await drafts(pad)) === 1 && (await drafts(pc)) === 0, '没交的讲解应该只在写的那台设备上');
+
     // 服务重启，数据还在；在电脑上删掉孩子，iPad 上也没了
     await app.stop();
     await app.restart();
@@ -107,6 +119,8 @@ await report('同步检查', async (add) => {
     await button(dialog(pc), '好的').click();
     expect(await same(pad, pc), '删除后两边应该一样');
     await user(pad, '小宝').waitFor({ state: 'detached' });
+    await pad.waitForTimeout(200);
+    expect((await drafts(pad)) === 0, '孩子删掉以后，没交的讲解也不应该留着');
 
     // 不再同步：各记各的，数据留着
     await enterParent(pad);
