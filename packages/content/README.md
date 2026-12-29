@@ -52,7 +52,9 @@ node --experimental-strip-types scripts/vary-questions.mjs
 
 原题有 4 道说得不准确或过时，换成了我们写的（生成脚本里的 `REPLACED`，写着原因）：sci-p178 的例题、sci-p181-3、sci-p213-2、sci-p221-1。
 
-题目由原作者用 AI 写成，没有经过老师审核。抽查过，别的题意都对，但有个毛病：**最长的那个选项正好是答案的占 57%**（随便猜是 25%），孩子可能靠挑最长的蒙对。
+其中 262 道的选项是我们重写的（`scripts/science-options.mjs`，2026-12-29）：原来答案写得完整、错误选项只有几个字，孩子挑最长的就能蒙对。题目没动，10 道连解析一起改了。现在 786 道里只挑最长的，能对 37%（原来 59%，随便猜 25%）；答案比别的选项长一半以上、又多出 3 个字以上的，`npm run check:content` 不让通过。
+
+题目由原作者用 AI 写成，重写的选项也是 AI 写的，都没有经过老师审核。
 
 重新生成：
 
@@ -60,7 +62,7 @@ node --experimental-strip-types scripts/vary-questions.mjs
 node --experimental-strip-types scripts/science-from-taxonomy.mjs <原项目的 data 目录>
 ```
 
-只读它的 JSON，不运行它的代码。改了 `science/labs.json` 里配给哪个知识点，也要重新生成一次；`npm run check:content` 会查对不对得上。
+只读它的 JSON，不运行它的代码。重写的选项会自动套上；只改了 `scripts/science-options.mjs` 时，跑 `node scripts/science-options.mjs` 就行，不需要原项目。改了 `science/labs.json` 里配给哪个知识点，也要重新生成一次；`npm run check:content` 会查对不对得上。
 
 ## 英语
 

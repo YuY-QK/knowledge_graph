@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { ownProblem } from '../packages/templates/src/index.ts';
 import { cleanFigure } from './clean-figure.mjs';
+import { OPTIONS, withOptions } from './science-options.mjs';
 
 const data = process.argv[2];
 if (!data) throw new Error('用法：node --experimental-strip-types scripts/science-from-taxonomy.mjs <cn-math-taxonomy 的 data 目录>');
@@ -87,10 +88,15 @@ function convert(q, key) {
     const { prompt, answer, wrong, hint } = ours;
     return { prompt, answer, wrong, hint };
   }
-  const result = {
+  const plain = {
     prompt: tidy(q.prompt), answer: tidy(right.text), wrong: others.map((choice) => tidy(choice.text)),
     ...(q.explanation && { hint: tidy(q.explanation) }),
   };
+  const result = withOptions(key, plain) ?? plain;
+  if (OPTIONS[key]) {
+    replaced.add(key);
+    if (result === plain) problems.push(`${key}：原来的题变了，看看重写的选项还对不对`);
+  }
   if (q.figure?.startsWith('<svg')) {
     figures[key] = cleanFigure(q.figure);
     result.figure = key;
@@ -128,7 +134,7 @@ const nodes = sorted.map((topic) => {
 });
 for (const id of labs.keys()) problems.push(`labs.json 里的 ${id} 不是科学知识点`);
 
-for (const key of Object.keys(REPLACED)) if (!replaced.has(key)) problems.push(`${key}：要换的题没找到`);
+for (const key of Object.keys({ ...REPLACED, ...OPTIONS })) if (!replaced.has(key)) problems.push(`${key}：要换的题没找到`);
 
 const lines = (value) => `[\n${value.map((one) => JSON.stringify(one)).join(',\n')}\n]\n`;
 const table = (value) => `{\n${Object.entries(value).map(([key, one]) => `${JSON.stringify(key)}: ${JSON.stringify(one)}`).join(',\n')}\n}\n`;

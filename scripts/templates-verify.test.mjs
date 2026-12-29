@@ -148,15 +148,16 @@ describe('内容检查和独立验算', () => {
     const science = (name) => content(`science/${name}`);
     const [all, own, drawn, labs] = ['nodes', 'questions', 'figures', 'labs'].map(science);
     expect(checkScience(all, own, drawn, nodes, labs)).toEqual([]);
-    const [copy, wrong] = structuredClone([all, labs]);
+    const [copy, wrong, long] = structuredClone([all, labs, own]);
+    long['sci-p001'][0].answer = '植物会一天一天慢慢地生长，石头不会';
     copy[0].subject = undefined;
     copy[1].id = 'p002';
     wrong[0].version = 'latest';
     wrong[1].parts[0].screen = 0;
     wrong[2].parts[0].node = 'sci-p001';
     wrong[3].parts[0].title = wrong[2].parts[0].title;
-    const bad = checkScience(copy, own, drawn, nodes, wrong).join('\n');
-    for (const word of ['没写是科学', '和数学的编号重复', 'sci- 开头', '版本的写法不对', '页数要从 1 数', '没有用上', '名字重复']) expect(bad).toContain(word);
+    const bad = checkScience(copy, long, drawn, nodes, wrong).join('\n');
+    for (const word of ['长出一截', '没写是科学', '和数学的编号重复', 'sci- 开头', '版本的写法不对', '页数要从 1 数', '没有用上', '名字重复']) expect(bad).toContain(word);
   });
 
   it('自带的英语内容没有问题；单词、句子、听的题写错了查得出', () => {

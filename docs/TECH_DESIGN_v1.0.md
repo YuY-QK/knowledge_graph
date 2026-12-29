@@ -346,7 +346,7 @@ flowchart LR
 - 检查两样：代回原来的数，题目和答案要和原题一字不差（换了问法的除外）；随机出 300 道，解析里的每个等式用另一套算法再算一遍。后一样 `npm run check:content` 每次都会查。
 - 机器查不出“读着别扭”，新加或改了规则，要用 `--show 年级` 把样子打出来看一遍，特别留意“两本”“三次”这样写成汉字的数。
 
-**科学**（v2.4）：`packages/content/science/` 里的 `nodes.json`、`questions.json`、`figures.json` 由 `scripts/science-from-taxonomy.mjs` 从同一个项目生成，教科版 262 个知识点，编号 `sci-p001` 这样，和数学的分开。都是固定的选择题，每个知识点 3 道练习、1 道例题，不换数。`check:content` 和数学一样查一遍，另外查都写了 `subject`、编号和图号用 `sci-` 开头。
+**科学**（v2.4）：`packages/content/science/` 里的 `nodes.json`、`questions.json`、`figures.json` 由 `scripts/science-from-taxonomy.mjs` 从同一个项目生成，教科版 262 个知识点，编号 `sci-p001` 这样，和数学的分开。都是固定的选择题，每个知识点 3 道练习、1 道例题，不换数。`check:content` 和数学一样查一遍，另外查都写了 `subject`、编号和图号用 `sci-` 开头；答案比别的选项长出一截的不让通过，选项的改写放在 `scripts/science-options.mjs`，生成时自动套上。
 
 **英语**（v2.9）：`packages/content/english/` 里的 `nodes.json`、`questions.json` 是自己写的，编号 `eng-<册>-<单元>-<名字>`，如 `eng-5a-u1-friends`，发布后不改。讲解、要点、关键词直接写在知识点里，出处在 `lesson-sources.json`。以后加一册，只加这几个文件和 `themes.json`、`terms.json` 里的词，做法见 5.12。
 

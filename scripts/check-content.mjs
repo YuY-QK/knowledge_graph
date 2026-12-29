@@ -244,7 +244,14 @@ export function checkScience(nodes, questions, figures, math, labs = []) {
     if (!node.id.startsWith('sci-')) problems.push(`${node.id}：科学的编号要用 sci- 开头，免得和数学的重`);
   }
   for (const id of Object.keys(figures)) if (!id.startsWith('sci-')) problems.push(`图 ${id}：科学的图号要用 sci- 开头`);
+  for (const own of Object.values(questions).flat()) if (longAnswer(own)) problems.push(`${own.id}：答案比别的选项长出一截，挑最长的就能蒙对（改 scripts/science-options.mjs）`);
   return problems;
+}
+
+/** 答案比每个错误选项都长一半以上，还多出 3 个字以上，一眼就看得出 */
+function longAnswer({ answer, wrong }) {
+  const [own, other] = [[...answer].length, Math.max(...wrong.map((one) => [...one].length))];
+  return own >= other * 1.5 && own - other >= 3;
 }
 
 /** 英语的单词表、句子、短文和表格 */
