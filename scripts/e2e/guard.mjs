@@ -2,7 +2,7 @@
 import { chromium, report } from './lib.mjs';
 import {
   answer, appServer, backToMap, button, dialog, enterParent, failWrites, fillKid, finishQuiz, firstRun, missTwice, nextButton,
-  openCard, panel, PIN, prepare, startQuiz, step, tab, typePin, asKid, user,
+  openCard, panel, PIN, prepare, startQuiz, step, tab, toMap, typePin, asKid, user,
   recordCount,
 } from './app-lib.mjs';
 
@@ -86,8 +86,8 @@ async function writeChecks(page, expect) {
   await nextButton(page).click();
   await answer(page);
   await nextButton(page).click();
-  await answer(page);
   await failWrites(page, true);
+  await answer(page);
   await nextButton(page).click();
   await dialog(page).getByText(SAVE_FAILED).waitFor();
   expect((await dialog(page).getByRole('heading', { name: /答对了|亮起来了/ }).count()) === 0, '没存上不能显示结果');
@@ -101,8 +101,8 @@ async function writeChecks(page, expect) {
   // 中途关掉时存不进去
   await openCard(page, 'add10');
   await startQuiz(page);
-  await answer(page, false);
   await failWrites(page, true);
+  await answer(page, false);
   await button(dialog(page), '关闭').click();
   await dialog(page).getByText(SAVE_FAILED).waitFor();
   await failWrites(page, false);
@@ -113,11 +113,12 @@ async function writeChecks(page, expect) {
   // 写到一半出错：先写进去的那条也要撤回
   await startQuiz(page);
   for (let i = 0; i < 2; i++) {
-    await answer(page, false);
+    await answer(page);
     await nextButton(page).click();
   }
   const before = await recordCount(page);
   await failWrites(page, 'half');
+  await answer(page);
   await button(dialog(page), '关闭').click();
   await dialog(page).getByText(SAVE_FAILED).waitFor();
   await failWrites(page, false);
@@ -162,6 +163,46 @@ async function writeChecks(page, expect) {
   await backToMap(page).click();
 }
 
+/** 做到一半应用被关掉、页面刷新：答过的都在 */
+async function killedChecks(page, expect) {
+  const star = page.locator('[data-node="add9"]');
+  const restart = async () => {
+    // 刚答完那一下还在存，等一等再关
+    await page.waitForTimeout(300);
+    await page.reload();
+    await toMap(page);
+    await openCard(page, 'add9');
+  };
+  await openCard(page, 'add9');
+  await startQuiz(page);
+  await answer(page, false);
+  await button(dialog(page), '算错了').click();
+  await restart();
+  expect((await star.locator('.badge').textContent()) === '1', '答错后刷新，错题应该记上');
+  expect(!(await star.getAttribute('class')).includes('lit'), '没做完不应该点亮');
+  await step(page, '补').click();
+  await panel(page).getByText('算错了').first().waitFor();
+
+  // 补对的算订正，前面那道旧的还在
+  await startQuiz(page);
+  await answer(page, false);
+  await nextButton(page).click();
+  await answer(page);
+  await restart();
+  expect((await star.locator('.badge').textContent()) === '1', `当场补对的应该算订正：${await star.locator('.badge').textContent()}`);
+
+  // 最后一题答完，没点“看结果”
+  await startQuiz(page);
+  for (let i = 0; i < 2; i++) {
+    await answer(page);
+    await nextButton(page).click();
+  }
+  await answer(page);
+  await restart();
+  expect((await star.getAttribute('class')).includes('lit'), '全部答完后刷新应该算数');
+  expect((await star.locator('.badge').count()) === 0, '全对应该订正以前的错题');
+}
+
 await report('家长锁和存储检查', async (add) => {
   const app = await appServer('guard');
   const expect = (ok, what) => ok || add(what);
@@ -176,6 +217,7 @@ await report('家长锁和存储检查', async (add) => {
     await firstRun(page, { name: '小宝', grade: 1, ticks: ['6～10各数的认识', '5以内数的分与合', NODE] });
     await lockChecks(page, expect);
     await writeChecks(page, expect);
+    await killedChecks(page, expect);
     // 三道题全做对，走一遍结果页
     await openCard(page, 'add10');
     await startQuiz(page);

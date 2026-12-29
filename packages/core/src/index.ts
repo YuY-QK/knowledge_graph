@@ -1,5 +1,4 @@
 export {
-  abandonQuiz,
   assignTask,
   assignTasks,
   cancelTask,
@@ -12,6 +11,7 @@ export {
   kidNameProblem,
   markCause,
   markLearned,
+  noteWrong,
   MAX_KID_NAME,
   MAX_KIDS,
   recordMistake,

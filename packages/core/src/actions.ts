@@ -61,6 +61,8 @@ export const openTasks = (family: Family, { kid, node, kind }: { kid: string; no
   family.tasks.filter((task) => task.kid === kid && task.node === node && task.kind === kind && task.doneAt === null);
 
 export interface WrongAnswer {
+  /** 错题记录的编号：答错当场就存，后面补对了、标了错因还改这一条 */
+  id?: string;
   /** 给家长看的说明：题目、选了什么、正确答案 */
   text: string;
   root?: string;
@@ -90,7 +92,7 @@ export function finishQuiz(
   const { kid, node, total, right, wrong } = quiz;
   const allRight = wrong.length === 0;
   const passed = quizPassed(right, total, family.rules.pass);
-  const changes = abandonQuiz(ctx, quiz);
+  const changes = noteWrong(ctx, family, quiz);
   const learned = foldProgress(family.events.filter((event) => event.kid === kid)).get(node)?.learned ?? false;
   if (!passed && !learned) {
     changes.push({ type: 'event', id: ctx.newId(), kid, fields: { node, at: ctx.now, day: ctx.day, effect: 'set', learned: true, level: 0 } });
@@ -126,7 +128,7 @@ export interface QuizPart {
 export function finishParts(ctx: ActionContext, family: Family, kid: string, parts: readonly QuizPart[]): { passed: string[]; changes: Change[] } {
   const passed: string[] = [];
   const changes = parts.flatMap(({ done, ...part }) => {
-    if (!done) return abandonQuiz(ctx, { kid, ...part });
+    if (!done) return noteWrong(ctx, family, { kid, ...part });
     const outcome = finishQuiz(ctx, family, { kid, ...part });
     if (outcome.passed) passed.push(part.node);
     return outcome.changes;
@@ -134,14 +136,21 @@ export function finishParts(ctx: ActionContext, family: Family, kid: string, par
   return { passed, changes };
 }
 
-/** 中途退出：只记下已经做错的题 */
-export function abandonQuiz(ctx: ActionContext, { kid, node, wrong }: { kid: string; node: string; wrong: WrongAnswer[] }): Change[] {
-  return wrong.map(({ text, root, fixed, cause, asked }) => ({
-    type: 'mistake',
-    id: ctx.newId(),
-    kid,
-    fields: { node, source: 'quiz', text, root: root ?? null, cause: cause ?? null, at: ctx.now, fixedAt: fixed ? ctx.now : null, ...(asked && { asked: asked as unknown as Json }) },
-  }));
+/** 记下做错的题。已经存过的只写变了的：后来补对了、标了错因 */
+export function noteWrong(ctx: ActionContext, family: Family, { kid, node, wrong }: { kid: string; node: string; wrong: WrongAnswer[] }): Change[] {
+  return wrong.flatMap(({ id, text, root, fixed, cause = null, asked }): Change[] => {
+    const saved = id === undefined ? undefined : family.mistakes.find((one) => one.id === id);
+    if (saved) {
+      const fields = { ...(saved.cause !== cause && { cause }), ...(fixed && saved.fixedAt === null && { fixedAt: ctx.now }) };
+      return Object.keys(fields).length > 0 ? [{ type: 'mistake', id: saved.id, kid, fields }] : [];
+    }
+    return [{
+      type: 'mistake',
+      id: id ?? ctx.newId(),
+      kid,
+      fields: { node, source: 'quiz', text, root: root ?? null, cause, at: ctx.now, fixedAt: fixed ? ctx.now : null, ...(asked && { asked: asked as unknown as Json }) },
+    }];
+  });
 }
 
 /** 家长手工记一道错题；题目可以不写 */

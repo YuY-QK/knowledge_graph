@@ -118,5 +118,28 @@ export function partsOf(asks: readonly Asked[], results: readonly ('right' | 'fi
   });
 }
 
-/** 学习记录、错题、任务一次存好；没答完的知识点只记做错的。返回通过了的知识点 */
-export const submitQuiz = async (kid: string, parts: readonly QuizPart[]): Promise<string[]> => (await act((ctx, family) => finishParts(ctx, family, kid, parts))).passed;
+/** 一次做题存到哪了 */
+export interface QuizKeeper {
+  /** 把到现在为止的存下来，每答一道就存。没答完的知识点只记做错的，答完的连学习记录、任务一起存，每个只算一次 */
+  keep: (parts: readonly QuizPart[]) => Promise<void>;
+  /** 通过了的知识点 */
+  passed: () => string[];
+}
+
+export function keepQuiz(kid: string): QuizKeeper {
+  const done = new Set<string>();
+  const passed: string[] = [];
+  let last: Promise<void> = Promise.resolve();
+  const save = async (parts: readonly QuizPart[]) => {
+    // 算过的不能再算一次，只补后来标的错因
+    const rest = parts.map((part) => (done.has(part.node) ? { ...part, done: false } : part));
+    const result = await act((ctx, family) => finishParts(ctx, family, kid, rest));
+    for (const part of rest) if (part.done) done.add(part.node);
+    passed.push(...result.passed);
+  };
+  return {
+    // 一次接一次存，前一次没存成也不影响后一次
+    keep: (parts) => (last = last.catch(() => {}).then(() => save(parts))),
+    passed: () => [...passed],
+  };
+}
