@@ -119,12 +119,14 @@ export function RestoreSheet({ needsPin, onPin, onClose }: { /** 新设备上还
           <>
             {step.problem && <Notice tone="bad">{step.problem}</Notice>}
             <p>选以前下载的备份文件（.txt）。备份会和现在的数据合到一起：同一处两边都改过的，以后改的为准。</p>
-            {pick('选备份文件', 'primary')}
-            {on && (
-              <Button variant="soft" disabled={asking} onClick={() => void askServer()}>
-                {asking ? '正在找……' : '用服务器上自动存的'}
-              </Button>
-            )}
+            <div class="row">
+              {pick('选备份文件', 'primary')}
+              {on && (
+                <Button variant="soft" disabled={asking} onClick={() => void askServer()}>
+                  {asking ? '正在找……' : '用服务器上自动存的'}
+                </Button>
+              )}
+            </div>
           </>
         )}
         {step.type === 'server' && (

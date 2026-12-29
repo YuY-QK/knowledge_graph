@@ -12,10 +12,9 @@
 .parent .muted, .parent .label { margin: var(--s2) 0; color: var(--muted); font-size: var(--f1); }
 .parent .label { margin-bottom: 6px; }
 .parent > .btn:not(.wide) { align-self: flex-start; }
-.parent .row { display: flex; flex-wrap: wrap; align-items: center; }
-.parent .node-card .row { gap: var(--s2); }
 .parent .actions .row .btn { flex: 1; }
-.parent .stack { display: grid; gap: var(--s3); }
+/* 删除孩子：红的离“下载备份”远一点，免得点错 */
+.edit .erase-row { margin-top: var(--s5); }
 
 /* 一串同样的卡片并成一整块，中间用细线隔开 */
 .group { overflow: hidden; border-radius: calc(var(--r2) + 4px); background: var(--block); box-shadow: var(--block-shadow); }

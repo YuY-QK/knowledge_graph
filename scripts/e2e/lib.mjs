@@ -49,7 +49,7 @@ export async function startServer(command, args, env, url) {
   throw new Error(`服务没有启动：\n${log}`);
 }
 
-/** 在页面里找横向滚动、过小的点击区域和没有名字的按钮 */
+/** 在页面里找横向滚动、过小的点击区域、没有名字的按钮和挨在一起的按钮 */
 export function inspect() {
   const found = [];
   const root = document.documentElement;
@@ -72,6 +72,27 @@ export function inspect() {
       found.push(`按钮没有名字：${element.outerHTML.slice(0, 80)}`);
     }
   }
+
+  // 看得见的边之间至少留 8：小按钮四周有 4 的透明边，要先减掉。粘在底部的那一条盖在内容上面，只和自己里面的比
+  const buttons = [...scope.querySelectorAll('.btn')].flatMap((element) => {
+    const box = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    if (!box.width || !box.height || !element.checkVisibility({ visibilityProperty: true })) return [];
+    const clear = style.borderTopColor === 'rgba(0, 0, 0, 0)' ? parseFloat(style.borderTopWidth) : 0;
+    return [{
+      name: element.textContent.trim(), bar: element.closest('.sheet-bar, .sheet-foot, .actions.main'),
+      left: box.left + clear, right: box.right - clear, top: box.top + clear, bottom: box.bottom - clear,
+    }];
+  });
+  buttons.forEach((one, i) => {
+    for (const other of buttons.slice(i + 1)) {
+      if (one.bar !== other.bar) continue;
+      const across = Math.max(one.left, other.left) - Math.min(one.right, other.right);
+      const down = Math.max(one.top, other.top) - Math.min(one.bottom, other.bottom);
+      const gap = Math.max(across, down);
+      if (gap < 7.5) found.push(`两个按钮挨得太近：“${one.name}”和“${other.name}”只隔 ${Math.round(gap)}`);
+    }
+  });
   return found;
 }
 

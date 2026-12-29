@@ -24,6 +24,7 @@ async function contents(page, look) {
   await panel(page).getByText('用 Excel 表格导入、导出').click();
   await look('内容页：Excel');
   await button(panel(page), '导入表格').click();
+  await button(dialog(page), '下载模板').waitFor();
   await look('导入：选文件');
   const [template] = await Promise.all([page.waitForEvent('download'), button(dialog(page), '下载模板').click()]);
   // 去掉例子标记，就是一份能导入的表格；再留一行有问题的

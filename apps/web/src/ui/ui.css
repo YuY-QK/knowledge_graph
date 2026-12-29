@@ -247,6 +247,10 @@ input:is([type="checkbox"], [type="radio"]):checked { border-color: var(--primar
 :is(.card, .book-list, .node-list) .row { gap: 0; margin-inline: calc(-1 * var(--s1)); }
 :is(.card, .book-list, .node-list) .row .btn:not(.soft, .text) { margin: 0 var(--s1); }
 
+/* 几个按钮排在一起：横着的隔 8，竖着的隔 12。上面卡片里的小按钮自己带透明边，不用再隔 */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.stack { display: grid; gap: var(--s3); }
+
 /* 收起来的一段：右边一个小箭头，打开时转过来 */
 summary { list-style: none; display: flex; align-items: center; min-height: var(--tap); cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
