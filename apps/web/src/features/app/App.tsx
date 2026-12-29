@@ -102,7 +102,7 @@ export function App() {
         <Welcome banner={banners} onAdd={addFirstKid} onRestore={() => dispatch({ type: 'openOverlay', overlay: { type: 'restore' } })} onSync={syncPossible && !syncState().on ? openSync : undefined} />
       )}
       {/* 位置固定：添加第一个孩子时画面换了，弹层不能跟着重来 */}
-      <Overlays state={state} family={shown.family} graph={shown.graph} dispatch={dispatch} enterKid={enterKid} />
+      <Overlays state={state} family={shown.family} graph={shown.graph} dispatch={dispatch} enterKid={enterKid} switchSubject={switchSubject} />
     </>
   );
 }

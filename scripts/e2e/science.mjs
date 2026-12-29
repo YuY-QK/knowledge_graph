@@ -102,6 +102,29 @@ await report('科学检查', async (add) => {
     await panel(page).getByText(/^科学的仿真实验：存了 1 个，一共 16 个/).waitFor();
     await tab(page, '内容').click();
     expect((await panel(page).getByText('点亮小灯泡', { exact: true }).count()) > 0 || (await panel(page).getByRole('searchbox').count()) > 0, '内容里应该能找到科学的知识点');
+
+    // “孩子”页每科分开列，换了学科数字也不变；从数学这边改科学的，改的就是科学
+    await tab(page, '孩子').click();
+    const counts = async (name) => panel(page).locator('.card', { has: page.getByRole('heading', { name, exact: true }) }).locator('p').innerText();
+    const before = [await counts('数学'), await counts('科学')];
+    await subject(page).choose('math');
+    expect([await counts('数学'), await counts('科学')].join() === before.join(), `换了学科，孩子页的数字变了：${before}`);
+    await button(panel(page), '学到哪了：科学').click();
+    await dialog(page).getByRole('heading', { name: '大宝的科学学到哪了' }).waitFor();
+    await dialog(page).getByLabel('点亮小灯泡', { exact: true }).waitFor();
+    await button(dialog(page), '四年级上册全选').click();
+    await button(dialog(page), '存好').click();
+    await dialog(page).waitFor({ state: 'detached' });
+    expect((await counts('数学')) === before[0] && (await counts('科学')) !== before[1], '应该只改科学的');
+    await button(panel(page), '摸底：科学').click();
+    await dialog(page).getByRole('heading', { name: '大宝 · 科学摸底' }).waitFor();
+    await button(dialog(page), '布置给大宝').click();
+    await button(dialog(page), '知道了').click();
+    expect((await subject(page).value()) === 'math', '布置科学的摸底，不应该换掉正在看的学科');
+    await tab(page, '待办').click();
+    expect((await panel(page).getByText(/摸底/).count()) === 0, '数学的待办里不应该有科学的摸底');
+    await subject(page).choose('science');
+    await panel(page).getByText(/摸底/).first().waitFor();
     await asKid(page, '大宝');
   } finally {
     await browser?.close();

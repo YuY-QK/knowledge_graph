@@ -1,5 +1,5 @@
 // 界面状态：谁在用、面板显示什么、弹层开着哪个。业务数据不放这里，都从 usecases 读
-import type { Book, Question } from '@kg/core';
+import type { Book, Question, Subject } from '@kg/core';
 import type { StateName } from '../../ui/index.ts';
 import type { Asked } from '../../usecases/family/quiz.ts';
 
@@ -41,16 +41,16 @@ export type Overlay =
   | { type: 'pin'; then: 'parent' | 'addKid' | 'change' }
   /** 不带 kid 是新添加 */
   | { type: 'kidProfile'; kid?: string }
-  /** 勾选学到哪了。guess：低年级的先勾上 */
-  | { type: 'learned'; kid: string; guess: boolean }
+  /** 勾选学到哪了。guess：低年级的先勾上；subject 不写是正在看的学科 */
+  | { type: 'learned'; kid: string; guess: boolean; subject?: Subject }
   /** 孩子讲一讲 */
   | { type: 'explain'; kid: string; node: string }
   /** 动手：打开一个操作台 */
   | { type: 'lab'; lab: string }
   /** 英语的听读拼；带 kid 的，练完接着给他出题 */
   | { type: 'drill'; node: string; kid?: string }
-  /** 家长布置摸底、看结果 */
-  | { type: 'placement'; kid: string }
+  /** 家长布置摸底、看结果。subject 不写是正在看的学科 */
+  | { type: 'placement'; kid: string; subject?: Subject }
   /** 孩子做摸底。first 是打开弹层的那次点按里出好的题 */
   | { type: 'placementQuiz'; kid: string; placement: string; first: { node: string; question: Question } | null }
   | { type: 'import' }

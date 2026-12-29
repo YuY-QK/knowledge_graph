@@ -1,4 +1,4 @@
-import { bookOrder, ownTemplate, type Family, type Graph } from '@kg/core';
+import { bookOrder, ownTemplate, type Family, type Graph, type Subject } from '@kg/core';
 import { Album } from '../constellation/Album.tsx';
 import { ImportSheet } from '../content/ImportSheet.tsx';
 import { ManyNodes } from '../content/ManyNodes.tsx';
@@ -24,6 +24,7 @@ import { PrintSheet } from '../print/PrintSheet.tsx';
 import { Quiz } from '../quiz/Quiz.tsx';
 import { addQuiz } from '../../usecases/content/edit.ts';
 import { waitingFor } from '../../usecases/family/explain.ts';
+import { scoped, viewingSubject } from '../../usecases/family/store.ts';
 import { findLab } from '../../usecases/content/labs.ts';
 import type { AppState, Dispatch } from './state.ts';
 
@@ -34,10 +35,12 @@ interface Props {
   dispatch: Dispatch;
   /** 孩子身份下换成这个孩子，并记住 */
   enterKid: (kid: string) => void;
+  /** 这个孩子换一个学科看 */
+  switchSubject: (kid: string, subject: Subject) => void;
 }
 
 /** 所有弹层从这里出 */
-export function Overlays({ state: { overlay, user, onRoute }, family, graph, dispatch, enterKid }: Props) {
+export function Overlays({ state: { overlay, user, onRoute }, family, graph, dispatch, enterKid, switchSubject }: Props) {
   const close = () => dispatch({ type: 'closeOverlay' });
   /** 路线里的一步做完了：回到路线，看得到进度往前走 */
   const finish = () => dispatch({ type: onRoute ? 'goRoute' : 'closeOverlay' });
@@ -103,15 +106,16 @@ export function Overlays({ state: { overlay, user, onRoute }, family, graph, dis
       const kid = kidOf(overlay.kid);
       // 家长身份下留在家长页面；第一次使用时直接进这个孩子的首页
       const leave = () => (user?.role === 'parent' ? close() : enterKid(overlay.kid));
+      const subject = overlay.subject ?? viewingSubject();
       return kid ? (
         <Learned
-          key={`learned/${kid.id}`}
+          key={`learned/${kid.id}/${subject}`}
           kid={kid}
-          family={family}
-          graph={graph}
+          subject={subject}
+          {...scoped(subject)}
           guess={overlay.guess}
           onClose={leave}
-          onPlacement={() => dispatch({ type: 'openOverlay', overlay: { type: 'placement', kid: kid.id } })}
+          onPlacement={() => dispatch({ type: 'openOverlay', overlay: { type: 'placement', kid: kid.id, subject } })}
           onSaved={() => {
             dispatch({ type: 'viewKid', kid: kid.id });
             leave();
@@ -121,16 +125,18 @@ export function Overlays({ state: { overlay, user, onRoute }, family, graph, dis
     }
     case 'placement': {
       const kid = kidOf(overlay.kid);
+      const subject = overlay.subject ?? viewingSubject();
       return kid ? (
         <PlacementSheet
-          key={`placement/${kid.id}`}
+          key={`placement/${kid.id}/${subject}`}
           kid={kid}
-          family={family}
-          graph={graph}
+          subject={subject}
+          {...scoped(subject)}
           // 第一次使用时从“学到哪了”过来，还没有人在用
           onClose={() => (user ? close() : enterKid(kid.id))}
           onOpen={(node) => {
             close();
+            if (subject !== viewingSubject()) switchSubject(kid.id, subject);
             dispatch({ type: 'viewKid', kid: kid.id });
             dispatch({ type: 'openNode', node: node.id, book: bookOrder(node.book) });
           }}

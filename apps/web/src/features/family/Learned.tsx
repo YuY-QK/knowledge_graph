@@ -1,4 +1,4 @@
-import { bookOrder, byUnit, foldProgress, type Family, type Graph, type GraphNode, type Kid } from '@kg/core';
+import { bookOrder, byUnit, foldProgress, subjectName, type Family, type Graph, type GraphNode, type Kid, type Subject } from '@kg/core';
 import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import { Button, Checkbox, Field, Sheet } from '../../ui/index.ts';
@@ -10,6 +10,8 @@ import './family.css';
 
 interface Props {
   kid: Kid;
+  /** 勾哪一科；family 和 graph 只有这一科的 */
+  subject: Subject;
   family: Family;
   graph: Graph;
   /** 新添加或刚改过年级：没有记录的知识点，比他年级低的先勾上 */
@@ -20,11 +22,11 @@ interface Props {
   onClose: () => void;
 }
 
-export function Learned({ kid, family, graph, guess, onSaved, onPlacement, onClose }: Props) {
+export function Learned({ kid, subject, family, graph, guess, onSaved, onPlacement, onClose }: Props) {
   const events = family.events.filter((event) => event.kid === kid.id);
   const progress = foldProgress(events);
   // 更低年级的也都列出来，不然那几册看着像没学完
-  const visible = new Set(kidView(kid).visible);
+  const visible = new Set(kidView(kid, subject).visible);
   const nodes = graph.nodes.filter((node) => visible.has(node.id) || node.book.grade < kid.grade);
   const was = (id: string) => progress.get(id)?.learned ?? false;
   const [ticked, setTicked] = useState(() => {
@@ -56,7 +58,7 @@ export function Learned({ kid, family, graph, guess, onSaved, onPlacement, onClo
   };
 
   return (
-    <Sheet title={`${kid.name}学到哪了`} closeOnBackdrop={changes.size === 0} onClose={onClose}>
+    <Sheet title={`${kid.name}的${subjectName(subject)}学到哪了`} closeOnBackdrop={changes.size === 0} onClose={onClose}>
       <Field label="现在学到哪了？选一个，它和前面的就都勾上了">
         {(control) => (
           <select {...control} onChange={(event) => upTo(event.currentTarget.value)}>

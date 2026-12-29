@@ -209,11 +209,10 @@ export const takeSynced = (write: () => Promise<LocalRecord[] | null>): Promise<
 
 const views = new Map<string, { minute: number; view: KidView }>();
 
-/** 某个孩子在页面上正在看的学科里的星图。同一分钟内、数据没变时用算好的 */
-export function kidView(kid: Kid): KidView {
+/** 某个孩子在一个学科里的星图，不写是页面上正在看的学科。同一分钟内、数据没变时用算好的 */
+export function kidView(kid: Kid, subject: Subject = viewing): KidView {
   const now = Date.now();
   const minute = Math.floor(now / 60_000);
-  const subject = viewing;
   const key = `${kid.id}/${subject}`;
   const cached = views.get(key);
   if (cached?.minute === minute) return cached.view;

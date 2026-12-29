@@ -1,57 +1,72 @@
-import { MAX_KIDS, scopeGrade, type Family, type Graph, type Kid } from '@kg/core';
-import { Button, Card, STATE_LABEL, type StateName } from '../../ui/index.ts';
-import { kidView } from '../../usecases/family/store.ts';
+import { MAX_KIDS, scopeGrade, SUBJECTS, type Kid } from '@kg/core';
+import { Button, Card, Icon, STATE_LABEL, type StateName } from '../../ui/index.ts';
+import { kidView, scoped } from '../../usecases/family/store.ts';
 import type { Dispatch, Overlay } from '../app/state.ts';
 import { gradeName } from '../common/describe.ts';
 
 const ORDER: StateName[] = ['lit', 'ready', 'dim', 'unlearned'];
 
-function counts(kid: Kid): string {
-  const view = kidView(kid);
-  return ORDER.map((state) => `${STATE_LABEL[state]} ${view.visible.filter((id) => view.star(id).state === state).length}`).join(' · ');
+interface Props {
+  /** 上面选中的孩子，只显示他 */
+  kid: Kid;
+  /** 一共几个孩子 */
+  count: number;
+  dispatch: Dispatch;
 }
 
-export function Kids({ family, graph, dispatch }: { family: Family; graph: Graph; dispatch: Dispatch }) {
+/** 家长 · 孩子：每一科分开列，和正在看哪一科没有关系 */
+export function Kids({ kid, count, dispatch }: Props) {
   const open = (overlay: Exclude<Overlay, { type: 'none' }>) => dispatch({ type: 'openOverlay', overlay });
   return (
     <>
-      <h3>孩子</h3>
-      <div>
-        {family.kids.map((kid) => {
-          const shown = scopeGrade(graph, kid.grade);
+      <div class="kid-cards">
+        <div class="card kid-name">
+          <div>
+            <h4>{kid.name}</h4>
+            <p>{gradeName(kid.grade)}</p>
+          </div>
+          <Button variant="soft" onClick={() => open({ type: 'kidProfile', kid: kid.id })}>
+            改昵称和年级
+          </Button>
+        </div>
+        {SUBJECTS.map(({ id: subject, name }) => {
+          const view = kidView(kid, subject);
+          // 这一科还没有他这个年级的内容
+          if (view.visible.length === 0) return null;
+          const shown = scopeGrade(scoped(subject).graph, kid.grade);
           return (
-            <Card key={kid.id} title={kid.name}>
+            <Card key={subject} title={name}>
               <p>
-                {gradeName(kid.grade)} · {counts(kid)}
+                {ORDER.map((state) => `${STATE_LABEL[state]} ${view.visible.filter((id) => view.star(id).state === state).length}`).join(' · ')}
                 {shown !== kid.grade && `。${gradeName(kid.grade)}的知识点还没加进来，先显示到${gradeName(shown)}。`}
               </p>
-              <div class="row kid-actions">
-                <Button variant="soft" aria-label={`改昵称和年级：${kid.name}`} onClick={() => open({ type: 'kidProfile', kid: kid.id })}>
-                  改昵称和年级
-                </Button>
-                <Button variant="soft" aria-label={`学到哪了：${kid.name}`} onClick={() => open({ type: 'learned', kid: kid.id, guess: false })}>
+              <div class="row">
+                <Button variant="soft" aria-label={`学到哪了：${name}`} onClick={() => open({ type: 'learned', kid: kid.id, guess: false, subject })}>
                   学到哪了
                 </Button>
-                <Button variant="soft" aria-label={`摸底：${kid.name}`} onClick={() => open({ type: 'placement', kid: kid.id })}>
+                <Button variant="soft" aria-label={`摸底：${name}`} onClick={() => open({ type: 'placement', kid: kid.id, subject })}>
                   摸底
                 </Button>
-                {family.kids.length > 1 && (
-                  <Button variant="soft" aria-label={`删除：${kid.name}`} onClick={() => open({ type: 'erase', kid: kid.id })}>
-                    删除
-                  </Button>
-                )}
               </div>
             </Card>
           );
         })}
       </div>
-      {family.kids.length < MAX_KIDS ? (
-        <Button wide onClick={() => open({ type: 'kidProfile' })}>
-          添加孩子
-        </Button>
-      ) : (
-        <p class="muted">最多添加 {MAX_KIDS} 个孩子。</p>
-      )}
+      <div class="kid-foot">
+        {count < MAX_KIDS ? (
+          <Button variant="text" onClick={() => open({ type: 'kidProfile' })}>
+            <Icon name="plus" />
+            添加孩子
+          </Button>
+        ) : (
+          <p class="muted">最多添加 {MAX_KIDS} 个孩子。</p>
+        )}
+        {count > 1 && (
+          <Button variant="text" onClick={() => open({ type: 'erase', kid: kid.id })}>
+            删除{kid.name}
+          </Button>
+        )}
+      </div>
     </>
   );
 }

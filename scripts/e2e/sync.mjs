@@ -1,6 +1,6 @@
 // 同步：真的起服务，两台设备（两个独立的浏览器环境）互相看得到；断网、删除、码不对都试。连新设备、取消设备在 access.mjs
 import { chromium, inspect, report } from './lib.mjs';
-import { appServer, button, comeBack, dialog, enterParent, fillKid, finishQuiz, firstRun, giveCode, joinHome, linked, openTitled, panel, prepare, recordCount, saveLearned, startQuiz, tab, SYNC_CODE, typePin, asKid, user, PIN } from './app-lib.mjs';
+import { appServer, button, comeBack, dialog, enterParent, fillKid, finishQuiz, firstRun, giveCode, joinHome, linked, openTitled, panel, prepare, recordCount, saveLearned, startQuiz, tab, SYNC_CODE, typePin, asKid, user, PIN, viewKid } from './app-lib.mjs';
 
 process.env.SYNC_CODE = SYNC_CODE;
 
@@ -99,7 +99,8 @@ await report('同步检查', async (add) => {
     await app.stop();
     await app.restart();
     await tab(pc, '孩子').click();
-    await button(panel(pc), '删除：小宝').click();
+    await viewKid(pc, '小宝');
+    await button(panel(pc), '删除小宝').click();
     await button(dialog(pc), '删除小宝').click();
     await typePin(pc, PIN);
     await dialog(pc).getByText('连了同步的设备，下次联网打开时删掉').waitFor();

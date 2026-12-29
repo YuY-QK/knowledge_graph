@@ -78,6 +78,11 @@ await report('打印错题检查', async (add) => {
 
     for (const size of [{ width: 1180, height: 820 }, { width: 820, height: 1180 }, { width: 390, height: 800 }]) {
       await page.setViewportSize(size);
+      // 纸在窗口变了以后的下一帧才缩放；一直缩不好，下面照样会报
+      await page.waitForFunction(() => {
+        const sheet = document.querySelector('dialog[open]');
+        return sheet.scrollWidth <= sheet.clientWidth;
+      }, null, { timeout: 2000 }).catch(() => {});
       for (const problem of await page.evaluate(inspect)) add(`${size.width}：${problem}`);
       const [view, sheet] = [await dialog(page).getByRole('region', { name: '印出来的样子' }).boundingBox(), await paper(page).boundingBox()];
       expect(sheet.x >= view.x - 1 && sheet.x + sheet.width <= view.x + view.width + 1, `${size.width}：预览的纸比框宽`);

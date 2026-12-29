@@ -102,7 +102,7 @@ export async function fillKid(page, name, grade) {
   await dialog(page).getByLabel('昵称（最多 8 个字）').fill(name);
   await dialog(page).getByLabel('年级').selectOption(String(grade));
   await button(dialog(page), '下一步：学到哪了').click();
-  await dialog(page).getByRole('heading', { name: `${name}学到哪了` }).waitFor();
+  await dialog(page).getByRole('heading', { name: `${name}的数学学到哪了` }).waitFor();
 }
 
 export async function saveLearned(page, ticks = []) {

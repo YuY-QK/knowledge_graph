@@ -17,6 +17,12 @@ export const removeExplain = (id: string) => act((_, family) => deleteExplanatio
 export const waitingFor = (family: Family, graph: Graph, kid: string): Explanation[] =>
   waitingExplanations(family, kid).filter((one) => graph.byId.get(one.node)?.hidden === false);
 
+/** 这个孩子全部学科里有几个讲解等评价 */
+export function waitingCount(kid: string): number {
+  const state = familyState();
+  return state.status === 'ready' ? waitingFor(state.family, state.graph, kid).length : 0;
+}
+
 /** 页面上没在看的学科里，这个孩子有几个讲解等评价。顶栏“家长”上的数字是全部学科的 */
 export function waitingElsewhere(kid: string): { subject: Subject; count: number }[] {
   const state = familyState();

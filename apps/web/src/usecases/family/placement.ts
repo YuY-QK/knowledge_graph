@@ -1,10 +1,10 @@
 import {
   answerPlacement, applyPlacement, deletePlacement, endPlacement, extendPlacement, placementState, startPlacement,
-  type Book, type Graph, type GraphNode, type Kid, type Option, type Placement, type PlacementAnswer, type PlacementState, type Question, type StarChange,
+  type Book, type Graph, type GraphNode, type Kid, type Option, type Placement, type PlacementAnswer, type PlacementState, type Question, type StarChange, type Subject,
 } from '@kg/core';
 import { generateQuestions, isTyped, quizTemplates } from '@kg/templates';
 import { createQuiz, hasQuiz, plain, quizSources } from './quiz.ts';
-import { act, viewingSubject } from './store.ts';
+import { act } from './store.ts';
 
 /** 内容改了以后知识点是新的对象，会重新算 */
 const askable = new WeakMap<GraphNode, boolean>();
@@ -58,11 +58,8 @@ export function placementAnswer(node: GraphNode, question: Question, option: Opt
   };
 }
 
-/** 考页面上正在看的学科 */
-export const beginPlacement = (kid: Pick<Kid, 'id' | 'grade'>, book: Book) => {
-  const subject = viewingSubject();
-  return act((ctx, family) => startPlacement(ctx, family, { kid, book, subject }));
-};
+export const beginPlacement = (kid: Pick<Kid, 'id' | 'grade'>, book: Book, subject: Subject) =>
+  act((ctx, family) => startPlacement(ctx, family, { kid, book, subject }));
 export const storeAnswer = (id: string, answer: PlacementAnswer) => act((ctx, family, graph) => answerPlacement(ctx, family, graph, canAsk, { id, answer }));
 export const stopPlacement = (id: string) => act((ctx, family) => endPlacement(ctx, family, id));
 export const continuePlacement = (kid: Pick<Kid, 'id' | 'grade'>, id: string) => act((_, family) => extendPlacement(family, kid, id));

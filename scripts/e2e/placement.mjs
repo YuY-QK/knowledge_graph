@@ -5,7 +5,7 @@ import { appServer, button, dialog, enterParent, failWrites, fillKid, panel, toM
 
 const SAVE_FAILED = '没有存成功，请再试一次';
 const home = (page) => panel(page).locator('.kid-home');
-const sheet = (page) => dialog(page).getByRole('heading', { name: '小宝 · 摸底' });
+const sheet = (page) => dialog(page).getByRole('heading', { name: '小宝 · 数学摸底' });
 const quiz = (page) => dialog(page).getByRole('heading', { name: '摸底 · 看看你会多少' });
 const next = (page) => button(dialog(page), '下一题');
 const shown = (page) => dialog(page).locator('.question').innerText();
@@ -137,7 +137,7 @@ async function again(page, expect) {
   await button(dialog(page), '知道了').click();
   await panel(page).getByRole('heading', { name: '今天布置的任务（2）' }).waitFor();
   await tab(page, '孩子').click();
-  await button(panel(page), '摸底：小宝').click();
+  await button(panel(page), '摸底：数学').click();
   await button(dialog(page), '撤回').click();
   await button(dialog(page), '再点一次，撤回').click();
   await dialog(page).getByText('星星已经按这次的结果更新了').waitFor();
@@ -156,7 +156,7 @@ async function careless(page, expect) {
   await button(dialog(page), '存好').click();
   await dialog(page).waitFor({ state: 'detached' });
   await tab(page, '孩子').click();
-  await button(panel(page), '摸底：大宝').click();
+  await button(panel(page), '摸底：数学').click();
   await dialog(page).getByLabel('从哪一册考起').selectOption({ label: '五年级上册' });
   await button(dialog(page), '布置给大宝').click();
   await button(dialog(page), '知道了').click();

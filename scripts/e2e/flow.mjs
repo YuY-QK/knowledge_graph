@@ -209,10 +209,20 @@ async function secondKid(page, expect) {
   await button(dialog(page), '五年级下册全不选').click();
   await saveLearned(page);
   await tab(page, '孩子').waitFor();
+  // “孩子”页只显示选中的那个，每科一块；切换孩子只在上面，内容和设置是共用的，不显示
   const card = (name) => panel(page).locator('.card', { has: page.getByRole('heading', { name, exact: true }) }).locator('p');
+  const headings = () => panel(page).locator('.kid-cards h4').allInnerTexts();
   await card('大宝').waitFor();
-  expect((await card('大宝').innerText()).includes('五年级 · 亮着'), '五年级孩子的卡片不对');
-  expect((await card('小宝').innerText()).includes('亮着 2 · 待点亮 2'), `小宝的进度变了：${await card('小宝').innerText()}`);
+  expect((await card('大宝').innerText()) === '五年级', '新添加的孩子应该选中，年级不对');
+  expect((await headings()).join() === '大宝,数学,科学,英语', `五年级应该有三科：${await headings()}`);
+  await viewKid(page, '小宝');
+  expect((await headings()).join() === '小宝,数学,科学', `一年级没有英语，也不能有大宝：${await headings()}`);
+  expect((await card('数学').innerText()).includes('亮着 2 · 待点亮 2'), `小宝的进度变了：${await card('数学').innerText()}`);
+  for (const name of ['内容', '设置']) {
+    await tab(page, name).click();
+    expect((await panel(page).getByRole('group', { name: '看哪个孩子' }).count()) === 0, `“${name}”是共用的，不应该能切换孩子`);
+  }
+  await tab(page, '孩子').click();
   await viewKid(page, '大宝');
   const unlearned = async (id) => (await star(page, id).getAttribute('class')).includes('unlearned');
   expect(!(await unlearned('share')), '看大宝时应该是大宝的星图');
@@ -221,22 +231,22 @@ async function secondKid(page, expect) {
   await tab(page, '孩子').waitFor();
 
   // 改年级后原来的进度保留，低年级的先勾上
-  await button(panel(page), '改昵称和年级：小宝').click();
+  await button(panel(page), '改昵称和年级').click();
   await dialog(page).getByLabel('年级').selectOption('2');
   await button(dialog(page), '存好').click();
-  await dialog(page).getByRole('heading', { name: '小宝学到哪了' }).waitFor();
+  await dialog(page).getByRole('heading', { name: '小宝的数学学到哪了' }).waitFor();
   expect(await dialog(page).getByLabel(NODE, { exact: true }).isChecked(), '原来学过的应该还勾着');
   await button(dialog(page), '关闭').click();
-  await button(panel(page), '改昵称和年级：小宝').click();
+  await button(panel(page), '改昵称和年级').click();
   await dialog(page).getByLabel('年级').selectOption('1');
   await button(dialog(page), '存好').click();
-  await dialog(page).getByRole('heading', { name: '小宝学到哪了' }).waitFor();
+  await dialog(page).getByRole('heading', { name: '小宝的数学学到哪了' }).waitFor();
   await button(dialog(page), '关闭').click();
 
   // 五年级的星图放不下全图：布置了任务再切过去，要对准那颗星
-  await button(panel(page), '学到哪了：大宝').click();
-  await saveLearned(page, ['异分母分数加减法']);
   await viewKid(page, '大宝');
+  await button(panel(page), '学到哪了：数学').click();
+  await saveLearned(page, ['异分母分数加减法']);
   await tab(page, '待办').click();
   await panel(page).getByText(/还有 \d+ 个没列出来/).waitFor();
   await openCard(page, 'fdiff');

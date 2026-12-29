@@ -6,6 +6,9 @@
 .parent > h3 { margin: var(--s5) 0 var(--s3); font-size: var(--f3); font-weight: 600; line-height: 1.4; }
 .parent > .tabs + h3 { margin-top: var(--s4); }
 .parent > .tabs + :not(h3, .node-card) { margin-top: var(--s4); }
+.parent > .which-kid { margin: var(--s3) 0 0; }
+.parent > .which-kid + h3 { margin-top: var(--s4); }
+.parent > .which-kid + :not(h3) { margin-top: var(--s3); }
 .parent .muted, .parent .label { margin: var(--s2) 0; color: var(--muted); font-size: var(--f1); }
 .parent .label { margin-bottom: 6px; }
 .parent > .btn:not(.wide) { align-self: flex-start; }
@@ -58,13 +61,15 @@
 /* 设置：一行一项，左边是什么，右边选 */
 .settings { padding: 0 var(--s4); border-radius: calc(var(--r2) + 4px); background: var(--block); box-shadow: var(--block-shadow); }
 .setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s3); padding: var(--s3) 0; }
+.parent > .settings + .btn { margin-top: var(--s3); }
 .setting + .setting { border-top: 1px solid var(--line); }
 .setting .opts button { padding: 0 14px; }
 
-/* 四个按钮放不下一行时排成两行两列，不让“删除”单独掉下来 */
-@container panel (max-width: 480px) {
-  .kid-actions:has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
-}
+/* 孩子：名字一块，每科一块，最下面添加和删除 */
+.kid-cards .kid-name { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); }
+.kid-cards .kid-name p { margin: 0; }
+.kid-foot { margin-top: var(--s3); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
+.kid-foot .btn:last-child:not(:first-child) { color: var(--danger); }
 .parent > .btn.wide + .group { margin-top: var(--s4); }
 .causes { margin: 0 0 var(--s3); padding: 10px var(--s3); border-radius: var(--r1); background: var(--track); font-size: var(--f1); }
 .pick-today { margin: 0; padding: 0; list-style: none; }

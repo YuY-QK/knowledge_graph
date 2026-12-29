@@ -1,6 +1,6 @@
 import {
-  ancestors, bookName, bookOrder, foldProgress, lastPlacement, openPlacement, placementBook, placementLimit, placementRoots, placementScope, placementStars,
-  type Family, type Graph, type GraphNode, type Kid, type Placement, type PlacementAnswer,
+  ancestors, bookName, bookOrder, foldProgress, lastPlacement, openPlacement, placementBook, placementLimit, placementRoots, placementScope, placementStars, subjectName,
+  type Family, type Graph, type GraphNode, type Kid, type Placement, type PlacementAnswer, type Subject,
 } from '@kg/core';
 import { useState } from 'preact/hooks';
 import { Button, Card, Checkbox, ConfirmButton, Field, Notice, Sheet, StateIcon } from '../../ui/index.ts';
@@ -15,6 +15,8 @@ import './placement.css';
 
 interface Props {
   kid: Kid;
+  /** 考哪一科；family 和 graph 只有这一科的 */
+  subject: Subject;
   family: Family;
   graph: Graph;
   onClose: () => void;
@@ -24,12 +26,12 @@ interface Props {
 
 /** 家长看摸底：没布置时选从哪一册考起，布置了看做到哪，做完了看结果 */
 export function PlacementSheet(props: Props) {
-  const { kid, family, onClose } = props;
+  const { kid, subject, family, onClose } = props;
   const [again, setAgain] = useState(false);
   const open = openPlacement(family, kid.id);
   const last = lastPlacement(family, kid.id);
   return (
-    <Sheet title={`${kid.name} · 摸底`} onClose={onClose}>
+    <Sheet title={`${kid.name} · ${subjectName(subject)}摸底`} onClose={onClose}>
       <div class="placement">
         {open ? <Waiting {...props} placement={open} /> : last && !again ? <Report key={last.id} {...props} placement={last} onAgain={() => setAgain(true)} /> : <Setup {...props} onDone={() => setAgain(false)} />}
       </div>
@@ -37,7 +39,7 @@ export function PlacementSheet(props: Props) {
   );
 }
 
-function Setup({ kid, family, graph, onDone }: Props & { onDone: () => void }) {
+function Setup({ kid, subject, family, graph, onDone }: Props & { onDone: () => void }) {
   const [order, setOrder] = useState(() => {
     const book = placementBook(graph, kid.grade, foldProgress(family.events.filter((event) => event.kid === kid.id)));
     return book ? bookOrder(book) : 0;
@@ -75,7 +77,7 @@ function Setup({ kid, family, graph, onDone }: Props & { onDone: () => void }) {
       )}
       {save.error}
       <div class="buttons">
-        <Button wide disabled={usable === 0 || save.busy} onClick={() => void save.run(() => beginPlacement(kid, book)).then((ok) => ok && onDone())}>
+        <Button wide disabled={usable === 0 || save.busy} onClick={() => void save.run(() => beginPlacement(kid, book, subject)).then((ok) => ok && onDone())}>
           布置给{kid.name}
         </Button>
       </div>
@@ -115,12 +117,12 @@ function Waiting({ kid, placement, onClose }: Props & { placement: Placement }) 
 const said = ({ given, answer, result, sure }: PlacementAnswer): string =>
   `${result === 'skip' ? '说不会' : `${sure ? '填了' : '选了'} ${given}`}${result === 'right' ? '，对了' : `，正确答案是 ${answer}`}`;
 
-function Report({ kid, family, graph, placement, onOpen, onClose, onAgain }: Props & { placement: Placement; onAgain: () => void }) {
+function Report({ kid, subject, family, graph, placement, onOpen, onClose, onAgain }: Props & { placement: Placement; onAgain: () => void }) {
   /** 家长说不算的 */
   const [except, setExcept] = useState<ReadonlySet<string>>(new Set());
   const save = useSave();
   const state = stateOf(graph, placement);
-  const view = kidView(kid);
+  const view = kidView(kid, subject);
   const progress = foldProgress(family.events.filter((event) => event.kid === kid.id));
   const stars = placementStars(graph, kid, placement, state, view.star, progress, except);
   const brighter = stars.filter((star) => star.level > 0).length;

@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, report } from './lib.mjs';
 import {
-  appServer, button, dialog, enterParent, fillKid, firstRun, panel, PIN, openCard, prepare, startQuiz, step, recordCount, saveLearned, tab, typePin, asKid, user,
+  appServer, button, dialog, enterParent, fillKid, firstRun, panel, PIN, openCard, prepare, startQuiz, step, recordCount, saveLearned, tab, typePin, asKid, user, viewKid,
 } from './app-lib.mjs';
 
 const NODE = '10以内的加法';
@@ -102,7 +102,8 @@ async function backups(page, app, expect) {
 
   // 删除孩子：密码不对删不掉，删掉后只少他的
   await tab(page, '孩子').click();
-  await button(panel(page), '删除：小宝').click();
+  await viewKid(page, '小宝');
+  await button(panel(page), '删除小宝').click();
   await button(dialog(page), '删除小宝').click();
   await typePin(page, PIN);
   await dialog(page).getByText('不对').waitFor();
@@ -110,7 +111,7 @@ async function backups(page, app, expect) {
   await dialog(page).getByText('已经从这台设备删掉了').waitFor();
   await button(dialog(page), '好的').click();
   expect(await user(page, '小宝').count() === 0 && await user(page, '二宝').count() === 1, '应该只少小宝');
-  expect(await panel(page).getByRole('button', { name: '删除：二宝' }).count() === 0, '只剩一个孩子时不能删');
+  expect(await panel(page).getByRole('button', { name: '删除二宝' }).count() === 0, '只剩一个孩子时不能删');
 
   // 恢复：坏的不用；默认不找回删掉的，选了才找回来
   await tab(page, '设置').click();

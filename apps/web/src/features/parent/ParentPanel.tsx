@@ -2,7 +2,7 @@ import type { Family, Graph, Kid, KidView } from '@kg/core';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { OptionGroup, Tabs } from '../../ui/index.ts';
-import { waitingFor } from '../../usecases/family/explain.ts';
+import { waitingCount } from '../../usecases/family/explain.ts';
 import type { Dispatch, ParentTab } from '../app/state.ts';
 import { ContentTab, type ContentPart } from '../content/ContentTab.tsx';
 import { Report } from '../report/Report.tsx';
@@ -25,23 +25,15 @@ interface Props {
   card: ComponentChildren;
 }
 
-/** 家长模式的面板：上面选看哪个孩子和标签页 */
+/** 所有孩子共用的标签页，不用选看哪个孩子 */
+const SHARED: readonly ParentTab[] = ['content', 'settings'];
+
+/** 家长模式的面板：先选看什么，再选看哪个孩子。切换孩子只在这一处 */
 export function ParentPanel({ kid, family, graph, view, tab, mistakeFor, dispatch, card }: Props) {
   // 看过知识卡片回来，还在原来那一层
   const [part, setPart] = useState<ContentPart>('nodes');
   return (
     <div class="parent">
-      {family.kids.length > 1 && (
-        <OptionGroup
-          label="看哪个孩子"
-          value={kid.id}
-          onChange={(id) => dispatch({ type: 'viewKid', kid: id })}
-          options={family.kids.map((one) => {
-            const count = waitingFor(family, graph, one.id).length;
-            return { value: one.id, label: one.name, mark: { count, label: `${count} 个讲解等你评价` } };
-          })}
-        />
-      )}
       <Tabs
         label="家长页面"
         value={tab}
@@ -55,13 +47,26 @@ export function ParentPanel({ kid, family, graph, view, tab, mistakeFor, dispatc
           { value: 'settings', label: '设置' },
         ]}
       />
+      {family.kids.length > 1 && (card || !SHARED.includes(tab)) && (
+        <div class="which-kid">
+          <OptionGroup
+            label="看哪个孩子"
+            value={kid.id}
+            onChange={(id) => dispatch({ type: 'viewKid', kid: id })}
+            options={family.kids.map((one) => {
+              const count = waitingCount(one.id);
+              return { value: one.id, label: one.name, mark: { count, label: `${count} 个讲解等你评价` } };
+            })}
+          />
+        </div>
+      )}
       {card ??
         {
           report: () => <Report key={kid.id} kid={kid} family={family} graph={graph} view={view} dispatch={dispatch} />,
           todo: () => <Todo key={kid.id} kid={kid} family={family} graph={graph} view={view} dispatch={dispatch} />,
           mistakes: () => <Mistakes key={`${kid.id}/${mistakeFor}`} kid={kid} family={family} graph={graph} view={view} preset={mistakeFor} dispatch={dispatch} />,
           content: () => <ContentTab kid={kid} family={family} graph={graph} part={part} onPart={setPart} dispatch={dispatch} />,
-          kids: () => <Kids family={family} graph={graph} dispatch={dispatch} />,
+          kids: () => <Kids kid={kid} count={family.kids.length} dispatch={dispatch} />,
           settings: () => <SettingsTab family={family} dispatch={dispatch} />,
         }[tab]()}
     </div>
