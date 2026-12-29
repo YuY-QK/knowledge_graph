@@ -19,6 +19,7 @@
 - 每颗星放在星图哪一团、归类原则：`docs/STAR_MAP_TOPICS_v0.1.md`
 - 题型和插图清单、分批计划：`docs/QUESTION_TYPES_v1.0.md`
 - 用户在真机上照着试的清单：`docs/DEVICE_TRIAL_CHECKLIST_v1.0.md`
+- 语文五上的方案（等用户确认）：`docs/CHINESE_PLAN_v0.1.md`
 - 里程碑、模型分配、风险：`docs/DEVELOPMENT_PLAN_v1.0.md`
 - 分层、命名和不变量：`docs/AI_RULES.md`
 - 交互和文案参考：`docs/MVP_PROTOTYPE_v0.3.html`（只参考规则和文案，代码不照搬）
