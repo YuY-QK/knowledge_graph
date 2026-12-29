@@ -148,9 +148,8 @@ await report('混合复习检查', async (add) => {
     await backToMap(page).click();
     expect((await panel(page).getByText('完成了').count()) === 3, '三个任务都应该完成');
 
-    // 星座册
-    await tab(page, '星星').click();
-    await panel(page).getByRole('button', { name: `我的星座册（连成了 ${formed ? 1 : 0} 个）` }).click();
+    // 星座册：首页最上面就能打开，不用换页
+    await panel(page).getByRole('button', { name: `我的星座册，连成了 ${formed ? 1 : 0} 个` }).click();
     await dialog(page).getByText(LAST.book.unit).waitFor();
     await look(page, '星座册');
     await button(dialog(page), '关闭').click();
