@@ -1,5 +1,5 @@
-import { byUnit, constellations, nextBook, type BookProgress, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
-import { Button, Icon, Mark, Notice, STATE_LABEL, StateIcon, type StateName } from '../../ui/index.ts';
+import { byUnit, nextBook, type BookProgress, type Graph, type GraphNode, type KidView } from '@kg/core';
+import { Button, Mark, Notice, STATE_LABEL, StateIcon, type StateName } from '../../ui/index.ts';
 import type { Dispatch } from '../app/state.ts';
 import { bookName } from '../common/describe.ts';
 
@@ -11,7 +11,6 @@ const LEGEND: { state: StateName; meaning: string }[] = [
 ];
 
 interface Props {
-  kid: Kid;
   graph: Graph;
   view: KidView;
   books: readonly BookProgress[];
@@ -22,9 +21,8 @@ interface Props {
 }
 
 /** 星星：这一册的每一颗，按单元排。点一颗，星图移过去，卡片也打开 */
-export function MyStars({ kid, graph, view, books, book, next, goTo, dispatch }: Props) {
+export function MyStars({ graph, view, books, book, next, goTo, dispatch }: Props) {
   const later = book.finished ? nextBook(books, book) : undefined;
-  const formed = books.flatMap((one) => constellations(one, view)).filter(({ finished }) => finished).length;
   return (
     <div class="home-page" role="tabpanel" aria-label="星星">
       <section class="book-card on-night">
@@ -60,10 +58,6 @@ export function MyStars({ kid, graph, view, books, book, next, goTo, dispatch }:
           </div>
         ))}
       </section>
-      <Button variant="soft" wide onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'constellations', kid: kid.id } })}>
-        <Icon name="constellation" />
-        我的星座册（连成了 {formed} 个）
-      </Button>
       {later && (
         <Button variant="star" wide onClick={() => dispatch({ type: 'pickBook', book: later.order })}>
           去看{bookName(later)}

@@ -63,6 +63,18 @@ export const recordCount = (page) =>
     return count;
   });
 
+/** 这台设备上还留着几份没交的讲解 */
+export const drafts = (page) => page.evaluate(() => new Promise((resolve) => {
+  const opening = indexedDB.open('kg');
+  opening.onsuccess = () => {
+    const reading = opening.result.transaction('meta').objectStore('meta').getAll(IDBKeyRange.bound('draft/', 'draft/\uffff'));
+    reading.onsuccess = () => {
+      opening.result.close();
+      resolve(reading.result.length);
+    };
+  };
+}));
+
 export const dialog = (page) => page.locator('dialog[open]');
 export const panel = (page) => page.getByRole('region', { name: '内容' });
 export const who = (page) => page.getByRole('navigation', { name: '使用者' });

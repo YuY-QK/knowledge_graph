@@ -121,9 +121,17 @@ export function onOtherWindowChange(listener: () => void): void {
 export const getMeta = <T>(key: string): Promise<T | undefined> =>
   transact([META], 'readonly', (tx) => read(tx.objectStore(META).get(key)));
 
+/** value 是 undefined 就删掉这一项 */
 export const setMeta = (key: string, value: unknown): Promise<void> =>
   transact([META], 'readwrite', async (tx) => {
-    await read(tx.objectStore(META).put(value, key));
+    const meta = tx.objectStore(META);
+    await read(value === undefined ? meta.delete(key) : meta.put(value, key));
+  });
+
+/** 删掉名字以 prefix 开头的 */
+export const dropMeta = (prefix: string): Promise<void> =>
+  transact([META], 'readwrite', async (tx) => {
+    await read(tx.objectStore(META).delete(IDBKeyRange.bound(prefix, `${prefix}\uffff`)));
   });
 
 /** 这台设备上的数据全部清掉：被取消授权时用 */

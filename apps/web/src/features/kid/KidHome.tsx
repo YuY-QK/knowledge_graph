@@ -1,4 +1,4 @@
-import { bookOrder, currentTasks, MIXED_LEAST, openPlacement, recentReviews, type BookProgress, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
+import { bookOrder, constellations, currentTasks, MIXED_LEAST, openPlacement, recentReviews, type BookProgress, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
 import { useEffect } from 'preact/hooks';
 import { Button, Icon, STATE_LABEL, StateIcon, Tabs, type StateName } from '../../ui/index.ts';
 import { reviewPool } from '../../usecases/family/quiz.ts';
@@ -45,6 +45,7 @@ export function KidHome({ kid, family, graph, view, books, book, next, tab, disp
   const states = graph.nodes.map(({ id }) => view.star(id).state);
   const mistakes = family.mistakes.filter((one) => one.kid === kid.id && graph.byId.get(one.node)?.hidden === false);
   const open = mistakes.filter((one) => one.fixedAt === null).length;
+  const formed = books.flatMap((one) => constellations(one, view)).filter(({ finished }) => finished).length;
   const goTo = (node: string, step?: 'learn' | 'mend') =>
     dispatch({ type: 'openNode', node, book: bookOrder(graph.byId.get(node)!.book), ...(step && { step }) });
 
@@ -104,6 +105,12 @@ export function KidHome({ kid, family, graph, view, books, book, next, tab, disp
             <small>错题</small>
           </button>
         </div>
+        <button type="button" class="my-album" aria-label={`我的星座册，连成了 ${formed} 个`} onClick={() => dispatch({ type: 'openOverlay', overlay: { type: 'constellations', kid: kid.id } })}>
+          <Icon name="constellation" />
+          <b>我的星座册</b>
+          <small>连成了 {formed} 个</small>
+          <Icon name="go" />
+        </button>
       </header>
       <Tabs
         label="我的"
@@ -118,7 +125,7 @@ export function KidHome({ kid, family, graph, view, books, book, next, tab, disp
       {tab === 'today' && (
         <Today kid={kid} family={family} graph={graph} view={view} books={books} book={book} next={next} tasks={tasks} pool={pool} placement={placement} busy={left > 0} goTo={goTo} dispatch={dispatch} />
       )}
-      {tab === 'stars' && <MyStars kid={kid} graph={graph} view={view} books={books} book={book} next={next} goTo={goTo} dispatch={dispatch} />}
+      {tab === 'stars' && <MyStars graph={graph} view={view} books={books} book={book} next={next} goTo={goTo} dispatch={dispatch} />}
       {tab === 'mistakes' && <MyMistakes kid={kid} family={family} graph={graph} view={view} mistakes={mistakes} goTo={goTo} dispatch={dispatch} />}
     </div>
   );

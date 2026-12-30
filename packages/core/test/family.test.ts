@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  abandonQuiz, applyChange, assignTask, cancelTask, currentTasks, finishQuiz, foldProgress, markLearned, readFamily, saveKid,
+  applyChange, assignTask, cancelTask, currentTasks, finishQuiz, foldProgress, markLearned, noteWrong, readFamily, saveKid,
   type ActionContext, type Change, type LocalRecord,
 } from '../src/index.ts';
 
@@ -41,7 +41,7 @@ describe('错题里存的题目样子', () => {
   it('跟着错题存下来再读出来；读不懂的当没有，错题还在；没有的不多出一项', () => {
     const d = device();
     const asked = { prompt: '{1/2} 和 {1/3}', options: [{ value: '{1/2}' }, { value: '图', figure: 'f' }], figure: 'g', visual: { type: 'pie', parts: 2 } };
-    d.write(abandonQuiz(d.ctx(), { ...pick(d.kid), wrong: [{ text: '甲', asked }, { text: '乙' }] }));
+    d.write(noteWrong(d.ctx(), d.family(), { ...pick(d.kid), wrong: [{ text: '甲', asked }, { text: '乙' }] }));
     expect(d.family().mistakes.map((one) => one.asked)).toEqual([asked, undefined]);
     expect('asked' in d.family().mistakes[1]!).toBe(false);
     d.write([{ type: 'mistake', id: d.family().mistakes[0]!.id, kid: d.kid, fields: { asked: { options: 3 } } }], 2);
@@ -112,7 +112,7 @@ describe('做题', () => {
   });
   it('做错的当场补对一道，也点亮；错题照记并算订正，旧错题不动', () => {
     const d = device();
-    d.write(abandonQuiz(d.ctx(), { ...pick(d.kid), wrong: [{ text: '旧' }] }));
+    d.write(noteWrong(d.ctx(), d.family(), { ...pick(d.kid), wrong: [{ text: '旧' }] }));
     const result = finishQuiz(d.ctx(2000), d.family(), { ...pick(d.kid), total: 3, right: 3, wrong: [{ text: '新', fixed: true }] });
     expect(result).toMatchObject({ passed: true, allRight: false });
     d.write(result.changes);
@@ -136,15 +136,26 @@ describe('做题', () => {
   it('中途退出只记做错的题，不算完成', () => {
     const d = device();
     d.write(assignTask(d.ctx(), d.family(), { ...pick(d.kid), kind: 'quiz' }));
-    d.write(abandonQuiz(d.ctx(), { ...pick(d.kid), wrong: [{ text: 'x' }] }));
+    d.write(noteWrong(d.ctx(), d.family(), { ...pick(d.kid), wrong: [{ text: 'x' }] }));
     expect(d.family().mistakes).toHaveLength(1);
     expect(d.family().events).toHaveLength(0);
     expect(d.family().tasks[0]!.doneAt).toBeNull();
   });
+  it('答错当场存过的，做完时不重复记；补对、标错因改的是同一条', () => {
+    const d = device();
+    const save = (wrong: { id: string; text: string; cause?: 'slip'; fixed?: boolean }, now: number) => d.write(noteWrong(d.ctx(now), d.family(), { ...pick(d.kid), wrong: [wrong] }), now);
+    save({ id: 'm', text: 'x' }, 1000);
+    expect(noteWrong(d.ctx(1500), d.family(), { ...pick(d.kid), wrong: [{ id: 'm', text: 'x' }] })).toEqual([]);
+    save({ id: 'm', text: 'x', cause: 'slip' }, 2000);
+    d.write(finishQuiz(d.ctx(3000), d.family(), { ...pick(d.kid), total: 1, right: 1, wrong: [{ id: 'm', text: 'x', cause: 'slip', fixed: true }] }).changes, 3000);
+    expect(d.family().mistakes).toMatchObject([{ id: 'm', at: 1000, cause: 'slip', fixedAt: 3000 }]);
+    save({ id: 'm', text: 'x', fixed: true }, 4000);
+    expect(d.family().mistakes).toMatchObject([{ cause: null, fixedAt: 3000 }]);
+  });
   it('最多错 1 道的规则下点亮，但不订正旧错题', () => {
     const d = device();
     d.write([{ type: 'rule', id: 'pass', kid: null, fields: { value: 'one' } }]);
-    d.write(abandonQuiz(d.ctx(), { ...pick(d.kid), wrong: [{ text: '旧' }] }));
+    d.write(noteWrong(d.ctx(), d.family(), { ...pick(d.kid), wrong: [{ text: '旧' }] }));
     const result = finishQuiz(d.ctx(), d.family(), { ...pick(d.kid), total: 3, right: 2, wrong: [{ text: '新' }] });
     expect(result).toMatchObject({ passed: true, allRight: false });
     d.write(result.changes);

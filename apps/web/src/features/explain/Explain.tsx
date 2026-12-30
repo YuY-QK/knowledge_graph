@@ -1,7 +1,7 @@
 import { explainProblem, lastReview, pointsToFix, type PointCheck, type ExplainWay, type Family, type Graph, type Kid } from '@kg/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Field, Icon, Notice, OptionGroup, RichText, Sheet } from '../../ui/index.ts';
-import { submitExplain } from '../../usecases/family/explain.ts';
+import { keepDraft, loadDraft, submitExplain } from '../../usecases/family/explain.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
 import { useSync } from '../common/useSync.ts';
@@ -29,6 +29,9 @@ export function Explain({ kid, family, graph, node: id, onFinish, dispatch }: Pr
   const young = kid.grade <= 2;
   const [way, setWay] = useState<ExplainWay>(young ? 'talk' : 'text');
   const [text, setText] = useState('');
+  /** 接着上次没写完的 */
+  const [restored, setRestored] = useState(false);
+  const typed = useRef(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [step, setStep] = useState<'telling' | 'leaving' | 'sent'>('telling');
   const save = useSave();
@@ -42,6 +45,21 @@ export function Explain({ kid, family, graph, node: id, onFinish, dispatch }: Pr
 
   useEffect(() => stopSpeaking, []);
   useEffect(() => heading.current?.focus(), [step]);
+  useEffect(() => {
+    void loadDraft(kid.id, id).catch(() => '').then((draft) => {
+      if (draft === '' || typed.current) return;
+      setWay('text');
+      setText(draft);
+      setRestored(true);
+    });
+  }, []);
+
+  /** 边写边存，应用被关掉也能接着写。没存成不打断：字还在页面上，交的时候会说 */
+  const write = (next: string) => {
+    typed.current = true;
+    setText(next);
+    keepDraft(kid.id, id, next).catch(() => {});
+  };
 
   const close = () => dispatch({ type: 'closeOverlay' });
   const written = way === 'text' && text.trim() !== '';
@@ -59,9 +77,15 @@ export function Explain({ kid, family, graph, node: id, onFinish, dispatch }: Pr
     stopSpeaking();
     const done = `讲好了，${way === 'talk' ? '去请家长来听吧' : '请家长来看吧'}。`;
     if (await save.run(() => submitExplain({ kid: kid.id, node: id, way, text }))) {
+      keepDraft(kid.id, id, '').catch(() => {});
       setStep('sent');
       if (autoRead(kid)) speak(done);
     }
+  };
+
+  /** 说了会留着，就要真的存好了才关 */
+  const leaveForNow = async () => {
+    if (await save.run(() => keepDraft(kid.id, id, text))) close();
   };
 
   const sync = useSync();
@@ -95,11 +119,21 @@ export function Explain({ kid, family, graph, node: id, onFinish, dispatch }: Pr
       <h3 tabIndex={-1} ref={heading}>
         写的还没交，要关掉吗？
       </h3>
-      <p>关掉以后，写的字就没有了。</p>
+      <p>先关掉也行，写的字会留着，下次接着写。</p>
+      {save.error}
       <div class="explain-buttons">
         <Button onClick={() => setStep('telling')}>接着写</Button>
-        <Button variant="soft" onClick={close}>
-          不要了，关掉
+        <Button variant="soft" disabled={save.busy} onClick={() => void leaveForNow()}>
+          先关掉
+        </Button>
+        <Button
+          variant="text"
+          onClick={() => {
+            keepDraft(kid.id, id, '').catch(() => {});
+            close();
+          }}
+        >
+          不要了
         </Button>
       </div>
     </div>
@@ -143,6 +177,7 @@ export function Explain({ kid, family, graph, node: id, onFinish, dispatch }: Pr
           { value: 'text', label: '写下来' },
         ]}
       />
+      {way === 'text' && restored && <Notice>上次没写完的还在，可以接着写。</Notice>}
       {way === 'text' && (
         <Field label="打字、粘贴，或者请家长帮你打。点键盘上的麦克风，说的话能变成字" {...(problem && { error: problem })}>
           {(control) => (
@@ -153,7 +188,7 @@ export function Explain({ kid, family, graph, node: id, onFinish, dispatch }: Pr
               maxLength={MAX_TEXT}
               value={text}
               onInput={(event) => {
-                setText(event.currentTarget.value);
+                write(event.currentTarget.value);
                 setProblem(null);
               }}
             />

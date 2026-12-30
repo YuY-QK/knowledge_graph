@@ -3,7 +3,7 @@ import { isTyped } from '@kg/templates';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Choices, Dots, Notice, RichText, Sheet, type SlotResult } from '../../ui/index.ts';
 import { finishedConstellations } from '../../usecases/family/constellations.ts';
-import { createSimilar, describeWrong, partsOf, submitQuiz, type AskedWrong } from '../../usecases/family/quiz.ts';
+import { createSimilar, describeWrong, keepQuiz, partsOf, type AskedWrong } from '../../usecases/family/quiz.ts';
 import { isEnglish, sayEnglish, speak, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch, QuizSession, Step } from '../app/state.ts';
 import { CausePick } from '../common/CausePick.tsx';
@@ -50,6 +50,9 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
   const [results, setResults] = useState<SlotResult[]>([]);
   const [wrong, setWrong] = useState<AskedWrong[]>([]);
   const [phase, setPhase] = useState<Phase>({ type: 'asking' });
+  const shapes = () => finishedConstellations(kid, graph).map(({ id }) => id);
+  /** 这一组存到哪了，开始前连成了哪些星座 */
+  const [round, setRound] = useState(() => ({ keeper: keepQuiz(kid.id), before: shapes() }));
   const answered = useRef(false);
   const saving = useRef(false);
   const question = useRef<HTMLParagraphElement>(null);
@@ -75,17 +78,26 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
     if (chosen) after.current?.querySelector('button')?.focus();
   }, [chosen]);
 
-  /** 做完了存整次；中途关掉，题都答过的知识点照算，其余只记做错的。存失败时答案都留着，可以再存 */
+  /**
+   * 答一道存一道：这时候应用被关掉、页面刷新也不丢。还能补一道的知识点先只记错题，补完再算。
+   * 没存成先不打断，点“看结果”或关闭时会再存一次，还不行才提示。
+   */
+  const keep = (results: readonly SlotResult[], wrong: readonly AskedWrong[], mending: boolean) => {
+    const parts = partsOf(set.asks, results, wrong).map((part) => (mending && part.node === ask!.node ? { ...part, done: false } : part));
+    round.keeper.keep(parts).catch(() => {});
+  };
+
+  /** 做完了或中途关掉：题都答过的知识点照算，其余只记做错的。存失败时答案都留着，可以再存 */
   const save = async (closing: boolean) => {
     if (saving.current) return;
     saving.current = true;
     setPhase({ type: 'saving' });
     try {
-      const before = new Set(finishedConstellations(kid, graph).map(({ id }) => id));
-      const passed = await submitQuiz(kid.id, parts);
+      await round.keeper.keep(parts);
+      const passed = round.keeper.passed();
       if (passed.length > 0) dispatch({ type: 'justLit', node: passed[0]! });
       if (closing) return close();
-      const formed = finishedConstellations(kid, graph).filter(({ id }) => !before.has(id));
+      const formed = finishedConstellations(kid, graph).filter(({ id }) => !round.before.includes(id));
       setPhase({ type: 'result', passed, formed });
       if (autoRead(kid)) speak(praise(passed) + formed.map(({ shape }) => `，还连成了${shape.name}座`).join(''));
     } catch {
@@ -111,18 +123,17 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
     if (answered.current || saving.current) return;
     answered.current = true;
     setChosen(option);
-    if (retry) {
-      if (option.correct) {
-        setResults(results.with(index, 'fixed'));
-        // 刚才做错的那一次就是最后一条
-        setWrong(wrong.with(-1, { ...wrong.at(-1)!, fixed: true }));
-      }
-    } else setResults([...results, option.correct ? 'right' : 'wrong']);
-    if (!option.correct) {
-      setWrong([...wrong, { node: ask!.node, ...describeWrong(current!, option) }]);
-      // 每题只补一次；补的还是做错，就下次再来
-      if (!retry) setSimilar(createSimilar(graph.byId.get(ask!.node)!, current!, [...set.asks.map(({ question }) => question), ...extra]) ?? null);
-    }
+    const now = !retry ? [...results, option.correct ? 'right' as const : 'wrong' as const] : option.correct ? results.with(index, 'fixed') : results;
+    const missed = !option.correct
+      ? [...wrong, { id: crypto.randomUUID(), node: ask!.node, ...describeWrong(current!, option) }]
+      // 刚才做错的那一次就是最后一条
+      : retry ? wrong.with(-1, { ...wrong.at(-1)!, fixed: true }) : wrong;
+    // 每题只补一次；补的还是做错，就下次再来
+    const more = option.correct || retry ? null : (createSimilar(graph.byId.get(ask!.node)!, current!, [...set.asks.map(({ question }) => question), ...extra]) ?? null);
+    setResults(now);
+    setWrong(missed);
+    setSimilar(more);
+    keep(now, missed, more !== null);
     const { value } = current!.options.find((o) => o.correct)!;
     if (autoRead(kid)) speak(option.correct ? '答对了' : `正确答案是 ${value}`);
     // 英语答完再听一遍正确的
@@ -132,7 +143,9 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
   /** 标刚才做错的那一次 */
   const markCause = (cause: MistakeCause | null) => {
     const { cause: _, ...last } = wrong.at(-1)!;
-    setWrong(wrong.with(-1, { ...last, ...(cause && { cause }) }));
+    const marked = wrong.with(-1, { ...last, ...(cause && { cause }) });
+    setWrong(marked);
+    keep(results, marked, similar !== null);
   };
 
   const next = () => {
@@ -164,6 +177,7 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
     setResults([]);
     setWrong([]);
     setPhase({ type: 'asking' });
+    setRound({ keeper: keepQuiz(kid.id), before: shapes() });
   };
 
   const open = (node: string, book?: number, step?: Step) => {
