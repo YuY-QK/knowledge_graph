@@ -78,11 +78,11 @@ node --experimental-strip-types scripts/science-from-taxonomy.mjs <原项目的 
 
 ## 语文
 
-`chinese/` 照人教版（统编）2026 年秋季五年级上册。现在只有第 11 课《古诗三首》，用来试手写和背诵。
+`chinese/` 照人教版（统编）2026 年秋季五年级上册。8 个单元、25 课，81 个知识点。
 
-- `chinese/nodes.json`：知识点，连同要写的字（`chars`）、要背的诗文（`recite`）、讲解。诗是古人写的，意思和讲解自己写。
-- `chinese/questions.json`：写好的题。字和诗句的题自动出，不写在这里。
+- `chinese/nodes.json`：知识点，连同要写的字（`chars`）、词语（`phrases`）、要背的诗文（`recite`）、讲解。诗文是古人写的，词语的意思和讲解自己写。
+- `chinese/questions.json`：写好的题。字、词语和诗句的题自动出，不写在这里。
 - `chinese/hanzi.json`：要写的字的笔画，只放用到的字。来自 [Make Me a Hanzi](https://github.com/skishore/makemeahanzi)，经 hanzi-writer-data 2.0.1 整理，**许可是 Arphic Public License**，不是 CC BY-NC；原文见 `apps/web/public/licenses.txt`。
 - `chinese/lesson-sources.json`：讲解每一栏的出处。
 
-诗句和生字等课本照片到了再逐字核对，也没有老师审过。现代课文的原文、教辅的题目不放进仓库。
+目录照公开的电子课本目录核对过；要写的字只核对了第 1、2 课，其余照教辅，诗句和标点照常见版本，都没有和课本逐字核对，也没有老师审过。现代课文的原文、教辅的题目不放进仓库。

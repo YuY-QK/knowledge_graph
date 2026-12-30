@@ -6,8 +6,8 @@ import { askedText, generateQuestions, isTyped, isVaried, sentenceAsks, similarQ
 import { canHearEnglish } from '../speech.ts';
 import { act, familyState } from './store.ts';
 
-/** 英语的单词和句子、语文的字和诗文，能不能一直出新题 */
-const hasLanguage = ({ words = [], sentences = [], chars = [], recite }: GraphNode): boolean => words.length + chars.length > 0 || recite !== undefined || sentences.some((_, at) => sentenceAsks(sentences, at, canHearEnglish()).length > 0);
+/** 英语的单词和句子、语文的字词和诗文，能不能一直出新题 */
+const hasLanguage = ({ words = [], sentences = [], chars = [], phrases = [], recite }: GraphNode): boolean => words.length + chars.length + phrases.length > 0 || recite !== undefined || sentences.some((_, at) => sentenceAsks(sentences, at, canHearEnglish()).length > 0);
 
 /** 自带的题；这台设备读不了英语时，去掉要听的 */
 const givenOf = (node: GraphNode) => (canHearEnglish() ? node.given : node.given.filter(({ say }) => say === undefined));
@@ -18,22 +18,22 @@ export const hasQuiz = (node: GraphNode): boolean => node.quizzes.length + node.
 export const quizSources = (node: GraphNode): QuizSources => ({
   quizzes: node.quizzes, own: [...node.questions, ...givenOf(node)], templates: node.templates,
   ...(node.words && { words: node.words }), ...(node.sentences && { sentences: node.sentences }),
-  ...(node.chars && { chars: node.chars }), ...(node.recite && { recite: node.recite }), listen: canHearEnglish(),
+  ...(node.chars && { chars: node.chars }), ...(node.phrases && { phrases: node.phrases }), ...(node.recite && { recite: node.recite }), listen: canHearEnglish(),
 });
 
-/** 单词和生字答得快，一次至少考这么多个 */
+/** 单词和字词答得快，一次至少考这么多个 */
 const LEAST_WORDS = 6;
 
-/** 一次做几道：单词、生字多考几个；题目固定、又不够数的，有几道做几道 */
+/** 一次做几道：单词、字词多考几个；题目固定、又不够数的，有几道做几道 */
 export function quizSize(node: GraphNode, count: number): number {
-  const words = node.words?.length ?? node.chars?.length ?? 0;
+  const words = node.words?.length ?? node.chars?.length ?? node.phrases?.length ?? 0;
   if (words > 0) return Math.max(count, Math.min(LEAST_WORDS, words));
   const own = [...node.questions, ...givenOf(node)];
   return node.quizzes.length > 0 || hasLanguage(node) || own.some(isVaried) ? count : Math.min(count, own.length);
 }
 
 const MISSED_DAYS = 30;
-/** 这个孩子没订正的、最近错过的单词、生字和诗句，新错的在前。下次先考它们 */
+/** 这个孩子没订正的、最近错过的单词、字词和诗句，新错的在前。下次先考它们 */
 export function missedWords(mistakes: readonly Mistake[], kid: string, node: GraphNode, now: number): string[] {
   const answers = mistakes
     .filter((one) => one.kid === kid && one.node === node.id && (one.fixedAt === null || one.at > now - MISSED_DAYS * 86_400_000))
@@ -42,6 +42,7 @@ export function missedWords(mistakes: readonly Mistake[], kid: string, node: Gra
   const all = [
     ...(node.words ?? []).map(({ en, zh }) => ({ key: en, answers: [en, zh] })),
     ...(node.chars ?? []).map(({ char }) => ({ key: char, answers: [char] })),
+    ...(node.phrases ?? []).map(({ text, means, near, against }) => ({ key: text, answers: [text, means, near, against] })),
     ...(node.recite?.lines ?? []).map(({ text, means }) => ({ key: text, answers: [text, means] })),
   ];
   return [...new Set(answers.flatMap((answer) => all.filter((one) => answer !== undefined && one.answers.includes(answer)).map(({ key }) => key)))];

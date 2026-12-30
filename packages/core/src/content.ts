@@ -69,9 +69,22 @@ export interface Hanzi {
   tip?: string;
 }
 
+/** 一个词语或成语。写好意思，就能自动出题 */
+export interface Phrase {
+  text: string;
+  pinyin: string;
+  means: string;
+  /** 近义词，只写一个 */
+  near?: string;
+  /** 反义词，只写一个 */
+  against?: string;
+}
+
 /** 要背的一句，带句末的标点 */
 export interface ReciteLine {
   text: string;
+  /** 从这一句起是新的一则或一段，写它叫什么，如“《论语》”。上下句和排顺序不跨过它 */
+  part?: string;
   /** 这一句的意思 */
   means: string;
   /** 挖空时优先挖的字，要是这一句里连着的几个 */
@@ -119,6 +132,8 @@ export interface NodeDoc {
   sentences?: Sentence[];
   /** 英语的短文，一句一条。只用来读，不自动出题 */
   passage?: Sentence[];
+  /** 语文的词语：学的时候是词语卡，练的时候自动出题 */
+  phrases?: Phrase[];
   /** 语文要会写的字：学的时候是字卡，练的时候自动出题 */
   chars?: Hanzi[];
   /** 语文要背的：学的时候看原文和意思，练的时候自动出题 */

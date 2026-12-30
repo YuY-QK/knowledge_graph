@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { ancestors, buildGraph, MAX_KEYWORDS, sampleTelling, tellingKeywords, withVaried } from '../packages/core/src/index.ts';
-import { charAsks, charQuestion, lineAsks, lineQuestion, ownProblem, quizTemplates, sentenceAsks, sentenceQuestion, validate, visualTemplates, wordAsks, wordQuestion } from '../packages/templates/src/index.ts';
+import { charAsks, charQuestion, lineAsks, lineQuestion, phraseAsks, phraseQuestion, ownProblem, quizTemplates, sentenceAsks, sentenceQuestion, validate, visualTemplates, wordAsks, wordQuestion } from '../packages/templates/src/index.ts';
 import { figureProblem } from './clean-figure.mjs';
 import { seeded } from './seeded.mjs';
 import { moreProblems } from './more-check.mjs';
@@ -44,8 +44,8 @@ function givenProblems(nodes, questions, figures) {
   for (const node of nodes) {
     draw(node.id, node.exampleFigure);
     const given = questions[node.id] ?? [];
-    // 有字、有要背的，题会自动出
-    if (!given.length && !node.quizzes.length && !node.chars?.length && !node.recite) problems.push(`${node.id}：一道题也没有`);
+    // 有字词、有要背的，题会自动出
+    if (!given.length && !node.quizzes.length && !node.chars?.length && !node.phrases?.length && !node.recite) problems.push(`${node.id}：一道题也没有`);
     for (const question of given) {
       const problem = ownProblem(question);
       if (problem) problems.push(`${question.id}：${problem}`);
@@ -333,6 +333,23 @@ function charProblems(node, hanzi) {
   return problems;
 }
 
+/** 语文的词语：拼音和字数对得上，意思里不能露出这个词，近反义词在一组里不打架 */
+function phraseProblems({ id, phrases }) {
+  if (!phrases) return [];
+  const problems = [];
+  const report = (message) => problems.push(`${id}：${message}`);
+  if (phrases.length < 4) report('词语不到四个，凑不够选项');
+  for (const { text: word, pinyin, means, near, against } of phrases) {
+    if (!/^\p{Script=Han}{2,}(，\p{Script=Han}+)*$/u.test(word ?? '')) { report(`词语写得不对：${word}`); continue; }
+    if (!/^[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+(,? [a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+)*$/.test(pinyin ?? '') || pinyin.split(' ').length !== word.replace(/，/g, '').length) report(`${word} 的拼音不对，一个字一个，用空格分开`);
+    if (!text(means) || means.includes(word)) report(`${word} 没写意思，或者意思里又用了这个词`);
+    for (const other of [near, against]) if (other !== undefined && !/^\p{Script=Han}{2,}$/u.test(other)) report(`${word} 的近义词、反义词不对：${other}`);
+    if (near !== undefined && near === against) report(`${word} 的近义词和反义词一样`);
+  }
+  for (const key of ['text', 'means']) if (new Set(phrases.map((one) => one[key])).size !== phrases.length) report('有两个词的写法或意思一样');
+  return problems;
+}
+
 /** 语文要背的：每句有标点、有意思，挖空的在句子里 */
 function reciteProblems({ id, recite }) {
   if (!recite) return [];
@@ -341,7 +358,7 @@ function reciteProblems({ id, recite }) {
   const { title, author, lines } = recite;
   if (!text(title) || !text(author) || !(lines?.length >= 2)) report('要背的没写题目、作者，或者不到两句');
   for (const line of lines ?? []) {
-    if (!/^\p{Script=Han}+[，。？！；]$/u.test(line.text ?? '')) report(`一句里只有汉字，最后一个标点：${line.text}`);
+    if (!/^\p{Script=Han}+(，\p{Script=Han}+)*[，。？！；]$/u.test(line.text ?? '')) report(`一句里只有汉字和逗号，最后一个标点：${line.text}`);
     if (!text(line.means)) report(`没写意思：${line.text}`);
     if (line.gap !== undefined && (line.text ?? '').split(line.gap).length !== 2) report(`要挖的字不在句子里，或者有两处：${line.gap}`);
     if ([...(line.near ?? '')].some((char) => (line.text ?? '').includes(char))) report(`容易混的字，句子里本来就有：${line.text}`);
@@ -358,14 +375,15 @@ export function checkChinese(nodes, questions, hanzi, taken) {
   for (const node of nodes) {
     if (node.subject !== 'chinese') problems.push(`${node.id}：没写是语文`);
     if (!node.id.startsWith('chi-') || others.has(node.id)) problems.push(`${node.id}：语文的编号要用 chi- 开头，不能和别的学科重复`);
-    const bad = [...charProblems(node, hanzi), ...reciteProblems(node)];
+    const bad = [...charProblems(node, hanzi), ...phraseProblems(node), ...reciteProblems(node)];
     problems.push(...bad);
     if (bad.length) continue;
-    const { chars = [], recite } = node;
+    const { chars = [], phrases = [], recite } = node;
     const random = seeded(1);
     for (let round = 0; round < 10; round++) {
       const made = [
         ...chars.flatMap((one, at) => charAsks(one).map((ask) => charQuestion(chars, at, ask, random))),
+        ...phrases.flatMap((one, at) => phraseAsks(one).map((ask) => phraseQuestion(phrases, at, ask, random))),
         ...(recite?.lines ?? []).flatMap((_, at) => lineAsks(recite, at).map((ask) => lineQuestion(recite, at, ask, random))),
       ];
       for (const question of made) {
@@ -445,6 +463,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     ...checkChinese(chinese, chineseQuestions, json('packages/content/chinese/hanzi.json'), [...nodes, ...science, ...english]),
   ];
   for (const problem of problems) console.error(problem);
-  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：数学 ${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台，${Object.keys(mathLessons).length} 个写了知识讲解；科学 ${science.length} 个知识点，${Object.values(scienceQuestions).flat().length} 道写好的题，${scienceLabs.flatMap(({ parts }) => parts).length} 个仿真实验的操作台，${Object.keys(lessons).length} 个写了知识讲解；英语 ${english.length} 个知识点，${english.flatMap(({ words = [] }) => words).length} 个单词，${english.flatMap(({ sentences = [] }) => sentences).length} 个句子，${Object.values(englishQuestions).flat().length} 道写好的题；语文 ${chinese.length} 个知识点，${chinese.flatMap(({ chars = [] }) => chars).length} 个要写的字，${chinese.filter(({ recite }) => recite).length} 篇要背的，${Object.values(chineseQuestions).flat().length} 道写好的题`);
+  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：数学 ${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台，${Object.keys(mathLessons).length} 个写了知识讲解；科学 ${science.length} 个知识点，${Object.values(scienceQuestions).flat().length} 道写好的题，${scienceLabs.flatMap(({ parts }) => parts).length} 个仿真实验的操作台，${Object.keys(lessons).length} 个写了知识讲解；英语 ${english.length} 个知识点，${english.flatMap(({ words = [] }) => words).length} 个单词，${english.flatMap(({ sentences = [] }) => sentences).length} 个句子，${Object.values(englishQuestions).flat().length} 道写好的题；语文 ${chinese.length} 个知识点，${chinese.flatMap(({ chars = [] }) => chars).length} 个要写的字，${chinese.flatMap(({ phrases = [] }) => phrases).length} 个词语，${chinese.filter(({ recite }) => recite).length} 篇要背的，${Object.values(chineseQuestions).flat().length} 道写好的题`);
   process.exitCode = problems.length ? 1 : 0;
 }

@@ -47,6 +47,8 @@ export function useViewport(options: Options) {
   const dragged = useRef(false);
   /** 正在飞的那一次 */
   const flying = useRef<number | null>(null);
+  /** 它要飞到哪 */
+  const goal = useRef<View>({ x: 0, y: 0, k: 1 });
 
   const measure = () => {
     const { width, height } = svg.current!.getBoundingClientRect();
@@ -83,6 +85,7 @@ export function useViewport(options: Options) {
     stop();
     const to = clampView(next, latest.current.content, size.current);
     const from = view.current;
+    goal.current = to;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || Math.hypot(to.x - from.x, to.y - from.y) + Math.abs(to.k - from.k) * 500 < 4) return draw(to);
     svg.current!.parentElement!.setAttribute('data-flying', '');
     const began = performance.now();
@@ -108,10 +111,12 @@ export function useViewport(options: Options) {
 
   /** 让这颗星看得见；太小看不清时先放大 */
   const reveal = (place: Place) => {
-    if (isFar(view.current)) show(place);
-    else if (!inView(place.at, view.current, size.current)) {
+    // 正飞着就看飞到以后看不看得见，不看半路的样子
+    const then = flying.current === null ? view.current : goal.current;
+    if (isFar(then)) show(place);
+    else if (!inView(place.at, then, size.current)) {
       mode.current = 'user';
-      fly(centerOn(place.at, view.current.k, latest.current.content, size.current));
+      fly(centerOn(place.at, then.k, latest.current.content, size.current));
     }
   };
 

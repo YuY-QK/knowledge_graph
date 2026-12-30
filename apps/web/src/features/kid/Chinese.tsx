@@ -1,4 +1,4 @@
-import type { GraphNode, Hanzi as Char, Recite } from '@kg/core';
+import type { GraphNode, Hanzi as Char, Phrase, Recite } from '@kg/core';
 import { useState } from 'preact/hooks';
 import { Button, Icon, StrokeOrder } from '../../ui/index.ts';
 import { speak, speechSupported } from '../../usecases/speech.ts';
@@ -19,8 +19,9 @@ function Poem({ recite: { title, author, lines } }: { recite: Recite }) {
         </Button>
       )}
       <ul class="sentences poem">
-        {lines.map(({ text, means }) => (
+        {lines.map(({ text, means, part }) => (
           <li key={text}>
+            {part && <h4>{part}</h4>}
             <button type="button" onClick={() => speak(text)}>
               <span>{text}</span>
               <small>{means}</small>
@@ -69,12 +70,37 @@ function Chars({ chars }: { chars: readonly Char[] }) {
   );
 }
 
-/** 语文“学”里的诗文和字，有什么显示什么 */
-export function Chinese({ node: { id, recite, chars } }: { node: GraphNode }) {
+/** 词语卡：点一下就读，下面是意思 */
+function Phrases({ phrases }: { phrases: readonly Phrase[] }) {
+  return (
+    <section>
+      <h3>词语</h3>
+      <p class="muted">点一下就读。先自己想一想意思，再看下面写的。</p>
+      <ul class="sentences phrases">
+        {phrases.map(({ text, pinyin, means, near, against }) => (
+          <li key={text}>
+            <button type="button" onClick={() => speak(text)}>
+              <span>
+                <b>{text}</b>
+                <i>{pinyin}</i>
+              </span>
+              <small>{means}</small>
+              {(near || against) && <small>{[near && `近义词：${near}`, against && `反义词：${against}`].filter(Boolean).join('　')}</small>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** 语文“学”里的诗文、字和词，有什么显示什么 */
+export function Chinese({ node: { id, recite, chars, phrases } }: { node: GraphNode }) {
   return (
     <>
       {recite && <Poem recite={recite} />}
       {chars && chars.length > 0 && <Chars key={id} chars={chars} />}
+      {phrases && phrases.length > 0 && <Phrases phrases={phrases} />}
     </>
   );
 }

@@ -1,5 +1,5 @@
 import type { Question, QuizSpec, Random, TemplateDoc } from '@kg/core';
-import { askChineseAgain, charSource, lineSource, type ChineseSources } from './chinese.ts';
+import { askChineseAgain, charSource, lineSource, phraseSource, type ChineseSources } from './chinese.ts';
 import { findTemplate } from './custom.ts';
 import { validate } from './draw.ts';
 import { askAgain, sentenceSource, wordSource, type EnglishSources } from './english.ts';
@@ -77,8 +77,8 @@ export function generateQuestions({ quizzes, own = [], templates = [], count, ra
   });
   // 句型、对话的星，写好的题考得更准，句子只搭一道
   const some = sources.length === 0 ? count - 1 : Math.floor(count / 2);
-  for (const source of [wordSource(language, count, random), sentenceSource(language, random), charSource(language, count, random), lineSource(language, count, random)]) if (source) sources.push(source);
-  const mixed = language.words?.length ? Math.floor(count / 2) : some;
+  for (const source of [wordSource(language, count, random), sentenceSource(language, random), charSource(language, count, random), phraseSource(language, count, random), lineSource(language, count, random)]) if (source) sources.push(source);
+  const mixed = language.words?.length || language.phrases?.length ? Math.floor(count / 2) : some;
   const fresh = fixed.filter((question) => !asked.has(identity(question)));
   const room = sources.length ? Math.min(ownMixed ?? Math.max(1, mixed), count) : count;
   const result = shuffle(random, fresh).slice(0, room);
@@ -121,6 +121,6 @@ export function similarQuestion({ quizzes, own = [], templates = [], ...language
   const again = askAgain(language, wrong, random) ?? askChineseAgain(language, wrong, random);
   if (again) return again;
   // 英语、语文里写好的题，换一道写好的更像同类
-  const { words, sentences, chars, recite } = language;
-  return make({ quizzes, own, ...language }, words?.length || sentences?.length || chars?.length || recite ? 1 : 0);
+  const { words, sentences, chars, phrases, recite } = language;
+  return make({ quizzes, own, ...language }, words?.length || sentences?.length || chars?.length || phrases?.length || recite ? 1 : 0);
 }

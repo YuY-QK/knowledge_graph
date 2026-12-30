@@ -87,7 +87,7 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, step: pi
     family.events.some((event) => event.kid === kid.id && event.node === node.id && event.effect.type === 'pass' && event.id.startsWith('explain-') === explained);
 
   const readAloud = () =>
-    speak([node.title, status, node.summary, ...(node.words ?? []).map(({ en, zh }) => `${en}，${zh}`), node.recite?.lines.map(({ text }) => text).join(''), ...(node.chars ?? []).map(({ word }) => word), ...(node.lesson ?? []).map(({ title, text }) => `${title}：${text}`), node.example && `例题：${readExample(node.example).question}`, ...node.keyPoints].filter(Boolean).join('。'));
+    speak([node.title, status, node.summary, ...(node.words ?? []).map(({ en, zh }) => `${en}，${zh}`), node.recite?.lines.map(({ text }) => text).join(''), ...(node.chars ?? []).map(({ word }) => word), ...(node.phrases ?? []).map(({ text, means }) => `${text}，${means}`), ...(node.lesson ?? []).map(({ title, text }) => `${title}：${text}`), node.example && `例题：${readExample(node.example).question}`, ...node.keyPoints].filter(Boolean).join('。'));
 
   const doQuiz = (label: string, variant: 'star' | 'soft' = 'star') => (
     <Button variant={variant} wide onClick={() => startQuiz(dispatch, kid, family, node)}>

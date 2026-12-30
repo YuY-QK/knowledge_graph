@@ -79,7 +79,7 @@ export {
 export {
   ownTemplate, withVaried,
   type AnswerCase, type Book, type GivenQuestion, type Subject, type MistakeMeaning, type LessonPart,
-  type NodeDoc, type NodePatch, type Hanzi, type OwnQuestion, type QuestionDoc, type QuizSpec, type Recite, type ReciteLine, type Sentence, type Word,
+  type NodeDoc, type NodePatch, type Hanzi, type OwnQuestion, type Phrase, type QuestionDoc, type QuizSpec, type Recite, type ReciteLine, type Sentence, type Word,
   type TemplateBody, type TemplateDoc, type TemplateInput, type TemplateNumber, type VariedQuestion, type VisualSpec,
 } from './content.ts';
 export { ancestors, bookOrder, buildGraph, requireProblem, settle, type Graph, type GraphIssue, type GraphNode } from './graph.ts';

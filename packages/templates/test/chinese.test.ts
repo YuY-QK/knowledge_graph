@@ -1,6 +1,6 @@
-import type { Hanzi, Question, Recite } from '@kg/core';
+import type { Hanzi, Phrase, Question, Recite } from '@kg/core';
 import { describe, expect, it } from 'vitest';
-import { askedText, charQuestion, fillCloze, generateQuestions, isTyped, judgeCloze, judgeWritten, lineAsks, lineQuestion, similarQuestion } from '../src/index.ts';
+import { askedText, charQuestion, fillCloze, generateQuestions, isTyped, judgeCloze, judgeWritten, lineAsks, lineQuestion, partAt, phraseAsks, phraseQuestion, similarQuestion } from '../src/index.ts';
 import { seeded } from './support.ts';
 
 const chars: Hanzi[] = [
@@ -86,6 +86,54 @@ describe('要背的诗文', () => {
     for (const seed of seeds) {
       const lines = quiz({ recite, missed: [recite.lines[2]!.text] }, seed, 2).map(({ source }) => (source as { line: number }).line);
       expect(lines).toContain(2);
+    }
+  });
+});
+
+describe('长文一段一段背', () => {
+  const long: Recite = {
+    title: '古人谈读书', author: '孔子、朱熹',
+    lines: [
+      { text: '敏而好学，', means: '聪敏又爱学，', part: '《论语》' }, { text: '不耻下问。', means: '向不如自己的人请教也不觉得丢脸。' },
+      { text: '余尝谓，读书有三到，', means: '我曾经说，读书有三到，', part: '朱熹《训学斋规》' }, { text: '谓心到，眼到，口到。', means: '叫作心到、眼到、口到。' },
+      { text: '心不在此，', means: '心思不在书上，' }, { text: '则眼不看仔细。', means: '眼睛就看不仔细。' }, { text: '三到之中，心到最急，必须先做到。', means: '三到里心到最要紧，', gap: '心到' },
+    ],
+  };
+  it('认得出每一句在哪一段', () => {
+    expect([partAt(long, 1), partAt(long, 4), partAt(recite, 2)]).toEqual([{ name: '《论语》', from: 0, to: 2 }, { name: '朱熹《训学斋规》', from: 2, to: 7 }, { name: '《示儿》', from: 0, to: 4 }]);
+  });
+  it('上下句、排顺序不跨段；太长的句子只挖几个字', () => {
+    expect(long.lines.map((_, at) => lineAsks(long, at))).toEqual([['before', 'means'], ['next', 'means'], ['before', 'means', 'order'], ['next', 'before', 'means'], ['next', 'before', 'means'], ['next', 'before', 'means'], ['gap', 'means']]);
+    const order = lineQuestion(long, 2, 'order', seeded(1));
+    expect(order.prompt).toBe('把朱熹《训学斋规》里这几个句子排好顺序。');
+    expect(order.tiles).toHaveLength(4);
+    expect(right(order)).toBe('余尝谓，读书有三到，谓心到，眼到，口到。心不在此，则眼不看仔细。');
+  });
+});
+
+describe('词语', () => {
+  const phrases: Phrase[] = [
+    { text: '欣赏', pinyin: 'xīn shǎng', means: '享受美好的东西，感到快乐', near: '观赏', against: '讨厌' }, { text: '便宜', pinyin: 'pián yi', means: '价钱低', against: '昂贵' },
+    { text: '吩咐', pinyin: 'fēn fù', means: '口头让别人去做事', near: '嘱咐' }, { text: '爱慕', pinyin: 'ài mù', means: '喜欢，又很羡慕' },
+  ];
+  it('有近义词、反义词才考，选项不重复，反义词混在近义词的选项里', () => {
+    expect(phrases.map(phraseAsks)).toEqual([['means', 'word', 'near', 'against'], ['means', 'word', 'against'], ['means', 'word', 'near'], ['means', 'word']]);
+    for (const seed of seeds) {
+      for (const [at, one] of phrases.entries()) {
+        for (const ask of phraseAsks(one)) {
+          const { options } = phraseQuestion(phrases, at, ask, seeded(seed));
+          expect(new Set(options.map(({ value }) => value)).size).toBe(options.length);
+          expect(options.length).toBe(4);
+        }
+      }
+      expect(phraseQuestion(phrases, 0, 'near', seeded(seed)).options.map(({ value }) => value)).toContain('讨厌');
+    }
+  });
+  it('错过的先考，做错了换一种问法再考这个词', () => {
+    for (const seed of seeds) {
+      expect(quiz({ phrases, missed: ['爱慕'] }, seed, 2).map(({ source }) => (source as { phrase: number }).phrase)).toContain(3);
+      const wrong = phraseQuestion(phrases, 3, 'means', seeded(seed));
+      expect(similarQuestion({ quizzes: [], phrases }, wrong, [wrong], seeded(seed))).toMatchObject({ prompt: '哪个词的意思是“喜欢，又很羡慕”？', source: { phrase: 3 } });
     }
   });
 });

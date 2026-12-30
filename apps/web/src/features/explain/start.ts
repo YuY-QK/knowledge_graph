@@ -11,7 +11,7 @@ export const explainPrompt = (kid: Kid, node: GraphNode): string =>
 /** 讲的时候可以说的几件事；不列要点，不然就是照着念了，只给几个关键词 */
 const IDEAS = ['它是怎么回事？', '举一个例子', '哪里容易弄错？'];
 export const explainIdeas = (node: GraphNode): string[] =>
-  subjectOf(node) === 'english' ? [node.words?.length ? '这些词怎么读，是什么意思？' : '什么时候这样说？', '用英语说几句，说完讲讲意思', '哪里容易弄错？'] : node.recite ? ['写的是什么？', '每一句是什么意思？', '诗人是什么心情？'] : node.chars ? ['挑两个字，说说怎么记', '哪些字长得像，怎么分？', '哪一笔容易写错？'] : IDEAS;
+  subjectOf(node) === 'english' ? [node.words?.length ? '这些词怎么读，是什么意思？' : '什么时候这样说？', '用英语说几句，说完讲讲意思', '哪里容易弄错？'] : node.recite ? ['写的是什么？', '每一句是什么意思？', '作者想说什么？'] : node.phrases ? ['挑两个词，说说意思', '用它们各说一句话', '哪些词意思相近，哪些相反？'] : node.chars ? ['挑两个字，说说怎么记', '哪些字长得像，怎么分？', '哪一笔容易写错？'] : IDEAS;
 
 export const explainAloud = (kid: Kid, node: GraphNode): string => {
   const words = keywordsOf(node);

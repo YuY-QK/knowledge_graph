@@ -285,21 +285,91 @@
   "chinese": {
     "areas": [
       { "area": "字词", "themes": [
-        {"name": "生字", "nodes": ["chi-5a-u4-l11-zi"]}
+        {"name": "生字", "nodes": ["chi-5a-u1-l1-zi", "chi-5a-u1-l2-zi", "chi-5a-u2-l4-zi", "chi-5a-u2-l5-zi", "chi-5a-u2-l6-zi", "chi-5a-u2-l7-zi", "chi-5a-u3-l8-zi",
+          "chi-5a-u3-l9-zi", "chi-5a-u4-l11-zi", "chi-5a-u4-l12-zi", "chi-5a-u4-l13-zi", "chi-5a-u5-l15-zi", "chi-5a-u5-l16-zi",
+          "chi-5a-u6-l17-zi", "chi-5a-u6-l18-zi", "chi-5a-u7-l20-zi", "chi-5a-u7-l21-zi", "chi-5a-u8-l23-zi", "chi-5a-u8-l24-zi"]},
+        {"name": "词语和成语", "nodes": ["chi-5a-u1-chengyu", "chi-5a-u1-ci", "chi-5a-u2-ci", "chi-5a-u3-ci", "chi-5a-u4-chengyu", "chi-5a-u4-ci", "chi-5a-u5-ci",
+          "chi-5a-u6-ci", "chi-5a-u7-ci", "chi-5a-u8-ci"]}
       ] },
       { "area": "阅读", "themes": [
-        {"name": "古诗文", "nodes": ["chi-5a-u4-shi-er", "chi-5a-u4-lin-an-di", "chi-5a-u4-ji-hai"]}
+        {"name": "古诗文", "nodes": ["chi-5a-u2-xi-shi", "chi-5a-u3-qi-qiao", "chi-5a-u4-shi-er", "chi-5a-u4-lin-an-di", "chi-5a-u4-ji-hai", "chi-5a-u4-shao-nian",
+          "chi-5a-u6-you-zi-yin", "chi-5a-u7-shan-ju", "chi-5a-u7-feng-qiao", "chi-5a-u7-zao-chun", "chi-5a-u7-yu-ge-zi", "chi-5a-u8-gu-ren",
+          "chi-5a-u8-guan-shu"]},
+        {"name": "写人记事的文章", "nodes": ["chi-5a-u2-di-dao-zhan", "chi-5a-u2-jiang-xiang-he", "chi-5a-u2-nuo-man-di", "chi-5a-u3-hai-li-bu", "chi-5a-u3-niu-lang",
+          "chi-5a-u3-fu-shu", "chi-5a-u4-yuan-ming-yuan", "chi-5a-u4-mei-lan-fang", "chi-5a-u4-zi-liao", "chi-5a-u6-ci-mu", "chi-5a-u6-fu-ai",
+          "chi-5a-u6-hang-tian", "chi-5a-u6-xi-jie"]},
+        {"name": "写景写物的文章", "nodes": ["chi-5a-u1-gui-hua-yu", "chi-5a-u1-luo-hua-sheng", "chi-5a-u1-zhen-zhu-niao", "chi-5a-u1-jie-wu", "chi-5a-u7-xue", "chi-5a-u7-bai-lu",
+          "chi-5a-u7-dong-jing"]},
+        {"name": "说明文", "nodes": ["chi-5a-u2-lie-bao", "chi-5a-u5-tai-yang", "chi-5a-u5-jin-zi-ta", "chi-5a-u5-shuo-ming"]},
+        {"name": "读书和方法", "nodes": ["chi-5a-u2-du-kuai", "chi-5a-u8-yi-du-shu", "chi-5a-u8-bu-lv", "chi-5a-u8-shu-li"]}
+      ] },
+      { "area": "表达", "themes": [
+        {"name": "习作和口语交际", "nodes": ["chi-5a-u1-xi-zuo", "chi-5a-u1-kou-yu", "chi-5a-u2-xi-zuo", "chi-5a-u3-xi-zuo", "chi-5a-u3-kou-yu", "chi-5a-u4-xi-zuo",
+          "chi-5a-u5-xi-zuo", "chi-5a-u6-xi-zuo", "chi-5a-u6-kou-yu", "chi-5a-u7-xi-zuo", "chi-5a-u8-xi-zuo"]}
       ] }
     ],
     "words": [
-      ["生字", ["生字", "写字", "笔顺", "偏旁", "词语", "拼音"]],
-      ["古诗文", ["诗", "古文", "文言文", "背诵", "朝代"]]
+      ["习作和口语交际", ["习作", "作文", "写信", "口语", "交际", "演讲", "讨论"]],
+      ["词语和成语", ["词语", "成语", "近义词", "反义词", "俗语"]],
+      ["生字", ["生字", "写字", "笔顺", "偏旁", "拼音"]],
+      ["古诗文", ["诗", "词牌", "古文", "文言文", "背诵", "朝代", "名言"]],
+      ["说明文", ["说明文", "说明方法", "列数字", "打比方"]],
+      ["读书和方法", ["读书", "阅读方法", "阅读速度", "梳理"]],
+      ["写景写物的文章", ["写景", "景物", "动物", "植物", "季节"]],
+      ["写人记事的文章", ["故事", "人物", "民间故事", "小说", "亲情"]]
     ],
     "again": [],
     "kin": [
       ["chi-5a-u4-l11-zi", "chi-5a-u4-shi-er"],
       ["chi-5a-u4-l11-zi", "chi-5a-u4-lin-an-di"],
-      ["chi-5a-u4-l11-zi", "chi-5a-u4-ji-hai"]
+      ["chi-5a-u4-l11-zi", "chi-5a-u4-ji-hai"],
+      ["chi-5a-u1-l1-zi", "chi-5a-u1-gui-hua-yu"],
+      ["chi-5a-u1-l2-zi", "chi-5a-u1-luo-hua-sheng"],
+      ["chi-5a-u1-ci", "chi-5a-u1-gui-hua-yu"],
+      ["chi-5a-u1-ci", "chi-5a-u1-luo-hua-sheng"],
+      ["chi-5a-u2-l4-zi", "chi-5a-u2-di-dao-zhan"],
+      ["chi-5a-u2-l5-zi", "chi-5a-u2-jiang-xiang-he"],
+      ["chi-5a-u2-l6-zi", "chi-5a-u2-lie-bao"],
+      ["chi-5a-u2-l7-zi", "chi-5a-u2-nuo-man-di"],
+      ["chi-5a-u2-ci", "chi-5a-u2-jiang-xiang-he"],
+      ["chi-5a-u2-ci", "chi-5a-u2-nuo-man-di"],
+      ["chi-5a-u2-du-kuai", "chi-5a-u2-jiang-xiang-he"],
+      ["chi-5a-u2-du-kuai", "chi-5a-u2-lie-bao"],
+      ["chi-5a-u2-du-kuai", "chi-5a-u2-nuo-man-di"],
+      ["chi-5a-u2-xi-zuo", "chi-5a-u2-nuo-man-di"],
+      ["chi-5a-u3-l8-zi", "chi-5a-u3-hai-li-bu"],
+      ["chi-5a-u3-l9-zi", "chi-5a-u3-niu-lang"],
+      ["chi-5a-u3-ci", "chi-5a-u3-hai-li-bu"],
+      ["chi-5a-u3-ci", "chi-5a-u3-niu-lang"],
+      ["chi-5a-u3-qi-qiao", "chi-5a-u3-niu-lang"],
+      ["chi-5a-u3-kou-yu", "chi-5a-u3-fu-shu"],
+      ["chi-5a-u4-l12-zi", "chi-5a-u4-shao-nian"],
+      ["chi-5a-u4-l13-zi", "chi-5a-u4-yuan-ming-yuan"],
+      ["chi-5a-u4-ci", "chi-5a-u4-yuan-ming-yuan"],
+      ["chi-5a-u4-chengyu", "chi-5a-u4-yuan-ming-yuan"],
+      ["chi-5a-u4-zi-liao", "chi-5a-u4-shao-nian"],
+      ["chi-5a-u5-l15-zi", "chi-5a-u5-tai-yang"],
+      ["chi-5a-u5-l16-zi", "chi-5a-u5-jin-zi-ta"],
+      ["chi-5a-u5-ci", "chi-5a-u5-tai-yang"],
+      ["chi-5a-u5-ci", "chi-5a-u5-jin-zi-ta"],
+      ["chi-5a-u6-l17-zi", "chi-5a-u6-ci-mu"],
+      ["chi-5a-u6-l18-zi", "chi-5a-u6-fu-ai"],
+      ["chi-5a-u6-ci", "chi-5a-u6-ci-mu"],
+      ["chi-5a-u6-ci", "chi-5a-u6-fu-ai"],
+      ["chi-5a-u6-you-zi-yin", "chi-5a-u6-ci-mu"],
+      ["chi-5a-u7-l20-zi", "chi-5a-u7-shan-ju"],
+      ["chi-5a-u7-l20-zi", "chi-5a-u7-feng-qiao"],
+      ["chi-5a-u7-l20-zi", "chi-5a-u7-zao-chun"],
+      ["chi-5a-u7-l21-zi", "chi-5a-u7-xue"],
+      ["chi-5a-u7-l21-zi", "chi-5a-u7-bai-lu"],
+      ["chi-5a-u7-ci", "chi-5a-u7-xue"],
+      ["chi-5a-u7-ci", "chi-5a-u7-bai-lu"],
+      ["chi-5a-u7-yu-ge-zi", "chi-5a-u7-bai-lu"],
+      ["chi-5a-u8-l23-zi", "chi-5a-u8-gu-ren"],
+      ["chi-5a-u8-l24-zi", "chi-5a-u8-yi-du-shu"],
+      ["chi-5a-u8-ci", "chi-5a-u8-yi-du-shu"],
+      ["chi-5a-u8-ci", "chi-5a-u8-bu-lv"],
+      ["chi-5a-u8-xi-zuo", "chi-5a-u8-yi-du-shu"]
     ]
   }
 }

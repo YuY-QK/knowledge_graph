@@ -56,6 +56,8 @@ describe('语文', () => {
     expect(missedWords(wrong(poem.id, '“死去元知万事空”的下一句是什么？　填了 不见，正确答案是 但悲不见九州同。'), 'k', poem, 2)).toEqual(['但悲不见九州同。']);
     expect(quizSize(chars, 3)).toBe(6);
     expect(quizSize(poem, 5)).toBe(5);
+    const words = node('chi-5a-u1-ci');
+    expect(missedWords(wrong(words.id, '“欣赏”的近义词是哪个？　填了 讨厌，正确答案是 观赏'), 'k', words, 2)).toEqual(['欣赏']);
   });
 });
 

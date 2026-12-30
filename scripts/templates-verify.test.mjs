@@ -190,12 +190,12 @@ describe('内容检查和独立验算', () => {
     const [all, own, hanzi] = ['nodes', 'questions', 'hanzi'].map((name) => content(`chinese/${name}`));
     expect(checkChinese(all, own, hanzi, nodes)).toEqual([]);
     const [copy, strokes] = structuredClone([all, hanzi]);
-    const { chars } = copy.find((node) => node.chars);
+    const { chars } = copy.find((node) => node.id === 'chi-5a-u4-l11-zi');
     chars[0].word = '春天';
     chars[1].pinyin = 'nai3';
     delete strokes[chars[2].char];
     chars[3].near = [chars[3].char];
-    const [one, two] = copy.filter((node) => node.recite);
+    const [one, two] = ['chi-5a-u4-shi-er', 'chi-5a-u4-lin-an-di'].map((id) => copy.find((node) => node.id === id));
     one.recite.lines[0].gap = '没有';
     one.recite.lines[1].text = '但悲不见九州同';
     two.recite.lines[0].near = '山';

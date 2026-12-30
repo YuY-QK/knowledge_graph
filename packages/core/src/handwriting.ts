@@ -132,8 +132,10 @@ export function judgeStroke(drawn: readonly InkPoint[], { medians }: Pick<Stroke
   const later = medians.map((_, at) => at).slice(index + 1);
   if (fits(index)) {
     // 更像后面的某一笔：多半是笔顺错了，这一笔要判得紧一点
-    const mine = away(line, medians[index]!);
-    const best = Math.min(mine, ...later.filter((at) => away(line, medians[at]!) < mine && fits(at)).map((at) => away(line, medians[at]!)));
+    // 资料里又长又直的笔画只有头尾几个点，先取密一点，免得算远了
+    const near = (at: number) => away(line, evenly(medians[at]!, 40));
+    const mine = near(index);
+    const best = Math.min(mine, ...later.filter((at) => near(at) < mine && fits(at)).map(near));
     if (best === mine || fits(index, line, (loose * 0.6 * (best + mine)) / (2 * mine))) return 'ok';
     return 'early';
   }

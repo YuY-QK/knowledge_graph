@@ -1,5 +1,5 @@
 // 语文：换到语文，诗句点了就读，字看得到笔顺；“做”是写字和背诗；手写、点字块填空的题都能做，做对了点亮；
-// 写反了、笔顺不对说得出来；写错的记进错题，看得到笔顺
+// 写反了、笔顺不对说得出来；写错的记进错题，看得到笔顺；词语点了就读，意思和近反义词的题能做；长文一段一段背
 import { readFileSync } from 'node:fs';
 import { appServer, backToMap, button, dialog, firstRun, nextButton, openTitled, panel, prepare, startQuiz, step } from './app-lib.mjs';
 import { chromium, inspect, report } from './lib.mjs';
@@ -7,9 +7,15 @@ import { chromium, inspect, report } from './lib.mjs';
 const json = (name) => JSON.parse(readFileSync(new URL(`../../packages/content/chinese/${name}.json`, import.meta.url), 'utf8'));
 const [nodes, questions, hanzi] = ['nodes', 'questions', 'hanzi'].map(json);
 const plain = (text) => text.replace(/\s+/g, '');
+const letters = (text) => [...text].filter((char) => /\p{L}/u.test(char));
 const spoken = (page) => page.evaluate(() => window.spoken);
-/** 诗的题一定要碰到的几种 */
-const WAYS = ['line', 'gap', 'pick'];
+/** 背诵的题一定要碰到的几种 */
+const WAYS = ['line', 'gap', 'pick', 'order'];
+const byId = (id) => nodes.find((node) => node.id === id);
+const WRITE = byId('chi-5a-u4-l11-zi');
+const WORDS = byId('chi-5a-u1-ci');
+/** 两首诗，一篇分几段的长文 */
+const RECITE = ['chi-5a-u4-shi-er', 'chi-5a-u8-gu-ren', 'chi-5a-u7-yu-ge-zi'].map(byId);
 const SIZES = [[1180, 820], [820, 1180], [390, 844]];
 
 /** 照标准的笔画写第 from 到 to 笔；back 是反着写 */
@@ -36,7 +42,7 @@ async function fill(page, pieces) {
 }
 
 /** 答当前这一题，返回是哪一种。right 为 false 时故意答错 */
-async function solve(page, { id, chars = [], recite }, right = true) {
+async function solve(page, { id, chars = [], phrases = [], recite }, right = true) {
   const box = dialog(page);
   const prompt = plain(await box.locator('.question').innerText());
   const char = chars.find(({ char, pinyin, word }) => prompt.endsWith(`：${word.replace(char, `（${pinyin}）`)}`))?.char;
@@ -49,21 +55,27 @@ async function solve(page, { id, chars = [], recite }, right = true) {
   const lines = recite?.lines ?? [];
   if (await box.locator('.cloze').count()) {
     if (prompt.includes('排好顺序')) {
-      const texts = lines.map(({ text }) => text);
+      // 题干只说是哪一段，排的是哪几句看字块
+      const tiles = await box.locator('.tiles-box button').allInnerTexts();
+      const texts = lines.map(({ text }) => text).filter((text) => tiles.includes(text));
       await fill(page, right ? texts : texts.toReversed());
       return 'order';
     }
     const bare = (text) => text.slice(0, -1);
     const next = lines.findIndex(({ text }) => prompt === `“${bare(text)}”的下一句是什么？`);
     const before = lines.findIndex(({ text }) => prompt === `“${bare(text)}”的上一句是什么？`);
+    // 整句都挖空的不止一句，再看字块
+    const tiles = await box.locator('.tiles-box button').allInnerTexts();
     const shown = plain(await box.locator('.letters').innerText());
-    const line = next >= 0 ? lines[next + 1] : before >= 0 ? lines[before - 1] : lines.find(({ text, gap }) => gap && text.replace(gap, '') === shown);
-    const need = [...(next >= 0 || before >= 0 ? bare(line.text) : line.gap)];
+    const line = next >= 0 ? lines[next + 1] : before >= 0 ? lines[before - 1] : lines.find(({ text, gap }) => gap && text.replace(gap, '') === shown && letters(gap).every((char) => tiles.includes(char)));
+    const need = letters(next >= 0 || before >= 0 ? line.text : line.gap);
     await fill(page, right ? need : need.toReversed());
     return next >= 0 || before >= 0 ? 'line' : 'gap';
   }
   const asked = /^“(.+)”是什么意思？$/.exec(prompt)?.[1];
-  const answer = char ?? questions[id]?.find((one) => plain(one.prompt) === prompt)?.answer ?? lines.find(({ text }) => text.slice(0, -1) === asked)?.means;
+  const phrase = phrases.find(({ text, means }) => prompt.startsWith(`“${text}”`) || prompt.includes(`“${plain(means)}”`));
+  const word = phrase && (prompt.endsWith('近义词是哪个？') ? phrase.near : prompt.endsWith('反义词是哪个？') ? phrase.against : prompt.endsWith('是什么意思？') ? phrase.means : phrase.text);
+  const answer = char ?? questions[id]?.find((one) => plain(one.prompt) === prompt)?.answer ?? word ?? lines.find(({ text }) => text.slice(0, -1) === asked)?.means;
   const options = box.getByRole('group', { name: '选项' }).getByRole('button');
   const at = (await options.allInnerTexts()).findIndex((text) => (text.trim() === answer) === right);
   if (at < 0) throw new Error(`选项里没有答案：${prompt}`);
@@ -100,7 +112,7 @@ const lit = async (page, { id }) => (await page.locator(`[data-node="${id}"]`).g
 /** 写字：学、做、练、补 */
 async function writing(page, add) {
   const expect = (ok, what) => ok || add(what);
-  const node = nodes.find(({ chars }) => chars);
+  const node = WRITE;
   await openTitled(page, node.title);
   await panel(page).locator('.char-list button').getByText(node.chars[1].char, { exact: true }).click();
   expect((await spoken(page)).at(-1) === node.chars[1].word, '点一个字应该读它的词');
@@ -130,6 +142,8 @@ async function writing(page, add) {
   await button(box, '再写一次').waitFor();
   await button(box, '下一个').click();
   await box.getByText('第 2 个，共 8 个').waitFor();
+  await button(box, '会写了，跳过').click();
+  await box.getByText('第 3 个，共 8 个').waitFor();
   await button(box, '关闭').click();
 
   await startQuiz(page);
@@ -155,7 +169,20 @@ async function writing(page, add) {
   await button(dialog(page), '关闭').click();
 }
 
-/** 背诗：学、做、练 */
+/** 词语：学、练 */
+async function words(page, add) {
+  await openTitled(page, WORDS.title);
+  await panel(page).locator('.phrases button').first().click();
+  if ((await spoken(page)).at(-1) !== WORDS.phrases[0].text) add('点一个词语应该读它');
+  for (const problem of await page.evaluate(inspect)) add(`词语卡片：${problem}`);
+  await startQuiz(page);
+  const ways = await finish(page, WORDS, add);
+  if (ways.some((way) => way !== 'pick')) add(`词语的题都是选：${ways.join('、')}`);
+  await backToMap(page).click();
+  if (!(await lit(page, WORDS))) add('词语做对了应该点亮');
+}
+
+/** 背诗文：学、做、练 */
 async function reciting(page, node, add, ways) {
   const { title, lines } = node.recite;
   await openTitled(page, node.title);
@@ -166,8 +193,10 @@ async function reciting(page, node, add, ways) {
   await button(panel(page), '开始背').click();
   const box = dialog(page);
   await button(box, '盖住它，一句一句背').click();
+  const starts = lines.flatMap(({ part }, i) => (i && part ? [i] : []));
   for (const [i, { text }] of lines.entries()) {
-    const need = [...text.slice(0, -1)];
+    if (starts.includes(i)) await button(box, '盖住它，一句一句背').click();
+    const need = letters(text);
     if (i === 0) {
       await fill(page, need.toReversed());
       await box.getByText('再看一眼：').waitFor();
@@ -177,14 +206,14 @@ async function reciting(page, node, add, ways) {
     await fill(page, need);
     await box.getByText('对了！').waitFor();
     for (const problem of await page.evaluate(inspect)) add(`背《${title}》：${problem}`);
-    await button(box, i === lines.length - 1 ? '背完了' : '下一句').click();
+    await button(box, i === lines.length - 1 ? '背完了' : starts.includes(i + 1) ? '背下一段' : '下一句').click();
   }
   await button(box, '去做题').click();
   for (const way of await finish(page, node, add)) ways.add(way);
   await backToMap(page).click();
   if (!(await lit(page, node))) add(`《${title}》做对了应该点亮`);
   // 出哪种题是随机的：多做几组，直到都碰到
-  for (let i = 0; i < 8 && !WAYS.every((way) => ways.has(way)); i++) {
+  for (let i = 0; i < 12 && !WAYS.every((way) => ways.has(way)); i++) {
     await startQuiz(page);
     for (const way of await finish(page, node, add)) ways.add(way);
     await backToMap(page).click();
@@ -196,14 +225,14 @@ await report('语文检查', async (add) => {
   let browser;
   try {
     browser = await chromium.launch();
-    const poems = nodes.filter(({ recite }) => recite);
     const ways = new Set();
-    // 每种尺寸写一遍字，背一首诗
+    // 每种尺寸写一遍字，做一组词语，背一篇
     await Promise.all(SIZES.flatMap((size, i) => {
       const name = (problem) => add(`${size.join('x')} ${problem}`);
       return [
         openChinese(browser, app.base, size, name).then((page) => writing(page, name)),
-        openChinese(browser, app.base, size, name).then((page) => reciting(page, poems[i], name, ways)),
+        openChinese(browser, app.base, size, name).then((page) => words(page, name)),
+        openChinese(browser, app.base, size, name).then((page) => reciting(page, RECITE[i], name, ways)),
       ];
     }));
     for (const way of WAYS) if (!ways.has(way)) add(`背诗的题里没碰到 ${way}`);

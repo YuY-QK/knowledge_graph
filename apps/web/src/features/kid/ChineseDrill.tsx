@@ -1,5 +1,5 @@
 import type { GraphNode, Hanzi as Char, Recite } from '@kg/core';
-import { coverLine, fillCloze } from '@kg/templates';
+import { coverLine, fillCloze, partAt } from '@kg/templates';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, ClozeIn, HandWrite, Listen, Notice, Sheet, StrokeOrder } from '../../ui/index.ts';
@@ -73,7 +73,7 @@ function Writing({ chars, onClose, onQuiz }: { chars: readonly Char[] } & Omit<P
     if (to !== at && chars[to]) sayText(chars[to].word);
   };
 
-  if (!one) return <Finished title="写一写" text={`${chars.length} 个字都写了一遍！`} onAgain={() => go(0, 0)} onClose={onClose} {...(onQuiz && { onQuiz })} />;
+  if (!one) return <Finished title="写一写" text={'这一课的字都练完了！'} onAgain={() => go(0, 0)} onClose={onClose} {...(onQuiz && { onQuiz })} />;
   const last = stage === STAGES.length - 1;
   return (
     <Sheet title="写一写" closeOnBackdrop={false} onClose={onClose}>
@@ -102,6 +102,11 @@ function Writing({ chars, onClose, onQuiz }: { chars: readonly Char[] } & Omit<P
               {showing ? '看好了，接着写' : '看笔顺'}
             </Button>
           )}
+          {clean === null && !showing && stage === 0 && (
+            <Button variant="soft" wide onClick={() => go(at + 1, 0)}>
+              会写了，跳过
+            </Button>
+          )}
           {clean !== null && (
             <Button variant={clean ? 'star' : 'soft'} wide onClick={() => (last ? go(at + 1, 0) : go(at, stage + 1))}>
               {!last ? `下一步：${STAGES[stage + 1]}` : at === chars.length - 1 ? '练完了' : '下一个'}
@@ -118,42 +123,58 @@ function Writing({ chars, onClose, onQuiz }: { chars: readonly Char[] } & Omit<P
   );
 }
 
+/** 长的一段一段背：每段先读，再一句一句盖住 */
 function Reciting({ recite, onClose, onQuiz }: { recite: Recite } & Omit<Props, 'node'>) {
   const { title, author, lines } = recite;
+  /** 这一段从第几句开始 */
+  const [first, setFirst] = useState(0);
   /** 正在背第几句；-1 是先读一遍 */
   const [at, setAt] = useState(-1);
   const [cover, setCover] = useState({ cloze: '', tiles: [] as string[], turn: 0 });
   const [right, setRight] = useState<boolean | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const whole = lines.map(({ text }) => text).join('');
+  const starts = lines.flatMap(({ part }, i) => (i === 0 || part ? [i] : []));
+  const { from, to } = partAt(recite, first);
+  const nth = starts.indexOf(from) + 1;
+  const more = nth < starts.length;
+  const whole = lines.slice(from, to).map(({ text }) => text).join('');
 
   useEffect(() => stopSpeaking, []);
-  useEffect(() => heading.current?.focus(), [at]);
-  useEffect(() => sayText(whole), []);
+  useEffect(() => heading.current?.focus(), [at, first]);
+  useEffect(() => sayText(whole), [first]);
 
-  const go = (to: number) => {
+  const go = (next: number) => {
     stopSpeaking();
-    setAt(to);
+    setAt(next);
     setRight(null);
-    if (lines[to]) setCover({ ...coverLine(recite, to, Math.random), turn: cover.turn + 1 });
+    if (next >= 0 && next < to) setCover({ ...coverLine(recite, next, Math.random), turn: cover.turn + 1 });
+  };
+  const open = (start: number) => {
+    go(-1);
+    setFirst(start);
   };
   const answer = (placed: string[]) => {
     setRight(fillCloze(cover.cloze, placed) === lines[at]!.text);
     sayText(lines[at]!.text);
   };
 
-  if (at === lines.length) return <Finished title="背一背" text={`《${title}》背完了！`} onAgain={() => go(0)} onClose={onClose} {...(onQuiz && { onQuiz })} />;
-  const line = (text: string, i: number): ComponentChildren => <p key={i}>{text}</p>;
+  if (at === lines.length) return <Finished title="背一背" text={`《${title}》背完了！`} onAgain={() => open(0)} onClose={onClose} {...(onQuiz && { onQuiz })} />;
+  const which = starts.length > 1 ? `第 ${nth} 段，共 ${starts.length} 段 · ` : '';
   return (
     <Sheet title="背一背" closeOnBackdrop={false} onClose={onClose}>
       <div class="drill">
-        <p class="count">{at < 0 ? '先读熟，再盖住背' : `第 ${at + 1} 句，共 ${lines.length} 句`}</p>
+        <p class="count">
+          {which}
+          {at < 0 ? '先读熟，再盖住背' : `第 ${at - from + 1} 句，共 ${to - from} 句`}
+        </p>
         <div class="verse">
           <h3 tabIndex={-1} ref={heading}>
-            {title}
+            {lines[from]!.part ?? title}
           </h3>
-          <p class="muted">{author}</p>
-          {(at < 0 ? lines : lines.slice(0, at)).map(({ text }, i) => line(text, i))}
+          {starts.length === 1 && <p class="muted">{author}</p>}
+          {lines.slice(from, at < 0 ? to : at).map(({ text }) => (
+            <p key={text}>{text}</p>
+          ))}
         </div>
         {at < 0 ? (
           <>
@@ -176,8 +197,13 @@ function Reciting({ recite, onClose, onQuiz }: { recite: Recite } & Omit<Props, 
           </>
         )}
         <div class="drill-foot">
+          {at < 0 && more && (
+            <Button variant="soft" wide onClick={() => open(to)}>
+              先背下一段
+            </Button>
+          )}
           {at < 0 && (
-            <Button variant="star" wide onClick={() => go(0)}>
+            <Button variant="star" wide onClick={() => go(from)}>
               盖住它，一句一句背
             </Button>
           )}
@@ -192,8 +218,8 @@ function Reciting({ recite, onClose, onQuiz }: { recite: Recite } & Omit<Props, 
             </Button>
           )}
           {right !== null && (
-            <Button variant={right ? 'star' : 'soft'} wide onClick={() => go(at + 1)}>
-              {at === lines.length - 1 ? '背完了' : '下一句'}
+            <Button variant={right ? 'star' : 'soft'} wide onClick={() => (at === to - 1 && more ? open(to) : go(at + 1))}>
+              {at < to - 1 ? '下一句' : more ? '背下一段' : '背完了'}
             </Button>
           )}
         </div>

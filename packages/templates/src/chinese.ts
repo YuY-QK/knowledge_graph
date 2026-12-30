@@ -1,21 +1,28 @@
-// 语文自动出题：会写的字考手写和选字，要背的诗文考补上下句、挖空、意思和顺序
-import type { Hanzi, Option, Question, Random, Recite } from '@kg/core';
+// 语文自动出题：会写的字考手写和选字，词语考意思和近反义词，要背的诗文考补上下句、挖空、意思和顺序
+import type { Hanzi, Option, Phrase, Question, Random, Recite } from '@kg/core';
 import { shuffle } from './random.ts';
 
 /** 看拼音手写；选对的字 */
 export type CharAsk = 'write' | 'pick';
-/** 补下一句；补上一句；补挖掉的几个字；选意思；全部的句子排顺序 */
+/** 选意思；看意思选词；选近义词；选反义词 */
+export type PhraseAsk = 'means' | 'word' | 'near' | 'against';
+/** 补下一句；补上一句；补挖掉的几个字；选意思；连着的几句排顺序 */
 export type LineAsk = 'next' | 'before' | 'gap' | 'means' | 'order';
 
 export interface ChineseSources {
   chars?: readonly Hanzi[];
+  phrases?: readonly Phrase[];
   recite?: Recite;
-  /** 错过的字和句子，先考它们 */
+  /** 错过的字、词和句子，先考它们 */
   missed?: readonly string[];
 }
 
 /** 字块里最多混进几个用不上的字 */
 const EXTRA = 2;
+/** 一句超过这么多个字，就不整句盖住 */
+const LONG = 9;
+/** 一次排几句的顺序 */
+const ORDER = 4;
 const LETTER = /\p{L}/u;
 const blank = (text: string) => [...text].map((char) => (LETTER.test(char) ? '_' : char)).join('');
 const bare = (text: string) => text.replace(/[^\p{L}]+$/u, '');
@@ -32,6 +39,36 @@ export function charQuestion(chars: readonly Hanzi[], at: number, ask: CharAsk, 
   return { prompt: `选出正确的字：${asked}`, options: shuffle(random, options), ...base };
 }
 
+export const phraseAsks = ({ near, against }: Phrase): PhraseAsk[] => ['means', 'word', ...(near ? (['near'] as const) : []), ...(against ? (['against'] as const) : [])];
+
+export function phraseQuestion(phrases: readonly Phrase[], at: number, ask: PhraseAsk, random: Random): Question {
+  const { text, means, near, against } = phrases[at]!;
+  const others = shuffle(random, phrases.filter((_, i) => i !== at));
+  const make = (prompt: string, right: string, wrong: readonly (string | undefined)[], hint: string): Question => {
+    const picked = [...new Set(wrong)].filter((value): value is string => value !== undefined && value !== right && value !== text).slice(0, 3);
+    return { prompt, options: shuffle(random, [{ value: right, correct: true }, ...picked.map((value) => ({ value, correct: false }))]), hint, source: { phrase: at } };
+  };
+  switch (ask) {
+    case 'means':
+      return make(`“${text}”是什么意思？`, means, others.map((one) => one.means), `“${text}”：${means}`);
+    case 'word':
+      return make(`哪个词的意思是“${means}”？`, text, others.map((one) => one.text), `“${text}”：${means}`);
+    // 最像的错误选项是它的反义词（近义词），放在第一个
+    case 'near':
+      return make(`“${text}”的近义词是哪个？`, near!, [against, ...others.map((one) => one.near ?? one.text)], `“${text}”：${means}`);
+    case 'against':
+      return make(`“${text}”的反义词是哪个？`, against!, [near, ...others.map((one) => one.against ?? one.text)], `“${text}”：${means}`);
+  }
+}
+
+/** 第 at 句所在的那一则：叫什么，从第几句到第几句（不含） */
+export function partAt({ title, lines }: Recite, at: number): { name: string; from: number; to: number } {
+  let from = at;
+  while (from > 0 && !lines[from]!.part) from--;
+  const next = lines.findIndex(({ part }, i) => i > at && part);
+  return { name: lines[from]!.part ?? `《${title}》`, from, to: next < 0 ? lines.length : next };
+}
+
 /** 盖住一句里的几个字，配上可以填的字块。不写 part 就是整句都盖住 */
 export function coverLine({ lines }: Recite, at: number, random: Random, part?: string): { cloze: string; tiles: string[] } {
   const { text, near = '' } = lines[at]!;
@@ -44,19 +81,23 @@ export function coverLine({ lines }: Recite, at: number, random: Random, part?: 
 }
 
 /** 第 at 句能怎么考 */
-export function lineAsks({ lines }: Recite, at: number): LineAsk[] {
-  const { gap, means } = lines[at]!;
+export function lineAsks(recite: Recite, at: number): LineAsk[] {
+  const { lines } = recite;
+  const { gap, means, text } = lines[at]!;
+  const { from, to } = partAt(recite, at);
+  const short = [...text].filter((char) => LETTER.test(char)).length <= LONG;
   return [
-    ...(at > 0 ? (['next'] as const) : []),
+    ...(at > from && short ? (['next'] as const) : []),
     ...(gap ? (['gap'] as const) : []),
-    ...(at < lines.length - 1 ? (['before'] as const) : []),
+    ...(at < to - 1 && short ? (['before'] as const) : []),
     ...(lines.some((line) => line.means !== means) ? (['means'] as const) : []),
-    ...(at === 0 && lines.length > 2 ? (['order'] as const) : []),
+    ...((at - from) % ORDER === 0 && to - at > 2 ? (['order'] as const) : []),
   ];
 }
 
 export function lineQuestion(recite: Recite, at: number, ask: LineAsk, random: Random): Question {
-  const { lines, title } = recite;
+  const { lines } = recite;
+  const { name, from, to } = partAt(recite, at);
   const { text, means, gap } = lines[at]!;
   const base = { source: { line: at } };
   const covered = (prompt: string, part?: string): Question => ({ prompt, ...coverLine(recite, at, random, part), options: single(text), hint: `意思：${means}`, ...base });
@@ -66,16 +107,17 @@ export function lineQuestion(recite: Recite, at: number, ask: LineAsk, random: R
     case 'before':
       return covered(`“${bare(lines[at + 1]!.text)}”的上一句是什么？`);
     case 'gap':
-      return covered(`把《${title}》的这一句补完整。`, gap);
+      return covered(`把${name}的这一句补完整。`, gap);
     case 'means': {
       const wrong = shuffle(random, [...new Set(lines.map((line) => line.means))].filter((other) => other !== means)).slice(0, 3);
       return { prompt: `“${bare(text)}”是什么意思？`, options: shuffle(random, [{ value: means, correct: true }, ...wrong.map((value) => ({ value, correct: false }))]), ...base };
     }
     case 'order': {
-      const right = lines.map((line) => line.text);
+      const right = lines.slice(at, Math.min(at + ORDER, to)).map((line) => line.text);
+      const whole = at === from && at + right.length === to;
       let tiles = shuffle(random, right);
       if (tiles.join('') === right.join('')) tiles = [...tiles.slice(1), tiles[0]!];
-      return { prompt: `把《${title}》的句子排好顺序。`, cloze: right.map(() => '_').join('\n'), tiles, options: single(right.join('')), ...base };
+      return { prompt: `把${name}${whole ? '的' : '里这几个'}句子排好顺序。`, cloze: right.map(() => '_').join('\n'), tiles, options: single(right.join('')), ...base };
     }
   }
 }
@@ -100,6 +142,19 @@ export function charSource({ chars = [], missed = [] }: ChineseSources, count: n
   };
 }
 
+/** 四种问法轮着来；错过的先考 */
+export function phraseSource({ phrases = [], missed = [] }: ChineseSources, count: number, random: Random): (() => Question) | null {
+  if (phrases.length < 2) return null;
+  const queue = queueOf(random, count, phrases.map((_, at) => at), (at) => missed.includes(phrases[at]!.text));
+  const start = Math.floor(random() * 4);
+  let turn = 0;
+  return () => {
+    const at = queue[turn % queue.length]!;
+    const asks = phraseAsks(phrases[at]!);
+    return phraseQuestion(phrases, at, asks[(start + turn++) % asks.length]!, random);
+  };
+}
+
 export function lineSource({ recite, missed = [] }: ChineseSources, count: number, random: Random): (() => Question) | null {
   if (!recite) return null;
   const { lines } = recite;
@@ -113,13 +168,14 @@ export function lineSource({ recite, missed = [] }: ChineseSources, count: numbe
   };
 }
 
-/** 做错以后：字再写一遍，句子换一种问法 */
-export function askChineseAgain({ chars = [], recite }: ChineseSources, wrong: Question, random: Random): Question | undefined {
+/** 做错以后：字再写一遍，词和句子换一种问法 */
+export function askChineseAgain({ chars = [], phrases = [], recite }: ChineseSources, wrong: Question, random: Random): Question | undefined {
   const { source } = wrong;
   if (source && 'char' in source && chars[source.char]) return charQuestion(chars, source.char, 'write', random);
+  const other = (all: readonly Question[]) => shuffle(random, all.filter(({ prompt }) => prompt !== wrong.prompt))[0] ?? all[0];
+  if (source && 'phrase' in source && phrases[source.phrase]) return other(phraseAsks(phrases[source.phrase]!).map((ask) => phraseQuestion(phrases, source.phrase, ask, random)));
   if (!recite || !source || !('line' in source) || !recite.lines[source.line]) return undefined;
-  const all = lineAsks(recite, source.line).map((ask) => lineQuestion(recite, source.line, ask, random));
-  return shuffle(random, all.filter(({ prompt }) => prompt !== wrong.prompt))[0] ?? all[0];
+  return other(lineAsks(recite, source.line).map((ask) => lineQuestion(recite, source.line, ask, random)));
 }
 
 /** 把放好的字块填进空里 */
