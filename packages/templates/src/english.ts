@@ -11,7 +11,7 @@ const LETTER = /[A-Za-z]/;
 const letters = (text: string) => [...text].filter((char) => LETTER.test(char)).length;
 const loose = (text: string) => text.trim().toLowerCase().replace(/’/g, "'");
 /** 孩子自己写答案，不从选项里选 */
-export const isTyped = ({ fill, letters: mask, tiles }: Question): boolean => fill === true || mask !== undefined || tiles !== undefined;
+export const isTyped = ({ fill, letters: mask, tiles, write }: Question): boolean => fill === true || mask !== undefined || tiles !== undefined || write !== undefined;
 
 const masked = (en: string, from: number, to: number) => [...en].map((char, i) => (i >= from && i < to && LETTER.test(char) ? '_' : char)).join('');
 
@@ -170,7 +170,11 @@ export function judgeEnglish(question: Question, value: string): Option {
 }
 
 /** 一道题的要求写成一句话：听的、拼的、排的把页面上另外显示的也写进去，错题和打印时才看得懂 */
-export function askedText({ prompt, say, letters: mask, tiles }: Pick<Question, 'prompt' | 'say' | 'letters' | 'tiles'>): string {
+export function askedText({ prompt, say, letters: mask, tiles, cloze, write }: Pick<Question, 'prompt' | 'say' | 'letters' | 'tiles' | 'cloze' | 'write'>): string {
+  // 读的词里有要写的字，不能写出来
+  if (write !== undefined) return prompt;
+  // 挖空的句子写出来；整句都要填的，题干已经说清楚了
+  if (cloze !== undefined && !cloze.includes('\n')) return /\p{L}/u.test(cloze) ? `${prompt}（${cloze.replaceAll('_', '＿')}）` : prompt;
   if (mask !== undefined) return `${prompt}（${mask}）`;
   if (tiles) return `${prompt}（${tiles.join(' / ')}）`;
   return say !== undefined && !prompt.includes(say) ? `${prompt}（读的是 ${say}）` : prompt;

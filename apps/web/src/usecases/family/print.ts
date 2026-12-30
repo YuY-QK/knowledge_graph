@@ -111,7 +111,7 @@ export function printPractice({ node, mistakes }: PrintGroup, count: number): Qu
   for (let tries = 0; tries < 4 && picked.length < count; tries++) {
     for (const question of createQuiz(node, count + 4).questions) {
       // 要听的题，纸上没法做
-      if (question.say !== undefined && !question.prompt.includes(question.say) && question.letters === undefined) continue;
+      if (question.say !== undefined && !question.prompt.includes(question.say) && question.letters === undefined && question.write === undefined) continue;
       const key = keyOf(question.prompt, question.visual ?? question.figure);
       if (picked.length === count || seen.has(key)) continue;
       seen.add(key);

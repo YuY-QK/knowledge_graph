@@ -344,6 +344,36 @@ details[open] > summary::after { transform: rotate(180deg); }
 .order .line button, .tiles-box button { min-height: 48px; min-width: 48px; padding: 0 var(--s4); border: 0; border-radius: var(--r1); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line), 0 2px 0 var(--line); color: var(--ink); font-size: var(--f3); font-weight: 600; cursor: pointer; }
 .order .line button:disabled { color: inherit; cursor: default; }
 .tiles-box button:disabled { visibility: hidden; }
+.cloze .tiles-box button:disabled:not(.used) { visibility: visible; opacity: .5; cursor: default; }
 
 /* 做题要读的英语短文 */
 .passage { margin: var(--s2) 0 0; padding: var(--s4); border-radius: var(--r2); background: var(--ground); font-size: var(--f3); line-height: 1.7; }
+
+/* 田字格：手写和看笔顺。笔画的颜色分得开：写好的、正在写的、写错的、提示的 */
+.handwrite { display: grid; justify-items: center; gap: var(--s2); min-height: 200px; }
+.hanzi { display: block; width: min(320px, 100%); aspect-ratio: 1; border-radius: var(--r1); background: var(--paper); box-shadow: inset 0 0 0 2px var(--field-line); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+.hanzi.show { touch-action: auto; cursor: default; }
+.hanzi.right { background: var(--star-soft); box-shadow: inset 0 0 0 2px var(--star-line); }
+.hanzi path { stroke-linecap: round; stroke-linejoin: round; }
+.hanzi .grid { fill: none; stroke: var(--field-line); stroke-width: 3; stroke-dasharray: 18 14; }
+.hanzi .ghost { fill: var(--line); }
+.hanzi .ink { fill: var(--ink); }
+.hanzi .help { fill: var(--star-2); }
+.hanzi .pen, .hanzi .draw { fill: none; stroke: var(--primary); stroke-width: 28; }
+.hanzi .pen.bad { stroke: var(--danger); opacity: .6; }
+/* 一笔一笔写给孩子看，是内容不是装饰，减少动态效果时也照样写 */
+.hanzi .draw { stroke-width: 150; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: write linear both; }
+@keyframes write { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+.handwrite .said { min-height: 1.6em; margin: 0; color: var(--muted); }
+.skip { display: grid; justify-items: center; margin-top: var(--s2); }
+
+/* 点字块填空：整句当一块时，一句占一行 */
+.cloze { display: grid; gap: var(--s3); }
+.cloze .letters { flex-wrap: wrap; margin: var(--s2) 0; }
+/* 最窄也有 44，长句放不下就换行 */
+.cloze .letters > button { width: clamp(44px, var(--w), 48px); }
+.cloze .letters button:disabled { color: inherit; cursor: default; }
+.cloze .lines .letters > button { width: min(100%, 300px); height: 48px; }
+.cloze .lines .letters { margin: 0 0 var(--s2); font-size: var(--f4); }
+.tiles-box.lines button { width: min(100%, 300px); }
+.spell-mark.bad { color: var(--danger); }

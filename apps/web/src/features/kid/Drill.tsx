@@ -17,8 +17,15 @@ interface Item {
   way?: '拼' | '排';
 }
 
+/** “做”是练字词句的：英语听读拼，语文写字、背诗；没有就是 null */
+export function drillOf(node: GraphNode): { name: string; about: string; title: string; text: string } | null {
+  if (node.recite) return { name: '开始背', about: '背一背', title: '读熟，再一句一句背', text: '先听、跟着读，再盖住一句一句背。不算对错，想试几次都行。' };
+  if (node.chars?.length) return { name: '开始写', about: '写一写', title: '描一描，看着写，盖住写', text: '每个字写三遍：先描着写，再看着写，最后盖住写。不算对错，想试几次都行。' };
+  return canDrill(node) ? { name: '开始听读拼', about: '听读拼', title: '听一听，读一读，自己拼', text: '一个一个来：先听，跟着读，再盖住自己写。不算对错，想试几次都行。' } : null;
+}
+
 /** 有没有能听读拼的 */
-export const canDrill = ({ words, sentences, passage }: GraphNode): boolean => Boolean(words?.length || sentences?.length || passage?.length);
+const canDrill = ({ words, sentences, passage }: GraphNode): boolean => Boolean(words?.length || sentences?.length || passage?.length);
 
 function itemsOf({ words = [], sentences = [], passage = [] }: GraphNode): Item[] {
   return [

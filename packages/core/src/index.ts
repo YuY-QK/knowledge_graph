@@ -25,6 +25,7 @@ export {
 } from './actions.ts';
 export { ALL_BOOKS, bookList, bookName, byUnit, currentBook, gradeName, MAX_GRADE, nextBook, nextStar, readBook, type BookProgress } from './books.ts';
 export { BadBackup, readBackup, writeBackup, type Backup, type Sha256 } from './backup-file.ts';
+export { INK_LOOSE, INK_SHORTEST, inkLength, inkPoint, judgeStroke, type InkPoint, type InkVerdict, type StrokeData } from './handwriting.ts';
 export { applyChange, mergeRecords, type Change, type LocalRecord } from './changes.ts';
 export {
   deleteNode, hideNode, lastOrder, linkProblem, MAX_TITLE, placeProblem, removeLink, removeNote, removeQuestion, removeTemplate, restoreNode, same,
@@ -78,7 +79,7 @@ export {
 export {
   ownTemplate, withVaried,
   type AnswerCase, type Book, type GivenQuestion, type Subject, type MistakeMeaning, type LessonPart,
-  type NodeDoc, type NodePatch, type OwnQuestion, type QuestionDoc, type QuizSpec, type Sentence, type Word,
+  type NodeDoc, type NodePatch, type Hanzi, type OwnQuestion, type QuestionDoc, type QuizSpec, type Recite, type ReciteLine, type Sentence, type Word,
   type TemplateBody, type TemplateDoc, type TemplateInput, type TemplateNumber, type VariedQuestion, type VisualSpec,
 } from './content.ts';
 export { ancestors, bookOrder, buildGraph, requireProblem, settle, type Graph, type GraphIssue, type GraphNode } from './graph.ts';

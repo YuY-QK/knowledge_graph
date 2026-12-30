@@ -597,6 +597,18 @@ stateDiagram-v2
 - **朗读**（`usecases/speech.ts`）：一段话里连着三个小写字母以上的英文，用英语的声音读，其余用中文的声音；数学、科学里的单位和字母照旧。按名字挑声音，免得用到 iPad 上搞怪的声音；没有就让设备自己选。口音存在本机设置 `accent`。声音列表里没有英语的，不出要听的题。
 - **独立验算**：`scripts/verify-english.mjs`，不调用出题的代码；`check:content` 把每个词、每句话能出的每一种题都验一遍。页面检查在 `scripts/e2e/english.mjs`。
 
+### 5.13 语文：手写和背诵
+
+规则见 PRD 6.16。
+
+- **资料**：`NodeDoc` 加两个可以没有的字段：`chars`（字、拼音、带它的词、最多三个形近字、怎么记）和 `recite`（题目、作者、一句一句的原文，每句有意思、优先挖哪几个字、容易混的字）。家长现在还不能在编辑页改这两样。
+- **笔画**：`content/chinese/hanzi.json` 只放 `chars` 里用到的字，每个字是各笔的轮廓和中线，取自 hanzi-writer-data 2.0.1（Arphic 公共许可）。一个字约 2 KB，单独成块，用到才读，离线时照样在缓存里。加字时把那个字的资料抄进来，`check:content` 会查有没有少的、多的。
+- **判一笔**（`core/handwriting.ts`）：方法取自 Hanzi Writer（MIT），比起点终点、方向、形状、长短；判之前先把笔迹抹平，宽松度 1.3，是用户 2026-12-30 试写后定的。返回对、方向反了、写成后面的笔画了、对不上。写在 core 里，不碰浏览器，用固定的笔迹测。
+- **自动出题**（`templates/chinese.ts`）：`Question` 加 `write`（要手写的字）、`cloze`（`_` 是空，配 `tiles` 里的字块，会多两个用不上的）；`source` 加 `{ char }`、`{ line }`。`say` 里有汉字就用中文的声音读。做错以后，字再写一遍，句子换一种问法。
+- **错题**：手写的只记“有笔画没写对”或“没想起来怎么写”，不存笔迹。
+- **页面**：`ui/HandWrite.tsx`、`ui/Strokes.tsx`（笔顺演示）、`ui/ClozeIn.tsx`；“做”在 `features/kid/ChineseDrill.tsx`。
+- **独立验算**：`scripts/verify-chinese.mjs`。页面检查在 `scripts/e2e/chinese.mjs`，照标准笔画移动鼠标来写。
+
 ## 6. 持久化、网络与外部集成
 
 ### 6.1 本地存储

@@ -6,10 +6,10 @@ import {
 } from '../src/index.ts';
 
 const json = (name: string) => JSON.parse(readFileSync(new URL(`../../content/${name}.json`, import.meta.url), 'utf8'));
-const PRESET = [...json('nodes'), ...json('science/nodes'), ...json('english/nodes')] as NodeDoc[];
+const PRESET = [...json('nodes'), ...json('science/nodes'), ...json('english/nodes'), ...json('chinese/nodes')] as NodeDoc[];
 const THEMES = json('themes') as Record<Subject, ThemesDoc>;
 const SPOTS = json('star-map') as Record<Subject, SpotsDoc>;
-const SUBJECTS = ['math', 'science', 'english'] as const;
+const SUBJECTS = ['math', 'science', 'english', 'chinese'] as const;
 
 type Layer = Parameters<typeof buildGraph>[1];
 const graphOf = (subject: Subject, layer: Layer = []) => subjectGraph(buildGraph(PRESET, layer), subject);

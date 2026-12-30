@@ -47,6 +47,18 @@ describe('混合复习', () => {
   });
 });
 
+describe('语文', () => {
+  it('错过的字和诗句，下次先考', () => {
+    const wrong = (id: string, text: string) => [{ id: 'm', kid: 'k', node: id, text, at: 1, source: 'quiz', cause: null, fixedAt: null, asked: null }] as unknown as Parameters<typeof missedWords>[0];
+    const chars = node('chi-5a-u4-l11-zi');
+    expect(missedWords(wrong(chars.id, '看拼音，把缺的字写出来：悲（āi）　填了 没想起来怎么写，正确答案是 哀'), 'k', chars, 2)).toEqual(['哀']);
+    const poem = node('chi-5a-u4-shi-er');
+    expect(missedWords(wrong(poem.id, '“死去元知万事空”的下一句是什么？　填了 不见，正确答案是 但悲不见九州同。'), 'k', poem, 2)).toEqual(['但悲不见九州同。']);
+    expect(quizSize(chars, 3)).toBe(6);
+    expect(quizSize(poem, 5)).toBe(5);
+  });
+});
+
 describe('英语', () => {
   const friends = node('eng-5a-u1-friends');
   it('单词一次至少考 6 个，句子照设的数', () => {

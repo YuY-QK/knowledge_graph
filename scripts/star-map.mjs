@@ -11,7 +11,7 @@ const at = (name) => new URL(`../packages/content/${name}`, import.meta.url);
 const read = (name) => JSON.parse(readFileSync(at(name), 'utf8'));
 const OUT = 'star-map.json';
 const THEMES = read('themes.json');
-const graph = buildGraph([...read('nodes.json'), ...read('science/nodes.json'), ...read('english/nodes.json')], []);
+const graph = buildGraph([...read('nodes.json'), ...read('science/nodes.json'), ...read('english/nodes.json'), ...read('chinese/nodes.json')], []);
 const old = existsSync(at(OUT)) ? read(OUT) : {};
 const flag = process.argv.indexOf('--fresh');
 const fresh = flag < 0 ? [] : process.argv.slice(flag + 1);
@@ -262,7 +262,7 @@ if (!isMainThread) {
   parentPort.postMessage(settle(workerData));
   process.exit();
 }
-// 三科同时算
+// 各科同时算
 const result = Object.fromEntries(await Promise.all(Object.keys(THEMES).map((subject) => new Promise((done, fail) => {
   new Worker(new URL(import.meta.url), { workerData: subject, argv: process.argv.slice(2) }).on('message', (spots) => done([subject, spots])).on('error', fail);
 }))));

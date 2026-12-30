@@ -71,7 +71,7 @@ function utter({ text, english }: Said, slow: boolean): SpeechSynthesisUtterance
     return utterance;
   }
   utterance.lang = 'zh-CN';
-  utterance.rate = 0.9;
+  utterance.rate = slow ? 0.6 : 0.9;
   const voice = voices.find((v) => v.localService && /zh[-_]CN/i.test(v.lang));
   if (voice) utterance.voice = voice;
   return utterance;
@@ -86,6 +86,11 @@ export function speakAll(parts: readonly Said[], slow = false): void {
 
 /** 读一段中文，里面的英语换英语的声音 */
 export const speak = (text: string): void => speakAll(splitSpeech(text));
+
+/** 这一段该用哪种声音：有汉字的用中文，别的当英语 */
+export const said = (text: string): Said => (/[\u4e00-\u9fff]/.test(text) ? { text } : { text, english: true });
+/** 读题目里要听的一段 */
+export const sayText = (text: string, slow = false): void => speakAll([said(text)], slow);
 
 /** 读一个英语单词或一句英语 */
 export const sayEnglish = (text: string, slow = false): void => speakAll([{ text, english: true }], slow);

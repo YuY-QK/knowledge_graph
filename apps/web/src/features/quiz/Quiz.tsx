@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Choices, Dots, Notice, RichText, Sheet, type SlotResult } from '../../ui/index.ts';
 import { finishedConstellations } from '../../usecases/family/constellations.ts';
 import { createSimilar, describeWrong, keepQuiz, partsOf, type AskedWrong } from '../../usecases/family/quiz.ts';
-import { isEnglish, sayEnglish, speak, stopSpeaking } from '../../usecases/speech.ts';
+import { isEnglish, sayText, speak, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch, QuizSession, Step } from '../app/state.ts';
 import { CausePick } from '../common/CausePick.tsx';
 import { drawOption } from '../common/Drawing.tsx';
@@ -136,8 +136,8 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
     keep(now, missed, more !== null);
     const { value } = current!.options.find((o) => o.correct)!;
     if (autoRead(kid)) speak(option.correct ? '答对了' : `正确答案是 ${value}`);
-    // 英语答完再听一遍正确的
-    else if (isEnglish(value)) sayEnglish(value);
+    // 英语的词句、背的诗文，答完再听一遍正确的
+    else if (isEnglish(value) || current!.cloze !== undefined) sayText(value);
   };
 
   /** 标刚才做错的那一次 */
@@ -188,7 +188,7 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
   const asking = !bad && phase.type !== 'result' && !(phase.type === 'failed' && phase.closing);
   const hint = chosen?.hint ?? current?.hint;
   return (
-    <Sheet title={alone ? `做题 · ${alone.title}` : '今天的复习'} closeOnBackdrop={false} tools={asking && scratch.button} onClose={requestClose}>
+    <Sheet title={alone ? `做题 · ${alone.title}` : '今天的复习'} closeOnBackdrop={false} tools={asking && current!.write === undefined && scratch.button} onClose={requestClose}>
       {bad ? (
         <Notice tone="bad" title="这个知识点的题目有问题，请告诉家长">
           {set.problems.join('；')}
@@ -243,7 +243,7 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
             {retry && <p class="retry">再来一道同类的，做对就补回来了</p>}
             <Ask question={current!} kid={kid} heading={question} />
             {isTyped(current!) ? (
-              <Write key={turn} question={current!} kid={kid} result={chosen && chosen.correct} onAnswer={answer} />
+              <Write key={turn} question={current!} kid={kid} result={chosen && chosen.correct} canSkip onAnswer={answer} />
             ) : (
               <Choices key={turn} draw={drawOption} options={current!.options} picked={chosen && current!.options.indexOf(chosen)} onPick={(choice) => answer(current!.options[choice]!)} />
             )}
@@ -276,7 +276,7 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
               </div>
             )}
           </div>
-          {scratch.board}
+          {current!.write === undefined && scratch.board}
         </div>
       )}
     </Sheet>

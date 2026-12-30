@@ -1,4 +1,4 @@
-// 学科：数学、科学、英语各是一张图。页面一次只看一个学科，存数据时看全部
+// 学科：数学、科学、英语、语文各是一张图。页面一次只看一个学科，存数据时看全部
 import type { Subject } from './content.ts';
 import type { Family } from './family.ts';
 import type { Graph } from './graph.ts';
@@ -7,6 +7,7 @@ export const SUBJECTS: readonly { id: Subject; name: string }[] = [
   { id: 'math', name: '数学' },
   { id: 'science', name: '科学' },
   { id: 'english', name: '英语' },
+  { id: 'chinese', name: '语文' },
 ];
 
 export const isSubject = (value: unknown): value is Subject => SUBJECTS.some(({ id }) => id === value);

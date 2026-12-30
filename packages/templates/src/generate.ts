@@ -1,4 +1,5 @@
 import type { Question, QuizSpec, Random, TemplateDoc } from '@kg/core';
+import { askChineseAgain, charSource, lineSource, type ChineseSources } from './chinese.ts';
 import { findTemplate } from './custom.ts';
 import { validate } from './draw.ts';
 import { askAgain, sentenceSource, wordSource, type EnglishSources } from './english.ts';
@@ -9,7 +10,7 @@ import { shuffle } from './random.ts';
 import { prepareVaried, type VariedInput } from './varied.ts';
 
 /** 一个知识点能用的题 */
-export interface QuizSources extends EnglishSources {
+export interface QuizSources extends EnglishSources, ChineseSources {
   /** 模板出的题：自带的或自己做的 */
   quizzes: readonly QuizSpec[];
   /** 自己出的题和自带的题，固定的和变数的都在里面 */
@@ -51,7 +52,7 @@ export interface QuizSet {
  * 自动题型和变数题能一直出新题，轮流用；固定的题混在里面。
  * 只有固定的题时，不够就有几道出几道。
  */
-export function generateQuestions({ quizzes, own = [], templates = [], count, random, ownMixed, avoid = [], ...english }: QuizRequest): QuizSet {
+export function generateQuestions({ quizzes, own = [], templates = [], count, random, ownMixed, avoid = [], ...language }: QuizRequest): QuizSet {
   const problems: string[] = [];
   const sources: (() => Question)[] = [];
   quizzes.forEach((quiz, index) => {
@@ -76,8 +77,8 @@ export function generateQuestions({ quizzes, own = [], templates = [], count, ra
   });
   // 句型、对话的星，写好的题考得更准，句子只搭一道
   const some = sources.length === 0 ? count - 1 : Math.floor(count / 2);
-  for (const source of [wordSource(english, count, random), sentenceSource(english, random)]) if (source) sources.push(source);
-  const mixed = english.words?.length ? Math.floor(count / 2) : some;
+  for (const source of [wordSource(language, count, random), sentenceSource(language, random), charSource(language, count, random), lineSource(language, count, random)]) if (source) sources.push(source);
+  const mixed = language.words?.length ? Math.floor(count / 2) : some;
   const fresh = fixed.filter((question) => !asked.has(identity(question)));
   const room = sources.length ? Math.min(ownMixed ?? Math.max(1, mixed), count) : count;
   const result = shuffle(random, fresh).slice(0, room);
@@ -103,10 +104,10 @@ export function generateQuestions({ quizzes, own = [], templates = [], count, ra
 
 /**
  * 做错后换一道同类的：同一个来源，尽量不和出过的重复。
- * 英语的单词、句子换一种问法再考一次。
+ * 英语的单词、句子，语文的字、诗句，换一种问法再考一次。
  * 固定的题没有同类，用任一自动题型或变数题代替；都没有就换一道这次没出过的固定题，再没有就不补。
  */
-export function similarQuestion({ quizzes, own = [], templates = [], ...english }: QuizSources, wrong: Question, avoid: readonly Question[], random: Random): Question | undefined {
+export function similarQuestion({ quizzes, own = [], templates = [], ...language }: QuizSources, wrong: Question, avoid: readonly Question[], random: Random): Question | undefined {
   const { source } = wrong;
   const make = (sources: QuizSources, mixed: number) => generateQuestions({ ...sources, templates, count: 1, random, avoid, ownMixed: mixed }).questions[0];
   if (source && 'quiz' in source && quizzes[source.quiz]) {
@@ -117,8 +118,9 @@ export function similarQuestion({ quizzes, own = [], templates = [], ...english 
     const question = make({ quizzes: [], own: [own[source.own]!] }, 0);
     return question && { ...question, source };
   }
-  const again = askAgain(english, wrong, random);
+  const again = askAgain(language, wrong, random) ?? askChineseAgain(language, wrong, random);
   if (again) return again;
-  // 英语里写好的题，换一道写好的更像同类
-  return make({ quizzes, own, ...english }, english.words?.length || english.sentences?.length ? 1 : 0);
+  // 英语、语文里写好的题，换一道写好的更像同类
+  const { words, sentences, chars, recite } = language;
+  return make({ quizzes, own, ...language }, words?.length || sentences?.length || chars?.length || recite ? 1 : 0);
 }

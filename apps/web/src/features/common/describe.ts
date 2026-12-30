@@ -7,7 +7,7 @@ export { bookName, gradeName } from '@kg/core';
 export const SOURCE_NAME: Record<MistakeSource, string> = { quiz: '做题', homework: '作业', exam: '试卷', note: '家长手记' };
 
 /** 错因怎么说；页面一次只看一个学科，英语没有“算” */
-export const causeName = (cause: MistakeCause): string => ({ lost: '不会', slip: viewingSubject() === 'english' ? '写错了' : '算错了', misread: '看错题' })[cause];
+export const causeName = (cause: MistakeCause): string => ({ lost: '不会', slip: ['english', 'chinese'].includes(viewingSubject()) ? '写错了' : '算错了', misread: '看错题' })[cause];
 
 /** 讲得怎么样，给家长看的说法 */
 export const LEVEL_NAME: Record<TellingLevel, string> = { weak: '薄弱', basic: '基本会', fluent: '熟练' };

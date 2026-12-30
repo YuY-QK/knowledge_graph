@@ -29,16 +29,20 @@ export interface Question {
   signed?: true;
   /** 分数要约成最简 */
   lowest?: true;
-  /** 要听的英语 */
+  /** 要听的：英语，或者带着要写的字的词 */
   say?: string;
   /** 做题前要读的英语短文 */
   passage?: string;
   /** 用字母拼出来：要填的字母写成 _，如 l_v_ly，全拼就全是 _ */
   letters?: string;
-  /** 连词成句：打乱的词，句末的标点不在里面 */
+  /** 连词成句：打乱的词，句末的标点不在里面。有 cloze 时是可以填进空里的字，会多几个用不上的 */
   tiles?: string[];
-  /** 来自知识点的第几个自动题型、第几道自己出的题、第几个单词或第几个句子 */
-  source?: { quiz: number } | { own: number } | { word: number } | { sentence: number };
+  /** 背诵填空：要填的字写成 _，如“但悲不见___，” */
+  cloze?: string;
+  /** 手写这个字 */
+  write?: string;
+  /** 来自知识点的第几个自动题型、第几道自己出的题、第几个单词、第几个句子、第几个字或第几句要背的 */
+  source?: { quiz: number } | { own: number } | { word: number } | { sentence: number } | { char: number } | { line: number };
 }
 
 /** 返回 [0, 1) 的随机数；由外部传入，测试时可以固定 */

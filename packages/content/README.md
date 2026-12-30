@@ -75,3 +75,14 @@ node --experimental-strip-types scripts/science-from-taxonomy.mjs <原项目的 
 没有老师审过。教材扫描件、原书的题目和插图不放进仓库：仓库是公开的。
 
 加一个单元：照已有的单元写 `nodes.json` 和 `questions.json`，在 `themes.json` 的 `english` 里把新知识点归到主题，跑 `npm run star-map` 给它们找位置，在 `terms.json` 里补上用到的词，再跑 `npm run check:content`，它会把每个词、每句话能出的题都验一遍。不用写代码。
+
+## 语文
+
+`chinese/` 照人教版（统编）2026 年秋季五年级上册。现在只有第 11 课《古诗三首》，用来试手写和背诵。
+
+- `chinese/nodes.json`：知识点，连同要写的字（`chars`）、要背的诗文（`recite`）、讲解。诗是古人写的，意思和讲解自己写。
+- `chinese/questions.json`：写好的题。字和诗句的题自动出，不写在这里。
+- `chinese/hanzi.json`：要写的字的笔画，只放用到的字。来自 [Make Me a Hanzi](https://github.com/skishore/makemeahanzi)，经 hanzi-writer-data 2.0.1 整理，**许可是 Arphic Public License**，不是 CC BY-NC；原文见 `apps/web/public/licenses.txt`。
+- `chinese/lesson-sources.json`：讲解每一栏的出处。
+
+诗句和生字等课本照片到了再逐字核对，也没有老师审过。现代课文的原文、教辅的题目不放进仓库。

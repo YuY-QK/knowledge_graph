@@ -1,6 +1,7 @@
 export { compileTemplate, findTemplate, formulaNames, templateProblem, usedLetters } from './custom.ts';
 export type { Piece } from './blanks.ts';
 export { drawVisual, validate, type DrawResult } from './draw.ts';
+export { charAsks, charQuestion, coverLine, fillCloze, judgeCloze, judgeWritten, lineAsks, lineQuestion } from './chinese.ts';
 export { askedText, gapMask, isTyped, judgeEnglish, sentenceAsks, sentenceQuestion, wordAsks, wordQuestion } from './english.ts';
 export { answerPieces, boxCount, fillProblem, judgeFill, type Judged } from './fill.ts';
 export { FUNCTIONS } from './formula.ts';

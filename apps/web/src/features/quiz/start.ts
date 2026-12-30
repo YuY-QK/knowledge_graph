@@ -1,7 +1,7 @@
 import type { Family, Graph, GraphNode, Kid, Question } from '@kg/core';
 import { createQuiz, createReview, quizSize, reviewPool } from '../../usecases/family/quiz.ts';
 import { kidView } from '../../usecases/family/store.ts';
-import { speakAll, splitSpeech } from '../../usecases/speech.ts';
+import { said, speakAll, splitSpeech } from '../../usecases/speech.ts';
 import type { Dispatch, QuizSession } from '../app/state.ts';
 import { settings } from '../common/settings.ts';
 
@@ -14,11 +14,11 @@ export const autoRead = (kid: Kid): boolean => kid.grade <= 2 && settings().auto
 export const showDot = (kid: Kid, question: Question): boolean =>
   kid.grade > 2 || /\d\.\d/.test([question.prompt, ...question.options.map((option) => option.value)].join(' '));
 
-/** 换到一道题时读：一、二年级读题，要听的英语都读。before 是先说的一句 */
+/** 换到一道题时读：一、二年级读题，要听的都读。before 是先说的一句 */
 export function readQuestion(kid: Kid, { prompt, say }: Question, before = ''): void {
   const told = autoRead(kid) ? splitSpeech(before + prompt) : [];
   // 题目里已经读到的，不再读一遍
-  if (say !== undefined && !told.some(({ text }) => text === say)) told.push({ text: say, english: true });
+  if (say !== undefined && !told.some(({ text }) => text === say)) told.push(said(say));
   speakAll(told);
 }
 

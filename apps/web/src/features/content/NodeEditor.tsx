@@ -45,7 +45,8 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
   // 删除后知识点就没有了，弹层关掉前还要用
   const [node] = useState(id === undefined ? undefined : graph.byId.get(id));
   const lessonNow = plainFractions(lessonText(node?.lesson));
-  const english = (node ? subjectOf(node) : viewingSubject()) === 'english';
+  const subject = node ? subjectOf(node) : viewingSubject();
+  const english = subject === 'english';
   const [wordsNow, sentencesNow] = [wordsText(node?.words), sentencesText(node?.sentences)];
   const draft = useDraft<Draft>(`node/${id ?? 'new'}`, () => ({
     title: node?.title ?? '',
@@ -187,7 +188,7 @@ export function NodeEditor({ graph, id, book, onClose, onSaved }: Props) {
               <textarea {...control} rows={5} placeholder={plainFractions(auto.telling)} value={value.telling ?? ''} onInput={(event) => change({ telling: event.currentTarget.value })} />
             )}
           </Field>
-          {!english && <LabSelect value={value.lab} onChange={(next) => change({ lab: next })} />}
+          {!english && subject !== 'chinese' && <LabSelect value={value.lab} onChange={(next) => change({ lab: next })} />}
           {lab && (
             <Button variant="soft" onClick={() => setLooking(true)}>
               先打开看看

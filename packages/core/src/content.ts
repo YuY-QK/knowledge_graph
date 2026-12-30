@@ -1,7 +1,7 @@
 import type { Json } from './records.ts';
 
 /** 学科。没写的都是数学：加学科以前的内容和记录都是数学的 */
-export type Subject = 'math' | 'science' | 'english';
+export type Subject = 'math' | 'science' | 'english' | 'chinese';
 
 export interface Book {
   /** 1 到 9，7 到 9 是初中 */
@@ -57,6 +57,37 @@ export interface Sentence {
   zh: string;
 }
 
+/** 一个要会写的汉字。写好读音和带它的词，就能自动出题 */
+export interface Hanzi {
+  char: string;
+  pinyin: string;
+  /** 带这个字的词，题目里把这个字换成拼音 */
+  word: string;
+  /** 形近、音近、容易写错的字，做“选对的字”的错误选项 */
+  near: string[];
+  /** 怎么记，写错时也给孩子看 */
+  tip?: string;
+}
+
+/** 要背的一句，带句末的标点 */
+export interface ReciteLine {
+  text: string;
+  /** 这一句的意思 */
+  means: string;
+  /** 挖空时优先挖的字，要是这一句里连着的几个 */
+  gap?: string;
+  /** 和这一句里的字容易混的字，混在字块里 */
+  near?: string;
+}
+
+/** 要背的一首诗或一段话 */
+export interface Recite {
+  title: string;
+  /** 朝代和作者，如“宋　陆游” */
+  author: string;
+  lines: ReciteLine[];
+}
+
 /** 一个知识点的资料。文字里的 {1/2} 表示竖着的分数 */
 export interface NodeDoc {
   id: string;
@@ -88,6 +119,10 @@ export interface NodeDoc {
   sentences?: Sentence[];
   /** 英语的短文，一句一条。只用来读，不自动出题 */
   passage?: Sentence[];
+  /** 语文要会写的字：学的时候是字卡，练的时候自动出题 */
+  chars?: Hanzi[];
+  /** 语文要背的：学的时候看原文和意思，练的时候自动出题 */
+  recite?: Recite;
   /** 小表格，第一行是标题 */
   table?: string[][];
   /** 自带的题。家长不能改，可以不用 */

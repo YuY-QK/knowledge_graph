@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { quizTemplates, validate, visualTemplates } from '../packages/templates/src/index.ts';
-import { checkContent, checkEnglish, checkLabs, checkLessons, checkScience, wrongSums } from './check-content.mjs';
+import { checkContent, checkChinese, checkEnglish, checkLabs, checkLessons, checkScience, wrongSums } from './check-content.mjs';
+import { verifyChinese } from './verify-chinese.mjs';
 import { verifyEnglish } from './verify-english.mjs';
 import { ENOUGH, moreProblems } from './more-check.mjs';
 import { seeded } from './seeded.mjs';
@@ -183,6 +184,38 @@ describe('内容检查和独立验算', () => {
     expect(verifyEnglish(make(['dog', 'cat']), { words })).toContain('对不上');
     expect(verifyEnglish(make(['cat', 'kitty']), { words })).toContain('也对');
     expect(verifyEnglish(make(['cat'], { prompt: '把单词补完整：猫', letters: 'c_p' }), { words })).toContain('对不上');
+  });
+
+  it('自带的语文内容没有问题；字、诗句写错了查得出', () => {
+    const [all, own, hanzi] = ['nodes', 'questions', 'hanzi'].map((name) => content(`chinese/${name}`));
+    expect(checkChinese(all, own, hanzi, nodes)).toEqual([]);
+    const [copy, strokes] = structuredClone([all, hanzi]);
+    const { chars } = copy.find((node) => node.chars);
+    chars[0].word = '春天';
+    chars[1].pinyin = 'nai3';
+    delete strokes[chars[2].char];
+    chars[3].near = [chars[3].char];
+    const [one, two] = copy.filter((node) => node.recite);
+    one.recite.lines[0].gap = '没有';
+    one.recite.lines[1].text = '但悲不见九州同';
+    two.recite.lines[0].near = '山';
+    two.subject = undefined;
+    const bad = checkChinese(copy, own, strokes, nodes).join('\n');
+    for (const word of ['要正好有一个这个字', '拼音不对', '没有笔画资料', '形近字不对', '要挖的字不在句子里', '最后一个标点', '句子里本来就有', '没写是语文']) expect(bad).toContain(word);
+  });
+
+  it('语文题的验算：答案错了、字块不够，都查得出', () => {
+    const recite = { title: '示儿', lines: [{ text: '死去元知万事空，', means: '甲' }, { text: '但悲不见九州同。', means: '乙' }] };
+    const make = (extra) => ({ prompt: '把《示儿》的这一句补完整。', source: { line: 1 }, cloze: '但悲不见__同。', tiles: ['州', '九', '洲'], options: [{ value: '但悲不见九州同。', correct: true }], ...extra });
+    expect(verifyChinese(make({}), { recite })).toBeNull();
+    expect(verifyChinese(make({ tiles: ['州', '洲', '六'] }), { recite })).toContain('字块不够');
+    expect(verifyChinese(make({ cloze: '但悲不闻__同。' }), { recite })).toContain('和原文不一样');
+    expect(verifyChinese(make({ prompt: '“死去元知”的下一句是什么？', cloze: '_______。' }), { recite })).toContain('对不上');
+    const chars = [{ char: '祭', pinyin: 'jì', word: '家祭', near: ['蔡'] }];
+    const char = (asked, extra) => ({ prompt: `看拼音，把缺的字写出来：${asked}`, source: { char: 0 }, write: '祭', options: [{ value: '祭', correct: true }], ...extra });
+    expect(verifyChinese(char('家（jì）'), { chars })).toBeNull();
+    expect(verifyChinese(char('家祭（jì）'), { chars })).toContain('对不上');
+    expect(verifyChinese(char('家（jì）', { write: '蔡' }), { chars })).toContain('写哪个字');
   });
 
   it('操作台的目录：重名、没填全、少了文件、页面里没有都查得出', () => {

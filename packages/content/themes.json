@@ -281,5 +281,25 @@
       ["eng-5a-u6-al-au-aw", "eng-5a-u6-views"],
       ["eng-5a-u3-weekend", "eng-5a-u3-verb-s"]
     ]
+  },
+  "chinese": {
+    "areas": [
+      { "area": "字词", "themes": [
+        {"name": "生字", "nodes": ["chi-5a-u4-l11-zi"]}
+      ] },
+      { "area": "阅读", "themes": [
+        {"name": "古诗文", "nodes": ["chi-5a-u4-shi-er", "chi-5a-u4-lin-an-di", "chi-5a-u4-ji-hai"]}
+      ] }
+    ],
+    "words": [
+      ["生字", ["生字", "写字", "笔顺", "偏旁", "词语", "拼音"]],
+      ["古诗文", ["诗", "古文", "文言文", "背诵", "朝代"]]
+    ],
+    "again": [],
+    "kin": [
+      ["chi-5a-u4-l11-zi", "chi-5a-u4-shi-er"],
+      ["chi-5a-u4-l11-zi", "chi-5a-u4-lin-an-di"],
+      ["chi-5a-u4-l11-zi", "chi-5a-u4-ji-hai"]
+    ]
   }
 }

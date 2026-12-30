@@ -4,7 +4,7 @@
 
 ## 项目简介
 
-给自家孩子用的知识地图，数学（人教版）、科学（教科版）和英语（人教版，正在做）：网页应用，iPad 离线复习，数据经 Cloudflare 在几台设备间同步。用户不写代码，用中文沟通。当前阶段见 `docs/progress.md`。
+给自家孩子用的知识地图，数学（人教版）、科学（教科版）、英语（人教版）和语文（人教版，正在做）：网页应用，iPad 离线复习，数据经 Cloudflare 在几台设备间同步。用户不写代码，用中文沟通。当前阶段见 `docs/progress.md`。
 
 ## 文档路由
 
@@ -19,7 +19,7 @@
 - 每颗星放在星图哪一团、归类原则：`docs/STAR_MAP_TOPICS_v0.1.md`
 - 题型和插图清单、分批计划：`docs/QUESTION_TYPES_v1.0.md`
 - 用户在真机上照着试的清单：`docs/DEVICE_TRIAL_CHECKLIST_v1.0.md`
-- 语文五上的方案（等用户确认）：`docs/CHINESE_PLAN_v0.1.md`
+- 语文五上的方案：`docs/CHINESE_PLAN_v0.1.md`
 - 里程碑、模型分配、风险：`docs/DEVELOPMENT_PLAN_v1.0.md`
 - 分层、命名和不变量：`docs/AI_RULES.md`
 - 交互和文案参考：`docs/MVP_PROTOTYPE_v0.3.html`（只参考规则和文案，代码不照搬）
@@ -32,7 +32,7 @@
 
 ## 内容由用户提供
 
-自带内容用开源的 cn-math-taxonomy 小学数学 297 个、小学科学 262 个知识点，由脚本生成（见 `packages/content/README.md`），不要逐册、逐个手写。科学的“做”用 PhET 仿真实验，也是 CC BY-NC 4.0。英语自带的是自己写的，照用户给的课本资料来：单词、句型、语法点以课本为准，例句和题目自己写；加一册只加 `packages/content/english/` 里的资料（技术设计 5.12）。其他知识点、题目和模板由用户在应用里做或导入。自带内容是 CC BY-NC 4.0，不能用来赚钱，来源说明不能去掉。
+自带内容用开源的 cn-math-taxonomy 小学数学 297 个、小学科学 262 个知识点，由脚本生成（见 `packages/content/README.md`），不要逐册、逐个手写。科学的“做”用 PhET 仿真实验，也是 CC BY-NC 4.0。英语自带的是自己写的，照用户给的课本资料来：单词、句型、语法点以课本为准，例句和题目自己写；加一册只加 `packages/content/english/` 里的资料（技术设计 5.12）。语文也照课本自己写，放在 `packages/content/chinese/`（技术设计 5.13），现代课文原文不放进仓库。其他知识点、题目和模板由用户在应用里做或导入。自带内容是 CC BY-NC 4.0，不能用来赚钱，来源说明不能去掉。
 
 ## 分支
 

@@ -4,11 +4,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { ancestors, buildGraph, MAX_KEYWORDS, sampleTelling, tellingKeywords, withVaried } from '../packages/core/src/index.ts';
-import { ownProblem, quizTemplates, sentenceAsks, sentenceQuestion, validate, visualTemplates, wordAsks, wordQuestion } from '../packages/templates/src/index.ts';
+import { charAsks, charQuestion, lineAsks, lineQuestion, ownProblem, quizTemplates, sentenceAsks, sentenceQuestion, validate, visualTemplates, wordAsks, wordQuestion } from '../packages/templates/src/index.ts';
 import { figureProblem } from './clean-figure.mjs';
 import { seeded } from './seeded.mjs';
 import { moreProblems } from './more-check.mjs';
 import { variedProblem } from './vary-check.mjs';
+import { verifyChinese } from './verify-chinese.mjs';
 import { verifyEnglish } from './verify-english.mjs';
 import { verifyQuestion } from './verify-question.mjs';
 
@@ -43,7 +44,8 @@ function givenProblems(nodes, questions, figures) {
   for (const node of nodes) {
     draw(node.id, node.exampleFigure);
     const given = questions[node.id] ?? [];
-    if (!given.length && !node.quizzes.length) problems.push(`${node.id}：一道题也没有`);
+    // 有字、有要背的，题会自动出
+    if (!given.length && !node.quizzes.length && !node.chars?.length && !node.recite) problems.push(`${node.id}：一道题也没有`);
     for (const question of given) {
       const problem = ownProblem(question);
       if (problem) problems.push(`${question.id}：${problem}`);
@@ -314,6 +316,69 @@ export function checkEnglish(nodes, questions, taken) {
   return problems;
 }
 
+/** 语文要会写的字：读音、带它的词、形近字和笔画都齐 */
+function charProblems(node, hanzi) {
+  const problems = [];
+  const report = (message) => problems.push(`${node.id}：${message}`);
+  const chars = node.chars ?? [];
+  for (const { char, pinyin, word, near } of chars) {
+    if (!/^\p{Script=Han}$/u.test(char ?? '')) { report(`不是一个汉字：${char}`); continue; }
+    if (!/^[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+$/.test(pinyin ?? '')) report(`${char} 的拼音不对`);
+    if ((word ?? '').split(char).length !== 2 || word.length < 2) report(`${char} 的词里要正好有一个这个字：${word}`);
+    if (!Array.isArray(near) || near.length > 3 || new Set([char, ...near]).size !== near.length + 1 || !near.every((one) => /^\p{Script=Han}$/u.test(one))) report(`${char} 的形近字不对，最多三个，不能重复`);
+    const data = hanzi[char];
+    if (!data?.strokes?.length || data.strokes.length !== data.medians?.length || data.medians.some((line) => line.length < 2)) report(`${char} 没有笔画资料，或者不全`);
+  }
+  if (new Set(chars.map(({ char }) => char)).size !== chars.length) report('要写的字有重复');
+  return problems;
+}
+
+/** 语文要背的：每句有标点、有意思，挖空的在句子里 */
+function reciteProblems({ id, recite }) {
+  if (!recite) return [];
+  const problems = [];
+  const report = (message) => problems.push(`${id}：${message}`);
+  const { title, author, lines } = recite;
+  if (!text(title) || !text(author) || !(lines?.length >= 2)) report('要背的没写题目、作者，或者不到两句');
+  for (const line of lines ?? []) {
+    if (!/^\p{Script=Han}+[，。？！；]$/u.test(line.text ?? '')) report(`一句里只有汉字，最后一个标点：${line.text}`);
+    if (!text(line.means)) report(`没写意思：${line.text}`);
+    if (line.gap !== undefined && (line.text ?? '').split(line.gap).length !== 2) report(`要挖的字不在句子里，或者有两处：${line.gap}`);
+    if ([...(line.near ?? '')].some((char) => (line.text ?? '').includes(char))) report(`容易混的字，句子里本来就有：${line.text}`);
+  }
+  for (const key of ['text', 'means']) if (new Set((lines ?? []).map((line) => line[key])).size !== (lines ?? []).length) report('有两句一样');
+  return problems;
+}
+
+/** 语文：和别的一样查一遍，另外查字和要背的，自动出的题每一种都验算；taken 是别的学科的知识点 */
+export function checkChinese(nodes, questions, hanzi, taken) {
+  const others = new Set(taken.map(({ id }) => id));
+  const problems = checkContent(nodes, questions);
+  if (problems.length) return problems;
+  for (const node of nodes) {
+    if (node.subject !== 'chinese') problems.push(`${node.id}：没写是语文`);
+    if (!node.id.startsWith('chi-') || others.has(node.id)) problems.push(`${node.id}：语文的编号要用 chi- 开头，不能和别的学科重复`);
+    const bad = [...charProblems(node, hanzi), ...reciteProblems(node)];
+    problems.push(...bad);
+    if (bad.length) continue;
+    const { chars = [], recite } = node;
+    const random = seeded(1);
+    for (let round = 0; round < 10; round++) {
+      const made = [
+        ...chars.flatMap((one, at) => charAsks(one).map((ask) => charQuestion(chars, at, ask, random))),
+        ...(recite?.lines ?? []).flatMap((_, at) => lineAsks(recite, at).map((ask) => lineQuestion(recite, at, ask, random))),
+      ];
+      for (const question of made) {
+        const problem = verifyChinese(question, node);
+        if (problem) problems.push(`${node.id}：${problem}（${question.prompt}）`);
+      }
+    }
+  }
+  const used = new Set(nodes.flatMap(({ chars = [] }) => chars.map(({ char }) => char)));
+  for (const char of Object.keys(hanzi)) if (!used.has(char)) problems.push(`笔画资料里的“${char}”没有用到`);
+  return problems;
+}
+
 /** PhET 的仿真实验：写定了版本，直接打开第几页写对了，每个操作台给一个科学知识点用，名字不重复 */
 export function checkPhet(labs, nodes) {
   const problems = [];
@@ -361,6 +426,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const mathLessons = json('packages/content/lessons.json');
   const english = json('packages/content/english/nodes.json');
   const englishQuestions = json('packages/content/english/questions.json');
+  const chinese = json('packages/content/chinese/nodes.json');
+  const chineseQuestions = json('packages/content/chinese/questions.json');
   const problems = [
     ...checkContent(nodes, questions, json('packages/content/figures.json'), varied, more),
     ...checkLabs(LABS, page),
@@ -373,8 +440,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     // 要点、关键词和讲解写在知识点里
     ...checkLessons(english, Object.fromEntries(english.map(({ id, keyPoints, keywords, lesson }) => [id, { keyPoints, keywords, lesson }])), json('packages/content/english/lesson-sources.json')),
     ...checkEnglish(english, englishQuestions, [...nodes, ...science]),
+    ...checkTerms(chinese, json('packages/content/terms.json').chinese),
+    ...checkLessons(chinese, Object.fromEntries(chinese.map(({ id, keyPoints, keywords, lesson }) => [id, { keyPoints, keywords, lesson }])), json('packages/content/chinese/lesson-sources.json')),
+    ...checkChinese(chinese, chineseQuestions, json('packages/content/chinese/hanzi.json'), [...nodes, ...science, ...english]),
   ];
   for (const problem of problems) console.error(problem);
-  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：数学 ${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台，${Object.keys(mathLessons).length} 个写了知识讲解；科学 ${science.length} 个知识点，${Object.values(scienceQuestions).flat().length} 道写好的题，${scienceLabs.flatMap(({ parts }) => parts).length} 个仿真实验的操作台，${Object.keys(lessons).length} 个写了知识讲解；英语 ${english.length} 个知识点，${english.flatMap(({ words = [] }) => words).length} 个单词，${english.flatMap(({ sentences = [] }) => sentences).length} 个句子，${Object.values(englishQuestions).flat().length} 道写好的题`);
+  console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：数学 ${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台，${Object.keys(mathLessons).length} 个写了知识讲解；科学 ${science.length} 个知识点，${Object.values(scienceQuestions).flat().length} 道写好的题，${scienceLabs.flatMap(({ parts }) => parts).length} 个仿真实验的操作台，${Object.keys(lessons).length} 个写了知识讲解；英语 ${english.length} 个知识点，${english.flatMap(({ words = [] }) => words).length} 个单词，${english.flatMap(({ sentences = [] }) => sentences).length} 个句子，${Object.values(englishQuestions).flat().length} 道写好的题；语文 ${chinese.length} 个知识点，${chinese.flatMap(({ chars = [] }) => chars).length} 个要写的字，${chinese.filter(({ recite }) => recite).length} 篇要背的，${Object.values(chineseQuestions).flat().length} 道写好的题`);
   process.exitCode = problems.length ? 1 : 0;
 }

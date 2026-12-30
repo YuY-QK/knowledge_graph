@@ -214,7 +214,7 @@ async function secondKid(page, expect) {
   const headings = () => panel(page).locator('.kid-cards h4').allInnerTexts();
   await card('大宝').waitFor();
   expect((await card('大宝').innerText()) === '五年级', '新添加的孩子应该选中，年级不对');
-  expect((await headings()).join() === '大宝,数学,科学,英语', `五年级应该有三科：${await headings()}`);
+  expect((await headings()).join() === '大宝,数学,科学,英语,语文', `五年级应该有四科：${await headings()}`);
   await viewKid(page, '小宝');
   expect((await headings()).join() === '小宝,数学,科学', `一年级没有英语，也不能有大宝：${await headings()}`);
   expect((await card('数学').innerText()).includes('亮着 2 · 待点亮 2'), `小宝的进度变了：${await card('数学').innerText()}`);

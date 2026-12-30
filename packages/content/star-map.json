@@ -102,5 +102,13 @@
       "eng-5a-u5-come-from": [-4589, 1632], "eng-5a-u5-order": [-4429, 1436], "eng-5a-u5-reading": [-4700, 1577], "eng-5a-u6-views": [-3738, 1223], "eng-5a-u6-weather": [-3978, 1278], "eng-5a-u6-al-au-aw": [-3913, 1126], "eng-5a-u6-is-there": [-3958, 1506], "eng-5a-u6-will-be": [-4085, 1444],
       "eng-5a-u6-safe-trip": [-3900, 1369], "eng-5a-u6-reading": [-3782, 1372]
     }
+  },
+  "chinese": {
+    "themes": {
+      "生字": [8562, 18977], "古诗文": [8667, 18869]
+    },
+    "stars": {
+      "chi-5a-u4-shi-er": [8753, 18837], "chi-5a-u4-lin-an-di": [8578, 18837], "chi-5a-u4-ji-hai": [8685, 18933], "chi-5a-u4-l11-zi": [8540, 19041]
+    }
   }
 }

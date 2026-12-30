@@ -1,4 +1,4 @@
-import { readExample, subjectName, subjectOf, type Kid, type MistakeCause, type MistakeQuestion, type Question } from '@kg/core';
+import { readExample, subjectName, subjectOf, type Kid, type MistakeCause, type MistakeQuestion, type Question, type Subject } from '@kg/core';
 import { answerPieces, askedText, isTyped } from '@kg/templates';
 import type { ComponentChildren, Ref } from 'preact';
 import { Figure, RichText } from '../../ui/index.ts';
@@ -27,10 +27,10 @@ interface Props {
 
 const causes = () => (['lost', 'slip', 'misread'] as const).map((cause): [MistakeCause, string] => [cause, causeName(cause)]);
 /** 哪种错最多，就先说哪一句 */
-const adviceFor = (cause: MistakeCause, english: boolean): string => ({
+const adviceFor = (cause: MistakeCause, subject: Subject): string => ({
   lost: '“不会”的最多：先看关键点和例题，看懂了再重做。',
-  slip: english ? '“写错了”最多：写完把每个字母再对一遍。' : '“算错了”最多：做完换个方法算一遍，再对答案。',
-  misread: `“看错题”最多：先圈出${english ? '' : '数字和'}问的是什么，再动笔。`,
+  slip: subject === 'english' ? '“写错了”最多：写完把每个字母再对一遍。' : subject === 'chinese' ? '“写错了”最多：写完把每个字的笔画再看一遍。' : '“算错了”最多：做完换个方法算一遍，再对答案。',
+  misread: `“看错题”最多：先圈出${subject === 'english' || subject === 'chinese' ? '' : '数字和'}问的是什么，再动笔。`,
 })[cause];
 
 const letter = (i: number) => String.fromCharCode(65 + i);
@@ -279,7 +279,7 @@ export function Paper({ kid, groups, now, points, answers, separate, paper }: Pr
   const none = all.filter(({ cause }) => cause === null).length;
   const most = [...counts].sort((a, b) => b.count - a.count)[0]!;
   const first = groups[0]?.node;
-  const english = first !== undefined && subjectOf(first) === 'english';
+  const subject = first ? subjectOf(first) : 'math';
   return (
     <div class={`paper${separate ? ' p-separate' : ''}`} ref={paper}>
       <header class="p-cover">
@@ -303,9 +303,9 @@ export function Paper({ kid, groups, now, points, answers, separate, paper }: Pr
             </span>
           ))}
           {none > 0 && <span>没标错因 {none}</span>}
-          {most.count > 0 && <em>{adviceFor(most.key, english)}</em>}
+          {most.count > 0 && <em>{adviceFor(most.key, subject)}</em>}
         </p>
-        <small>知识星图整理。{!english && '自带的知识点和题目来自 cn-math-taxonomy（作者 xiaoyang111222），CC BY-NC 4.0，有改动，不能用来赚钱。'}</small>
+        <small>知识星图整理。{(subject === 'math' || subject === 'science') && '自带的知识点和题目来自 cn-math-taxonomy（作者 xiaoyang111222），CC BY-NC 4.0，有改动，不能用来赚钱。'}</small>
       </header>
       {groups.map((group, i) => (
         <Group key={group.node.id} group={group} index={i} points={points} />
