@@ -5,6 +5,8 @@ import { chooseSubject, kidView, setSubjects, subjectFor, viewSubject } from '..
 import { startSync, syncPossible, syncState } from '../../usecases/family/sync.ts';
 import { KidHome } from '../kid/KidHome.tsx';
 import { NodeCard } from '../kid/NodeCard.tsx';
+import { unlockOnTap } from '../../usecases/speech.ts';
+import { retryVoices } from '../../usecases/voices.ts';
 import { changeSettings, loadSettings, settings } from '../common/settings.ts';
 import { MapArea } from '../map/MapArea.tsx';
 import { Sky } from '../map/Sky.tsx';
@@ -33,6 +35,9 @@ export function App() {
 
   // 每次打开都从上次的孩子和他上次的学科开始，不进家长模式
   useEffect(() => {
+    unlockOnTap();
+    // 没连网时没下好的声音，连上了再下
+    addEventListener('online', () => void retryVoices());
     void loadSettings().then(({ lastKid, mapView, subjects }) => {
       setSubjects(subjects ?? {});
       setChosen(subjects ?? {});

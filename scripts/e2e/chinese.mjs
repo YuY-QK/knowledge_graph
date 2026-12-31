@@ -64,10 +64,10 @@ async function solve(page, { id, chars = [], phrases = [], recite }, right = tru
     const bare = (text) => text.slice(0, -1);
     const next = lines.findIndex(({ text }) => prompt === `“${bare(text)}”的下一句是什么？`);
     const before = lines.findIndex(({ text }) => prompt === `“${bare(text)}”的上一句是什么？`);
-    // 整句都挖空的不止一句，再看字块
+    // 空里的标点照样显示；整句都挖空的不止一句，再看字块
     const tiles = await box.locator('.tiles-box button').allInnerTexts();
     const shown = plain(await box.locator('.letters').innerText());
-    const line = next >= 0 ? lines[next + 1] : before >= 0 ? lines[before - 1] : lines.find(({ text, gap }) => gap && text.replace(gap, '') === shown && letters(gap).every((char) => tiles.includes(char)));
+    const line = next >= 0 ? lines[next + 1] : before >= 0 ? lines[before - 1] : lines.find(({ text, gap }) => gap && text.replace(gap, gap.replace(/\p{L}/gu, '')) === shown && letters(gap).every((char) => tiles.includes(char)));
     const need = letters(next >= 0 || before >= 0 ? line.text : line.gap);
     await fill(page, right ? need : need.toReversed());
     return next >= 0 || before >= 0 ? 'line' : 'gap';

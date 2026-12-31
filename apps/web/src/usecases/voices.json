@@ -1,0 +1,26 @@
+{
+ "gb-f": {
+  "file": "gb-f.0dfe95cfb8.pack",
+  "size": 5968253
+ },
+ "gb-m": {
+  "file": "gb-m.44500de018.pack",
+  "size": 7182824
+ },
+ "us-f": {
+  "file": "us-f.63955ee511.pack",
+  "size": 5200987
+ },
+ "us-m": {
+  "file": "us-m.82cd7c38d8.pack",
+  "size": 5984492
+ },
+ "zh-f": {
+  "file": "zh-f.fcccc1cbf6.pack",
+  "size": 4112283
+ },
+ "zh-m": {
+  "file": "zh-m.a37da030b0.pack",
+  "size": 3835320
+ }
+}

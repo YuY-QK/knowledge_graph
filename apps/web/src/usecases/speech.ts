@@ -1,3 +1,5 @@
+import { findClip } from './voices.ts';
+
 export const speechSupported = (): boolean => 'speechSynthesis' in globalThis;
 
 /** 算式换成读得出来的话 */
@@ -92,11 +94,56 @@ function utter({ text, english }: Said, slow: boolean): SpeechSynthesisUtterance
   return utterance;
 }
 
-/** 一段接一段地读，先停下正在读的。iPad 要求第一次朗读发生在点按里 */
+const speakDevice = (parts: readonly Said[], slow: boolean): void => parts.forEach((part) => speechSynthesis.speak(utter(part, slow)));
+
+/** 放合成好的声音，一直用同一个：iPad 上点按时放过一次，以后不点也能放 */
+let player: HTMLAudioElement | undefined;
+/** 正在放的这一段，换下一段时释放 */
+let playing = '';
+/** 第几次读。停下或者读别的以后，前一次的就不再往下放 */
+let turn = 0;
+
+function play(parts: readonly Said[], clips: readonly Blob[], slow: boolean): void {
+  const audio = (player ??= new Audio());
+  const mine = turn;
+  const next = (at: number): void => {
+    const clip = clips[at];
+    if (mine !== turn || !clip) return;
+    URL.revokeObjectURL(playing);
+    playing = URL.createObjectURL(clip);
+    audio.dataset['text'] = parts[at]!.text;
+    audio.src = playing;
+    // 换一段会变回默认的速度，所以两个都要写
+    audio.defaultPlaybackRate = audio.playbackRate = slow ? 0.7 : 1;
+    audio.onended = () => next(at + 1);
+    // 放不出来，剩下的用设备的声音读
+    audio.play().catch(() => mine === turn && speakDevice(parts.slice(at), slow));
+  };
+  next(0);
+}
+
+/** 半个样本都没有的 WAV，听不见 */
+const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YQIAAAAAAA==';
+/** iPad 只让点按时放声音。第一次点页面时先放一下没有声音的，以后换到下一题就能自动读 */
+export function unlockOnTap(): void {
+  document.addEventListener(
+    'click',
+    () => {
+      player ??= new Audio();
+      player.src = SILENCE;
+      player.play().catch(() => {});
+    },
+    { once: true, capture: true },
+  );
+}
+
+/** 一段接一段地读，先停下正在读的。全都合成过就放合成的，不然整段用设备的声音，免得一会儿一个声音。iPad 要求第一次朗读发生在点按里 */
 export function speakAll(parts: readonly Said[], slow = false): void {
   if (!speechSupported()) return;
-  speechSynthesis.cancel();
-  for (const part of parts) speechSynthesis.speak(utter(part, slow));
+  stopSpeaking();
+  const clips = parts.flatMap(({ text, english }) => findClip(text, english === true) ?? []);
+  if (parts.length > 0 && clips.length === parts.length) play(parts, clips, slow);
+  else speakDevice(parts, slow);
 }
 
 /** 读一段中文，里面的英语换英语的声音 */
@@ -106,10 +153,14 @@ export const speak = (text: string): void => speakAll(splitSpeech(text));
 export const said = (text: string): Said => (/[\u4e00-\u9fff]/.test(text) ? { text } : { text, english: true });
 /** 读题目里要听的一段 */
 export const sayText = (text: string, slow = false): void => speakAll([said(text)], slow);
+/** 一句接一句地读，比如一首诗 */
+export const sayLines = (lines: readonly string[], slow = false): void => speakAll(lines.map(said), slow);
 
 /** 读一个英语单词或一句英语 */
 export const sayEnglish = (text: string, slow = false): void => speakAll([{ text, english: true }], slow);
 
 export const stopSpeaking = (): void => {
+  turn++;
+  player?.pause();
   if (speechSupported()) speechSynthesis.cancel();
 };

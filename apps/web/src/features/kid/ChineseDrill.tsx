@@ -3,7 +3,7 @@ import { coverLine, fillCloze, partAt } from '@kg/templates';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, ClozeIn, HandWrite, Listen, Notice, Sheet, StrokeOrder } from '../../ui/index.ts';
-import { sayText, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
+import { sayLines, sayText, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import { Hanzi } from '../common/Hanzi.tsx';
 import './english.css';
 import './chinese.css';
@@ -137,11 +137,11 @@ function Reciting({ recite, onClose, onQuiz }: { recite: Recite } & Omit<Props, 
   const { from, to } = partAt(recite, first);
   const nth = starts.indexOf(from) + 1;
   const more = nth < starts.length;
-  const whole = lines.slice(from, to).map(({ text }) => text).join('');
+  const whole = lines.slice(from, to).map(({ text }) => text);
 
   useEffect(() => stopSpeaking, []);
   useEffect(() => heading.current?.focus(), [at, first]);
-  useEffect(() => sayText(whole), [first]);
+  useEffect(() => sayLines(whole), [first]);
 
   const go = (next: number) => {
     stopSpeaking();
@@ -178,7 +178,7 @@ function Reciting({ recite, onClose, onQuiz }: { recite: Recite } & Omit<Props, 
         </div>
         {at < 0 ? (
           <>
-            {speechSupported() && <Listen onPlay={(slow) => sayText(whole, slow)} />}
+            {speechSupported() && <Listen onPlay={(slow) => sayLines(whole, slow)} />}
             <p class="count" style="text-align: center">
               先听，再跟着大声读两遍。
             </p>

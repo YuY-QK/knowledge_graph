@@ -45,6 +45,7 @@
 - 构建：`npm run build`
 - 只查知识点资料和题目：`npm run check:content`
 - 自带的知识点加了以后，给它们在星图上找位置：`npm run star-map`（先在 `themes.json` 里归类，技术设计 5.4）
+- 自带的英语、语文加了内容以后，合成朗读的声音：照 `scripts/voices/README.md`
 - 单元测试：`npm test`
 - 本机开发：`npm run dev`；本机版服务：`npm start`；本机模拟 Cloudflare：`npm run dev:cloudflare`
 - 页面检查（输出文字结论）：`npm run e2e`

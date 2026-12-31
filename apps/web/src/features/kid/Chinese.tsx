@@ -1,7 +1,7 @@
 import type { GraphNode, Hanzi as Char, Phrase, Recite } from '@kg/core';
 import { useState } from 'preact/hooks';
 import { Button, Icon, StrokeOrder } from '../../ui/index.ts';
-import { speak, speechSupported } from '../../usecases/speech.ts';
+import { sayLines, speak, speechSupported } from '../../usecases/speech.ts';
 import { Hanzi } from '../common/Hanzi.tsx';
 import './english.css';
 import './chinese.css';
@@ -13,7 +13,7 @@ function Poem({ recite: { title, author, lines } }: { recite: Recite }) {
       <h3>{title}</h3>
       <p class="muted">{author}　点一句就读。</p>
       {speechSupported() && (
-        <Button variant="soft" onClick={() => speak(`${title}。${author.replace(/\s/g, '，')}。${lines.map(({ text }) => text).join('')}`)}>
+        <Button variant="soft" onClick={() => sayLines([title, author.replace(/\s/g, '，'), ...lines.map(({ text }) => text)])}>
           <Icon name="sound" />
           从头读一遍
         </Button>

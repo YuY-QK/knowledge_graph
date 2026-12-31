@@ -42,6 +42,13 @@ export async function prepare(page, add) {
     };
     window.spoken = [];
     if ('speechSynthesis' in window) speechSynthesis.speak = (utterance) => window.spoken.push(utterance.text);
+    // 合成好的声音不真的放，马上当作放完了；scripts/e2e/voices.mjs 里真的放
+    HTMLMediaElement.prototype.play = function () {
+      const { text } = this.dataset;
+      if (text !== undefined) window.spoken.push(text);
+      setTimeout(() => text !== undefined && this.dispatchEvent(new Event('ended')));
+      return Promise.resolve();
+    };
   });
 }
 

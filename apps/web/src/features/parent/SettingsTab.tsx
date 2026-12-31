@@ -3,7 +3,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { Button, Notice, OptionGroup } from '../../ui/index.ts';
 import { savedPhet, savePhet } from '../../usecases/content/labs.ts';
 import { storeRule } from '../../usecases/family/parent.ts';
-import { sayEnglish, speechSupported, type Accent } from '../../usecases/speech.ts';
+import { sayLines, speechSupported, type Accent } from '../../usecases/speech.ts';
+import { retryVoices, voiceState, watchVoiceState, type Sex } from '../../usecases/voices.ts';
 import type { Dispatch } from '../app/state.ts';
 import { changeSettings, settings } from '../common/settings.ts';
 import { useSave } from '../common/useSave.tsx';
@@ -73,12 +74,21 @@ function RulesSection({ rules }: { rules: Rules }) {
 function Reading() {
   const [autoRead, setAutoRead] = useState(settings().autoRead);
   const [accent, setAccent] = useState<Accent>(settings().accent ?? 'us');
+  const [voice, setVoice] = useState<Sex>(settings().voice ?? 'f');
+  const [state, setState] = useState(voiceState);
   const save = useSave();
+  useEffect(() => {
+    void retryVoices();
+    return watchVoiceState(() => setState(voiceState()));
+  }, []);
   const change = async (value: 'on' | 'off') => {
     if (await save.run(() => changeSettings({ autoRead: value === 'on' }))) setAutoRead(value === 'on');
   };
   const changeAccent = async (value: Accent) => {
     if (await save.run(() => changeSettings({ accent: value }))) setAccent(value);
+  };
+  const changeVoice = async (value: Sex) => {
+    if (await save.run(() => changeSettings({ voice: value }))) setVoice(value);
   };
   return (
     <>
@@ -97,6 +107,18 @@ function Reading() {
           />
         </div>
         <div class="setting">
+          <span>朗读的声音</span>
+          <OptionGroup
+            label="朗读的声音"
+            value={voice}
+            onChange={(value) => void changeVoice(value)}
+            options={[
+              { value: 'f', label: '女声' },
+              { value: 'm', label: '男声' },
+            ]}
+          />
+        </div>
+        <div class="setting">
           <span>英语发音</span>
           <OptionGroup
             label="英语发音"
@@ -110,9 +132,15 @@ function Reading() {
         </div>
       </div>
       {speechSupported() && (
-        <Button variant="soft" onClick={() => sayEnglish("What's he like? He's clever and hard-working.")}>
-          听一句英语试试
-        </Button>
+        <>
+          <p class="muted">
+            英语和语文自带的内容用这个声音读，别的用设备自己的声音。
+            {{ ready: '声音已经存在这台设备上，不连网也能听。', loading: '声音正在下载，下好以前先用设备自己的声音。', failed: '声音没下载完，先用设备自己的声音，连上网会接着下载。' }[state]}
+          </p>
+          <Button variant="soft" onClick={() => sayLines(['你好，我们一起去看星星吧！', "What's he like? He's clever and hard-working."])}>
+            听一听
+          </Button>
+        </>
       )}
       {!speechSupported() && <Notice>这台设备没有朗读声音，读题按钮不会显示。</Notice>}
       {save.error}

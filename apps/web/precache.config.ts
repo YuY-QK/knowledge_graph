@@ -22,6 +22,8 @@ export function precache(): Plugin {
         .filter((entry) => entry.isFile())
         .map((entry) => relative(outDir, join(entry.parentPath, entry.name)).split(sep).join('/'))
         .filter((file) => file !== 'sw.js')
+        // 声音包大，也很少变：由应用自己下载、单独存，更新应用时不重新下载（src/data/voices.ts）
+        .filter((file) => !file.startsWith('voices/'))
         .sort();
       // KG_BUILD_ID 只给页面检查用：内容不变也能构建出一个新版本
       const hash = createHash('sha256').update(template).update(process.env['KG_BUILD_ID'] ?? '');

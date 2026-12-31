@@ -12,6 +12,7 @@ import { variedProblem } from './vary-check.mjs';
 import { verifyChinese } from './verify-chinese.mjs';
 import { verifyEnglish } from './verify-english.mjs';
 import { verifyQuestion } from './verify-question.mjs';
+import { missingVoices, readingProblems } from './voice-texts.mjs';
 
 const ROUNDS = 200;
 const json = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
@@ -461,7 +462,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     ...checkTerms(chinese, json('packages/content/terms.json').chinese),
     ...checkLessons(chinese, Object.fromEntries(chinese.map(({ id, keyPoints, keywords, lesson }) => [id, { keyPoints, keywords, lesson }])), json('packages/content/chinese/lesson-sources.json')),
     ...checkChinese(chinese, chineseQuestions, json('packages/content/chinese/hanzi.json'), [...nodes, ...science, ...english]),
+    ...readingProblems(),
   ];
+  const silent = missingVoices();
+  if (silent.length) console.log(`提醒：有 ${silent.length} 条还没有合成声音，先用设备自己的声音读，如“${silent[0]}”。合成的办法见 scripts/voices/README.md`);
   for (const problem of problems) console.error(problem);
   console.log(problems.length ? `内容检查发现 ${problems.length} 个问题` : `内容检查通过：数学 ${nodes.length} 个知识点，${Object.values(questions).flat().length} 道写好的题，其中 ${Object.keys(varied).length} 道每次换数，另外多备了 ${Object.values(more).flat().length} 道轮着出，${LAB_IDS.size} 个操作台，${Object.keys(mathLessons).length} 个写了知识讲解；科学 ${science.length} 个知识点，${Object.values(scienceQuestions).flat().length} 道写好的题，${scienceLabs.flatMap(({ parts }) => parts).length} 个仿真实验的操作台，${Object.keys(lessons).length} 个写了知识讲解；英语 ${english.length} 个知识点，${english.flatMap(({ words = [] }) => words).length} 个单词，${english.flatMap(({ sentences = [] }) => sentences).length} 个句子，${Object.values(englishQuestions).flat().length} 道写好的题；语文 ${chinese.length} 个知识点，${chinese.flatMap(({ chars = [] }) => chars).length} 个要写的字，${chinese.flatMap(({ phrases = [] }) => phrases).length} 个词语，${chinese.filter(({ recite }) => recite).length} 篇要背的，${Object.values(chineseQuestions).flat().length} 道写好的题`);
   process.exitCode = problems.length ? 1 : 0;
