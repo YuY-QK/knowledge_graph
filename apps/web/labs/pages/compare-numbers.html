@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>比大小</title>
+  <link rel="stylesheet" href="../assets/ordinary-lesson.css">
+  <style>
+    .compare-board{width:min(460px,100%);display:grid;grid-template-columns:1fr 84px 1fr;align-items:end;gap:8px}
+    .tower-side{display:grid;justify-items:center;gap:10px;min-width:0}
+    .tower{width:84px;height:240px;display:flex;flex-direction:column-reverse;border-bottom:4px solid var(--forest)}
+    .tower i{height:calc(100%/var(--max));border:2px solid var(--paper-light);border-radius:8px;background:var(--blue)}
+    .tower-side:last-child .tower i{background:var(--accent)}
+    .tower i.extra{box-shadow:inset 0 0 0 4px var(--gold)}
+    .tower-number{font-size:3rem;font-weight:900;line-height:1;color:var(--forest)}
+    .tower-buttons{display:flex;gap:8px}
+    .tower-buttons button,.sign-cards button{min-width:48px;min-height:48px;border:2px solid var(--forest);border-radius:12px;background:white;color:var(--forest);cursor:pointer;font-weight:900}
+    .tower-buttons button{font-size:1.5rem;line-height:1}
+    .tower-buttons button:disabled{cursor:not-allowed;opacity:.35}
+    /* 和两边的数字在同一行：下面空出加减按钮的高度 */
+    .sign-slot{height:56px;margin-bottom:54px;display:grid;place-items:center;border:3px dashed var(--line);border-radius:12px;color:var(--ink-soft);font-size:2.4rem;font-weight:900;line-height:1}
+    .sign-slot.right{border:3px solid var(--success);color:var(--forest)}
+    .sign-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}
+    .sign-cards button{padding:6px 16px;display:grid;justify-items:center}
+    .sign-cards b{font-size:1.7rem;line-height:1.1}.sign-cards span{font-size:.8rem}
+    .sign-cards button.active{background:var(--forest);color:white}
+    @media(max-width:520px){.compare-board{grid-template-columns:1fr 60px 1fr;gap:4px}}
+  </style>
+</head>
+<body>
+  <div class="lesson-shell">
+    <header class="lesson-hero"><p class="lesson-kicker">一年级上册</p><h1>比大小</h1></header>
+    <main>
+      <section class="lesson-section" aria-labelledby="to5-title" data-max="5">
+        <div class="section-heading"><div><h2 id="to5-title">5以内的数，比一比谁大</h2><p>先看看哪个数大，再把大于号、小于号或等于号放到中间。</p></div></div>
+      </section>
+      <section class="lesson-section" aria-labelledby="to10-title" data-max="10">
+        <div class="section-heading"><div><h2 id="to10-title">10以内的数，比一比谁大</h2><p>先看看哪个数大，再把大于号、小于号或等于号放到中间。</p></div></div>
+      </section>
+    </main>
+  </div>
+
+  <template id="board">
+    <div class="lab-grid">
+      <aside class="lab-controls">
+        <h3>比大小</h3>
+        <p>按“＋”“－”改变两边的数，也可以换两个数。</p>
+        <button type="button" class="control-action" data-new>换两个数</button>
+      </aside>
+      <div class="lab-stage">
+        <div class="stage-canvas">
+          <div>
+            <div class="compare-board">
+              <div class="tower-side" data-side="0"></div>
+              <div class="sign-slot" aria-label="中间的符号">？</div>
+              <div class="tower-side" data-side="1"></div>
+            </div>
+            <div class="sign-cards" aria-label="选一个符号">
+              <button type="button" data-sign="＞"><b>＞</b><span>大于号</span></button>
+              <button type="button" data-sign="="><b>=</b><span>等于号</span></button>
+              <button type="button" data-sign="＜"><b>＜</b><span>小于号</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-message" aria-live="polite"></div>
+      </div>
+    </div>
+  </template>
+
+  <script src="../assets/ordinary-lesson.js"></script>
+  <script>
+  (() => {
+    "use strict";
+    const READ = {"＞": "大于", "=": "等于", "＜": "小于"};
+
+    document.querySelectorAll("[data-max]").forEach(section => {
+      const max = Number(section.dataset.max);
+      section.append(document.getElementById("board").content.cloneNode(true));
+      const slot = section.querySelector(".sign-slot");
+      const message = section.querySelector(".stage-message");
+      const sides = [...section.querySelectorAll("[data-side]")];
+      const cards = [...section.querySelectorAll("[data-sign]")];
+      const numbers = [0, 0];
+
+      sides.forEach((side, i) => {
+        const name = i ? "右边" : "左边";
+        side.innerHTML = `<div class="tower" style="--max:${max}" aria-hidden="true"></div><div class="tower-number"></div><div class="tower-buttons"><button type="button" data-step="-1" aria-label="${name}减少 1">－</button><button type="button" data-step="1" aria-label="${name}增加 1">＋</button></div>`;
+        side.querySelectorAll("[data-step]").forEach(button => button.addEventListener("click", () => {
+          numbers[i] += Number(button.dataset.step);
+          draw();
+        }));
+      });
+
+      function say(text, right = false) {
+        message.textContent = text;
+        message.classList.toggle("success", right);
+      }
+
+      /** 数变了，中间的符号要重新放 */
+      function draw() {
+        sides.forEach((side, i) => {
+          side.querySelector(".tower").innerHTML = "<i></i>".repeat(numbers[i]);
+          side.querySelector(".tower-number").textContent = numbers[i];
+          side.querySelector('[data-step="-1"]').disabled = numbers[i] === 1;
+          side.querySelector('[data-step="1"]').disabled = numbers[i] === max;
+        });
+        slot.textContent = "？";
+        slot.classList.remove("right");
+        cards.forEach(card => card.classList.remove("active"));
+        say(`${numbers[0]} 和 ${numbers[1]} 比，中间放哪个符号？`);
+      }
+
+      function another() {
+        const before = numbers.join();
+        while (numbers.join() === before) numbers.forEach((_, i) => { numbers[i] = 1 + Math.floor(Math.random() * max); });
+        draw();
+      }
+
+      cards.forEach(card => card.addEventListener("click", () => {
+        const [left, right] = numbers;
+        const sign = card.dataset.sign;
+        const ok = sign === (left > right ? "＞" : left < right ? "＜" : "=");
+        const low = Math.min(left, right);
+        slot.textContent = sign;
+        slot.classList.toggle("right", ok);
+        cards.forEach(one => one.classList.toggle("active", one === card));
+        // 高出来的几块描上边
+        sides.forEach(side => side.querySelectorAll(".tower i").forEach((block, at) => block.classList.toggle("extra", at >= low)));
+        if (!ok) say(`${left} ${sign} ${right} 读作“${left} ${READ[sign]} ${right}”。看看积木，是这样吗？换一个符号试试。`);
+        else if (left === right) say(`对了！两边一样高，${left} 等于 ${right}。`, true);
+        else say(`对了！${left} ${READ[sign]} ${right}。开口大的一边，对着大数 ${Math.max(left, right)}。`, true);
+      }));
+      section.querySelector("[data-new]").addEventListener("click", another);
+      another();
+    });
+  })();
+  </script>
+</body>
+</html>
