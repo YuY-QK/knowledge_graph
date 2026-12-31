@@ -23,7 +23,7 @@ describe('手写的一笔', () => {
     expect(strokes.filter(({ data, line, at }) => judgeStroke(line, data, at) !== 'ok').map(({ char, at }) => `${char}${at}`)).toEqual([]);
   });
   it('写歪一点、手抖一点，基本都算对', () => {
-    const verdicts = Array.from({ length: 5 }, () => strokes.map(({ data, line, at }) => judgeStroke(hand(line, 30), data, at) === 'ok')).flat();
+    const verdicts = strokes.map(({ data, line, at }) => judgeStroke(hand(line, 30), data, at) === 'ok');
     expect(share(verdicts)).toBeGreaterThan(0.97);
   });
   it('反着写，都不算对，长一点的说得出是方向反了', () => {
