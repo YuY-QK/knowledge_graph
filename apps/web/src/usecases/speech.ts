@@ -46,11 +46,34 @@ export type Accent = 'us' | 'gb';
 let accent: Accent = 'us';
 export const setAccent = (next: Accent): void => void (accent = next);
 
-/** 每种口音先用这几个声音；都没有就由设备自己挑。不能随便拿第一个：iPad 上有很多搞怪的声音 */
-const VOICES: Record<Accent, { lang: string; names: RegExp }> = {
-  us: { lang: 'en-US', names: /^(Samantha|Ava|Allison|Google US English|Microsoft (Aria|Jenny))/ },
-  gb: { lang: 'en-GB', names: /^(Daniel|Kate|Serena|Google UK English Female|Microsoft (Sonia|Libby))/ },
-};
+/** 搞怪或机械的声音，不用。iPad 按名字排，Eddy 这一组总在最前面 */
+const ROBOTIC =
+  /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Eddy|Flo|Fred|Good News|Grandma|Grandpa|Jester|Junior|Kathy|Organ|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/i;
+/** 设备上另外下载的高音质声音，名字后面有标记 */
+const BETTER = /premium|enhanced|高音质|优化音质|高质量|增强/i;
+
+/** 先用这几个声音，排在前面的更好听 */
+const NAMES = {
+  'zh-CN': ['Yue', '月', 'Tingting', 'Ting-Ting', '婷婷', 'Microsoft Xiaoxiao', 'Microsoft Yaoyao', 'Microsoft Huihui'],
+  'en-US': ['Ava', 'Samantha', 'Allison', 'Google US English', 'Microsoft Aria', 'Microsoft Jenny', 'Microsoft Zira'],
+  'en-GB': ['Serena', 'Kate', 'Daniel', 'Google UK English Female', 'Microsoft Sonia', 'Microsoft Libby', 'Microsoft Hazel'],
+} as const;
+type Lang = keyof typeof NAMES;
+const ACCENTS: Record<Accent, Lang> = { us: 'en-US', gb: 'en-GB' };
+
+type Candidate = Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'voiceURI' | 'localService'>;
+
+/** 挑一个最自然的：先看是不是设备自带，再看是不是高音质，最后看名字。只有机械的声音时不指定，由设备自己选 */
+export function pickVoice<T extends Candidate>(voices: readonly T[], lang: Lang): T | undefined {
+  const score = ({ name, voiceURI, localService }: T) => {
+    const at = NAMES[lang].findIndex((one) => name.startsWith(one));
+    return (localService ? 1000 : 0) + (BETTER.test(name) || BETTER.test(voiceURI) ? 100 : 0) + (at < 0 ? 0 : 50 - at);
+  };
+  return voices
+    .filter((v) => v.lang.replace('_', '-').toLowerCase() === lang.toLowerCase())
+    .filter((v) => !ROBOTIC.test(v.name) && !/eloquence/i.test(v.voiceURI))
+    .reduce<T | undefined>((best, v) => (best && score(best) >= score(v) ? best : v), undefined);
+}
 
 /** 这台设备能不能读英语。声音列表可能还没到，这时先当作能读 */
 export function canHearEnglish(): boolean {
@@ -61,18 +84,10 @@ export function canHearEnglish(): boolean {
 
 function utter({ text, english }: Said, slow: boolean): SpeechSynthesisUtterance {
   const utterance = new SpeechSynthesisUtterance(english ? text.replace(/’/g, "'") : speakable(text));
-  const voices = speechSynthesis.getVoices();
-  if (english) {
-    const { lang, names } = VOICES[accent];
-    utterance.lang = lang;
-    utterance.rate = slow ? 0.55 : 0.85;
-    const voice = voices.find((v) => names.test(v.name) && v.lang.replace('_', '-') === lang);
-    if (voice) utterance.voice = voice;
-    return utterance;
-  }
-  utterance.lang = 'zh-CN';
-  utterance.rate = slow ? 0.6 : 0.9;
-  const voice = voices.find((v) => v.localService && /zh[-_]CN/i.test(v.lang));
+  const lang = english ? ACCENTS[accent] : 'zh-CN';
+  utterance.lang = lang;
+  utterance.rate = english ? (slow ? 0.55 : 0.85) : slow ? 0.6 : 0.9;
+  const voice = pickVoice(speechSynthesis.getVoices(), lang);
   if (voice) utterance.voice = voice;
   return utterance;
 }

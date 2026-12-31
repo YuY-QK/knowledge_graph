@@ -1,3 +1,5 @@
+import { pickVoice } from '../speech.ts';
+
 export interface Voice {
   name: string;
   lang: string;
@@ -27,7 +29,7 @@ export function speak(text: string): void {
   if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'zh-CN';
-  const voice = chinese().find((v) => v.localService && /zh[-_]CN/i.test(v.lang));
+  const voice = pickVoice(speechSynthesis.getVoices(), 'zh-CN');
   if (voice) utterance.voice = voice;
   speechSynthesis.speak(utterance);
 }
