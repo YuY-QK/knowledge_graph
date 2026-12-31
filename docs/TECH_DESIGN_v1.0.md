@@ -299,7 +299,7 @@ flowchart TD
 
 ### 3.8 操作台（卡片上的“做”）
 
-页面来自开源项目《看得见的数学》（MIT），原样放在 `apps/web/labs/`，来源和许可见那里的 `README.md`、`LICENSE`。一个页面里有几段，每段一个操作台，共 170 个。目录在 `packages/content/labs.json`，知识点用 `lab` 字段记编号，如 `circle/area`（页面/段）。
+页面来自开源项目《看得见的数学》（MIT），原样放在 `apps/web/labs/`，来源和许可见那里的 `README.md`、`LICENSE`。一个页面里有几段，每段一个操作台，共 170 个；另有自己做的一页 `compare-numbers.html`（比大小，5 以内和 10 以内各一个）。目录在 `packages/content/labs.json`，知识点用 `lab` 字段记编号，如 `circle/area`（页面/段）。
 
 - **只留操作台**：`data/labs/assemble.ts` 拼装时只显示选中的那一段，去掉页面标题、小测、得分、总结、目录和返回链接，免得和“练”重复。
 - **第三方的东西要隔开**：放在 `<iframe sandbox="allow-scripts" srcdoc>` 里，没有 `allow-same-origin`，读不到应用的数据；拼装时加上 `default-src 'none'`，不能连网，也不能再加载别的脚本。
