@@ -185,5 +185,5 @@
 - 用户提供：iPad 型号和系统版本。
 - 用户在 GitHub 上删除旧分支（会话没有权限删）：`claude/`、`feature/` 开头的 23 个都已合进 `develop`，2027-01-02 逐个核对过。默认分支保持 `main`，用户定的，不用改。
 - 测完后删掉测试页：`packages/server/src/check.ts` 及测试和 `app.ts` 里的挂载、`apps/web/src` 下三个 `check` 目录、`main.tsx` 的路由、欢迎页和“设置”页的链接、`scripts/e2e` 里相关部分。保留 `password-hash.ts`；`requestPersist` 启动时在用，要先移出来。
-- `@cloudflare/vitest-pool-workers` 已改名为 `@cloudflare/vitest-plugin`，M3 做服务端之前换掉；`npm audit` 的告警都来自开发工具，一起看。
+- `npm audit` 还有 12 条告警，都来自开发工具：发布用的 `wrangler` 和构建用的 `@preact/preset-vite`。不影响上线的应用；升级 `wrangler` 要连发布一起试。
 - 低年级的题目用设备的声音读，新题、会换数的题都能直接读，不用合成。用户在 iPad 上听过，真觉得不好听，再考虑把固定的题合成。
