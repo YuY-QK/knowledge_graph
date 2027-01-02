@@ -137,7 +137,7 @@ async function firstQuiz(page, expect) {
   await dialog(page).locator('.question').waitFor();
   await finishQuiz(page);
   await dialog(page).getByRole('heading', { name: `「${NODE}」亮起来了！` }).waitFor();
-  await dialog(page).getByText('3 道全对，大约能亮 2 天。').waitFor();
+  await dialog(page).getByText('3 道全对，大约 2 天后再复习一次。').waitFor();
   await dialog(page).getByText('一年级上册还差 28 颗就学完了').waitFor();
   await backToMap(page).click();
   expect((await star(page, 'add10').getAttribute('class')).includes('lit'), '星星应该点亮');
@@ -311,7 +311,7 @@ await report('完整流程检查', async (add) => {
     await button(panel(page), '开始').click();
     await answerText(page);
     await finishQuiz(page);
-    await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
+    await dialog(page).getByRole('heading', { name: /记得更牢了/ }).waitFor();
     await backToMap(page).click();
     expect((await star(page, 'add10').getAttribute('class')).includes('lit'), '断网做题后应该点亮');
 

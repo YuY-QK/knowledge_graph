@@ -47,7 +47,7 @@ export interface Constellation {
   finished: boolean;
 }
 
-/** 点亮过就算，后来变暗了也不收回 */
+/** 点亮过就算，以后该复习了也不收回 */
 export const everLit = (view: Pick<KidView, 'star'>, id: string): boolean => ['lit', 'dim'].includes(view.star(id).state);
 
 /** 一册书里每个单元的星座。没写单元的（自己加的）不成星座；相邻两册从不同的图案排起 */

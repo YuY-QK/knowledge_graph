@@ -1,4 +1,4 @@
-import { bookOrder, readExample, waitingExplanations, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
+import { bookOrder, everLit, readExample, waitingExplanations, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Icon, StateIcon, Steps } from '../../ui/index.ts';
@@ -72,7 +72,7 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, step: pi
   /** 这次打开过操作台了，接着就该去做题 */
   const [tried, setTried] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  // 从别处点“找根源”过来，到“补”；变暗的是学过的，直接去练
+  // 从别处点“找根源”过来，到“补”；该复习的是学过的，直接去练
   const step = picked && (picked !== 'do' || hands) ? picked : showRoots ? 'mend' : star.state === 'dim' && quiz ? 'practice' : 'learn';
 
   // 从卡片里跳到别的知识点、换一步看时，回到卡片开头
@@ -104,7 +104,7 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, step: pi
       下一颗：{next.title}
     </Button>
   );
-  const quizLabel = { unlearned: '我学会了，来点亮', ready: '做题，点亮它', dim: '做题，重新点亮', lit: '再练一次' }[star.state];
+  const quizLabel = { unlearned: '我学会了，来点亮', ready: '做题，点亮它', dim: '复习一下', lit: '再练一次' }[star.state];
 
   /** 一直贴在面板底部：这一步最该做的事，做完接着去哪 */
   const main = () => {
@@ -193,7 +193,7 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, step: pi
             {parent && openHands(handsLabel, false)}
           </section>
         )}
-        {step === 'practice' && <Practice node={node} family={family} />}
+        {step === 'practice' && <Practice node={node} family={family} known={everLit(view, node.id)} />}
         {step === 'tell' && <Tell kid={kid} node={node} family={family} waiting={waiting} />}
         {step === 'mend' && (
           <Mend kid={kid} family={family} graph={graph} view={view} shown={shown} node={node} showRoots={showRoots} dispatch={dispatch} {...(parent && { rootActions: parent.rootActions })}>

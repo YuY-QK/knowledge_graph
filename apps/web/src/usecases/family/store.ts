@@ -15,6 +15,7 @@ import scienceLessons from '@kg/content/science/lessons.json';
 import scienceNodes from '@kg/content/science/nodes.json';
 import scienceQuestions from '@kg/content/science/questions.json';
 import varied from '@kg/content/varied.json';
+import { hasQuiz } from './has-quiz.ts';
 import { dropMeta, getMeta, loadRecords, onOtherWindowChange, putRecords, setMeta, writeChanges } from '../../data/family/db.ts';
 
 export type FamilyState =
@@ -231,15 +232,23 @@ export function kidView(kid: Kid, subject: Subject = viewing): KidView {
   const cached = views.get(key);
   if (cached?.minute === minute) return cached.view;
   const { family, graph } = scoped(subject);
+  const events = family.events.filter((event) => event.kid === kid.id);
+  // 只有数学的“要先会”是真的每次都用到；别的科做对后面的，说明不了前面的没忘
+  const uses = (id: string) => (subject === 'math' ? (graph.byId.get(id)?.requires ?? []) : []);
+  const openAt = (time: number) =>
+    family.mistakes
+      .filter(({ kid: owner, at, fixedAt }) => owner === kid.id && at < time && (fixedAt === null || fixedAt >= time))
+      .map(({ node, root, cause }) => ({ node, careless: cause === 'slip' || cause === 'misread', ...(root !== null && { root }) }));
+  const start = new Date(now).setHours(0, 0, 0, 0);
   const view = createKidView({
     graph,
     grade: kid.grade,
-    progress: foldProgress(family.events.filter((event) => event.kid === kid.id)),
-    mistakes: family.mistakes
-      .filter((mistake) => mistake.kid === kid.id && mistake.fixedAt === null)
-      .map(({ node, root, cause }) => ({ node, careless: cause === 'slip' || cause === 'misread', ...(root !== null && { root }) })),
+    progress: foldProgress(events, uses),
+    mistakes: openAt(Infinity),
     pace: family.rules.pace,
     now,
+    morning: { progress: foldProgress(events.filter(({ at }) => at < start), uses), mistakes: openAt(start), end: new Date(start).setDate(new Date(start).getDate() + 1) },
+    usable: (id) => hasQuiz(graph.byId.get(id)!),
   });
   views.set(key, { minute, view });
   return view;

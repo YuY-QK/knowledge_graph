@@ -1,4 +1,4 @@
-import type { Family, Rules } from '@kg/core';
+import { PACE_DAILY, PACE_DAYS, type Family, type Rules } from '@kg/core';
 import { useEffect, useState } from 'preact/hooks';
 import { Button, Notice, OptionGroup } from '../../ui/index.ts';
 import { savedPhet, savePhet } from '../../usecases/content/labs.ts';
@@ -39,6 +39,7 @@ export function SettingsTab({ family, dispatch }: { family: Family; dispatch: Di
 
 function RulesSection({ rules }: { rules: Rules }) {
   const save = useSave();
+  const days = PACE_DAYS[rules.pace];
   const group = <K extends keyof Rules>(key: K, label: string, options: { value: Rules[K]; label: string }[]) => (
     <div class="setting">
       <span>{label}</span>
@@ -59,13 +60,15 @@ function RulesSection({ rules }: { rules: Rules }) {
           { value: 'all', label: '都做对' },
           { value: 'one', label: '最多错 1 道' },
         ])}
-        {group('pace', '多久变暗', [
-          { value: 'fast', label: '快' },
+        {group('pace', '复习安排', [
+          { value: 'fast', label: '多一点' },
           { value: 'std', label: '标准' },
-          { value: 'slow', label: '慢' },
+          { value: 'slow', label: '少一点' },
         ])}
       </div>
-      <p class="muted">变暗得越快，复习越勤。已经亮着的星星也按新的算。所有孩子共用。</p>
+      <p class="muted">
+        每科一天最多复习 {PACE_DAILY[rules.pace]} 颗，轮不到的照样亮着，往后排，不会堆起来。刚点亮的 {days[1]} 天后复习，越记越牢就隔得越久，最长 {days.at(-1)} 天。所有孩子共用。
+      </p>
       {save.error}
     </>
   );

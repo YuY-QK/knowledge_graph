@@ -1,5 +1,4 @@
 import type { KidView, ReviewItem } from './kid-view.ts';
-import { FADING } from './progress.ts';
 
 /** 一次混合复习最多几个知识点，每个做几道 */
 export const MIXED_NODES = 5;
@@ -8,19 +7,15 @@ export const MIXED_EACH = 2;
 export const MIXED_LEAST = 2;
 
 /**
- * 该复习的知识点，最该先做的在前。家长布置了做题的够混着做时，就只做布置的；不够才按待复习清单往下补。
+ * 该复习的知识点，最该先做的在前。家长布置了做题的够混着做时，就只做布置的；不够才往下补今天轮到的、有错题的。
  * 只要学过的：没学的要先看讲解；学过还没点亮的，布置了或者有错题才放进来。
  * tasks 是还没做完的做题任务；usable 说这个知识点有没有能出的题。
  */
-export function mixedPool(view: Pick<KidView, 'star' | 'openMistakes' | 'reviewList'>, tasks: readonly string[], usable: (id: string) => boolean): string[] {
-  const due = (id: string) => {
-    const star = view.star(id);
-    return star.state === 'dim' || (star.state === 'lit' && star.glow < FADING) || (star.state !== 'unlearned' && view.openMistakes(id) > 0);
-  };
+export function mixedPool(view: Pick<KidView, 'star' | 'today' | 'openMistakes' | 'reviewList'>, tasks: readonly string[], usable: (id: string) => boolean): string[] {
   const assigned = [...new Set(tasks)].filter((id) => view.star(id).state !== 'unlearned' && usable(id));
   if (assigned.length >= MIXED_LEAST) return assigned;
-  const listed = view.reviewList().map(({ id }) => id).filter((id) => due(id) && usable(id));
-  return [...new Set([...assigned, ...listed])];
+  const wrong = view.reviewList().map(({ id }) => id).filter((id) => view.star(id).state !== 'unlearned' && view.openMistakes(id) > 0);
+  return [...new Set([...assigned, ...[...view.today, ...wrong].filter(usable)])];
 }
 
 /** 把几个知识点的题轮着排：每个先出一道，再从头出第二道，同一个知识点的不挨着 */

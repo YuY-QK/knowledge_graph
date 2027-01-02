@@ -1,5 +1,5 @@
 import { bookOrder, type Graph } from './graph.ts';
-import { FADING, starState, type Pace, type Progress, type StarState } from './progress.ts';
+import { FADING, overdue, PACE_DAILY, starState, type Pace, type Progress, type StarState } from './progress.ts';
 
 export interface OpenMistake {
   node: string;
@@ -17,6 +17,15 @@ export interface KidViewInput {
   mistakes: readonly OpenMistake[];
   pace: Pace;
   now: number;
+  /**
+   * 今天一早的样子，和今天什么时候结束。今天复习哪几颗照它定，一整天不变：
+   * 做完一颗不会又冒出一颗，做错、订正了也不会换。不写就按现在的算
+   */
+  morning?: { progress: ReadonlyMap<string, Progress>; mistakes: readonly OpenMistake[]; end: number };
+  /** 一天最多复习几颗，不写按 pace */
+  daily?: number;
+  /** 有没有题可做。没有题的不排，免得一直占着位置 */
+  usable?: (id: string) => boolean;
 }
 
 export type Reason =
@@ -48,6 +57,10 @@ export interface ReviewItem {
 export interface KidView {
   /** 和这个孩子现在有关的知识点，按图谱顺序：复习、错题、统计只看这些。星图上画的是全部 */
   visible: string[];
+  /** 今天该复习、还没复习的，最该先做的在前。只有它们是 dim，别的到时间了也先亮着排队 */
+  today: string[];
+  /** 一天最多复习几颗 */
+  daily: number;
   star(id: string): StarState;
   openMistakes(id: string): number;
   roots(id: string): RootCause[];
@@ -62,7 +75,8 @@ export function scopeGrade(graph: Graph, grade: number): number {
 }
 
 /** 一个孩子眼里的星图：状态、可见范围、根源和待复习清单，规则见 PRD 第 6 节 */
-export function createKidView({ graph, grade, progress, mistakes, pace, now }: KidViewInput): KidView {
+export function createKidView(input: KidViewInput): KidView {
+  const { graph, grade, progress, mistakes, pace, now, morning, daily = PACE_DAILY[pace], usable = () => true } = input;
   const shown = (id: string) => graph.byId.get(id)?.hidden === false;
   const open = mistakes.filter((mistake) => shown(mistake.node));
   const counts = new Map<string, number>();
@@ -72,12 +86,50 @@ export function createKidView({ graph, grade, progress, mistakes, pace, now }: K
     if (careless) slips.set(node, (slips.get(node) ?? 0) + 1);
   }
 
-  const star = (id: string) => starState(progress.get(id), pace, now);
+  /** 只看时间，不管今天轮没轮到；找根源用它 */
+  const plain = (id: string) => starState(progress.get(id), pace, now);
   const openMistakes = (id: string) => counts.get(id) ?? 0;
   const carelessOf = (id: string) => slips.get(id) ?? 0;
   /** 真没弄懂的错题；找根源只看这些 */
   const lostOf = (id: string) => openMistakes(id) - carelessOf(id);
   const visible = visibleNodes();
+  const rootOf = rootsOfMistakes();
+  // 今天做过、用到过、家长改过的，就不用再复习了
+  const today = morning
+    ? createKidView({ graph, grade, pace, daily, usable, progress: morning.progress, mistakes: morning.mistakes, now: morning.end }).today
+        .filter((id) => progress.get(id)?.last === morning.progress.get(id)!.last)
+    : pickDue();
+  const due = new Set(today);
+
+  function star(id: string): StarState {
+    const current = plain(id);
+    if (due.has(id)) return current.state === 'dim' ? current : { state: 'dim', daysOver: 0 };
+    return current.state === 'dim' ? { state: 'lit', glow: 0, daysLeft: 0, queued: true } : current;
+  }
+
+  /**
+   * 到时间的里面先复习哪几颗：错题找到的根源先来，再是忘得最多的。
+   * 家长标记、摸底点亮的，孩子自己没做过，有空位才抽查一颗，后学的先来。
+   */
+  function pickDue(): string[] {
+    const waiting = visible.filter((id) => plain(id).state === 'dim' && usable(id));
+    const book = (id: string) => bookOrder(graph.byId.get(id)!.book);
+    const late = (id: string) => overdue(progress.get(id)!, pace, now);
+    const check = (id: string) => progress.get(id)!.marked === true && !rootOf.has(id);
+    const own = waiting.filter((id) => !check(id)).sort((a, b) => Number(rootOf.has(b)) - Number(rootOf.has(a)) || late(b) - late(a) || book(b) - book(a));
+    const marked = waiting.filter(check).sort((a, b) => book(b) - book(a));
+    return [...own.slice(0, daily), ...(own.length < daily ? marked.slice(0, 1) : [])];
+  }
+
+  /** 真没弄懂的错题，根源可能在哪 */
+  function rootsOfMistakes(): Map<string, string> {
+    const found = new Map<string, string>();
+    for (const id of visible) {
+      if (lostOf(id) === 0) continue;
+      for (const cause of roots(id)) if (!found.has(cause.id)) found.set(cause.id, id);
+    }
+    return found;
+  }
 
   function visibleNodes(): string[] {
     const found = new Set<string>();
@@ -99,7 +151,7 @@ export function createKidView({ graph, grade, progress, mistakes, pace, now }: K
   function judge(id: string): { score: number; reasons: Reason[] } {
     const reasons: Reason[] = [];
     let score = 0;
-    const current = star(id);
+    const current = plain(id);
     if (current.state === 'unlearned') {
       score += 3;
       reasons.push({ kind: 'unlearned' });
@@ -143,11 +195,6 @@ export function createKidView({ graph, grade, progress, mistakes, pace, now }: K
   }
 
   function reviewList(): ReviewItem[] {
-    const rootOf = new Map<string, string>();
-    for (const id of visible) {
-      if (lostOf(id) === 0) continue;
-      for (const cause of roots(id)) if (!rootOf.has(cause.id)) rootOf.set(cause.id, id);
-    }
     const items: ReviewItem[] = [];
     for (const id of visible) {
       const reasons: Reason[] = [];
@@ -163,9 +210,6 @@ export function createKidView({ graph, grade, progress, mistakes, pace, now }: K
       } else if (current.state === 'ready') {
         score += 1.5;
         reasons.push({ kind: 'ready' });
-      } else if (current.glow < FADING) {
-        score += 1;
-        reasons.push({ kind: 'fading', daysLeft: current.daysLeft });
       }
       const count = openMistakes(id);
       if (count > 0) {
@@ -183,5 +227,5 @@ export function createKidView({ graph, grade, progress, mistakes, pace, now }: K
     return items.sort((a, b) => b.score - a.score || book(b) - book(a));
   }
 
-  return { visible, star, openMistakes, roots, reviewList };
+  return { visible, today, daily, star, openMistakes, roots, reviewList };
 }

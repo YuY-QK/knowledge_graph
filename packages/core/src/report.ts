@@ -1,7 +1,7 @@
 // 家长看的学习情况：最近几天学得怎么样，哪里薄弱。规则见 PRD 6.14
 import { causeCounts, type Mistake, type MistakeCause } from './family.ts';
 import type { KidView, RootCause } from './kid-view.ts';
-import { recentStudy, type LearningEvent, type StarState } from './progress.ts';
+import { recentStudy, type LearningEvent } from './progress.ts';
 
 export interface DayWork {
   day: string;
@@ -18,7 +18,6 @@ export interface WeakSpot {
   careless: number;
   /** 还没订正的，不限时间 */
   open: number;
-  star: StarState;
   /** 最可能的根源 */
   root: RootCause | null;
 }
@@ -32,8 +31,8 @@ export interface StudyReport {
   wrong: number;
   fixed: number;
   causes: Record<MistakeCause | 'none', number>;
-  /** 现在变暗的 */
-  dim: number;
+  /** 今天该复习、还没复习的 */
+  today: number;
   /** 最薄弱的在前。学得太少时是 null，不下结论 */
   weak: WeakSpot[] | null;
   /** 补这一个，能帮到最多的错题 */
@@ -68,14 +67,12 @@ export function studyReport({ events, mistakes, view, days, before, dayOf }: Rep
     const wrongs = recent.filter((one) => one.node === node);
     const careless = wrongs.filter(({ cause }) => cause === 'slip' || cause === 'misread').length;
     const open = view.openMistakes(node);
-    const star = view.star(node);
-    const dim = star.state === 'dim' ? 1 + Math.min(star.daysOver, 30) / 30 : 0;
-    // 只错一道、又订正了的，不算薄弱
-    if (open === 0 && wrongs.length < 2 && dim === 0) continue;
+    // 只错一道、又订正了的，不算薄弱；该复习了也不算，会自动轮到
+    if (open === 0 && wrongs.length < 2) continue;
     const lost = wrongs.length > careless || (open > 0 && wrongs.length === 0);
     spots.set(node, {
-      node, wrong: wrongs.length, careless, open, star, root: (lost && view.roots(node)[0]) || null,
-      score: 2 * open + (wrongs.length - careless) + careless / 2 + dim,
+      node, wrong: wrongs.length, careless, open, root: (lost && view.roots(node)[0]) || null,
+      score: 2 * open + (wrongs.length - careless) + careless / 2,
     });
   }
   const ranked = [...spots.values()].sort((a, b) => b.score - a.score);
@@ -96,7 +93,7 @@ export function studyReport({ events, mistakes, view, days, before, dayOf }: Rep
     wrong: recent.length,
     fixed: recent.filter(({ fixedAt }) => fixedAt !== null).length,
     causes: recent.reduce((sum, one) => ({ ...sum, [one.cause ?? 'none']: sum[one.cause ?? 'none'] + 1 }), causeCounts([], '', 0)),
-    dim: view.visible.filter((id) => view.star(id).state === 'dim').length,
+    today: view.today.length,
     weak: enough ? ranked.slice(0, MAX_WEAK).map(({ score: _, ...spot }) => spot) : null,
     advice: enough && best && best[1] >= 2 ? { node: best[0], mistakes: best[1] } : null,
   };

@@ -1,4 +1,4 @@
-// 学完一册：最后一颗点亮后告诉孩子学完了，带到下一册；变暗的提醒复习
+// 学完一册：最后一颗点亮后告诉孩子学完了，带到下一册；该复习的提醒复习
 import { chromium, inspect, report } from './lib.mjs';
 import { readFileSync } from 'node:fs';
 import { appServer, backToMap, button, dialog, finishQuiz, panel, toMap, prepare, startQuiz } from './app-lib.mjs';
@@ -82,11 +82,11 @@ await report('学完一册检查', async (add) => {
     await page.reload();
     await toMap(page);
     await page.locator('.panel h2').waitFor();
-    const faded = panel(page).getByRole('region', { name: '变暗了，来复习一下' });
-    expect((await faded.count()) === 1, '有变暗的应该提醒复习');
-    await button(faded, '让它重新亮起来').click();
+    const due = panel(page).getByRole('region', { name: '今天该复习它了' });
+    expect((await due.count()) === 1, '到时间的应该提醒复习');
+    await button(due, '复习一下').click();
     await finishQuiz(page);
-    await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
+    await dialog(page).getByRole('heading', { name: /记得更牢了/ }).waitFor();
     expect((await heading(page)).startsWith('小宝，'), '做完应该还在首页');
   } finally {
     await browser?.close();

@@ -19,7 +19,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** 混合复习的结果：哪几颗亮了，哪几颗还要再练 */
+/** 混合复习的结果：哪几颗记住了，哪几颗还要再练 */
 export function ReviewResult({ kid, family, graph, parts, passed, formed, onRoute, onAgain, onOpen, onClose }: Props) {
   // 这时已经存好了，读到的是做完以后的星图
   const view = kidView(kid);
@@ -39,7 +39,7 @@ export function ReviewResult({ kid, family, graph, parts, passed, formed, onRout
     <div class="quiz-end">
       {formed.length > 0 ? <Formed list={formed} view={view} /> : passed.length > 0 && <BigStar />}
       <h3 tabIndex={-1} ref={heading}>
-        {passed.length === 0 ? '这次还差一点点' : missed.length === 0 ? `${passed.length} 颗星都亮起来了！` : `${passed.length} 颗星亮起来了！`}
+        {passed.length === 0 ? '这次还差一点点' : missed.length === 0 ? `${passed.length} 颗星都记住了！` : `${passed.length} 颗星记住了！`}
       </h3>
       {passed.length > 0 && chips(passed, false)}
       {missed.length > 0 && (

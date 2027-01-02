@@ -8,7 +8,7 @@ import type { Dispatch, KidTab } from '../app/state.ts';
 import { bookName } from '../common/describe.ts';
 import { MyMistakes } from './MyMistakes.tsx';
 import { MyStars } from './MyStars.tsx';
-import { mostFaded, reviewText, Today } from './Today.tsx';
+import { reviewText, Today } from './Today.tsx';
 import './kid.css';
 
 interface Props {
@@ -38,7 +38,6 @@ export function KidHome({ kid, family, graph, view, books, book, next, tab, disp
   const name = bookName(book);
   const parts = [
     ...(total === 0 ? ['这一册的还没加进来'] : book.finished ? [`${total} 颗全学会了`] : [`学会了 ${book.done} 颗`, `还差 ${total - book.done} 颗`]),
-    ...(book.dim > 0 ? [`其中 ${book.dim} 颗变暗了`] : []),
   ];
   const progress = parts.map((part, i) => (i < parts.length - 1 ? `${part}，` : part));
   const talks = kid.grade <= 2 && speechSupported();
@@ -52,12 +51,11 @@ export function KidHome({ kid, family, graph, view, books, book, next, tab, disp
   useEffect(() => stopSpeaking, []);
   const readAloud = () => {
     const titleOf = (id: string) => graph.byId.get(id)!.title;
-    const faded = mostFaded(graph, view);
     const list = tasks.filter((task) => task.doneAt === null).map((task) => `${task.kind === 'quiz' ? '做题' : '讲一讲'}，${titleOf(task.node)}。`);
     if (pool.length >= MIXED_LEAST) list.unshift(`今天的复习，有${pool.length}颗星该复习了，混着做几道题。`);
     if (placement) list.unshift('摸底，做几道题，看看你会多少。');
     list.push(...recentReviews(family, kid.id, Date.now()).filter((one) => graph.byId.get(one.node)?.hidden === false).map((one) => reviewText(one, titleOf(one.node))));
-    if (left === 0 && faded && pool.length < MIXED_LEAST) list.push(`${faded.title}变暗了，来复习一下。`);
+    if (left === 0 && view.today[0] !== undefined && pool.length < MIXED_LEAST) list.push(`今天该复习${titleOf(view.today[0])}了。`);
     if (left === 0 && next) list.push(`下一颗星是${next.title}。`);
     if (open > 0) list.push(`有 ${open} 道错题等你补上。`);
     speak(`${kid.name}，${headline}。${list.join('')}${name}，${progress.join('')}。`);

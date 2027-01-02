@@ -9,7 +9,7 @@
   --sky-fade: linear-gradient(#0a0e35 48%, rgba(10, 14, 53, .82) 74%, rgba(10, 14, 53, 0));
   --cell: rgba(255, 255, 255, .07); --cell-line: rgba(201, 208, 251, .2); --cell-lit: rgba(255, 220, 74, .13); --cell-lit-line: rgba(255, 220, 74, .38);
   --hero: radial-gradient(90% 130% at 12% 0, #4a4fc4, transparent 62%), linear-gradient(150deg, #232c86, #10154b); --hero-text: #d6dbff;
-  --node-dim: #5a66b4; --node-dim-line: #9aa5e0; --node-dim-star: #a9b2ea; --node-new: #55516a; --node-off: #2f3b8c;
+  --sky-off: #9aa5e0; --node-new: #55516a; --node-off: #2f3b8c;
   /* 星图里几大块和几种关系的颜色：蓝、绿、红、紫、橙、青、粉。黄色只留给点亮 */
   --tone-1: #7fb0ff; --tone-2: #5fdcae; --tone-3: #ff9383; --tone-4: #c9a4ff; --tone-5: #ffab6b; --tone-6: #67d8ee; --tone-7: #f698d2;
   /* 面板 */
@@ -19,6 +19,8 @@
   --board: #fff; --board-edge: #c3c9e6; --board-ink: #1d4fd8;
   --primary: #3a4bd8; --primary-1: #5163ee; --primary-2: #3544cc; --primary-edge: #2632a0; --primary-ring: rgba(81, 99, 238, .2); --on-primary: #fff;
   --star: #ffdc4a; --star-1: #ffe983; --star-2: #ffd02e; --star-edge: #dca200; --star-ink: #443300; --star-line: #b08a00; --star-glow: #fff3b0; --star-text: #6f5900; --star-soft: #fff7d6; --star-hair: rgba(176, 138, 0, .22);
+  /* 该复习的星星外面那一圈：夜空上、白底上 */
+  --due: #ffa14a; --due-ink: #c96a00;
   --accent: #e8871e;
   --danger: #c7362b; --danger-1: #cf4337; --danger-2: #bd3127; --danger-edge: #961f17; --danger-line: #ff6b57; --danger-soft: #ffece9; --danger-hair: rgba(199, 54, 43, .18); --on-danger: #fff;
   --off-soft: #eceef5;

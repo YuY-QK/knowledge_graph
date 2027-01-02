@@ -9,7 +9,7 @@ const node = (id: string, grade: number, term: 1 | 2, requires: string[] = []): 
 const graph = buildGraph([node('a', 1, 1), node('b', 1, 1, ['a']), node('c', 2, 1, ['b']), node('d', 5, 2, ['c']), node('e', 5, 2)], []);
 const DAY = 86_400_000;
 
-/** level 为 -1 是没学；daysAgo 够大就变暗 */
+/** level 为 -1 是没学；daysAgo 够大就该复习了 */
 function kid(grade: number, levels: Record<string, number>, daysAgo = 0) {
   const progress = new Map<string, Progress>();
   for (const [id, level] of Object.entries(levels)) progress.set(id, { learned: level >= 0, level: Math.max(0, level), last: -daysAgo * DAY, lastDay: '' });
@@ -26,10 +26,10 @@ describe('每一册的进度', () => {
     expect(books.filter((b) => b.nodes.length > 0).map(name)).toEqual(['1-1', '2-1', '5-2']);
     expect(books[1]).toMatchObject({ nodes: [], finished: false });
   });
-  it('点亮过才算；变暗的也算学完，但要数出来', () => {
-    expect(kid(1, { a: 1, b: 0 }).books[0]).toMatchObject({ done: 1, dim: 0, finished: false });
-    expect(kid(1, { a: 1, b: 1 }).books[0]).toMatchObject({ done: 2, dim: 0, finished: true });
-    expect(kid(1, { a: 1, b: 1 }, 30).books[0]).toMatchObject({ done: 2, dim: 2, finished: true });
+  it('点亮过才算；该复习的也算学完', () => {
+    expect(kid(1, { a: 1, b: 0 }).books[0]).toMatchObject({ done: 1, finished: false });
+    expect(kid(1, { a: 1, b: 1 }).books[0]).toMatchObject({ done: 2, finished: true });
+    expect(kid(1, { a: 1, b: 1 }, 30).books[0]).toMatchObject({ done: 2, finished: true });
   });
 });
 

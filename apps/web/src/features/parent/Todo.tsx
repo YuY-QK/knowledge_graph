@@ -45,6 +45,11 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
   const toPlacement = () => dispatch({ type: 'openOverlay', overlay: { type: 'placement', kid: kid.id } });
   const all = view.reviewList();
   const review = all.slice(0, MAX_REVIEW);
+  /** 到时间了还没轮到的。没有题的轮不到，不算 */
+  const queued = view.visible.filter((id) => {
+    const star = view.star(id);
+    return star.state === 'lit' && star.queued && hasQuiz(graph.byId.get(id)!);
+  }).length;
   const assignable = all.some(({ id }) => hasQuiz(graph.byId.get(id)!) && !hasOpenTask(family, kid.id, id, 'quiz'));
   const learned = view.visible.some((id) => view.star(id).state !== 'unlearned');
 
@@ -95,7 +100,7 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
       )}
       {review.length === 0 ? (
         <p class="muted">
-          {learned ? '都亮着，暂时不用复习。' : '还没有学过的知识点。可以到“孩子”里点“学到哪了”，选一下学到哪里，拿不准就点“摸底”；孩子学会了也能自己点亮。'}
+          {learned ? '今天没有要复习的。' : '还没有学过的知识点。可以到“孩子”里点“学到哪了”，选一下学到哪里，拿不准就点“摸底”；孩子学会了也能自己点亮。'}
         </p>
       ) : (
         <div class="group">
@@ -117,6 +122,7 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
           )}
         </div>
       )}
+      {queued > 0 && <p class="muted">还有 {queued} 颗也到时间了，正排着队：每天自己轮到几颗，最多 {view.daily} 颗，不用催，也不用一次补完。</p>}
     </>
   );
 }

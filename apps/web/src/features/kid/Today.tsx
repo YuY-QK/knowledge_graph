@@ -22,16 +22,6 @@ export function reviewText({ way, review }: Explanation, title: string): string 
   return heard + { fluent: '讲得很熟练，星星亮起来了！', basic: '讲明白了，星星亮起来了！', weak: '还差一点点，再讲一次吧。' }[tellingLevel(review!)];
 }
 
-/** 变暗最久的那颗，最该先复习 */
-export function mostFaded(graph: Graph, view: KidView): GraphNode | undefined {
-  let found: { id: string; days: number } | undefined;
-  for (const id of view.visible) {
-    const star = view.star(id);
-    if (star.state === 'dim' && star.daysOver > (found?.days ?? 0)) found = { id, days: star.daysOver };
-  }
-  return found && graph.byId.get(found.id);
-}
-
 interface Props {
   kid: Kid;
   family: Family;
@@ -58,8 +48,8 @@ export function Today({ kid, family, graph, view, books, book, next, tasks, pool
   const mixed = pool.length >= MIXED_LEAST;
   const count = Math.min(pool.length, MIXED_NODES);
   const questions = pool.slice(0, count).reduce((sum, node) => sum + quizSize(node, MIXED_EACH), 0);
-  // 有混合复习时，变暗的都在里面，不再单提一颗
-  const faded = mixed ? undefined : mostFaded(graph, view);
+  // 有混合复习时，该复习的都在里面，不再单提一颗
+  const due = mixed || view.today[0] === undefined ? undefined : graph.byId.get(view.today[0]);
   const later = book.finished ? nextBook(books, book) : undefined;
   const shownGrade = scopeGrade(graph, kid.grade);
 
@@ -75,7 +65,7 @@ export function Today({ kid, family, graph, view, books, book, next, tasks, pool
           <b>{node.title}</b>
         </div>
         <Button variant={variant} wide onClick={() => (quiz ? startQuiz(dispatch, kid, family, node) : goTo(node.id))}>
-          {state === 'dim' ? '让它重新亮起来' : quiz ? '去点亮它' : '去看看'}
+          {state === 'dim' ? '复习一下' : quiz ? '去点亮它' : '去看看'}
         </Button>
       </section>
     );
@@ -85,7 +75,7 @@ export function Today({ kid, family, graph, view, books, book, next, tasks, pool
     <div class="home-page today" role="tabpanel" aria-label="今天">
       {mixed && (
         <section class="next-star star" aria-label="今天的复习">
-          <StateIcon state="lit" />
+          <StateIcon state="dim" />
           <div>
             <p>{pool.length > count ? `有 ${pool.length} 颗星该复习了，这次先做 ${count} 颗` : `有 ${count} 颗星该复习了`}</p>
             <b>今天的复习</b>
@@ -134,13 +124,13 @@ export function Today({ kid, family, graph, view, books, book, next, tasks, pool
           ))}
         </div>
       )}
-      {!busy && faded && suggestion(faded, '变暗了，来复习一下', 'star')}
-      {!busy && next && suggestion(next, '下一颗星', faded || mixed ? 'soft' : 'star')}
+      {!busy && due && suggestion(due, '今天该复习它了', 'star')}
+      {!busy && next && suggestion(next, '下一颗星', due || mixed ? 'soft' : 'star')}
       {book.finished && (
         <section class="next-star star">
           <StateIcon state="lit" />
           <div>
-            <p>{later ? '接着往上走' : '先把变暗的星星复习一下'}</p>
+            <p>{later ? '接着往上走' : '每天复习几颗，就不会忘'}</p>
             <b>{bookName(book)}学完了！</b>
           </div>
           {later && (

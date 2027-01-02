@@ -8,7 +8,7 @@ export function describeStep({ kind, nodes, assigned }: RouteStep, graph: Graph,
     case 'placement':
       return { title: '看看会多少', about: '做几道题', how: '会的就答，不会的点“这个我不会”。' };
     case 'review':
-      return { title: '复习旧星星', about: nodes.length === 1 ? title : `${nodes.length} 颗${assigned ? '，家长布置的' : '快忘的'}`, how: '几种题混着做，把它们重新擦亮。' };
+      return { title: '复习旧星星', about: nodes.length === 1 ? title : `${nodes.length} 颗${assigned ? '，家长布置的' : '该复习的'}`, how: nodes.length === 1 ? '做几道题，就记得更牢。' : '几种题混着做，就记得更牢。' };
     case 'mend':
       return { title: '补错题', about: title, how: '先看看上次错在哪，再做几道同类的。' };
     case 'learn':

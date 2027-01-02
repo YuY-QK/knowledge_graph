@@ -121,7 +121,7 @@ export function Styleguide() {
         <StepRail
           label="几步"
           steps={[
-            { title: '复习旧星星', about: '3 颗快忘的', state: 'done', note: '做完了' },
+            { title: '复习旧星星', about: '3 颗该复习的', state: 'done', note: '做完了' },
             { title: '补错题', about: '通分', state: 'now', note: '现在做这一步' },
             { title: '学一颗新星', about: '约分', state: 'todo', note: '约 6 分钟' },
           ]}
@@ -141,7 +141,7 @@ export function Styleguide() {
 
       <h2>列表卡片</h2>
       <Card title="通分">
-        <p>变暗了 3 天</p>
+        <p>该复习了</p>
         <Button variant="soft">布置做题</Button>
       </Card>
 

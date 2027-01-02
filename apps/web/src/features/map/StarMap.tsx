@@ -113,7 +113,8 @@ export function StarMap({ infos, layout, target, resetKey, links, related, paths
   }, [justLit]);
 
   const branchPath = new Set(paths.flatMap((path) => path.slice(1).map((from, i) => `${from}>${path[i]}`)));
-  const litStars = new Set(infos.filter(({ star }) => star.state === 'lit').map(({ node }) => node.id));
+  // 该复习的也是学会了的，一样亮着
+  const litStars = new Set(infos.filter(({ star }) => star.state === 'lit' || star.state === 'dim').map(({ node }) => node.id));
   const lit = (id: string) => litStars.has(id);
   const kinds = [...new Set(related.values())];
 

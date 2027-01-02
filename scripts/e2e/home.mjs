@@ -98,9 +98,9 @@ async function flows(page, expect) {
 
   // 今天
   await homeTab(page, '今天').click();
-  // 变暗的一颗、有错题的两颗，够混着做，就不再单提变暗的那颗
-  expect((await home.getByRole('region', { name: '今天的复习' }).innerText()).includes('有 3 颗星该复习了'), '今天页没有提醒复习变暗的和有错题的');
-  expect((await home.getByRole('region', { name: '变暗了，来复习一下' }).count()) === 0, '有混合复习时不应该再单提变暗的一颗');
+  // 该复习的一颗、有错题的两颗，够混着做，就不再单提该复习的那颗
+  expect((await home.getByRole('region', { name: '今天的复习' }).innerText()).includes('有 3 颗星该复习了'), '今天页没有提醒复习轮到的和有错题的');
+  expect((await home.getByRole('region', { name: '今天该复习它了' }).count()) === 0, '有混合复习时不应该再单提该复习的一颗');
   const week = home.getByRole('region', { name: '最近七天' });
   expect((await week.innerText()).includes('学了 1 天，点亮 1 颗'), `最近七天不对：${await week.innerText()}`);
   await check('今天页');
@@ -179,8 +179,8 @@ async function flows(page, expect) {
   await cells.filter({ hasText: WRONG.title }).click();
   expect((await heading(page)) === WRONG.title, '点列表里的格子没有打开卡片');
   await back();
-  await home.getByRole('button', { name: '变暗 1 颗，在列表里看' }).click();
-  expect((await cells.count()) === 1 && (await cells.innerText()).includes(FADED.title), '点上面的“变暗”，列表应该只剩变暗的');
+  await home.getByRole('button', { name: '该复习 1 颗，在列表里看' }).click();
+  expect((await cells.count()) === 1 && (await cells.innerText()).includes(FADED.title), '点上面的“该复习”，列表应该只剩该复习的');
   await filter('全部').click();
   await book(page, '二年级上册').click();
   await homeTab(page, '星星').click();

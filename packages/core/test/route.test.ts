@@ -72,6 +72,7 @@ describe('排今天的路线', () => {
     const me = home();
     for (const id of ['a', 'b', 'c', 'd']) me.quiz(id);
     me.now += 20 * DAY;
+    expect(me.view().visible.filter((id) => me.view().star(id).state === 'dim')).toHaveLength(3);
     me.write(recordMistake(me.ctx(), { kid: me.kid, node: 'e', source: 'exam', text: '错', cause: 'lost' }));
     expect(brief(me.plan())).toEqual([expect.stringMatching(/^review:...$/), 'mend:e', 'learn:f', 'explain:f']);
   });
@@ -178,6 +179,12 @@ describe('学习情况', () => {
     expect(weak!.map(({ node, wrong, open }) => [node, wrong, open])).toEqual([['c', 3, 3], ['d', 2, 2]]);
     expect(weak![0]!.root!.id).toBe('b');
     expect(advice).not.toBeNull();
+  });
+  it('该复习了不算薄弱，只数今天轮到的几颗', () => {
+    const me = home();
+    for (const id of ['a', 'b', 'c', 'd', 'e']) me.quiz(id);
+    me.now += 20 * DAY;
+    expect(report(me, 30)).toMatchObject({ today: 3, weak: [] });
   });
   it('订正过的一道不算薄弱', () => {
     const me = home();

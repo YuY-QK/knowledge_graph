@@ -16,7 +16,7 @@ export function useFamily(): FamilyState {
   return state;
 }
 
-/** 每分钟、以及从后台切回来时重新渲染，让变暗的状态跟上 */
+/** 每分钟、以及从后台切回来时重新渲染，让该复习的跟上 */
 export function useMinuteTick(): void {
   const [, setTick] = useState(0);
   useEffect(() => {

@@ -6,7 +6,7 @@ import { bookName } from '../common/describe.ts';
 const LEGEND: { state: StateName; meaning: string }[] = [
   { state: 'lit', meaning: '学会了' },
   { state: 'ready', meaning: '学过了' },
-  { state: 'dim', meaning: '该复习了' },
+  { state: 'dim', meaning: '今天复习它' },
   { state: 'unlearned', meaning: '还没开始' },
 ];
 

@@ -4,7 +4,7 @@ import type { Change } from './changes.ts';
 import type { Book, Subject } from './content.ts';
 import type { Family, Kid, Placement, PlacementAnswer } from './family.ts';
 import { ancestors, bookOrder, type Graph, type GraphNode } from './graph.ts';
-import { MAX_LEVEL, type Progress, type StarState } from './progress.ts';
+import { START_LEVEL, type Progress, type StarState } from './progress.ts';
 import { subjectGraph } from './subject.ts';
 
 /** 一轮最多几道题：一、二年级坐不住，少一点 */
@@ -177,8 +177,8 @@ export function deletePlacement(family: Family, id: string): Change[] {
   return placement ? [{ type: 'placement', id, kid: placement.kid, deleted: true }] : [];
 }
 
-/** 会的知识点亮多久：学得越早记得越牢，也免得同一天一起变暗 */
-const knownLevel = (kidGrade: number, nodeGrade: number): number => Math.min(MAX_LEVEL, 3 + Math.max(0, kidGrade - nodeGrade));
+/** 会的知识点从第几级开始：学得越早记得越牢，隔得越久 */
+const knownLevel = (kidGrade: number, nodeGrade: number): number => Math.min(START_LEVEL, 3 + Math.max(0, kidGrade - nodeGrade));
 
 export interface StarChange {
   node: string;
@@ -197,10 +197,12 @@ export function placementStars(
 ): StarChange[] {
   const tried = new Set(placement.answers.filter(({ result }) => result !== 'skip').map(({ node }) => node));
   return graph.nodes.flatMap(({ id, book }): StarChange[] => {
-    const { state } = star(id);
+    const now = star(id);
+    const { state } = now;
     const before = progress.get(id);
     if (except.has(id) || (before && placement.doneAt !== null && before.last > placement.doneAt)) return [];
-    if (known.has(id) && state !== 'lit') return [{ node: id, learned: true, level: Math.max(knownLevel(kid.grade, book.grade), before?.level ?? 0) }];
+    // 排着队等复习的，这次考过了就算复习过
+    if (known.has(id) && (now.state !== 'lit' || now.queued)) return [{ node: id, learned: true, level: Math.max(knownLevel(kid.grade, book.grade), before?.level ?? 0) }];
     if (weak.has(id) && (state === 'lit' || state === 'dim' || (state === 'unlearned' && tried.has(id)))) return [{ node: id, learned: true, level: 0 }];
     return [];
   });

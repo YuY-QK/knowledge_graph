@@ -60,7 +60,7 @@ export function Report({ kid, family, graph, view, dispatch }: Props) {
         {tile('学了几天', report.active, `天，共 ${range} 天`)}
         {tile('新点亮', report.lit, `颗，${range === '7' ? '上个 7 天' : '上个 30 天'} ${report.litBefore} 颗`)}
         {tile('错题订正了', report.fixed, `道，共 ${report.wrong} 道`)}
-        {tile('该复习的', report.dim, '颗变暗')}
+        {tile('今天该复习', report.today, '颗')}
       </dl>
       <div class="report-main">
         <div class="report-side">
@@ -176,23 +176,17 @@ interface WeakProps {
 
 function Weak({ spot, kid, family, graph, titleOf, dispatch }: WeakProps) {
   const save = useSave();
-  const { node, wrong, careless, open, star, root } = spot;
-  const facts = [
-    wrong > 0 && `错 ${wrong} 道`,
-    open > 0 && `还有 ${open} 道没订正`,
-    star.state === 'dim' && `变暗 ${star.daysOver} 天了`,
-  ].filter(Boolean);
+  const { node, wrong, careless, open, root } = spot;
+  const facts = [wrong > 0 && `错 ${wrong} 道`, open > 0 && `还有 ${open} 道没订正`].filter(Boolean);
   const why = root
     ? `根源可能是${bookName(graph.byId.get(root.id)!.book)}的“${titleOf(root.id)}”：${describeReason(root.reasons[0]!, titleOf)}`
     : wrong > 0 && careless * 2 > wrong
       ? '做法会，多半是算错或看错题'
-      : wrong + open > 0
-        ? '前面要先会的都学过，再练练它自己'
-        : '没有错题，复习一下就行';
+      : '前面要先会的都学过，再练练它自己';
   const target = graph.byId.get(root?.id ?? node)!;
   const kind = hasQuiz(target) ? 'quiz' : 'explain';
   const done = hasOpenTask(family, kid.id, target.id, kind);
-  const label = done ? '已布置' : root ? '先补根源' : wrong + open === 0 ? '布置复习' : kind === 'quiz' ? '布置做题' : '布置讲一讲';
+  const label = done ? '已布置' : root ? '先补根源' : kind === 'quiz' ? '布置做题' : '布置讲一讲';
   return (
     <li>
       <div>

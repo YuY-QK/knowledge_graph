@@ -32,10 +32,8 @@ export interface BookProgress {
   term: 1 | 2;
   /** 按先后排好。空的表示内容还没加进来 */
   nodes: GraphNode[];
-  /** 点亮过的个数，后来变暗的也算 */
+  /** 点亮过的个数，该复习的也算 */
   done: number;
-  /** 其中变暗的个数 */
-  dim: number;
   /** 有内容，而且每一颗都点亮过 */
   finished: boolean;
 }
@@ -48,10 +46,8 @@ export function bookList(graph: Graph, view: Pick<KidView, 'star'>): BookProgres
     const term = i % 2 ? 2 : 1;
     const order = bookOrder({ grade, term });
     const nodes = graph.nodes.filter((node) => bookOrder(node.book) === order);
-    const states = nodes.map((node) => view.star(node.id).state);
-    const dim = states.filter((state) => state === 'dim').length;
-    const done = states.filter((state) => state === 'lit').length + dim;
-    return { order, grade, term, nodes, done, dim, finished: nodes.length > 0 && done === nodes.length };
+    const done = nodes.filter((node) => ['lit', 'dim'].includes(view.star(node.id).state)).length;
+    return { order, grade, term, nodes, done, finished: nodes.length > 0 && done === nodes.length };
   });
 }
 

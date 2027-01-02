@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ancestors, answerPlacement, applyChange, applyPlacement, buildGraph, deletePlacement, endPlacement, extendPlacement, foldProgress, judgeAnswers, lastPlacement,
   markLearned, openPlacement, placementBook, placementRoots, placementScope, placementStars, placementState, readFamily, saveKid, startPlacement, starState,
-  type ActionContext, type Change, type Graph, type LocalRecord, type NodeDoc, type PlacementAnswer,
+  type ActionContext, type Change, type Graph, type LocalRecord, type NodeDoc, type PlacementAnswer, type StarState,
 } from '../src/index.ts';
 
 const node = (id: string, grade: number, requires: string[] = [], term: 1 | 2 = 1): NodeDoc => ({
@@ -178,6 +178,16 @@ describe('布置、做、看结果', () => {
     expect(lastPlacement(d.family(), d.kid.id)!.appliedAt).not.toBeNull();
     expect(applyPlacement(d.ctx(), d.family(), last.id, [])).toEqual([]);
     expect(d.stars()).toEqual([]);
+  });
+  it('排着队等复习的，摸底考过了就重新开始算天数', () => {
+    const d = device();
+    d.write(startPlacement(d.ctx(), d.family(), { kid: d.kid, book: five, subject: 'math' }));
+    const last = d.say(() => 'right');
+    const queued = (): StarState => ({ state: 'lit', glow: 0, daysLeft: 0, queued: true });
+    const lit = (): StarState => ({ state: 'lit', glow: 0.5, daysLeft: 9 });
+    const changed = (star: () => StarState) => placementStars(line, d.kid, last, placementState(line, last, all), star, new Map());
+    expect(changed(queued).length).toBeGreaterThan(0);
+    expect(changed(lit)).toEqual([]);
   });
   it('本来没学、又说不会的，还是没学；答错的算学过', () => {
     const d = device();

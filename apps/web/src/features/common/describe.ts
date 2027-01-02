@@ -34,9 +34,9 @@ export function describeReason(reason: Reason, titleOf: (id: string) => string):
     case 'ready':
       return '学过，还没点亮';
     case 'dim':
-      return `变暗了 ${reason.daysOver} 天`;
+      return '该复习了';
     case 'fading':
-      return `快变暗了，还能亮 ${reason.daysLeft} 天`;
+      return '快该复习了';
     case 'mistakes':
       return `有 ${reason.count} 道错题没订正${reason.careless > 0 ? `（${reason.careless === reason.count ? '都' : `${reason.careless} 道`}是算错或看错）` : ''}`;
     case 'hinted':
@@ -54,9 +54,9 @@ export function describeLight(star: StarState): string {
     case 'ready':
       return '待点亮';
     case 'lit':
-      return `还能亮 ${star.daysLeft} 天`;
+      return '亮着';
     case 'dim':
-      return `变暗 ${star.daysOver} 天了`;
+      return '该复习了';
   }
 }
 
@@ -78,8 +78,9 @@ export function describeStar(star: StarState, { canQuiz, pass, mistakes }: StarC
       if (!canQuiz) return `学过了，讲明白就能点亮它${errors}`;
       return `学过了，${pass === 'one' ? '做题最多错 1 道，或者讲明白，就能点亮它' : '题目都做对，或者讲明白，就能点亮它'}${errors}`;
     case 'lit':
-      return `学会了！大约还能亮 ${star.daysLeft} 天${errors}`;
+      if (!canQuiz) return `学会了${errors}`;
+      return `学会了！${star.queued ? '过几天再复习一次' : `大约 ${star.daysLeft} 天后再复习一次`}${errors}`;
     case 'dim':
-      return `变暗了 ${star.daysOver} 天，复习一下让它重新亮起来${errors}`;
+      return `学会了，今天该复习它，做几道题就好${errors}`;
   }
 }

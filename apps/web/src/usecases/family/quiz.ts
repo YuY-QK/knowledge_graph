@@ -2,17 +2,12 @@ import {
   finishParts, interleave, MIXED_EACH, MIXED_NODES, mixedPool, type Family, type Graph, type GraphNode, type KidView, type Mistake, type Option, type Question, type QuizPart,
   type WrongAnswer,
 } from '@kg/core';
-import { askedText, generateQuestions, isTyped, isVaried, sentenceAsks, similarQuestion, type QuizSet, type QuizSources } from '@kg/templates';
+import { askedText, generateQuestions, isTyped, isVaried, similarQuestion, type QuizSet, type QuizSources } from '@kg/templates';
 import { canHearEnglish } from '../speech.ts';
+import { givenOf, hasLanguage, hasQuiz } from './has-quiz.ts';
 import { act, familyState } from './store.ts';
 
-/** 英语的单词和句子、语文的字词和诗文，能不能一直出新题 */
-const hasLanguage = ({ words = [], sentences = [], chars = [], phrases = [], recite }: GraphNode): boolean => words.length + chars.length + phrases.length > 0 || recite !== undefined || sentences.some((_, at) => sentenceAsks(sentences, at, canHearEnglish()).length > 0);
-
-/** 自带的题；这台设备读不了英语时，去掉要听的 */
-const givenOf = (node: GraphNode) => (canHearEnglish() ? node.given : node.given.filter(({ say }) => say === undefined));
-
-export const hasQuiz = (node: GraphNode): boolean => node.quizzes.length + node.questions.length + givenOf(node).length > 0 || hasLanguage(node);
+export { hasQuiz };
 
 /** 这个知识点能出的题：模板的、自己写的、自带的 */
 export const quizSources = (node: GraphNode): QuizSources => ({

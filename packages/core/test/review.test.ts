@@ -19,9 +19,9 @@ function look(stars: Record<string, [level: number, daysAgo: number]>, mistakes:
 const all = () => true;
 
 describe('混合复习考哪几个', () => {
-  it('变暗、快变暗、有错题的才算；待点亮又没错题的、还亮得好好的、没学的不算', () => {
+  it('今天轮到的、有错题的才算；快到时间的、待点亮又没错题的、还亮得好好的、没学的不算', () => {
     const view = look({ a: [1, 9], b: [1, 1.8], c: [0, 0], d: [3, 0], e: [0, 0] }, [{ node: 'e' }, { node: 'g' }]);
-    expect(mixedPool(view, [], all)).toEqual(['a', 'e', 'b']);
+    expect(mixedPool(view, [], all)).toEqual(['a', 'e']);
   });
   it('家长布置了两个以上，就只做布置的，亮着的、待点亮的也算；没学的不放', () => {
     const view = look({ a: [1, 9], c: [0, 0], d: [3, 0] });
@@ -43,6 +43,54 @@ describe('混合复习考哪几个', () => {
     expect(pickToday(list, 0)).toEqual(['a', 'c', 'd', 'e', 'f']);
     expect(pickToday(list, 3)).toEqual(['a', 'c']);
     expect(pickToday(list, 8)).toEqual([]);
+  });
+});
+
+describe('今天复习哪几颗', () => {
+  const NOW = 100 * DAY;
+  const wide = buildGraph([...Array.from({ length: 30 }, (_, i) => node(`n${i}`)), { ...node('late'), book: { grade: 1, term: 2 } }, node('root'), node('hard', ['root'])], []);
+  type Star = Partial<Progress> & { ago: number };
+  const made = (stars: Record<string, Star>) =>
+    new Map<string, Progress>(Object.entries(stars).map(([id, { ago, ...more }]) => [id, { learned: true, level: 1, last: NOW - ago * DAY, lastDay: '', ...more }]));
+  const view = (stars: Record<string, Star>, more: Partial<Parameters<typeof createKidView>[0]> = {}) =>
+    createKidView({ graph: wide, grade: 1, progress: made(stars), mistakes: [], pace: 'std', now: NOW, ...more });
+  const many = (star: Star, count = 30) => Object.fromEntries(Array.from({ length: count }, (_, i) => [`n${i}`, star]));
+
+  it('到时间的再多，一天也只有 3 颗，别的照样亮着排队', () => {
+    const look = view(many({ ago: 90 }));
+    expect(look.today).toHaveLength(3);
+    const states = look.visible.filter((id) => id.startsWith('n')).map((id) => look.star(id));
+    expect(states.filter(({ state }) => state === 'dim')).toHaveLength(3);
+    expect(states.filter((star) => star.state === 'lit' && star.queued)).toHaveLength(27);
+    expect(look.reviewList()).toHaveLength(3);
+    expect([view(many({ ago: 90 }), { pace: 'fast' }).today.length, view(many({ ago: 90 }), { pace: 'slow' }).today.length]).toEqual([5, 2]);
+  });
+  it('错题找到的根源先来，再是超得最多的：刚学的晚几天，比记牢的晚几天急', () => {
+    const stars = { root: { ago: 3 }, hard: { ago: 0 }, n1: { ago: 8 }, n2: { level: 5, ago: 90 }, n3: { level: 2, ago: 11 } };
+    expect(view(stars, { mistakes: [{ node: 'hard', root: 'root' }] }).today).toEqual(['root', 'n1', 'n3']);
+    expect(view(stars).today).toEqual(['n1', 'n3', 'root']);
+  });
+  it('家长标记点亮的，自己的复习排不满才抽查一颗，后学的先来', () => {
+    const marked = { ...many({ level: 5, ago: 90, marked: true }, 20), late: { level: 5, ago: 90, marked: true } } as const;
+    expect(view(marked).today).toEqual(['late']);
+    expect(view({ ...marked, n20: { ago: 9 }, n21: { ago: 8 } }).today).toEqual(['n20', 'n21', 'late']);
+    expect(view({ ...marked, n20: { ago: 9 }, n21: { ago: 8 }, n22: { ago: 7 } }).today).toEqual(['n20', 'n21', 'n22']);
+  });
+  it('没有题的不占位置', () => {
+    expect(view(many({ ago: 90 }, 5), { usable: (id) => id === 'n4' }).today).toEqual(['n4']);
+  });
+  it('一早就定好：傍晚才到时间的一早就在；复习完一颗不补，做错了、订正了也不换', () => {
+    const before = made({ ...many({ ago: 9 }, 2), n5: { ago: 1.6 }, n6: { ago: 1.5, level: 1 }, n7: { ago: 1 } });
+    const morning = { progress: before, mistakes: [], end: NOW + DAY / 2 };
+    const at = (now: Map<string, Progress>, mistakes: OpenMistake[] = []) => view({}, { progress: now, mistakes, morning });
+    const first = at(before);
+    expect(first.today).toEqual(['n0', 'n1', 'n5']);
+    expect(first.star('n5')).toEqual({ state: 'dim', daysOver: 0 });
+    const passed = new Map(before).set('n0', { ...before.get('n0')!, level: 2, last: NOW });
+    expect(at(passed).today).toEqual(['n1', 'n5']);
+    expect(at(passed).star('n0')).toMatchObject({ state: 'lit', daysLeft: 5 });
+    const missed = new Map(before).set('n0', { ...before.get('n0')!, missedDay: 'x' });
+    expect(at(missed, [{ node: 'n0' }]).today).toEqual(['n0', 'n1', 'n5']);
   });
 });
 

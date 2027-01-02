@@ -33,14 +33,16 @@ async function seed({ DAY, known }) {
   const add = (type, id, kid, fields) => records.push({ type, id, kid, fields, stamps: {}, deleted: false });
   add('kid', 'k5', null, { name: '大宝', grade: 5, order: 0 });
   add('kid', 'k1', null, { name: '小宝', grade: 1, order: 1 });
-  // level 0 是待点亮；daysAgo 够大就变暗
+  // level 0 是待点亮
   const learned = (kid, node, level, daysAgo = 0) => {
     const at = now - daysAgo * DAY;
     add('event', `${kid}-${node}`, kid, { node, at, day: day(at), effect: 'set', learned: true, level });
   };
   for (const node of known) learned('k5', node, 5);
-  learned('k5', 'lcm', 1, 30);
-  learned('k5', 'common', 1, 10);
+  // 自己做题点亮的，隔久了就该复习
+  const passed = (node, daysAgo) => add('event', `k5-${node}`, 'k5', { node, at: now - daysAgo * DAY, day: day(now - daysAgo * DAY), effect: 'pass' });
+  passed('lcm', 30);
+  passed('common', 10);
   learned('k5', 'gcd', 0);
   learned('k5', 'fdiff', 0);
   learned('k1', 'count10', 3);
@@ -168,10 +170,10 @@ async function flows(page, expect, size) {
   expect(button.y >= area.y && button.y + button.height <= Math.min(size.height, area.y + area.height) + 0.5, '做题按钮应该不用滚动就看得见');
   for (const problem of await page.evaluate(inspect)) expect(false, `知识卡片${problem}`);
   await step('补').click();
-  await panel.getByRole('button', { name: '通分，变暗' }).click();
+  await panel.getByRole('button', { name: '通分，该复习' }).click();
   expect((await heading(page)) === '通分', '点前置没有跳过去');
   expect((await star(page, 'common').getAttribute('aria-current')) === 'true', '星图上没有选中跳到的星星');
-  expect((await step('练').getAttribute('aria-selected')) === 'true', '变暗的应该直接到“练”');
+  expect((await step('练').getAttribute('aria-selected')) === 'true', '该复习的应该直接到“练”');
   await step('学').click();
   expect((await panel.locator('.example .fr').count()) > 0, '例题里的分数应该竖着写');
 

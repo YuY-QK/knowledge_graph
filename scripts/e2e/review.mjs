@@ -9,12 +9,17 @@ const DAY = 86_400_000;
 const NODES = JSON.parse(readFileSync(new URL('../../packages/content/nodes.json', import.meta.url), 'utf8'));
 const LAST = NODES.find(({ id }) => id === 'add5432');
 const UNIT = NODES.filter(({ book }) => book.grade === 1 && book.term === 1 && book.unit === LAST.book.unit);
+/** 和这个单元没有先后关系的两颗，点亮得更早，先轮到：做别的题不会顺带把它们算成复习过 */
+const APART = ['p003', 'p015'].map((id) => NODES.find((node) => node.id === id));
+/** 一科一天最多轮到几颗 */
+const DAILY = 3;
 const SAVE_FAILED = '没有存成功，请再试一次';
 
-/** 直接写本机库：一个单元里其他几颗十天前点亮过，最后一颗学过还没点亮 */
-async function seed({ at, day, unit, last }) {
+/** 直接写本机库：一个单元里其他几颗十天前点亮过，最后一颗学过还没点亮；另外两颗二十天前点亮过 */
+async function seed({ at, day, unit, last, apart }) {
   const add = (type, id, kid, fields) => ({ type, id, kid, fields, stamps: {}, deleted: false });
-  const records = unit.map((node) => add('event', `e-${node}`, 'k1', { node, at, day, effect: 'set', learned: true, level: node === last ? 0 : 1 }));
+  const records = unit.map((node) => add('event', `e-${node}`, 'k1', { node, at, day, ...(node === last ? { effect: 'set', learned: true, level: 0 } : { effect: 'pass' }) }));
+  for (const node of apart) records.push(add('event', `e-${node}`, 'k1', { node, at: at - 864e6, day: new Date(at - 864e6).toISOString().slice(0, 10), effect: 'pass' }));
   records.push(add('kid', 'k1', null, { name: '小宝', grade: 1, order: 0 }));
   const db = await new Promise((resolve, reject) => {
     const request = indexedDB.open('kg', 1);
@@ -60,14 +65,14 @@ await report('混合复习检查', async (add) => {
     await page.goto(app.base);
     await button(page, '添加孩子').waitFor();
     const at = Date.now() - 10 * DAY;
-    await page.evaluate(seed, { at, day: new Date(at).toISOString().slice(0, 10), unit: UNIT.map(({ id }) => id), last: LAST.id });
+    await page.evaluate(seed, { at, day: new Date(at).toISOString().slice(0, 10), unit: UNIT.map(({ id }) => id), last: LAST.id, apart: APART.map(({ id }) => id) });
     await page.reload();
     await toMap(page);
     await page.locator('.panel h2').waitFor();
 
-    // 没布置也能复习：只有变暗的，学过没点亮的不在里面
+    // 没布置也能复习：到时间的有 6 颗，一天只轮到 3 颗；学过没点亮的不在里面
     const card = panel(page).getByRole('region', { name: '今天的复习' });
-    expect((await card.innerText()).includes(`有 ${UNIT.length - 1} 颗星该复习了`), `今天的复习写得不对：${await card.innerText()}`);
+    expect((await card.innerText()).includes(`有 ${DAILY} 颗星该复习了`), `今天的复习写得不对：${await card.innerText()}`);
 
     // 家长一键布置：先勾好，能改；存不上要说
     await user(page, '家长').click();
@@ -75,16 +80,20 @@ await report('混合复习检查', async (add) => {
     await dialog(page).getByRole('heading', { name: '再输一次' }).waitFor();
     await typePin(page, PIN);
     await tab(page, '待办').click();
+    await panel(page).getByText(`还有 ${UNIT.length - 1 + APART.length - DAILY} 颗也到时间了，正排着队`).waitFor();
     await button(panel(page), '一键布置今天的复习').click();
     const boxes = dialog(page).getByRole('checkbox');
     await boxes.first().waitFor();
-    expect((await boxes.count()) === UNIT.length, `应该列出 ${UNIT.length} 个，实际 ${await boxes.count()}`);
+    expect((await boxes.count()) === DAILY + 1, `应该列出 ${DAILY + 1} 个，实际 ${await boxes.count()}`);
     const ticked = await dialog(page).getByRole('checkbox', { checked: true }).count();
-    expect(ticked === Math.min(5, UNIT.length), `应该先勾好 5 个，实际 ${ticked}`);
+    expect(ticked === DAILY + 1, `应该都先勾好，实际 ${ticked}`);
     await look(page, '一键布置');
     // 只留三个，最后一颗要在里面
-    const keep = [LAST, ...UNIT.filter((node) => node !== LAST)].slice(0, 3);
-    for (const { title } of UNIT) await dialog(page).getByRole('checkbox', { name: new RegExp(`^${title.replace(/[()（）+]/g, '.')}`) }).setChecked(keep.some((node) => node.title === title));
+    const keep = [LAST, APART[1], UNIT[0]];
+    for (const { title } of [...APART, ...UNIT]) {
+      const box = dialog(page).getByRole('checkbox', { name: new RegExp(`^${title.replace(/[()（）+]/g, '.')}`) });
+      if (await box.count()) await box.setChecked(keep.some((node) => node.title === title));
+    }
     await failWrites(page, true);
     const before = await recordCount(page);
     await button(dialog(page), '布置这 3 个').click();
@@ -138,8 +147,8 @@ await report('混合复习检查', async (add) => {
       await nextButton(page).click();
     }
     expect(new Set(seen.slice(0, 3)).size === 3 && seen.slice(0, 3).join() === seen.slice(3).join(), `题目应该三个知识点轮着来：${seen.join('、')}`);
-    const first = UNIT.find(({ title }) => seen[0] === `考的是「${title}」`);
-    await dialog(page).getByRole('heading', { name: '2 颗星亮起来了！' }).waitFor();
+    const first = keep.find(({ title }) => seen[0] === `考的是「${title}」`);
+    await dialog(page).getByRole('heading', { name: '2 颗星记住了！' }).waitFor();
     await dialog(page).getByText('这 1 颗还要再练').waitFor();
     await look(page, '复习结果');
     // 第一题做错的不是最后那颗时，单元就全点亮过了，连成星座
@@ -163,7 +172,7 @@ await report('混合复习检查', async (add) => {
       await button(dialog(page), '关闭').click();
       await dialog(page).waitFor({ state: 'detached' });
       expect((await recordCount(page)) === events + 1, `中途退出应该只多一条错题，实际多了 ${(await recordCount(page)) - events} 条`);
-    } else add('还有变暗的，应该能再复习一组');
+    } else add('还有该复习的，应该能再复习一组');
 
     // 家长看错因、改错因
     await enterParent(page);

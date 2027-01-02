@@ -1,10 +1,11 @@
 // 从原型导出对照数据：同样的输入，原型算出的可见范围、状态、根源、待复习清单和进度。
-// 用法：node scripts/golden-from-prototype.mjs（要能 require 到 playwright）。原型不再改，平时不用重跑。
+// 用法：node scripts/golden-from-prototype.mjs（要能 require 到 playwright）。原型不再改，改了隔几天复习（PACE_DAYS）才要重跑。
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PACE_DAYS } from '../packages/core/src/progress.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const repo = fileURLToPath(new URL('..', import.meta.url));
@@ -14,13 +15,18 @@ const html = readFileSync(join(repo, 'docs/MVP_PROTOTYPE_v0.3.html'), 'utf8');
 const hook = '\nconst hot = window.claude';
 const ownRule = '  for (const n of NODES) if (!n.core && n.gr <= k.grade) add(n.id);\n';
 const visitAll = '  for (const n of list) if (!done[n.id]) visit(n);\n';
-if ([hook, ownRule, visitAll].some((text) => html.split(text).length !== 2)) throw new Error('原型里找不到插入位置');
+const pace = 'const PACE = { fast: [0, 1, 2, 4, 8, 16], std: [0, 2, 4, 8, 16, 32], slow: [0, 3, 6, 12, 24, 48] };';
+const fading = "    if (s.st === 'lit' && s.glow < .3) { sc += 1; why.push(`还能亮 ${s.left} 天`); }\n";
+if ([hook, ownRule, visitAll, pace, fading].some((text) => html.split(text).length !== 2)) throw new Error('原型里找不到插入位置');
 const exposed = html
   .replace(hook, `\nwindow.__p = { get: () => S, set: (v) => { S = v; }, CORE, nodes: () => NODES, byId: () => byId, stat, roots, reviewList, visible, rebuild, levelUp, blank };${hook}`)
   // 正式版改了规则：家长新建的和预置的一样，不再把低年级的全摊在星图上（家长会成批导入）
   .replace(ownRule, '')
   // 正式版先按册排，再看前置：同一册里的先后只由这一册没藏起来的知识点决定
   .replace(visitAll, visitAll.replace('of list', 'of [...list].sort((a, b) => !!a.off - !!b.off || a.gi - b.gi)'))
+  // 正式版 2027-01-02 改的：隔的天数拉长了，快到时间的不再列给家长，会自动轮到
+  .replace(pace, `const PACE = ${JSON.stringify(PACE_DAYS)};`)
+  .replace(fading, '')
   .replace(/https:\/\/fonts\.googleapis\.com[^']*/, '');
 
 const dir = mkdtempSync(join(tmpdir(), 'kg-golden-'));

@@ -4,10 +4,9 @@ import type { ActionContext } from './actions.ts';
 import type { Subject } from './content.ts';
 import type { Family, Task } from './family.ts';
 import type { KidView } from './kid-view.ts';
-import { FADING } from './progress.ts';
 import { MIXED_NODES } from './review.ts';
 
-/** 摸底；复习快忘的；补错题；学新的或点亮学过的；讲给家长听 */
+/** 摸底；复习今天轮到的；补错题；学新的或点亮学过的；讲给家长听 */
 export type RouteKind = 'placement' | 'review' | 'mend' | 'learn' | 'explain';
 
 export interface RouteStep {
@@ -33,13 +32,11 @@ export interface Route {
 
 /** 一天最多排几步 */
 export const ROUTE_STEPS = 4;
-/** 自动排的复习最多几颗，四步合起来约 20 分钟；家长布置的一步最多 MIXED_NODES 颗 */
-const ROUTE_REVIEW = 3;
 
 export const routeId = (kid: string, day: string, subject: Subject): string => `${kid}/${day}/${subject}`;
 
 export interface RouteInput {
-  view: Pick<KidView, 'visible' | 'star' | 'openMistakes' | 'reviewList'>;
+  view: Pick<KidView, 'visible' | 'today' | 'daily' | 'star' | 'openMistakes' | 'reviewList'>;
   /** 这个孩子没做完的任务，先布置的在前 */
   tasks: readonly Task[];
   /** 有没做完的摸底 */
@@ -77,7 +74,7 @@ export function assignedSteps({ view, tasks, usable, now }: Pick<RouteInput, 'vi
   ];
 }
 
-/** 排今天的几步：家长布置的先排进去，有空位再补上快忘的、错题、新的、讲一讲，每样最多一步 */
+/** 排今天的几步：家长布置的先排进去，有空位再补上今天轮到复习的、错题、新的、讲一讲，每样最多一步 */
 export function planRoute(input: RouteInput): { steps: RouteStep[]; later: string[] } {
   const { view, tasks, placement, usable, next, waiting, now } = input;
   const auto = (kind: RouteKind, nodes: string[]): RouteStep => ({ kind, nodes, at: now, assigned: false });
@@ -91,13 +88,10 @@ export function planRoute(input: RouteInput): { steps: RouteStep[]; later: strin
     const list = view.reviewList().map(({ id }) => id).filter(usable);
     // 没标学过、但记了错题的不在清单里，也要补
     const wrong = [...list, ...view.visible.filter(usable)].find((id) => view.openMistakes(id) > 0 && !used.has(id));
-    const due = list.filter((id) => {
-      const star = view.star(id);
-      return !used.has(id) && view.openMistakes(id) === 0 && (star.state === 'dim' || (star.state === 'lit' && star.glow < FADING));
-    });
+    const due = view.today.filter((id) => usable(id) && !used.has(id) && view.openMistakes(id) === 0);
     const review = steps.find(({ kind }) => kind === 'review');
-    if (review) review.nodes = [...review.nodes, ...due.slice(0, Math.max(0, ROUTE_REVIEW - review.nodes.length))];
-    else if (due.length > 0 && lacks('review')) steps.push(auto('review', due.slice(0, ROUTE_REVIEW)));
+    if (review) review.nodes = [...review.nodes, ...due.slice(0, Math.max(0, view.daily - review.nodes.length))];
+    else if (due.length > 0 && lacks('review')) steps.push(auto('review', due));
     if (wrong !== undefined && lacks('mend')) steps.push(auto('mend', [wrong]));
     steps.forEach(({ nodes }) => nodes.forEach((id) => used.add(id)));
     const star = lacks('learn') ? next(used) : undefined;

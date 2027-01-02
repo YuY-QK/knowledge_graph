@@ -90,7 +90,7 @@ async function writeChecks(page, expect) {
   await answer(page);
   await nextButton(page).click();
   await dialog(page).getByText(SAVE_FAILED).waitFor();
-  expect((await dialog(page).getByRole('heading', { name: /答对了|亮起来了/ }).count()) === 0, '没存上不能显示结果');
+  expect((await dialog(page).getByRole('heading', { name: /答对了|亮起来了|记得更牢了/ }).count()) === 0, '没存上不能显示结果');
   await failWrites(page, false);
   await button(dialog(page), '再试一次').click();
   await dialog(page).getByRole('heading', { name: '答对了 2 道' }).waitFor();
@@ -159,7 +159,7 @@ async function writeChecks(page, expect) {
     await answer(page);
     await nextButton(page).click();
   }
-  await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
+  await dialog(page).getByRole('heading', { name: /记得更牢了/ }).waitFor();
   await backToMap(page).click();
 }
 
@@ -222,7 +222,7 @@ await report('家长锁和存储检查', async (add) => {
     await openCard(page, 'add10');
     await startQuiz(page);
     await finishQuiz(page);
-    await dialog(page).getByRole('heading', { name: /亮起来了/ }).waitFor();
+    await dialog(page).getByRole('heading', { name: /记得更牢了/ }).waitFor();
   } finally {
     await browser?.close();
     await app.remove();

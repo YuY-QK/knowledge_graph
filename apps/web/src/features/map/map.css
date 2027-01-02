@@ -9,7 +9,7 @@
 .books button:active { background: var(--sky-chip); }
 .books small { font-family: var(--round); font-size: var(--f1); font-variant-numeric: tabular-nums; opacity: .72; }
 .books small .glyph { display: inline-block; width: 15px; height: 15px; vertical-align: -3px; }
-.books button:disabled:not([aria-pressed="true"]) { color: var(--node-dim-line); cursor: default; }
+.books button:disabled:not([aria-pressed="true"]) { color: var(--sky-off); cursor: default; }
 .books [aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 600; }
 .books :focus-visible { outline-color: var(--star); outline-offset: -4px; }
 /* 主题前面的小圆点和那一团的颜色一样 */
@@ -109,15 +109,15 @@
 .nd:focus-visible .hit { stroke: var(--star); stroke-width: 2; }
 /* 描边圆头圆角，星星的角就是圆的 */
 .nd .core { stroke-width: 3.5; stroke-linejoin: round; }
-.nd.lit .core { fill: url(#star-fill); stroke: url(#star-fill); stroke-width: 5; }
+.nd.lit .core, .nd.dim .core { fill: url(#star-fill); stroke: url(#star-fill); stroke-width: 5; }
 .nd.ready .core { fill: var(--node-new); stroke: var(--star); stroke-width: 2.5; }
-.nd.dim .core { fill: var(--node-dim); stroke: var(--node-dim-line); }
+.nd .due { fill: none; stroke: var(--due); stroke-width: 3.5; stroke-linecap: round; }
 .nd.unlearned .core { fill: var(--node-off); stroke: var(--edge); stroke-width: 2; }
 .nd .halo { fill: url(#star-halo); }
 .nd .beckon { fill: url(#star-halo); animation: beckon 1.4s ease-in-out infinite alternate; }
 @keyframes beckon { from { opacity: .25; } to { opacity: .9; } }
 .nd .name { fill: var(--sky-text); font-size: 15px; text-anchor: middle; font-weight: 500; letter-spacing: .01em; paint-order: stroke; stroke: var(--sky-deep); stroke-opacity: .5; stroke-width: 3px; stroke-linejoin: round; }
-.nd.lit .name { font-weight: 600; }
+.nd.lit .name, .nd.dim .name { font-weight: 600; }
 .nd.unlearned .name { fill: var(--sky-hint); }
 .nd.selected .hit { fill: var(--sky-text); fill-opacity: .13; stroke: var(--sky-text); stroke-opacity: .3; stroke-width: 1; }
 .nd.selected:focus-visible .hit { stroke: var(--star); stroke-opacity: 1; stroke-width: 2; }
@@ -163,7 +163,7 @@
 .cell b { font-size: var(--f2); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .cell small { color: var(--sky-hint); font-size: var(--f1); line-height: 1.2; }
 .cell .state-icon { width: 28px; height: 28px; }
-.cell.lit { background: var(--cell-lit); box-shadow: inset 0 0 0 1px var(--cell-lit-line); }
+.cell.lit, .cell.dim { background: var(--cell-lit); box-shadow: inset 0 0 0 1px var(--cell-lit-line); }
 .cell.unlearned b { font-weight: 500; }
 .cell.next, .cell.on-path { box-shadow: inset 0 0 0 2px var(--star); }
 .cell.on-path { box-shadow: inset 0 0 0 2px var(--danger-line); }

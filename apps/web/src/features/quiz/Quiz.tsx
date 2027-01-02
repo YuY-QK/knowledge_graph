@@ -1,9 +1,10 @@
-import { bookOrder, type Constellation, type Family, type Graph, type Kid, type MistakeCause, type Option, type Question } from '@kg/core';
+import { bookOrder, everLit, type Constellation, type Family, type Graph, type Kid, type MistakeCause, type Option, type Question } from '@kg/core';
 import { isTyped } from '@kg/templates';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Choices, Dots, Notice, RichText, Sheet, type SlotResult } from '../../ui/index.ts';
 import { finishedConstellations } from '../../usecases/family/constellations.ts';
 import { createSimilar, describeWrong, keepQuiz, partsOf, type AskedWrong } from '../../usecases/family/quiz.ts';
+import { kidView } from '../../usecases/family/store.ts';
 import { isEnglish, sayText, speak, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch, QuizSession, Step } from '../app/state.ts';
 import { CausePick } from '../common/CausePick.tsx';
@@ -51,8 +52,9 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
   const [wrong, setWrong] = useState<AskedWrong[]>([]);
   const [phase, setPhase] = useState<Phase>({ type: 'asking' });
   const shapes = () => finishedConstellations(kid, graph).map(({ id }) => id);
-  /** 这一组存到哪了，开始前连成了哪些星座 */
-  const [round, setRound] = useState(() => ({ keeper: keepQuiz(kid.id), before: shapes() }));
+  const start = () => ({ keeper: keepQuiz(kid.id), before: shapes(), known: set.node !== null && everLit(kidView(kid), set.node) });
+  /** 这一组存到哪了；开始前连成了哪些星座，单独练的这颗是不是学会过 */
+  const [round, setRound] = useState(start);
   const answered = useRef(false);
   const saving = useRef(false);
   const question = useRef<HTMLParagraphElement>(null);
@@ -108,8 +110,8 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
   };
 
   const praise = (passed: readonly string[]) => {
-    if (alone) return passed.length > 0 ? `太棒了，${alone.title}亮起来了` : `答对了${right}道，再来一次吧`;
-    return passed.length > 0 ? `太棒了，${passed.length}颗星亮起来了` : `答对了${right}道，明天再来复习吧`;
+    if (alone) return passed.length > 0 ? `太棒了，${alone.title}${round.known ? '记得更牢了' : '亮起来了'}` : `答对了${right}道，再来一次吧`;
+    return passed.length > 0 ? `太棒了，${passed.length}颗星记住了` : `答对了${right}道，明天再来复习吧`;
   };
 
   const requestClose = () => {
@@ -177,7 +179,7 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
     setResults([]);
     setWrong([]);
     setPhase({ type: 'asking' });
-    setRound({ keeper: keepQuiz(kid.id), before: shapes() });
+    setRound(start());
   };
 
   const open = (node: string, book?: number, step?: Step) => {
@@ -216,6 +218,7 @@ export function Quiz({ kid, family, graph, set: first, onRoute, dispatch }: Prop
           right={right}
           mistakes={wrong.length}
           passed={phase.passed.length > 0}
+          known={round.known}
           formed={phase.formed}
           onRoute={onRoute}
           onAgain={again}

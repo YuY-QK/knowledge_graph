@@ -40,8 +40,9 @@ describe('和原型算出来的一样', () => {
     expect(Object.fromEntries([...graph.byId.values()].map((n) => [n.id, n.requires]))).toEqual(c.requires);
     // 原型里 learned 为假但有等级的，一样当作没学
     const progress = new Map<string, Progress>(Object.entries(c.input.progress).map(([id, p]) => [id, { ...p, lastDay: '' }]));
+    // 正式版一天只轮到几颗，原型是到时间的全变暗：放开来比
     const view = createKidView({
-      graph, grade: c.input.grade, progress, pace: c.input.pace, now: data.now,
+      graph, grade: c.input.grade, progress, pace: c.input.pace, now: data.now, daily: Infinity,
       mistakes: c.input.mistakes.filter((m) => !m.done).map((m) => ({ node: m.node, ...(m.root && { root: m.root }) })),
     });
     expect(view.visible).toEqual(c.visible);
