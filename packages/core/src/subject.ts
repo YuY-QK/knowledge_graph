@@ -29,7 +29,7 @@ export function subjectGraph(graph: Graph, subject: Subject): Graph {
 }
 
 /**
- * 只留一个学科的学习记录、任务、错题、讲解、摸底、补充和连线。
+ * 只留一个学科的学习记录、任务、错题、讲解、摸底、预习、补充和连线。
  * 知识点已经不在了的，不知道是哪一科，算数学：加学科以前的都是数学的。
  */
 export function subjectFamily(family: Family, graph: Graph, subject: Subject): Family {
@@ -44,6 +44,7 @@ export function subjectFamily(family: Family, graph: Graph, subject: Subject): F
     tasks: keep(family.tasks),
     mistakes: keep(family.mistakes),
     explanations: keep(family.explanations),
+    preps: keep(family.preps),
     notes: keep(family.notes),
     questions: keep(family.questions),
     placements: family.placements.filter((one) => one.subject === subject),

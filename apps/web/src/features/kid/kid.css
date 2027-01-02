@@ -45,6 +45,8 @@
 /* 最近七天：学了的那天亮一颗 */
 .week { padding: var(--s4); border-radius: calc(var(--r2) + 4px); background: var(--block); box-shadow: var(--block-shadow); }
 .kid-home .week h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s3); }
+.home-preps h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s3); }
+.home-preps h3 small { color: var(--muted); font-size: var(--f1); font-weight: 400; }
 .week small { color: var(--muted); font-size: var(--f1); font-weight: 400; }
 .week ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .week li { display: grid; justify-items: center; gap: 2px; color: var(--muted); font-size: var(--f1); line-height: 1.4; }

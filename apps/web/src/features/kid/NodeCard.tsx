@@ -1,14 +1,17 @@
-import { bookOrder, everLit, readExample, waitingExplanations, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
+import { bookOrder, everLit, waitingExplanations, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Icon, StateIcon, Steps } from '../../ui/index.ts';
 import { findLab } from '../../usecases/content/labs.ts';
 import { hasQuiz } from '../../usecases/family/quiz.ts';
+import { prepsOf } from '../../usecases/family/prep.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch, Step } from '../app/state.ts';
 import { bookName, describeStar, waitingLabel } from '../common/describe.ts';
 import { startExplain } from '../explain/start.ts';
+import { prepNote, startPrep } from '../prep/start.ts';
 import { startQuiz } from '../quiz/start.ts';
+import { lessonAloud } from './aloud.ts';
 import { drillOf } from './Drill.tsx';
 import { Learn } from './Learn.tsx';
 import { Mend } from './Mend.tsx';
@@ -48,7 +51,9 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, step: pi
   const star = view.star(node.id);
   const quiz = hasQuiz(node);
   const mistakes = view.openMistakes(node.id);
-  const status = describeStar(star, { canQuiz: quiz, pass: family.rules.pass, mistakes });
+  /** 布置了预习、还没上课的 */
+  const prep = prepsOf(kid, family, graph).find((one) => one.node === node.id);
+  const status = prep ? (prep.doneAt === null ? '要预习的，还没上课' : `${prepNote(prep)}。上完课再点亮`) : describeStar(star, { canQuiz: quiz, pass: family.rules.pass, mistakes });
   const waiting = waitingExplanations(family, kid.id).find((one) => one.node === node.id);
   const lab = findLab(node.lab);
   /** 英语、语文没有操作台，“做”是听读拼、写字、背诗 */
@@ -86,8 +91,7 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, step: pi
   const passed = (explained: boolean) =>
     family.events.some((event) => event.kid === kid.id && event.node === node.id && event.effect.type === 'pass' && event.id.startsWith('explain-') === explained);
 
-  const readAloud = () =>
-    speak([node.title, status, node.summary, ...(node.words ?? []).map(({ en, zh }) => `${en}，${zh}`), node.recite?.lines.map(({ text }) => text).join(''), ...(node.chars ?? []).map(({ word }) => word), ...(node.phrases ?? []).map(({ text, means }) => `${text}，${means}`), ...(node.lesson ?? []).map(({ title, text }) => `${title}：${text}`), node.example && `例题：${readExample(node.example).question}`, ...node.keyPoints].filter(Boolean).join('。'));
+  const readAloud = () => speak(lessonAloud(node, status));
 
   const doQuiz = (label: string, variant: 'star' | 'soft' = 'star') => (
     <Button variant={variant} wide onClick={() => startQuiz(dispatch, kid, family, node)}>
@@ -111,6 +115,13 @@ export function NodeCard({ kid, family, graph, view, shown, next, node, step: pi
     const after = quiz ? move('去做题', 'practice', tried ? 'star' : 'soft') : move('去讲一讲', 'tell', tried ? 'star' : 'soft');
     switch (step) {
       case 'learn':
+        if (prep) {
+          return (
+            <Button variant={prep.doneAt === null ? 'star' : 'soft'} wide onClick={() => startPrep(dispatch, kid, prep)}>
+              {prep.doneAt === null ? '开始预习' : '再预习一遍'}
+            </Button>
+          );
+        }
         if (hands) return move(lab ? '看懂了，去动手' : `看懂了，去${drill?.about}`, 'do');
         return quiz ? move('看懂了，去做题', 'practice') : move('看懂了，去讲一讲', 'tell');
       case 'do':

@@ -109,6 +109,18 @@ export interface Placement {
   appliedAt: number | null;
 }
 
+/** 一个知识点的预习 */
+export interface Prep {
+  id: string;
+  kid: string;
+  node: string;
+  at: number;
+  /** 还没预习是 null */
+  doneAt: number | null;
+  /** 哪里没看懂，上课带着听；都看懂了是空的 */
+  doubt: string;
+}
+
 /** similar 容易弄混；uses 用得上；other 有别的关系 */
 export type LinkKind = 'similar' | 'uses' | 'other';
 
@@ -151,6 +163,7 @@ export interface Family {
   mistakes: Mistake[];
   explanations: Explanation[];
   placements: Placement[];
+  preps: Prep[];
   routes: Route[];
   /** 家长对知识点的改动 */
   patches: NodePatch[];
@@ -327,7 +340,7 @@ function readChecks({ checks }: Fields): PointCheck[] {
 /** 把记录整理成全家数据。孩子已经不在的记录不算 */
 export function readFamily(records: Iterable<LocalRecord>): Family {
   const family: Family = {
-    kids: [], events: [], tasks: [], mistakes: [], explanations: [], placements: [], routes: [], patches: [], questions: [], templates: [], links: [], notes: [],
+    kids: [], events: [], tasks: [], mistakes: [], explanations: [], placements: [], preps: [], routes: [], patches: [], questions: [], templates: [], links: [], notes: [],
     rules: { ...DEFAULT_RULES }, lock: null, unreadable: 0,
   };
   const live = [...records].filter((record) => !record.deleted);
@@ -381,6 +394,10 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
       answers: list(f, 'answers', readAnswer), doneAt: optional(f, 'doneAt', num), appliedAt: optional(f, 'appliedAt', num),
     });
   });
+  read('prep', (id, kid, f) => {
+    if (!known.has(kid)) return;
+    family.preps.push({ id, kid, node: text(f, 'node'), at: num(f, 'at'), doneAt: optional(f, 'doneAt', num), doubt: text(f, 'doubt') });
+  });
   read('route', (id, kid, f) => {
     if (!known.has(kid)) return;
     family.routes.push({ id, kid, subject: oneOf(f, 'subject', SUBJECTS.map((one) => one.id)), day: text(f, 'day'), steps: list(f, 'steps', readStep), later: strings(f, 'later') });
@@ -409,7 +426,7 @@ export function readFamily(records: Iterable<LocalRecord>): Family {
   });
   read('lock', (_, __, f) => (family.lock = { salt: text(f, 'salt'), hash: text(f, 'hash') }));
   const byTime = (a: { at: number; id: string }, b: { at: number; id: string }) => a.at - b.at || (a.id < b.id ? -1 : 1);
-  for (const list of [family.tasks, family.mistakes, family.explanations, family.placements, family.notes]) list.sort(byTime);
+  for (const list of [family.tasks, family.mistakes, family.explanations, family.placements, family.preps, family.notes]) list.sort(byTime);
   return family;
 }
 

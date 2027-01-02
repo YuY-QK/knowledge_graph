@@ -68,6 +68,7 @@ export {
   type Placement,
   type PlacementAnswer,
   type PointCheck,
+  type Prep,
   type Rules,
   type Task,
   type TaskKind,
@@ -112,6 +113,9 @@ export {
   type PlacementState,
   type StarChange,
 } from './placement.ts';
+export {
+  afterClass, assignPreps, cancelPrep, checkPrep, finishPrep, openPreps, PREP_MEND, PREP_MOST, todayPrep, type PrepCheck,
+} from './prep.ts';
 export {
   FADING,
   foldProgress,

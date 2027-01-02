@@ -5,6 +5,9 @@
 .quiz > .btn { align-self: flex-start; margin-bottom: var(--s3); }
 .quiz .figure { margin: 0 auto var(--s4); }
 .quiz [aria-live] .note { margin-top: var(--s4); }
+.quiz .turn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); margin: 0 0 var(--s3); }
+.quiz .turn b { font-size: var(--f4); }
+.quiz .turn span { color: var(--muted); font-size: var(--f1); }
 .quiz-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); margin-top: var(--s4); padding-bottom: 3px; }
 .quiz > .quiz-buttons { margin-top: auto; padding-top: var(--s4); }
 .quiz .retry { width: fit-content; margin: 0 0 var(--s1); padding: 2px 12px; border-radius: var(--rf); background: var(--star-soft); color: var(--star-text); font-size: var(--f1); font-weight: 600; }

@@ -18,6 +18,8 @@ import { AssignToday } from '../parent/AssignToday.tsx';
 import { RestoreSheet } from '../parent/Backup.tsx';
 import { ConnectSheet, NoteSheet } from '../parent/Connect.tsx';
 import { EraseSheet } from '../parent/Erase.tsx';
+import { AssignPrep } from '../prep/AssignPrep.tsx';
+import { PrepSheet } from '../prep/PrepSheet.tsx';
 import { PlacementQuiz } from '../placement/PlacementQuiz.tsx';
 import { PlacementSheet } from '../placement/PlacementSheet.tsx';
 import { SyncSheet } from '../parent/Sync.tsx';
@@ -25,6 +27,7 @@ import { PrintSheet } from '../print/PrintSheet.tsx';
 import { Quiz } from '../quiz/Quiz.tsx';
 import { addQuiz } from '../../usecases/content/edit.ts';
 import { waitingFor } from '../../usecases/family/explain.ts';
+import { prepsOf } from '../../usecases/family/prep.ts';
 import { scoped, viewingSubject } from '../../usecases/family/store.ts';
 import { findLab } from '../../usecases/content/labs.ts';
 import type { AppState, Dispatch } from './state.ts';
@@ -150,6 +153,15 @@ export function Overlays({ state: { overlay, user, onRoute }, family, graph, dis
       return kid && placement ? (
         <PlacementQuiz key={`placementQuiz/${placement.id}`} kid={kid} graph={graph} placement={placement} first={overlay.first} onRoute={onRoute} onClose={close} />
       ) : null;
+    }
+    case 'assignPrep': {
+      const kid = kidOf(overlay.kid);
+      return kid ? <AssignPrep key="assignPrep" kid={kid} family={family} graph={graph} onClose={close} /> : null;
+    }
+    case 'prep': {
+      const kid = kidOf(overlay.kid);
+      const prep = kid && prepsOf(kid, family, graph).find((one) => one.node === overlay.node);
+      return prep ? <PrepSheet key={`prep/${prep.node}`} kid={kid} family={family} graph={graph} prep={prep} onRoute={onRoute} onFinish={finish} dispatch={dispatch} /> : null;
     }
     case 'lab': {
       const lab = findLab(overlay.lab);

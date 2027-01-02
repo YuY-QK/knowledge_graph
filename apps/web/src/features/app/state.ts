@@ -53,6 +53,10 @@ export type Overlay =
   | { type: 'placement'; kid: string; subject?: Subject }
   /** 孩子做摸底。first 是打开弹层的那次点按里出好的题 */
   | { type: 'placementQuiz'; kid: string; placement: string; first: { node: string; question: Question } | null }
+  /** 孩子预习一个知识点 */
+  | { type: 'prep'; kid: string; node: string }
+  /** 家长布置预习 */
+  | { type: 'assignPrep'; kid: string }
   | { type: 'import' }
   /** 不带 node 是新建；book 是先选好的那一册 */
   | { type: 'editNode'; node?: string; book: Book }

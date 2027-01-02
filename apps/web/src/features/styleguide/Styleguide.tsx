@@ -39,6 +39,7 @@ export function Styleguide() {
         <Tag>做题</Tag>
         <Tag tone="explain">讲一讲</Tag>
         <Tag tone="placement">摸底</Tag>
+        <Tag tone="prep">预习</Tag>
         <Tag tone="off">未启用</Tag>
         <Mark>2</Mark>
         <Mark tone="explain">讲</Mark>
@@ -99,6 +100,10 @@ export function Styleguide() {
       <TaskRow kind="explain" title="真分数和假分数" done />
       <TaskRow kind="placement" title="做几道题，看看你会多少" done={false}>
         <Button>开始</Button>
+      </TaskRow>
+
+      <TaskRow kind="prep" title="通分" note="没看懂：“为什么”" done={false}>
+        <Button variant="soft">学过了</Button>
       </TaskRow>
 
       <h2>做题选项和进度点</h2>

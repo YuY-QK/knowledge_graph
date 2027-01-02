@@ -1,0 +1,12 @@
+.prep:focus { outline: none; }
+.sheet .step-bar { margin-top: 0; }
+.prep .quiz { min-height: 0; }
+.prep + .sheet-foot { margin-top: var(--s4); }
+.doubt { display: grid; gap: var(--s3); }
+.node-card .doubt h3 { margin: 0; }
+/* 讲解的几块名字很短，两个一排 */
+.doubt-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 0 var(--s3); padding: var(--s1) var(--s4); border-radius: calc(var(--r2) + 4px); background: var(--block); box-shadow: var(--block-shadow); }
+.doubt .field { margin: 0; }
+.plan h3 { margin: var(--s5) 0 var(--s1); font-size: var(--f3); font-weight: 600; }
+.plan h3:first-child { margin-top: 0; }
+.plan .muted { margin: 0 0 var(--s2); color: var(--muted); font-size: var(--f1); }

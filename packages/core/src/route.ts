@@ -6,8 +6,8 @@ import type { Family, Task } from './family.ts';
 import type { KidView } from './kid-view.ts';
 import { MIXED_NODES } from './review.ts';
 
-/** 摸底；复习今天轮到的；补错题；学新的或点亮学过的；讲给家长听 */
-export type RouteKind = 'placement' | 'review' | 'mend' | 'learn' | 'explain';
+/** 摸底；复习今天轮到的；补错题；学新的或点亮学过的；讲给家长听；预习。预习不存进路线，每次现算 */
+export type RouteKind = 'placement' | 'review' | 'mend' | 'learn' | 'explain' | 'prep';
 
 export interface RouteStep {
   kind: RouteKind;
@@ -47,6 +47,8 @@ export interface RouteInput {
   next: (used: ReadonlySet<string>) => string | undefined;
   /** 有讲好了还没评价的：先不再排“讲给家长听”，免得家长攒一堆 */
   waiting: boolean;
+  /** 今天预习哪一个，没有就不写 */
+  prep?: string | undefined;
   now: number;
 }
 
@@ -56,6 +58,10 @@ export interface ResumeInput extends RouteInput {
 }
 
 const ORDER: RouteKind[] = ['placement', 'review', 'mend', 'learn', 'explain'];
+
+/** 预习排在最后，给它留一个位置。摸底那天不排 */
+const prepStep = ({ prep, now }: Pick<RouteInput, 'prep' | 'now'>, steps: readonly RouteStep[]): RouteStep[] =>
+  prep === undefined || steps.some(({ kind }) => kind === 'placement') ? [] : [{ kind: 'prep', nodes: [prep], at: now, assigned: true }];
 
 /** 把家长布置的排成几步：有错题的先补，学过的混着复习，没学的和要讲的各算一步 */
 export function assignedSteps({ view, tasks, usable, now }: Pick<RouteInput, 'view' | 'tasks' | 'usable' | 'now'>): RouteStep[] {
@@ -74,14 +80,15 @@ export function assignedSteps({ view, tasks, usable, now }: Pick<RouteInput, 'vi
   ];
 }
 
-/** 排今天的几步：家长布置的先排进去，有空位再补上今天轮到复习的、错题、新的、讲一讲，每样最多一步 */
+/** 排今天的几步：家长布置的先排进去，有空位再补上预习、今天轮到复习的、错题、新的、讲一讲，每样最多一步 */
 export function planRoute(input: RouteInput): { steps: RouteStep[]; later: string[] } {
   const { view, tasks, placement, usable, next, waiting, now } = input;
   const auto = (kind: RouteKind, nodes: string[]): RouteStep => ({ kind, nodes, at: now, assigned: false });
   const steps = [...(placement ? [auto('placement', [])] : []), ...assignedSteps(input)].slice(0, ROUTE_STEPS);
   const later = uncovered(tasks, steps).map(({ id }) => id);
-  const used = new Set(steps.flatMap(({ nodes }) => nodes));
-  const lacks = (kind: RouteKind) => steps.length < ROUTE_STEPS && !steps.some((step) => step.kind === kind);
+  const ahead = prepStep(input, steps);
+  const used = new Set([...steps, ...ahead].flatMap(({ nodes }) => nodes));
+  const lacks = (kind: RouteKind) => steps.length < ROUTE_STEPS - ahead.length && !steps.some((step) => step.kind === kind);
 
   // 摸底本身题就不少，那天不再自动加别的
   if (!placement) {
@@ -100,7 +107,7 @@ export function planRoute(input: RouteInput): { steps: RouteStep[]; later: strin
     const told = steps.find(({ kind }) => kind === 'learn') ?? steps.find(({ kind }) => kind === 'mend');
     if (told && !waiting && lacks('explain')) steps.push(auto('explain', [told.nodes[0]!]));
   }
-  return { steps: steps.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind)), later };
+  return { steps: [...steps.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind)), ...ahead].slice(0, ROUTE_STEPS), later };
 }
 
 /** 哪几个任务不在这些步骤里 */
@@ -113,6 +120,7 @@ export function stepLeft(family: Family, kid: string, { kind, nodes, at }: Route
   // 评价讲解也会记一条学习记录，不算做了题
   const did = (id: string) => family.events.some((one) => one.kid === kid && one.node === id && one.at >= at && one.effect.type !== 'set' && !one.id.startsWith('explain-'));
   if (kind === 'explain') return nodes.filter((id) => !told(id));
+  if (kind === 'prep') return nodes.filter((id) => !family.preps.some((one) => one.kid === kid && one.node === id && one.doneAt !== null));
   // 没有题的，学完讲一讲就算；复习的几个里，题后来没了的不卡住
   if (kind === 'learn') return nodes.filter((id) => !did(id) && (usable(id) || !told(id)));
   if (kind === 'mend') return nodes.filter((id) => usable(id) && !did(id) && family.mistakes.some((one) => one.kid === kid && one.node === id && one.fixedAt === null));
@@ -125,7 +133,7 @@ export const stepDone = (family: Family, kid: string, step: RouteStep, usable: (
 
 /**
  * 接着走今天存下的路线：撤回了还没做的不再列；家长后来又布置的排在后面，
- * 超过 ROUTE_STEPS 步就先让出自动排的，再放不下的留到以后。
+ * 超过 ROUTE_STEPS 步就先让出自动排的，再放不下的留到以后。预习跟在最后，挤不进就明天再说。
  */
 export function resumeRoute(stored: Pick<Route, 'steps' | 'later'>, family: Family, kid: string, input: ResumeInput): Pick<Route, 'steps' | 'later'> {
   const { tasks, usable, exists, now } = input;
@@ -142,13 +150,14 @@ export function resumeRoute(stored: Pick<Route, 'steps' | 'later'>, family: Fami
     ...(input.placement && !open.some(({ kind }) => kind === 'placement') ? [{ kind: 'placement' as const, nodes: [], at: now, assigned: false }] : []),
     ...assignedSteps({ ...input, tasks: fresh }),
   ];
-  while (all.length > ROUTE_STEPS) {
+  const ahead = prepStep(input, all);
+  while (all.length > ROUTE_STEPS - ahead.length) {
     const spare = all.findLastIndex((step) => !step.assigned && step.kind !== 'placement' && untouched(step));
     if (spare < 0) break;
     all.splice(spare, 1);
   }
   const kept = all.slice(0, ROUTE_STEPS);
-  return { steps: kept, later: [...stored.later, ...uncovered(fresh, kept).map(({ id }) => id)] };
+  return { steps: [...kept, ...ahead].slice(0, ROUTE_STEPS), later: [...stored.later, ...uncovered(fresh, kept).map(({ id }) => id)] };
 }
 
 export const saveRoute = (ctx: ActionContext, kid: string, subject: Subject, { steps, later }: Pick<Route, 'steps' | 'later'>): Change[] => [

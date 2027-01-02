@@ -40,6 +40,8 @@ button { touch-action: manipulation; }
 /* 和星图上的“讲”一样是蓝边，不用红色，免得像出错 */
 .tag.explain { background: transparent; box-shadow: inset 0 0 0 1.5px var(--primary); }
 .tag.placement { background: var(--star-soft); color: var(--star-text); }
+/* 虚线：还没上课，先不算数 */
+.tag.prep { padding: 1px 9px; border: 1.5px dashed var(--primary); background: transparent; }
 .tag.off { background: var(--off-soft); color: var(--muted); }
 
 .note { padding: var(--s3) var(--s4); border-radius: var(--r2); background: var(--block); box-shadow: inset 0 0 0 1px var(--hair); font-size: var(--f2); }
@@ -138,9 +140,14 @@ input:is([type="checkbox"], [type="radio"]):checked { border-color: var(--primar
 .glyph path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .task { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); min-height: 64px; padding: 10px var(--s3) 10px var(--s4); border-radius: var(--r2); background: var(--block); box-shadow: var(--block-shadow); font-size: var(--f2); }
-.task b { flex: 1 1 7em; font-weight: 600; line-height: 1.4; }
+.task-name { flex: 1 1 7em; }
+/* 放不下就整组换到下一行，靠右 */
+.task > .row { flex: none; margin-left: auto; }
+.task b { display: block; font-weight: 600; line-height: 1.4; }
+.task small { display: block; color: var(--muted); font-size: var(--f1); line-height: 1.45; overflow-wrap: anywhere; }
 .task .ok { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--tap); color: var(--star-text); font-weight: 600; }
 .task + .task { margin-top: var(--s2); }
+.note + div > .task:first-child { margin-top: var(--s3); }
 
 /* 选项像一块块牌子，按下去会沉 */
 .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }

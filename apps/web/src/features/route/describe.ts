@@ -15,6 +15,8 @@ export function describeStep({ kind, nodes, assigned }: RouteStep, graph: Graph,
       return learned(nodes[0]!)
         ? { title: '点亮一颗星', about: title, how: '学过了，做几道题点亮它。' }
         : { title: '学一颗新星', about: title, how: '先看讲解和例题，看懂了再做题。' };
+    case 'prep':
+      return { title: '预习', about: title, how: '还没上课，先看一看、试一试，不算对错。' };
     case 'explain':
       return { title: '讲给家长听', about: title, how: '当一回小老师，讲明白就行。' };
   }

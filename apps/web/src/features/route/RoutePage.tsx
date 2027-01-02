@@ -2,12 +2,14 @@ import { bookOrder, openPlacement, type Family, type Graph, type Kid, type KidVi
 import type { ComponentChildren } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { BigStar, Button, Icon, StepRail } from '../../ui/index.ts';
+import { prepToday } from '../../usecases/family/prep.ts';
 import { keepRoute, todayRoute } from '../../usecases/family/route.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
 import type { Dispatch } from '../app/state.ts';
 import { useSave } from '../common/useSave.tsx';
 import { startExplain } from '../explain/start.ts';
 import { startPlacementQuiz } from '../placement/start.ts';
+import { startPrep } from '../prep/start.ts';
 import { startQuiz, startReviewOf } from '../quiz/start.ts';
 import { describeStep, headline } from './describe.ts';
 import './route.css';
@@ -55,6 +57,8 @@ export function RoutePage({ kid, family, graph, view, banners, dispatch }: Props
         return open('mend');
       case 'learn':
         return learned(node.id) ? startQuiz(dispatch, kid, family, node) : open('learn');
+      case 'prep':
+        return startPrep(dispatch, kid, prepToday(kid, family, graph)!);
       case 'explain':
         return startExplain(dispatch, kid, node);
     }

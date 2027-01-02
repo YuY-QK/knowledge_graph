@@ -10,6 +10,7 @@ import { settings } from '../common/settings.ts';
 import { useSave } from '../common/useSave.tsx';
 import { AssignButtons } from './AssignButtons.tsx';
 import { backupDue, firstUse } from './Backup.tsx';
+import { Preps } from './Preps.tsx';
 import { Reviews } from './Reviews.tsx';
 import { Tellings } from './Tellings.tsx';
 
@@ -91,6 +92,7 @@ export function Todo({ kid, family, graph, view, dispatch }: Props) {
           ))}
         </div>
       )}
+      <Preps kid={kid} family={family} graph={graph} dispatch={dispatch} />
       <Tellings kid={kid} family={family} graph={graph} dispatch={dispatch} />
       <h3>待复习清单</h3>
       {assignable && (

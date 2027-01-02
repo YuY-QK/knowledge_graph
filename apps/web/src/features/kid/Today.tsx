@@ -1,5 +1,5 @@
 import {
-  MIXED_EACH, MIXED_LEAST, MIXED_NODES, nextBook, recentReviews, recentStudy, scopeGrade, tellingLevel, type BookProgress, type Explanation, type Family, type Graph, type GraphNode, type Kid, type KidView, type Placement, type Task,
+  MIXED_EACH, MIXED_LEAST, MIXED_NODES, nextBook, recentReviews, recentStudy, scopeGrade, tellingLevel, type BookProgress, type Explanation, type Family, type Graph, type GraphNode, type Kid, type KidView, type Placement, type Prep, type Task,
 } from '@kg/core';
 import { Button, Mark, NodeChip, Notice, StateIcon, TaskRow } from '../../ui/index.ts';
 import { waitingFor } from '../../usecases/family/explain.ts';
@@ -9,6 +9,7 @@ import type { Dispatch } from '../app/state.ts';
 import { bookName, gradeName, waitingLabel } from '../common/describe.ts';
 import { startExplain } from '../explain/start.ts';
 import { startPlacementQuiz } from '../placement/start.ts';
+import { prepNote, startPrep } from '../prep/start.ts';
 import { startQuiz, startReview } from '../quiz/start.ts';
 
 const DAY = 86_400_000;
@@ -31,6 +32,8 @@ interface Props {
   book: BookProgress;
   next: GraphNode | undefined;
   tasks: readonly Task[];
+  /** 还没上课的预习 */
+  preps: readonly Prep[];
   /** 该复习的知识点，最该先做的在前 */
   pool: readonly GraphNode[];
   placement: Placement | undefined;
@@ -41,7 +44,7 @@ interface Props {
 }
 
 /** 今天：该做的、家长说了什么、接着点哪颗、这一周学了几天 */
-export function Today({ kid, family, graph, view, books, book, next, tasks, pool, placement, busy, goTo, dispatch }: Props) {
+export function Today({ kid, family, graph, view, books, book, next, tasks, preps, pool, placement, busy, goTo, dispatch }: Props) {
   const titleOf = (id: string) => graph.byId.get(id)!.title;
   const waiting = waitingFor(family, graph, kid.id);
   const reviews = recentReviews(family, kid.id, Date.now()).filter((one) => graph.byId.get(one.node)?.hidden === false);
@@ -106,6 +109,20 @@ export function Today({ kid, family, graph, view, books, book, next, tasks, pool
             </TaskRow>
           ))}
         </div>
+      )}
+      {preps.length > 0 && (
+        <section class="home-preps" aria-label="预习">
+          <h3>
+            预习<small>还没上课，一天看一个就好</small>
+          </h3>
+          {preps.map((prep) => (
+            <TaskRow key={prep.id} kind="prep" title={titleOf(prep.node)} note={prepNote(prep)} done={false}>
+              <Button variant="soft" aria-label={`${prep.doneAt === null ? '开始预习' : '再看看'}：${titleOf(prep.node)}`} onClick={() => startPrep(dispatch, kid, prep)}>
+                {prep.doneAt === null ? '开始' : '再看看'}
+              </Button>
+            </TaskRow>
+          ))}
+        </section>
       )}
       {(waiting.length > 0 || reviews.length > 0) && (
         <div class="told">

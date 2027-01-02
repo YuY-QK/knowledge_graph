@@ -1,6 +1,7 @@
 import { bookOrder, constellations, currentTasks, MIXED_LEAST, openPlacement, recentReviews, type BookProgress, type Family, type Graph, type GraphNode, type Kid, type KidView } from '@kg/core';
 import { useEffect } from 'preact/hooks';
 import { Button, Icon, STATE_LABEL, StateIcon, Tabs, type StateName } from '../../ui/index.ts';
+import { nextToLearn, prepsOf } from '../../usecases/family/prep.ts';
 import { reviewPool } from '../../usecases/family/quiz.ts';
 import { isToday } from '../../usecases/family/store.ts';
 import { speak, speechSupported, stopSpeaking } from '../../usecases/speech.ts';
@@ -32,6 +33,8 @@ export function KidHome({ kid, family, graph, view, books, book, next, tab, disp
   const placement = openPlacement(family, kid.id);
   const left = tasks.filter((task) => task.doneAt === null).length + (placement ? 1 : 0);
   const headline = tasks.length === 0 && !placement ? (book.finished ? '真棒' : '来点亮星星吧') : left > 0 ? `还有 ${left} 个任务` : '今天的任务都做完啦';
+  const preps = prepsOf(kid, family, graph);
+  const suggested = nextToLearn(book, view, preps);
   const pool = reviewPool(kid.id, family, graph, view);
   const total = book.nodes.length;
   const share = total === 0 ? 0 : (book.done / total) * 100;
@@ -56,7 +59,9 @@ export function KidHome({ kid, family, graph, view, books, book, next, tab, disp
     if (placement) list.unshift('摸底，做几道题，看看你会多少。');
     list.push(...recentReviews(family, kid.id, Date.now()).filter((one) => graph.byId.get(one.node)?.hidden === false).map((one) => reviewText(one, titleOf(one.node))));
     if (left === 0 && view.today[0] !== undefined && pool.length < MIXED_LEAST) list.push(`今天该复习${titleOf(view.today[0])}了。`);
-    if (left === 0 && next) list.push(`下一颗星是${next.title}。`);
+    if (left === 0 && suggested) list.push(`下一颗星是${suggested.title}。`);
+    const ahead = preps.filter((prep) => prep.doneAt === null);
+    if (ahead.length > 0) list.push(`要预习的：${ahead.map((prep) => titleOf(prep.node)).join('，')}。`);
     if (open > 0) list.push(`有 ${open} 道错题等你补上。`);
     speak(`${kid.name}，${headline}。${list.join('')}${name}，${progress.join('')}。`);
   };
@@ -121,7 +126,7 @@ export function KidHome({ kid, family, graph, view, books, book, next, tab, disp
         ]}
       />
       {tab === 'today' && (
-        <Today kid={kid} family={family} graph={graph} view={view} books={books} book={book} next={next} tasks={tasks} pool={pool} placement={placement} busy={left > 0} goTo={goTo} dispatch={dispatch} />
+        <Today kid={kid} family={family} graph={graph} view={view} books={books} book={book} next={suggested} tasks={tasks} preps={preps} pool={pool} placement={placement} busy={left > 0} goTo={goTo} dispatch={dispatch} />
       )}
       {tab === 'stars' && <MyStars graph={graph} view={view} books={books} book={book} next={next} goTo={goTo} dispatch={dispatch} />}
       {tab === 'mistakes' && <MyMistakes kid={kid} family={family} graph={graph} view={view} mistakes={mistakes} goTo={goTo} dispatch={dispatch} />}
